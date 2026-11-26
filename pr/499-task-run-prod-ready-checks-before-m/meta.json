@@ -1,0 +1,66 @@
+{
+  "Id": 499,
+  "Ti": "Run prod-ready checks before merging to main",
+  "Ty": "task",
+  "Cr": "261121 08:11",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "499-task-run-prod-ready-checks-before-m",
+  "Pt": null,
+  "Rr": true,
+  "Tp": false,
+  "St": "PR",
+  "Rc": "PASSED",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": true,
+  "AuditPassed": false,
+  "PatchGenTime": 1795693662.451947,
+  "DoneAt": null,
+  "TpBase": "cfced18e508be3ac08ef8c1992c903311ad64145",
+  "PatchFiles": [
+    {
+      "file": "data/errors.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/499/patches/data_errors.json.patch"
+    },
+    {
+      "file": "data/hints.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/499/patches/data_hints.json.patch"
+    },
+    {
+      "file": "data/next_steps.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/499/patches/data_next_steps.json.patch"
+    },
+    {
+      "file": "tasks_ai/cli.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/499/patches/tasks_ai_cli.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/move.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/499/patches/tasks_ai_commands_move.py.patch"
+    },
+    {
+      "file": "tasks_ai/git_service.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/499/patches/tasks_ai_git_service.py.patch"
+    },
+    {
+      "file": "tasks_ai/pipeline_hooks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/499/patches/tasks_ai_pipeline_hooks.py.patch"
+    },
+    {
+      "file": "tasks_ai/validation.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/499/patches/tasks_ai_validation.py.patch"
+    },
+    {
+      "file": "tests/test_prod_ready_check.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/499/patches/tests_test_prod_ready_check.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "06ecdf969681f57a305d36c61b411e352925e3e1",
+    "base": "cfced18e508be3ac08ef8c1992c903311ad64145"
+  }
+}
