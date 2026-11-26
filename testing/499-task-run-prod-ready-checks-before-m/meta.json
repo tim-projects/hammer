@@ -8,10 +8,10 @@
   "Br": "499-task-run-prod-ready-checks-before-m",
   "Pt": null,
   "Rr": true,
-  "Tp": false,
-  "St": "PROGRESSING",
+  "Tp": true,
+  "St": "TESTING",
   "Rc": "",
-  "Vp": false,
+  "Vp": true,
   "Ap": "",
   "ApMd5": {},
   "ApAt": null,
@@ -19,5 +19,6 @@
   "Reviewed": false,
   "AuditPassed": false,
   "PatchGenTime": null,
-  "DoneAt": null
+  "DoneAt": null,
+  "TpBase": "cfced18e508be3ac08ef8c1992c903311ad64145"
 }
