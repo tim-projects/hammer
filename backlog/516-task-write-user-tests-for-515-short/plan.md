@@ -1,0 +1,5 @@
+1. 1. Split `ProdReadyCheckHook.execute` into an unlocked check phase (fetch base, ensure provisioning, detached worktree, merge, run checks) and a locked verify+merge phase (re-fetch, compare shas, `merge_branches` with `pull=False`, `expected_source`, `expected_target`).
+2. 2. In `GitService._merge_branches_locked`, on push rejection: `git fetch origin <target>`, `reset --hard <target>` to the fetched remote head (fallback to the pre-merge sha captured before the merge), then raise `PipelinePushError`.
+3. 3. Add tests to `tests/test_prod_ready_check.py`: (a) a merge from another process completes while the check runs, (b) rejected push leaves the target at the remote head and the retry succeeds.
+4. 4. Run `python3 -m pytest tests/test_prod_ready_check.py tests/test_merge_lock_guard.py`, then `./hammer check lint typecheck test`.
+5. 5. Merge 515 through the funnel to main; task 510 (test child for 509) then syncs main before its work.

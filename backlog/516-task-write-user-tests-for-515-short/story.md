@@ -1,0 +1,1 @@
+As the pipeline operator I need the PROVISIONING -> DONE production check to stop blocking every other merge for its whole duration, and a rejected push to leave the local target branch in a state that retries cleanly, so ~100 concurrent worktrees keep moving through the funnel and no manual git reconciliation is ever required after a push race.

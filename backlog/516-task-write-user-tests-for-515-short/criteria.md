@@ -1,0 +1,6 @@
+- [ ] production check no longer holds the shared merge lock: a concurrent `merge_branches` completes while `check.py all` is running
+- [ ] the re-fetch + base/provisioning sha re-verification still runs under the lock, immediately before the merge, so a waiter re-checks after acquiring
+- [ ] a rejected push rolls the target back to the fetched remote head (or the pre-merge sha when the fetch fails) and still raises `PipelinePushError`
+- [ ] a retry after a rejected push merges cleanly with no manual reconciliation: the second `merge_branches` call succeeds and the target equals the remote head afterwards
+- [ ] green path unchanged: existing `tests/test_prod_ready_check.py` and `tests/test_merge_lock_guard.py` cases pass, plus new cases for concurrent-merge-during-check and rejected-push-then-retry
+- [ ] `./hammer check lint typecheck test` passes
