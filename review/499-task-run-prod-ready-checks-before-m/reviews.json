@@ -1,0 +1,14 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": "tasks_ai/git_service.py",
+      "patch": "tasks_ai_git_service.py.patch",
+      "md5": "08a1d475f45eb1ed50b0b5789737f7d8",
+      "sha256": "bb7ff5e7972417242b0c7479a763fc91bc56457baab9f1328c20cdf22eb082b3",
+      "bytes": 2509,
+      "ts": 1795697263.5851173,
+      "prev_hash": null
+    }
+  ]
+}
