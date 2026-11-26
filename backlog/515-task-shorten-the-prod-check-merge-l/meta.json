@@ -1,0 +1,10 @@
+{
+  "Id": 515,
+  "Ti": "Shorten the prod-check merge lock and roll back rejected pushes",
+  "Ty": "task",
+  "Cr": "261126 17:39",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "515-PROGRESSING",
+  "Pt": null
+}
