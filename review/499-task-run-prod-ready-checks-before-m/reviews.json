@@ -30,5 +30,8 @@
       "ts": 1795697265.6231108,
       "prev_hash": "91c7af6368c25a554eb2f8e9bca639155071d4b123038696d6d73003d9caa5f0"
     }
-  ]
+  ],
+  "summary": "Reviewed the three follow-up patches: exact validated SHAs are enforced, the real merge cannot pull unvalidated remote changes, and concurrent remote advancement has a fail-closed regression test.",
+  "summary_at": 1795697289.4073355,
+  "reviewed_at": 1795697289.4073365
 }
