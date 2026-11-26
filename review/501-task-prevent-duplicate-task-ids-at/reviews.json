@@ -40,5 +40,8 @@
       "ts": 1795707974.7109144,
       "prev_hash": "583dc66c01c89dbf4b24d5a0cb02241528871a2aee6debe9437aabf8fbc4d24e"
     }
-  ]
+  ],
+  "summary": "Read the ref ownership check, fail-closed error paths, error registry entries, and the end-to-end duplicate-ID regression test.",
+  "summary_at": 1795708191.716865,
+  "reviewed_at": 1795708191.7168663
 }
