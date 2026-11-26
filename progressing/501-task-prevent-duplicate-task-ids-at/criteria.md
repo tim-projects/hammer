@@ -1,3 +1,6 @@
-- [ ] create refuses when any <id>-* stage ref already exists, naming the ref
-- [ ] gate-time guard reject still blocks a constructed duplicate (defense in depth)
-- [ ] test replays the two-branches-one-id incident end to end
+- [x] create refuses when any <id>-* stage ref already exists, naming the ref
+- [ ]   - Verified: `WorktreeManager.create_task_worktree` scans local and remote refs under the store lock and rejects a second non-stage claimant with `TASK_ID_REF_EXISTS`, naming every conflicting ref. Ref-scan failure also fails closed with `TASK_ID_REF_CHECK_FAILED`.
+- [x] gate-time guard reject still blocks a constructed duplicate (defense in depth)
+- [ ]   - Verified: `tests/test_task_duplicate_creation.py` constructs two branches with one task ID, confirms creation refuses them, then confirms the existing READY gate rejects the duplicate with a GUARD error.
+- [x] test replays the two-branches-one-id incident end to end
+- [ ]   - Verified: `tests/test_task_duplicate_creation.py` drives the Hammer CLI in dev mode through task creation, duplicate ref construction, mount refusal, and gate rejection.
