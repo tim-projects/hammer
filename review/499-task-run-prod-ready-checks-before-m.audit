@@ -1,0 +1,16 @@
+{
+    "task_id": "499",
+    "patch_hash": "ad41e18e18c467a88f285839b3d840cd",
+    "patch_files": [
+        "data_errors.json.patch",
+        "data_hints.json.patch",
+        "data_next_steps.json.patch",
+        "tasks_ai_cli.py.patch",
+        "tasks_ai_commands_move.py.patch",
+        "tasks_ai_git_service.py.patch",
+        "tasks_ai_pipeline_hooks.py.patch",
+        "tasks_ai_validation.py.patch",
+        "tests_test_prod_ready_check.py.patch"
+    ],
+    "status": "verified"
+}
