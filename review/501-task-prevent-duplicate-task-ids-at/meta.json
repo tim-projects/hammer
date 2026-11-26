@@ -1,0 +1,48 @@
+{
+  "Id": 501,
+  "Ti": "Prevent duplicate task ids at creation",
+  "Ty": "task",
+  "Cr": "261121 08:11",
+  "Bl": [
+    "509-task-implement-ref-derived-task-id"
+  ],
+  "Pr": 2,
+  "Br": "501-task-prevent-duplicate-task-ids-at",
+  "Pt": null,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1795707922.596548,
+  "DoneAt": null,
+  "TpBase": "a90943075b5fed1a5bd2b8fe4afdf664b5a8702c",
+  "PatchFiles": [
+    {
+      "file": "data/errors.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/501-task-prevent-duplicate-task-ids-at/patches/data_errors.json.patch"
+    },
+    {
+      "file": "data/hints.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/501-task-prevent-duplicate-task-ids-at/patches/data_hints.json.patch"
+    },
+    {
+      "file": "tasks_ai/worktree_manager.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/501-task-prevent-duplicate-task-ids-at/patches/tasks_ai_worktree_manager.py.patch"
+    },
+    {
+      "file": "tests/test_task_duplicate_creation.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/501-task-prevent-duplicate-task-ids-at/patches/tests_test_task_duplicate_creation.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "571a06f3583068a143d43e838171ae7d6a5d760b",
+    "base": "a90943075b5fed1a5bd2b8fe4afdf664b5a8702c"
+  }
+}
