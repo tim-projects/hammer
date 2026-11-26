@@ -12,10 +12,14 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
-  "ApMd5": {},
-  "ApAt": null,
-  "ApBase": "",
+  "Ap": "APPROVED",
+  "ApMd5": {
+    "tasks_ai_git_service.py.patch": "08a1d475f45eb1ed50b0b5789737f7d8",
+    "tasks_ai_pipeline_hooks.py.patch": "b662e54bf5537971a84b6176604757ec",
+    "tests_test_prod_ready_check.py.patch": "a8c7db4a938ca9bb1d42b3a0748262dd"
+  },
+  "ApAt": 1795698066.8367348,
+  "ApBase": "75c2a6dec4ca8601df0c7b592c862f19678e0b8a",
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1795697207.458047,
