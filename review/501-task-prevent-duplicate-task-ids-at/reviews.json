@@ -29,6 +29,16 @@
       "bytes": 2256,
       "ts": 1795707973.6340864,
       "prev_hash": "8c959ff263a5e2b0ceb5201b431bcbc1baad31d670230bb18140fbea0d2a1a4c"
+    },
+    {
+      "seq": 4,
+      "file": "tests/test_task_duplicate_creation.py",
+      "patch": "tests_test_task_duplicate_creation.py.patch",
+      "md5": "a3542eda132f8676795fdb259de5647b",
+      "sha256": "2a2d12bfc0ce45e3c43f1c1b6da90eb45cbbf2d393e31aa6093535d550f8d490",
+      "bytes": 2870,
+      "ts": 1795707974.7109144,
+      "prev_hash": "583dc66c01c89dbf4b24d5a0cb02241528871a2aee6debe9437aabf8fbc4d24e"
     }
   ]
 }
