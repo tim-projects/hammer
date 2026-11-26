@@ -90,5 +90,8 @@
       "ts": 1795693716.9277883,
       "prev_hash": "469c0891b04f4e65eba21c01f09de6eaa2523b48543b2a3d6ed1bc246e36a8b7"
     }
-  ]
+  ],
+  "summary": "Reviewed all nine patches: fail-closed production validation runs in a disposable detached worktree, cleanup is guaranteed, main advances only after green checks, and transition rollback preserves PROVISIONING state.",
+  "summary_at": 1795693762.4070916,
+  "reviewed_at": 1795693762.4070928
 }
