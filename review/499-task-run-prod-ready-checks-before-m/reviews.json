@@ -9,6 +9,16 @@
       "bytes": 528,
       "ts": 1795693708.5196757,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "data/hints.json",
+      "patch": "data_hints.json.patch",
+      "md5": "b5c34bdceaa14f4f6f7e363ae0f4c4c7",
+      "sha256": "731af9ae0bd2dca1b24a251386e60f0be12e6086292b2f16195754d56711d36c",
+      "bytes": 1197,
+      "ts": 1795693709.6225471,
+      "prev_hash": "36398bc957b15b7cb10e71376bdf9402f5453f54f6fc43d38f3a0c946d772a8d"
     }
   ]
 }
