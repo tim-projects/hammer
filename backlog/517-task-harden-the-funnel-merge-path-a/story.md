@@ -1,0 +1,1 @@
+As the pipeline operator I need the funnel merge path to stay safe under the conditions that only appear once tasks run concurrently — unpushed local work on a shared branch, two tasks reaching DONE at the same time, and unusual git states — so that a rejected push or a lost race never costs me data, a 12-minute wait, or a misleading failure message.
