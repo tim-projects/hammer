@@ -30,5 +30,8 @@
       "ts": 1795719757.822119,
       "prev_hash": "350a0ff4781c59fa5dd809110102f45ed5a021535e46d93a6f5c0c09df7f13a6"
     }
-  ]
+  ],
+  "summary": "Reviewed all three patches: the production check now limits the shared lock to final re-verification and merge, rejected pushes reset the target to the fetched remote head with pre-merge fallback, and regression tests cover concurrency and clean retry.",
+  "summary_at": 1795719804.3264904,
+  "reviewed_at": 1795719804.326491
 }
