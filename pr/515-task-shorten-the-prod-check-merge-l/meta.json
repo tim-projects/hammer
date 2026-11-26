@@ -9,7 +9,7 @@
   "Pt": null,
   "Rr": true,
   "Tp": false,
-  "St": "STAGING",
+  "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "",
@@ -24,15 +24,15 @@
   "PatchFiles": [
     {
       "file": "tasks_ai/git_service.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/515-task-shorten-the-prod-check-merge-l/patches/tasks_ai_git_service.py.patch"
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/515/patches/tasks_ai_git_service.py.patch"
     },
     {
       "file": "tasks_ai/pipeline_hooks.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/515-task-shorten-the-prod-check-merge-l/patches/tasks_ai_pipeline_hooks.py.patch"
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/515/patches/tasks_ai_pipeline_hooks.py.patch"
     },
     {
       "file": "tests/test_prod_ready_check.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/515-task-shorten-the-prod-check-merge-l/patches/tests_test_prod_ready_check.py.patch"
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/515/patches/tests_test_prod_ready_check.py.patch"
     }
   ],
   "PatchSnapshot": {
