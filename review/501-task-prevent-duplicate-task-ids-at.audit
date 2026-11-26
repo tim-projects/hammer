@@ -1,0 +1,11 @@
+{
+    "task_id": "501",
+    "patch_hash": "2a4b960f5ce6199f8d32e0efee76370f",
+    "patch_files": [
+        "data_errors.json.patch",
+        "data_hints.json.patch",
+        "tasks_ai_worktree_manager.py.patch",
+        "tests_test_task_duplicate_creation.py.patch"
+    ],
+    "status": "verified"
+}
