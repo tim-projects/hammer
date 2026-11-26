@@ -1,0 +1,5 @@
+1. Guard the push-rejection rollback in `GitService._merge_branches_locked` with `git merge-base --is-ancestor <before> <FETCH_HEAD>`, resetting to the remote head only when the local target is an ancestor of it and to the pre-merge sha otherwise.
+2. Add the pre-flight to `ProdReadyCheckHook.execute`: skip the check when `provisioning` is already an ancestor of `origin/<default>`, and create/clear an in-flight marker under the task record dir for the fast-fail case.
+3. Drop the `os.makedirs` in `_merge_lock_dir`'s fallback so a file-typed `.git` cannot raise `FileExistsError`.
+4. Add the four tests named in the criteria to `tests/test_prod_ready_check.py` and `tests/test_merge_lock_guard.py`.
+5. Run `python3 -m pytest tests/test_prod_ready_check.py tests/test_merge_lock_guard.py tests/test_task_id_allocator.py`, then `./hammer check lint typecheck test`.

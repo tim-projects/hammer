@@ -1,0 +1,6 @@
+- [ ] rejected push when the local target has unpushed commits: those commits survive, the target is left at the pre-merge sha, and the retry surfaces a conflict instead of silently dropping them (test asserts both)
+- [ ] rejected push in the normal case still resets to the fetched remote head and the retry merges cleanly (the 515 tests stay green)
+- [ ] PROVISIONING -> DONE when `provisioning` is already merged into `origin/<default>`: the check is skipped and the merge path still runs
+- [ ] a second concurrent DONE check fails fast with the in-flight message before `check.py all` runs, and the marker is removed on exit including the failure path
+- [ ] `merge_lock` does not raise when `.git` is a file and `git` is unavailable
+- [ ] new tests live in `tests/test_prod_ready_check.py` and `tests/test_merge_lock_guard.py`; `./hammer check lint typecheck test` passes
