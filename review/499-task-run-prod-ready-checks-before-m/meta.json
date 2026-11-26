@@ -1,0 +1,42 @@
+{
+  "Id": 499,
+  "Ti": "Run prod-ready checks before merging to main",
+  "Ty": "task",
+  "Cr": "261121 08:11",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "499-task-run-prod-ready-checks-before-m",
+  "Pt": null,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1795697207.458047,
+  "DoneAt": null,
+  "TpBase": "da2648afa3b8d4fb880e3eb631cc23038c0f89f6",
+  "PatchFiles": [
+    {
+      "file": "tasks_ai/git_service.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/499-task-run-prod-ready-checks-before-m/patches/tasks_ai_git_service.py.patch"
+    },
+    {
+      "file": "tasks_ai/pipeline_hooks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/499-task-run-prod-ready-checks-before-m/patches/tasks_ai_pipeline_hooks.py.patch"
+    },
+    {
+      "file": "tests/test_prod_ready_check.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/499-task-run-prod-ready-checks-before-m/patches/tests_test_prod_ready_check.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "8ed891ff63b1305597ec3bccc1d987ca0c3b3188",
+    "base": "da2648afa3b8d4fb880e3eb631cc23038c0f89f6"
+  }
+}
