@@ -1,0 +1,1 @@
+All six criteria were verified in the task worktree: 13 targeted merge/prod-check tests passed and ./hammer check all passed lint, test, typecheck, and format.
