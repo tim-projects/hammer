@@ -9,7 +9,7 @@
   "Pt": null,
   "Rr": true,
   "Tp": false,
-  "St": "STAGING",
+  "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "",
@@ -24,27 +24,27 @@
   "PatchFiles": [
     {
       "file": "data/next_steps.json",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517-task-harden-the-funnel-merge-path-a/patches/data_next_steps.json.patch"
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517/patches/data_next_steps.json.patch"
     },
     {
       "file": "tasks_ai/git_service.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517-task-harden-the-funnel-merge-path-a/patches/tasks_ai_git_service.py.patch"
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517/patches/tasks_ai_git_service.py.patch"
     },
     {
       "file": "tasks_ai/pipeline_hooks.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517-task-harden-the-funnel-merge-path-a/patches/tasks_ai_pipeline_hooks.py.patch"
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517/patches/tasks_ai_pipeline_hooks.py.patch"
     },
     {
       "file": "tasks_ai/utils.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517-task-harden-the-funnel-merge-path-a/patches/tasks_ai_utils.py.patch"
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517/patches/tasks_ai_utils.py.patch"
     },
     {
       "file": "tests/test_merge_lock_guard.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517-task-harden-the-funnel-merge-path-a/patches/tests_test_merge_lock_guard.py.patch"
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517/patches/tests_test_merge_lock_guard.py.patch"
     },
     {
       "file": "tests/test_prod_ready_check.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517-task-harden-the-funnel-merge-path-a/patches/tests_test_prod_ready_check.py.patch"
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517/patches/tests_test_prod_ready_check.py.patch"
     }
   ],
   "PatchSnapshot": {
