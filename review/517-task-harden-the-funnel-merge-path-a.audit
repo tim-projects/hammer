@@ -1,0 +1,13 @@
+{
+    "task_id": "517",
+    "patch_hash": "7cdf66fed7472436b55dbb5b99543784",
+    "patch_files": [
+        "data_next_steps.json.patch",
+        "tasks_ai_git_service.py.patch",
+        "tasks_ai_pipeline_hooks.py.patch",
+        "tasks_ai_utils.py.patch",
+        "tests_test_merge_lock_guard.py.patch",
+        "tests_test_prod_ready_check.py.patch"
+    ],
+    "status": "verified"
+}
