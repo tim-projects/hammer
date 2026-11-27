@@ -60,5 +60,8 @@
       "ts": 1795756839.718814,
       "prev_hash": "4a713ed09a734939e8f17c2a9149b6162cdb33e8859c07c28516f0ae5ef71f29"
     }
-  ]
+  ],
+  "summary": "Reviewed all six patches: guarded push rollback preserves unpushed commits; prod-check fast path and atomic marker are cleanup-safe; lock fallback no longer touches file-typed .git; regression tests cover each criterion.",
+  "summary_at": 1795756878.8349545,
+  "reviewed_at": 1795756878.8349555
 }
