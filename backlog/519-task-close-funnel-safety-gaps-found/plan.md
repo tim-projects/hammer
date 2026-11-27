@@ -1,0 +1,7 @@
+1. 1. Add a canonical numeric-ID review patch-directory helper and replace every full-task-name path calculation that governs approval, audit, verification, cleanup, or empty-diff detection.
+2. 2. Add a dirty-target precondition to `GitService._merge_branches_locked` before checkout/merge, using tracked staged and unstaged changes and raising an actionable pipeline error without modifying the worktree.
+3. 3. Replace the production-check existence marker with a non-blocking `flock` held for the expensive check in the task store's Git common directory; keep the fast-fail `PROD_CHECK_IN_FLIGHT` response and prove release after abnormal process termination.
+4. 4. Replace the obsolete global `staging` DONE diagnostic with checks against the current task stage/provisioning ancestry, preserving accurate warnings only for genuinely missing work.
+5. 5. Extend `_merge_lock_dir` to parse linked-worktree `.git`/`commondir` metadata when the Git executable cannot run, with the repository root as the last-resort fallback.
+6. 6. Add focused regressions for canonical patch lookup, non-empty audit enforcement, dirty-target refusal, crash-safe production locking, per-task staging diagnostics, and common-directory fallback locking.
+7. 7. Run the focused test modules, then `./hammer check all`.

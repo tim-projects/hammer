@@ -1,0 +1,1 @@
+As a pipeline operator I need review artifacts, production-check coordination, shared merge rollback, and promotion diagnostics to use one canonical path and fail safely under crashes or dirty worktrees so that valid work is never skipped, reported missing, or destroyed during recovery.

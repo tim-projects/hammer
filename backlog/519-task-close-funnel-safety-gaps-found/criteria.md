@@ -1,0 +1,10 @@
+- [ ] one canonical review patch-directory helper is used by approval, review generation, verification, cleanup, empty-diff detection, and final audit-integrity validation; a non-empty task whose directory name differs from its numeric id is not misclassified as empty
+- [ ] a task with real patch files cannot reach DONE through the `Rc=PASSED` empty-task shortcut when the expected patch set is missing or mismatched
+- [ ] a shared target with staged or unstaged tracked changes is rejected before merging, and the error identifies the target branch and required cleanup
+- [ ] a rejected push after an otherwise valid merge never erases uncommitted working-tree changes; the unpushed-commit preservation behavior from task 517 remains green
+- [ ] concurrent DONE production checks still fail fast before `check.py all`; the in-flight state is released automatically when the owning process is killed, and no persistent marker blocks future checks
+- [ ] the production in-flight lock is shared by all worktrees using the same task store and does not leave tracked or untracked task-store residue
+- [ ] DONE promotion does not compare a task branch against the obsolete global `staging` ref; a task fully merged through its per-task stage refs and `provisioning` does not emit an incomplete-promotion warning
+- [ ] when the Git executable is unavailable, linked worktrees still resolve the same common Git directory and therefore share the same merge lock; a file-typed `.git` does not raise
+- [ ] regression tests cover each gap in the existing audit, prod-ready, merge-lock, and pipeline-gate test modules
+- [ ] `./hammer check all` passes
