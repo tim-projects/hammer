@@ -6,5 +6,7 @@
   "Bl": [],
   "Pr": 1,
   "Br": "520-PROGRESSING",
-  "Pt": 519
+  "Pt": 519,
+  "Rr": true,
+  "Tp": false
 }

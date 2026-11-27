@@ -1,0 +1,1 @@
+Independent user-test task for 519. Required scenarios: numeric-id versus full-folder review patch lookup; non-empty patch set must not use the empty-task shortcut; dirty target rejection; SIGKILL releases production in-flight state; no task-store residue; per-task/provisioning ancestry avoids obsolete staging warning; unavailable-Git linked worktrees share a merge lock.
