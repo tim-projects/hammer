@@ -1,0 +1,1 @@
+Full branch diff reviewed across 6 patches; ./hammer check all passed lint, test, typecheck, and format; focused regression suite passed 26 tests.
