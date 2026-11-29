@@ -1,0 +1,1 @@
+Read-only pass found automatic LIVE-to-DONE migration in cli.py:403-460, automatic legacy identity cleanup in cli.py:764-791, and legacy slug-branch acceptance in commands/doctor.py:109-120. These paths must be removed while current DeleteCode behavior remains protected.
