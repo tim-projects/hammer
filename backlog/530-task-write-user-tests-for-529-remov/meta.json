@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 529: synthetic audit patch removal",
   "Ty": "task",
   "Cr": "261129 15:18",
-  "Bl": [],
+  "Bl": [
+    "529-task-remove-synthetic-audit-patches"
+  ],
   "Pr": 1,
   "Br": "530-PROGRESSING",
   "Pt": 529,
