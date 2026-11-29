@@ -1,0 +1,10 @@
+This epic is implemented as a parent task with `Pt`-linked child tasks because the current CLI has no separate `epic` record type. Inventory completed on main at commit fbb757d3 found legacy code in four groups.
+
+1. Hash compatibility: `tasks_ai/approval.py` stores MD5-only approval hashes in `ApMd5`; `tasks_ai/commands/review.py` stores MD5 and SHA-256 receipts; `tasks_ai/audit.py` hashes patch sets with MD5; `tasks_ai/pipeline.py` already uses SHA-256 for outer integrity.
+2. Runtime migrations and compatibility: `tasks_ai/cli.py` migrates `live/` to `done/`, clears legacy identity files, and removes old counters/manifests; `tasks_ai/commands/doctor.py` accepts old slug branches; review/audit artifacts have legacy locations and migration paths.
+3. Fallbacks and synthetic behavior: `tasks_ai/audit.py` scans the task store, runs `git add -f .`, and can fabricate empty patches; duplicate check entrypoints use different resolution behavior; canonical branch and metadata discovery accept old forms.
+4. Deprecated/dead surfaces: `repo.py` still exposes deprecated `repo promote`; `tests/tasks.py` duplicates the CLI; `tasks_ai/cli_commands.py` and `tasks_ai/cli_help.py` are empty; `tasks_ai/libs/file_utils.py` and `tasks_ai/libs/path_utils.py` are unused; root scratch scripts are unreferenced.
+
+Runtime version enforcement must precede removals so older stores fail explicitly with actionable manual-migration guidance rather than being silently rewritten. The release must retain only these explicitly approved safety exceptions: task 515's pre-merge SHA rollback fallback when remote fetch fails; the remote-tracking-to-local target fallback when a remote ref is unavailable; the merge-lock directory fallback when Git cannot resolve the common directory; and fail-closed error handling for missing refs, failed merges, and unavailable remotes. Git commit SHAs are object identities and are not legacy hash formats.
+
+No automatic migration code may remain in the release. Manual migration guidance belongs in documentation, not executable compatibility branches.
