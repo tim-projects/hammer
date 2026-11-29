@@ -1,0 +1,167 @@
+diff --git a/tests/test_prod_ready_check.py b/tests/test_prod_ready_check.py
+index 3c3d2efc..38c7e50d 100644
+--- a/tests/test_prod_ready_check.py
++++ b/tests/test_prod_ready_check.py
+@@ -1,6 +1,8 @@
+ import os
+ import shutil
++import signal
+ import subprocess
++import sys
+ import tempfile
+ import unittest
+ from concurrent.futures import ThreadPoolExecutor
+@@ -12,7 +14,7 @@ from tasks_ai.commands.move import move_logic
+ from tasks_ai.file_manager import FM
+ from tasks_ai.git_service import GitService
+ from tasks_ai.hooks import HookRegistry, PipelineHook
+-from tasks_ai.pipeline_hooks import PROD_CHECK_MARKER, ProdReadyCheckHook
++from tasks_ai.pipeline_hooks import ProdReadyCheckHook
+ 
+ 
+ def git(*args, cwd, check=True):
+@@ -218,6 +220,23 @@ class ProdReadyCheckTest(unittest.TestCase):
+             any("hammer-prod-check-" in path for path in self.temp_worktrees())
+         )
+ 
++    def test_dirty_shared_target_reports_required_cleanup(self):
++        self.add_provisioning_change()
++        before = git("rev-parse", "main", cwd=self.repo).stdout.strip()
++        with open(os.path.join(self.repo, "README.md"), "a") as f:
++            f.write("local work\n")
++        cli = FakeCLI(self.git)
++
++        with self.assertRaises(RuntimeError) as caught:
++            ProdReadyCheckHook().execute(
++                cli, self.task, "PROVISIONING", "DONE", "/tmp/task"
++            )
++
++        self.assertEqual("LOCAL_CHANGES_PRESENT", caught.exception.args[0])
++        self.assertEqual(before, git("rev-parse", "main", cwd=self.repo).stdout.strip())
++        with open(os.path.join(self.repo, "README.md")) as f:
++            self.assertIn("local work", f.read())
++
+     def test_concurrent_merge_completes_while_production_check_runs(self):
+         self.add_provisioning_change()
+         git("branch", "testing", "main", cwd=self.repo)
+@@ -299,6 +318,37 @@ class ProdReadyCheckTest(unittest.TestCase):
+             git("rev-parse", "origin/main", cwd=self.repo).stdout.strip(),
+         )
+ 
++    def test_rejected_push_preserves_concurrent_uncommitted_changes(self):
++        self.add_provisioning_change()
++        source = git("rev-parse", "provisioning", cwd=self.repo).stdout.strip()
++        original_run = self.git.run
++
++        def run(args, **kwargs):
++            if args[:2] == ["push", "origin"]:
++                with open(os.path.join(self.repo, "README.md"), "a") as f:
++                    f.write("concurrent local work\n")
++                return subprocess.CompletedProcess(
++                    args=["git", *args], returncode=1, stdout="", stderr="rejected"
++                )
++            return original_run(args, **kwargs)
++
++        with (
++            patch.object(self.git, "run", side_effect=run),
++            self.assertRaises(PipelinePushError),
++        ):
++            self.git.merge_branches(
++                "provisioning",
++                "main",
++                message="[499] merge: provisioning into main",
++                yes=True,
++                pull=False,
++                expected_source=source,
++                expected_target=git("rev-parse", "main", cwd=self.repo).stdout.strip(),
++            )
++
++        with open(os.path.join(self.repo, "README.md")) as f:
++            self.assertIn("concurrent local work", f.read())
++
+     def test_rejected_push_preserves_unpushed_local_commits(self):
+         self.add_provisioning_change()
+         git("checkout", "main", cwd=self.repo)
+@@ -399,25 +449,30 @@ class ProdReadyCheckTest(unittest.TestCase):
+             git("rev-parse", "origin/main", cwd=self.repo).stdout.strip(),
+         )
+ 
+-    def test_second_concurrent_done_check_fails_fast_and_cleans_marker(self):
++    def test_second_concurrent_done_check_fails_fast_and_releases_lock(self):
+         self.add_provisioning_change()
+-        marker_dir = os.path.join(self.git.context.tasks_path, ".ops")
+-        os.makedirs(marker_dir, exist_ok=True)
+-        marker_path = os.path.join(marker_dir, PROD_CHECK_MARKER)
+-        with open(marker_path, "w", encoding="utf-8") as f:
+-            f.write("running\n")
+-        cli = FakeCLI(self.git)
++        from tasks_ai.utils import task_store_lock_dir
+ 
+-        with self.assertRaises(RuntimeError) as caught:
+-            ProdReadyCheckHook().execute(
+-                cli, self.task, "PROVISIONING", "DONE", "/tmp/task"
+-            )
++        lock_dir = task_store_lock_dir(self.git.context.tasks_path)
++        os.makedirs(lock_dir, exist_ok=True)
++        lock_path = os.path.join(lock_dir, "hammer-prod-check.lock")
++        holder = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o644)
++        import fcntl
++
++        fcntl.flock(holder, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        cli = FakeCLI(self.git)
++        try:
++            with self.assertRaises(RuntimeError) as caught:
++                ProdReadyCheckHook().execute(
++                    cli, self.task, "PROVISIONING", "DONE", "/tmp/task"
++                )
++        finally:
++            fcntl.flock(holder, fcntl.LOCK_UN)
++            os.close(holder)
+ 
+         self.assertEqual("PROD_CHECK_IN_FLIGHT", caught.exception.args[0])
+         self.assertEqual([], cli.validations)
+-        self.assertTrue(os.path.exists(marker_path))
+ 
+-        os.remove(marker_path)
+         with self.assertRaises(RuntimeError):
+             ProdReadyCheckHook().execute(
+                 FakeCLI(self.git, fail_checks=True),
+@@ -426,7 +481,37 @@ class ProdReadyCheckTest(unittest.TestCase):
+                 "DONE",
+                 "/tmp/task",
+             )
+-        self.assertFalse(os.path.exists(marker_path))
++
++    def test_production_lock_is_released_when_owner_is_killed(self):
++        self.add_provisioning_change()
++        from tasks_ai.utils import task_store_lock_dir
++
++        lock_dir = task_store_lock_dir(self.git.context.tasks_path)
++        os.makedirs(lock_dir, exist_ok=True)
++        lock_path = os.path.join(lock_dir, "hammer-prod-check.lock")
++        script = (
++            "import fcntl, os, sys, time\n"
++            "fd = os.open(sys.argv[1], os.O_CREAT | os.O_RDWR, 0o644)\n"
++            "fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)\n"
++            "print('locked', flush=True)\n"
++            "time.sleep(60)\n"
++        )
++        holder = subprocess.Popen(
++            [sys.executable, "-c", script, lock_path],
++            stdout=subprocess.PIPE,
++            text=True,
++        )
++        self.addCleanup(holder.kill)
++        self.assertEqual(holder.stdout.readline().strip(), "locked")
++
++        os.kill(holder.pid, signal.SIGKILL)
++        holder.wait(timeout=5)
++
++        cli = FakeCLI(self.git)
++        ProdReadyCheckHook().execute(
++            cli, self.task, "PROVISIONING", "DONE", "/tmp/task"
++        )
++        self.assertEqual(1, len(cli.validations))
+ 
+     def test_missing_provisioning_is_bootstrapped_from_origin_main(self):
+         base = git("rev-parse", "origin/main", cwd=self.repo).stdout.strip()

@@ -1,0 +1,77 @@
+diff --git a/tasks_ai/git_service.py b/tasks_ai/git_service.py
+index d0288a37..df19cd08 100644
+--- a/tasks_ai/git_service.py
++++ b/tasks_ai/git_service.py
+@@ -470,14 +470,28 @@ class GitService:
+             self.log(f"Skipping merge: {src} or {target} does not exist.")
+             return {"created_commit": False, "skipped": True}
+ 
+-        # 2. Checkout target
++        # 2. Refuse to merge over tracked work in a shared checkout. A later
++        # push rollback must be able to reset the target without destroying it.
++        if os.path.realpath(repo_root) == os.path.realpath(self.context.main_repo_root):
++            status = self.run(
++                ["status", "--porcelain", "--untracked-files=no"], cwd=repo_root
++            )
++            if status.stdout.strip():
++                paths = [
++                    line[3:] for line in status.stdout.splitlines() if len(line) > 3
++                ]
++                from .cli_errors import PipelineDirtyTarget
++
++                raise PipelineDirtyTarget(target, paths)
++
++        # 3. Checkout target
+         checkout = self.run(["checkout", target], cwd=repo_root)
+         if checkout.returncode != 0:
+             from .cli_errors import PipelineBranchMissing
+ 
+             raise PipelineBranchMissing(target)
+ 
+-        # 3. Pull latest unless the caller validated an exact target commit.
++        # 4. Pull latest unless the caller validated an exact target commit.
+         if pull:
+             self.run(["pull", "origin", target], cwd=repo_root, check=False)
+ 
+@@ -499,12 +513,12 @@ class GitService:
+ 
+                 raise PipelineMergeConflict(src, target)
+ 
+-        # 4. Refuse a source whose task identity fails the integrity guard.
++        # 5. Refuse a source whose task identity fails the integrity guard.
+         self.guard_branch(src, cwd=repo_root)
+ 
+         before = self.run(["rev-parse", target], cwd=repo_root).stdout.strip()
+ 
+-        # 5. Merge
++        # 6. Merge
+         msg = message or f"merge: {src} into {target}"
+         self.log(f"Merging {src} -> {target}...")
+         merge_res = self.run(
+@@ -528,7 +542,7 @@ class GitService:
+         else:
+             self.log(f"Git: Already up to date: '{src}' is in '{target}'")
+ 
+-        # 6. Push if confirmed (never in dev: the dev repo's origin is the real repo)
++        # 7. Push if confirmed (never in dev: the dev repo's origin is the real repo)
+         if yes and not self.context.dev:
+             remote = self.run(["remote"], cwd=repo_root)
+             if "origin" in remote.stdout.split():
+@@ -555,11 +569,15 @@ class GitService:
+                         )
+                         if ancestor.returncode == 0:
+                             reset_to = remote_head
+-                    self.run(
+-                        ["reset", "--hard", reset_to],
++                    reset = self.run(
++                        ["reset", "--keep", reset_to],
+                         cwd=repo_root,
+                         check=False,
+                     )
++                    if reset.returncode != 0:
++                        from .cli_errors import PipelinePushError
++
++                        raise PipelinePushError(target, reset.stderr)
+                     raise PipelinePushError(target, push.stderr)
+ 
+         return {"created_commit": created_commit, "skipped": False}

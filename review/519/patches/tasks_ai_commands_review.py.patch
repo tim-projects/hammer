@@ -1,0 +1,45 @@
+diff --git a/tasks_ai/commands/review.py b/tasks_ai/commands/review.py
+index e5c82632..6c0fdd71 100644
+--- a/tasks_ai/commands/review.py
++++ b/tasks_ai/commands/review.py
+@@ -12,23 +12,18 @@ import os
+ import time
+ 
+ from ..file_manager import FM
++from ..review_paths import review_patch_dir
+ from ..utils import _patch_name, commit_task_paths
+ 
+ 
+-def review_dir(cli):
+-    return os.path.join(cli.tasks_path, "review")
+-
+-
+-def task_review_dir(cli, task_path):
+-    return os.path.join(review_dir(cli), os.path.basename(task_path))
+-
+-
+ def patches_dir(cli, task_path):
+-    return os.path.join(task_review_dir(cli, task_path), "patches")
++    return review_patch_dir(cli, task_path)
+ 
+ 
+ def reviews_path(cli, task_path):
+-    return os.path.join(task_review_dir(cli, task_path), "reviews.json")
++    from ..review_paths import review_receipts_path
++
++    return review_receipts_path(task_path)
+ 
+ 
+ def load_reviews(cli, task_path):
+@@ -183,9 +178,10 @@ def run(cli, task_id, file=None):
+     write_reviews(cli, task_path, reviews)
+     commit_task_paths(
+         cli,
+-        task_review_dir(cli, task_path),
++        task_path,
+         f"Review {task_id}: {target}",
+         reviews_path(cli, task_path),
++        pdir,
+     )
+ 
+     covered = covered_patches(reviews, pdir, expected)

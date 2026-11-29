@@ -1,0 +1,31 @@
+diff --git a/tasks_ai/audit.py b/tasks_ai/audit.py
+index ad3e7998..e51c0a14 100644
+--- a/tasks_ai/audit.py
++++ b/tasks_ai/audit.py
+@@ -2,6 +2,7 @@ import hashlib
+ import json
+ import os
+ 
++from .review_paths import review_patch_dir
+ from .utils import store_is_git
+ 
+ 
+@@ -115,14 +116,14 @@ def generate_file_patches(
+         changed_files = [f for f in res.stdout.splitlines() if f]
+     task_folder_name = os.path.basename(task_path)
+     if patches_dir is None:
+-        patches_dir = os.path.join(
+-            cli.tasks_path, "review", task_folder_name, "patches"
+-        )
++        patches_dir = review_patch_dir(cli, task_path)
+     os.makedirs(patches_dir, exist_ok=True)
+     # Replace the whole set: keeping a file the generator did not rewrite is
+     # how a stale patch survives a regeneration.
+     for stale in os.listdir(patches_dir):
+-        os.remove(os.path.join(patches_dir, stale))
++        stale_path = os.path.join(patches_dir, stale)
++        if os.path.isfile(stale_path):
++            os.remove(stale_path)
+ 
+     # If no changes found in main repo, check tasks sub-repo (dev mode)
+     diff_cwd = cli.root

@@ -1,0 +1,140 @@
+diff --git a/tests/test_audit_verify_integration.py b/tests/test_audit_verify_integration.py
+index bb969a05..48680db6 100644
+--- a/tests/test_audit_verify_integration.py
++++ b/tests/test_audit_verify_integration.py
+@@ -20,6 +20,7 @@ import shutil
+ import subprocess
+ import sys
+ import tempfile
++import types
+ import unittest
+ 
+ from tasks_ai.file_manager import FM
+@@ -268,6 +269,10 @@ class ReviewGateIntegrationTest(unittest.TestCase):
+         with open(meta_path) as f:
+             return json.load(f)
+ 
++    def patches_dir(self, task_file):
++        task_id = self.get_meta(task_file).get("Id")
++        return os.path.join(self.dev_tasks_dir, "review", str(task_id), "patches")
++
+     def get_worktree(self, task_file):
+         task_id = task_file.split("-", 1)[0]
+         mounted = self.run_cmd(["mount", task_id])
+@@ -361,7 +366,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
+         )
+         self.complete_review_gate(task_file)
+         # Full gate passed; now corrupt a patch and re-run regression-check.
+-        patches_dir = os.path.join(self.dev_tasks_dir, "review", task_file, "patches")
++        patches_dir = self.patches_dir(task_file)
+         patches = [f for f in os.listdir(patches_dir) if f.endswith(".patch")]
+         self.assertTrue(patches, "expected generated patches")
+         with open(os.path.join(patches_dir, patches[0]), "a") as f:
+@@ -381,7 +386,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
+         """
+         task_file = self.create_and_reach_review("Stale Patch Task", "work.py")
+         branch = self.get_meta(task_file).get("Br")
+-        patches_dir = os.path.join(self.dev_tasks_dir, "review", task_file, "patches")
++        patches_dir = self.patches_dir(task_file)
+ 
+         dev_repo = ensure_dev_repo(self.dev_tasks_dir)
+         res = subprocess.run(
+@@ -431,6 +436,29 @@ class ReviewGateIntegrationTest(unittest.TestCase):
+         with open(os.path.join(patches_dir, target)) as f:
+             self.assertNotIn("stale content", f.read())
+ 
++    def test_non_empty_task_with_missing_patch_set_cannot_use_empty_shortcut(self):
++        task_file = self.create_and_reach_review(
++            "Missing Patch Enforcement Test Task", "code.py"
++        )
++        self.complete_review_gate(task_file)
++        patches_dir = self.patches_dir(task_file)
++        for patch in os.listdir(patches_dir):
++            os.remove(os.path.join(patches_dir, patch))
++
++        self.assertTrue(self.get_meta(task_file).get("PatchFiles"))
++        from tasks_ai.pipeline import PipelineError, PipelineService
++
++        task_path = os.path.join(self.dev_tasks_dir, "review", task_file)
++        pipeline = PipelineService(types.SimpleNamespace(tasks_path=self.dev_tasks_dir))
++        with self.assertRaises(PipelineError) as raised:
++            pipeline.check_audit_integrity(
++                types.SimpleNamespace(tasks_path=self.dev_tasks_dir),
++                task_file.split("-", 1)[0],
++                task_path,
++            )
++
++        self.assertEqual("AUDIT_PATCH_MISSING", raised.exception.code)
++
+     def test_review_reentry_refreshes_branch_changes_and_invalidates_receipts(self):
+         task_file = self.create_and_reach_review(
+             "Review Reentry Refresh Task", "code.py"
+@@ -459,9 +487,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
+             text=True,
+             check=False,
+         ).stdout
+-        patch_path = os.path.join(
+-            self.dev_tasks_dir, "review", task_file, "patches", "code.py.patch"
+-        )
++        patch_path = os.path.join(self.patches_dir(task_file), "code.py.patch")
+         with open(patch_path) as f:
+             self.assertEqual(f.read(), expected)
+         meta = self.get_meta(task_file)
+@@ -495,7 +521,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
+ 
+         self.reenter_review(task_file)
+ 
+-        patches_dir = os.path.join(self.dev_tasks_dir, "review", task_file, "patches")
++        patches_dir = self.patches_dir(task_file)
+         patch_names = {
+             name for name in os.listdir(patches_dir) if name.endswith(".patch")
+         }
+@@ -548,9 +574,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
+             text=True,
+             check=False,
+         ).stdout
+-        patch_path = os.path.join(
+-            self.dev_tasks_dir, "review", task_file, "patches", "code.py.patch"
+-        )
++        patch_path = os.path.join(self.patches_dir(task_file), "code.py.patch")
+         with open(patch_path) as f:
+             self.assertEqual(f.read(), expected)
+         self.assertFalse(self.get_meta(task_file).get("Reviewed"))
+@@ -574,7 +598,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
+ 
+         res = self.run_cmd(["audit", task_file])
+         self.assertTrue(res["success"], res)
+-        patches_dir = os.path.join(self.dev_tasks_dir, "review", task_file, "patches")
++        patches_dir = self.patches_dir(task_file)
+         self.assertTrue(
+             os.path.exists(os.path.join(patches_dir, "new.py.patch")),
+             "audit did not add the new branch file",
+@@ -608,7 +632,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
+ 
+     # --- per-file review flow (task 376) ---
+     def _patches(self, task_file):
+-        patches_dir = os.path.join(self.dev_tasks_dir, "review", task_file, "patches")
++        patches_dir = self.patches_dir(task_file)
+         return sorted(f for f in os.listdir(patches_dir) if f.endswith(".patch"))
+ 
+     def _reviews(self, task_file):
+@@ -619,7 +643,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
+ 
+     def _add_patch(self, task_file, name, content):
+         """Materialize an extra patch file and register it in PatchFiles."""
+-        patches_dir = os.path.join(self.dev_tasks_dir, "review", task_file, "patches")
++        patches_dir = self.patches_dir(task_file)
+         with open(os.path.join(patches_dir, f"{name}.patch"), "w") as f:
+             f.write(content)
+         review_dir = os.path.join(self.dev_tasks_dir, "review", task_file)
+@@ -694,9 +718,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
+         task_file = self.create_and_reach_review("Incidental Open Test Task", "code.py")
+         # Every tool that merely opens the file: not a review.
+         for patch in self._patches(task_file):
+-            with open(
+-                os.path.join(self.dev_tasks_dir, "review", task_file, "patches", patch)
+-            ) as f:
++            with open(os.path.join(self.patches_dir(task_file), patch)) as f:
+                 f.read()
+ 
+         res = self.run_cmd(

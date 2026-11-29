@@ -1,0 +1,27 @@
+diff --git a/tasks_ai/commands/move.py b/tasks_ai/commands/move.py
+index 5686ff72..97e0f45d 100644
+--- a/tasks_ai/commands/move.py
++++ b/tasks_ai/commands/move.py
+@@ -4,6 +4,7 @@ from datetime import datetime
+ 
+ from ..cli_errors import (
+     PipelineBranchMissing,
++    PipelineDirtyTarget,
+     PipelineGuardRejected,
+     PipelineMergeConflict,
+     PipelinePushError,
+@@ -196,6 +197,14 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
+                 paths=", ".join(e.paths) if e.paths else "unknown",
+             )
+             return False
++        except PipelineDirtyTarget as e:
++            cli.error(
++                "LOCAL_CHANGES_PRESENT",
++                branch=e.branch,
++                paths=", ".join(e.paths),
++                hint="Commit or stash the tracked changes, then retry.",
++            )
++            return False
+         except PipelineBranchMissing as e:
+             cli.error(
+                 "PIPELINE_BRANCH_MISSING",

@@ -1,0 +1,66 @@
+diff --git a/tests/test_stage_ref_gates.py b/tests/test_stage_ref_gates.py
+index 9a5ec344..7498848b 100644
+--- a/tests/test_stage_ref_gates.py
++++ b/tests/test_stage_ref_gates.py
+@@ -123,6 +123,61 @@ class StageRefGateTest(unittest.TestCase):
+         self.assertEqual(raised.exception.code, "STAGE_REF_NOT_MERGED")
+         self.assertEqual(raised.exception.kwargs["target_ref"], "487-STAGING")
+ 
++    def test_done_diagnostic_uses_task_and_provisioning_refs(self):
++        git_client = Mock()
++        git_client.get_default_branch.return_value = "main"
++        git_client.branch_exists.return_value = True
++        git_client.is_merged.side_effect = lambda source, target: (
++            target
++            in {
++                "487-PR",
++                "provisioning",
++            }
++        )
++        git_client.check_main_divergence.return_value = (True, "main", "main")
++        pipeline = PipelineService(git_client)
++        task = self.task()
++        task.metadata["Rc"] = "PASSED"
++
++        with self.assertRaises(PipelineError) as raised:
++            pipeline.validate_gate(
++                types.SimpleNamespace(dev=False, tasks_path="/tasks"),
++                task,
++                "DONE",
++                "/tasks/provisioning/487-task",
++            )
++
++        self.assertEqual("AUDIT_PATCH_MISSING", raised.exception.code)
++        checked_targets = {call.args[1] for call in git_client.is_merged.call_args_list}
++        self.assertIn("487-PR", checked_targets)
++        self.assertIn("provisioning", checked_targets)
++        self.assertNotIn("staging", checked_targets)
++
++    def test_done_diagnostic_requires_both_task_pr_and_provisioning(self):
++        git_client = Mock()
++        git_client.get_default_branch.return_value = "main"
++        git_client.branch_exists.return_value = True
++        git_client.is_merged.side_effect = lambda source, target: (
++            target == "487-PR" or (source == "487-PR" and target == "provisioning")
++        )
++        git_client.check_main_divergence.return_value = (True, "main", "main")
++        logger = Mock()
++        pipeline = PipelineService(git_client, logger=logger)
++        task = self.task()
++        task.metadata["Rc"] = "PASSED"
++
++        with self.assertRaises(PipelineError):
++            pipeline.validate_gate(
++                types.SimpleNamespace(dev=False, tasks_path="/tasks"),
++                task,
++                "DONE",
++                "/tasks/provisioning/487-task",
++            )
++
++        warning = " ".join(call.args[0] for call in logger.log.call_args_list)
++        self.assertIn("487-PR", warning)
++        self.assertIn("provisioning", warning)
++
+     def test_fast_track_still_bypasses_stage_ref_gate(self):
+         git_client = Mock()
+         git_client.get_default_branch.return_value = "main"
