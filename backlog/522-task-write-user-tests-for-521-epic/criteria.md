@@ -1,0 +1,10 @@
+- [ ] A single vNext store/record version contract exists and older formats fail explicitly with actionable manual-migration guidance
+- [ ] No runtime migration code remains; old records and stores are never silently rewritten
+- [ ] MD5 integrity formats are removed and the release uses SHA-256-only file integrity metadata
+- [ ] Legacy fallback and synthetic-patch paths are removed except the explicitly approved safety exceptions in the technical section
+- [ ] Deprecated commands, duplicate entrypoints, empty modules, and unreferenced dead code are removed
+- [ ] A manual migration guide is published for the major release and contains no automated migration implementation
+- [ ] New-store and old-store regression tests cover every removed compatibility path
+- [ ] Real workflow regressions cover task creation, moves, review, approval, PR, provisioning, production merge, push-race rollback, and concurrent merges
+- [ ] The complete pytest suite and `./hammer check all` pass with no unrelated failures skipped
+- [ ] Every epic child is complete and linked to this parent before the epic is completed
