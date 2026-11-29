@@ -1,10 +1,11 @@
 {
   "Id": 526,
-  "Ti": "Write user tests for 525: Replace MD5 integrity metadata with SHA-256-only formats",
+  "Ti": "Write user tests for 525: SHA-256-only integrity",
   "Ty": "task",
   "Cr": "261129 15:18",
   "Bl": [],
   "Pr": 1,
   "Br": "526-PROGRESSING",
-  "Pt": 525
+  "Pt": 525,
+  "Tp": false
 }
