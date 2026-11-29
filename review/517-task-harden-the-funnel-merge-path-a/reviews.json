@@ -1,0 +1,14 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": "testing/517-task-harden-the-funnel-merge-path-a/.audit_hash",
+      "patch": "testing_517-task-harden-the-funnel-merge-path-a_.audit_hash.patch",
+      "md5": "d21eef8375dc9dddc8cf412cf6be0b77",
+      "sha256": "b396d9c529befd75da14b2ad857c83f35a9a2846092c361af9a12463e40edb1e",
+      "bytes": 369,
+      "ts": 1795966325.7446756,
+      "prev_hash": null
+    }
+  ]
+}

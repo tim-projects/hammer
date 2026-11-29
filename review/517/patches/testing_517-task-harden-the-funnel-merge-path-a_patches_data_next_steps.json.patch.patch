@@ -1,0 +1,21 @@
+diff --git a/testing/517-task-harden-the-funnel-merge-path-a/patches/data_next_steps.json.patch b/testing/517-task-harden-the-funnel-merge-path-a/patches/data_next_steps.json.patch
+new file mode 100644
+index 00000000..173053f6
+--- /dev/null
++++ b/testing/517-task-harden-the-funnel-merge-path-a/patches/data_next_steps.json.patch
+@@ -0,0 +1,15 @@
++diff --git a/data/next_steps.json b/data/next_steps.json
++index 81fdbeda..6804977e 100644
++--- a/data/next_steps.json
+++++ b/data/next_steps.json
++@@ -107,6 +107,10 @@
++     "message": "Provide enough detail for: {too_short}.",
++     "hint": "WHAT: TOO SHORT: {too_short}.\nWHY: INSUFFICIENT DETAIL. HAMMER demand substance.\nHOW: Provide more detail.\nCONSEQUENCE: Task rejected. FIX CONTENT."
++   },
+++  "PROD_CHECK_IN_FLIGHT": {
+++    "message": "Wait for the production check already running for task {task_id}, then retry the DONE promotion.",
+++    "hint": "WHAT: Another production check is already in flight.\nWHY: The shared provisioning merge can be validated by only one check at a time.\nHOW: Wait for the running check to finish, then retry the DONE promotion.\nCONSEQUENCE: This task remains in PROVISIONING."
+++  },
++   "PROD_CHECK_FAILED": {
++     "message": "Fix the production check failure for task {task_id}: {detail}.",
++     "hint": "WHAT: The production check could not validate the provisioning merge.\nWHY: {detail}\nHOW: Fix the reported merge or validation failure, then retry the DONE promotion.\nCONSEQUENCE: Main and the task remain unchanged."

@@ -1,0 +1,8 @@
+diff --git a/testing/517-task-harden-the-funnel-merge-path-a/.audit_hash b/testing/517-task-harden-the-funnel-merge-path-a/.audit_hash
+new file mode 100644
+index 00000000..33c71e0b
+--- /dev/null
++++ b/testing/517-task-harden-the-funnel-merge-path-a/.audit_hash
+@@ -0,0 +1 @@
++55effd3ddcf84528e1977fbbb8694e29e41178e0cbce3f5836221a16d926ce86
+\ No newline at end of file

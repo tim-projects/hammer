@@ -1,0 +1,17 @@
+diff --git a/testing/517-task-harden-the-funnel-merge-path-a/tech.md b/testing/517-task-harden-the-funnel-merge-path-a/tech.md
+new file mode 100644
+index 00000000..08f281d9
+--- /dev/null
++++ b/testing/517-task-harden-the-funnel-merge-path-a/tech.md
+@@ -0,0 +1,11 @@
++Four review gaps found against main `fbb757d3` after task 515 landed:
++
++1. **Push rollback can destroy unpushed local work.** `tasks_ai/git_service.py:532-553`: on push rejection the code fetches `origin <target>` and runs `reset --hard FETCH_HEAD` unconditionally, falling back to the pre-merge sha captured at `:505` only when the *fetch* fails. In the normal funnel case that is correct — local `<target>` equals `before`, and `before` is an ancestor of the remote head, so only the rejected merge commit is discarded. But when the local target branch carried commits that were never pushed (hand work on `main`, an interrupted earlier merge whose push never landed), those commits become unreachable — reflog only — and the retry proceeds without them, silently. Fix: after the fetch, run `git merge-base --is-ancestor <before> <FETCH_HEAD>` and reset to the fetched head only when it succeeds; otherwise reset to `before` and let the operator reconcile.
++
++2. **Two concurrent PROVISIONING -> DONE runs both pay the full check.** `tasks_ai/pipeline_hooks.py:376-464` (`ProdReadyCheckHook`): the check now runs unlocked by design, so two tasks reaching DONE together each run the ~12-minute check. The loser fails closed correctly (the re-fetch comparison at `:447-464`) but wastes the whole run and reports `PROD_CHECK_FAILED` / "The validated base or provisioning branch changed", which reads like a defect rather than a healthy race. Fix: cheap pre-flight before the expensive run — skip when `provisioning` is already an ancestor of `origin/<default>`, and fail fast with an explicit in-flight message when another check is already running (marker file under the task record dir, cleared in the existing `finally`).
++
++3. **The lock-dir fallback can still raise the crash 513 fixed.** `tasks_ai/utils.py:44-52`: `_merge_lock_dir` falls back to `os.makedirs(<repo_root>/.git, exist_ok=True)` when `git rev-parse --git-common-dir` fails; on a linked worktree `<repo_root>/.git` is a *file*, so `makedirs` raises `FileExistsError` — the exact failure 513 removed from the happy path. Fix: the common git dir always exists whenever git works, so drop the `makedirs` (or guard it) and merely pick the path.
++
++4. **Missing tests for 1 and 2.** Task 515 covered the happy paths (concurrent merge during the check, rejected push -> rollback -> clean retry, fetch-failure fallback) but nothing covers an unpushed local commit surviving a rejected push, or the concurrent-DONE loser failing fast instead of after a full check.
++
++Out of scope (separate hardening item already reported): `--approve` regenerating the patch set silently (`tasks_ai/approval.py:57-63`) — the exit gate re-checks immediately, so this is a UX nicety, not a gate hole.
