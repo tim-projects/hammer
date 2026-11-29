@@ -1,10 +1,11 @@
 {
   "Id": 536,
-  "Ti": "Write user tests for 535: Publish the vNext manual migration guide",
+  "Ti": "Write user tests for 535: vNext manual migration guide",
   "Ty": "task",
   "Cr": "261129 15:19",
   "Bl": [],
   "Pr": 2,
   "Br": "536-PROGRESSING",
-  "Pt": 535
+  "Pt": 535,
+  "Tp": false
 }

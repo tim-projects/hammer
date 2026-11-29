@@ -1,1 +1,1 @@
-As a vNext user upgrading an existing installation, I need a precise manual migration guide that an AI agent can follow so I can update old stores and records without the runtime shipping migration code.
+As a vNext user upgrading manually, I need the migration guide's commands and expected results verified against the release.
