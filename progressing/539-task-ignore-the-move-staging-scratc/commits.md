@@ -1,0 +1,1 @@
+d3a0c4b1 [539] Ignore the move staging scratch in the task store
