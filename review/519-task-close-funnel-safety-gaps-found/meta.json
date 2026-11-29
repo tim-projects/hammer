@@ -1,0 +1,114 @@
+{
+  "Id": 519,
+  "Ti": "Close funnel safety gaps found after task 517",
+  "Ty": "task",
+  "Cr": "261127 11:23",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "519-PROGRESSING",
+  "Pt": null,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1795960368.574023,
+  "DoneAt": null,
+  "TpBase": "f9ade3866cb6e2a41a58865ae4728b89d7736d93",
+  "PatchFiles": [
+    {
+      "file": "data/errors.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/data_errors.json.patch"
+    },
+    {
+      "file": "data/hints.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/data_hints.json.patch"
+    },
+    {
+      "file": "data/next_steps.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/data_next_steps.json.patch"
+    },
+    {
+      "file": "tasks_ai/approval.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tasks_ai_approval.py.patch"
+    },
+    {
+      "file": "tasks_ai/audit.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tasks_ai_audit.py.patch"
+    },
+    {
+      "file": "tasks_ai/cli_errors.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tasks_ai_cli_errors.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/audit.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tasks_ai_commands_audit.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/modify.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tasks_ai_commands_modify.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/move.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tasks_ai_commands_move.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/review.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tasks_ai_commands_review.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/verify.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tasks_ai_commands_verify.py.patch"
+    },
+    {
+      "file": "tasks_ai/git_service.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tasks_ai_git_service.py.patch"
+    },
+    {
+      "file": "tasks_ai/pipeline.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tasks_ai_pipeline.py.patch"
+    },
+    {
+      "file": "tasks_ai/pipeline_hooks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tasks_ai_pipeline_hooks.py.patch"
+    },
+    {
+      "file": "tasks_ai/review_paths.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tasks_ai_review_paths.py.patch"
+    },
+    {
+      "file": "tasks_ai/utils.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tasks_ai_utils.py.patch"
+    },
+    {
+      "file": "tests/test_audit_verify_integration.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tests_test_audit_verify_integration.py.patch"
+    },
+    {
+      "file": "tests/test_merge_lock_guard.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tests_test_merge_lock_guard.py.patch"
+    },
+    {
+      "file": "tests/test_prod_ready_check.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tests_test_prod_ready_check.py.patch"
+    },
+    {
+      "file": "tests/test_stage_ref_gates.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tests_test_stage_ref_gates.py.patch"
+    },
+    {
+      "file": "tests/test_tasks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/519/patches/tests_test_tasks.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "a2378881397a93737dd921158a68e845fa7a6521",
+    "base": "f9ade3866cb6e2a41a58865ae4728b89d7736d93"
+  }
+}
