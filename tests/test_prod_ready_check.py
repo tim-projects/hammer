@@ -438,12 +438,22 @@ class ProdReadyCheckTest(unittest.TestCase):
         git("merge", "--no-ff", "provisioning", "-m", "already merged", cwd=self.repo)
         git("push", "origin", "main", cwd=self.repo)
         cli = FakeCLI(self.git)
+        merge_calls = []
+        original_merge_branches = cli.git.merge_branches
+
+        def recording_merge_branches(*args, **kwargs):
+            merge_calls.append((args, kwargs))
+            return original_merge_branches(*args, **kwargs)
+
+        cli.git.merge_branches = recording_merge_branches
 
         ProdReadyCheckHook().execute(
             cli, self.task, "PROVISIONING", "DONE", "/tmp/task"
         )
 
         self.assertEqual([], cli.validations)
+        self.assertEqual(1, len(merge_calls), "the merge path must still run")
+        self.assertEqual(("provisioning", "main"), merge_calls[0][0][:2])
         self.assertEqual(
             git("rev-parse", "main", cwd=self.repo).stdout.strip(),
             git("rev-parse", "origin/main", cwd=self.repo).stdout.strip(),
