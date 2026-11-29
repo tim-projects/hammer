@@ -170,5 +170,8 @@
       "ts": 1795966370.1123574,
       "prev_hash": "0020d07d6ff88ea4184b18a7c30ac0990e366ab04857011b89e449b16115b558"
     }
-  ]
+  ],
+  "summary": "Reviewed all 17 patches: six code/test patches (git service rollback guard, pipeline hook fast path + marker, utils lock fallback, two test modules) reviewed against git diff fbb757d3..1872ba8d; the remaining 11 are the task record's own md/json files. No regressions; 31 targeted tests pass on main.",
+  "summary_at": 1795966375.90577,
+  "reviewed_at": 1795966375.9057715
 }
