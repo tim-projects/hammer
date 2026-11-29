@@ -3,7 +3,9 @@
   "Ti": "Epic: Remove legacy compatibility, migrations, fallbacks, and dead code",
   "Ty": "task",
   "Cr": "261129 15:13",
-  "Bl": [],
+  "Bl": [
+    "522-task-write-user-tests-for-521-epic"
+  ],
   "Pr": 1,
   "Br": "521-PROGRESSING",
   "Pt": null
