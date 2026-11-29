@@ -12,10 +12,13 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
-  "ApMd5": {},
-  "ApAt": null,
-  "ApBase": "",
+  "Ap": "APPROVED",
+  "ApMd5": {
+    "tests_test_merge_lock_guard.py.patch": "8433a0a039dae12aa6855bcca87c94e4",
+    "tests_test_prod_ready_check.py.patch": "5ce8e8887f468f1b0ca0f576b671982d"
+  },
+  "ApAt": 1795981741.810758,
+  "ApBase": "9d706ac00801bbc75f1974a747e4128dd3336ee2",
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1795970915.428014,
