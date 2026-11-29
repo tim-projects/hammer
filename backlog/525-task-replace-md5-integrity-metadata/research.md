@@ -1,0 +1,1 @@
+Read-only pass found MD5-only approval hashes in approval.py:15-25 and ApMd5 at :76-104, MD5 plus SHA-256 receipts in commands/review.py:75-78 and :172-173, MD5-only patch audits in audit.py:266-303, and SHA-256 outer integrity in pipeline.py:371-393. The release needs one SHA-256-only format and no old-field fallback.
