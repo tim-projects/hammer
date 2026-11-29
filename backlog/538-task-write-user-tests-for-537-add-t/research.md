@@ -1,0 +1,1 @@
+The release user tests should assert observable CLI, task-store, Git, approval, and pipeline outcomes for every current workflow and every removed version, hash, branch, artifact, patch, and command behavior without skipping or weakening assertions.
