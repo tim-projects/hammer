@@ -6,7 +6,8 @@
   "Bl": [
     "525-task-replace-md5-integrity-metadata",
     "527-task-remove-runtime-migrations-and",
-    "529-task-remove-synthetic-audit-patches"
+    "529-task-remove-synthetic-audit-patches",
+    "531-task-remove-nonessential-resolution"
   ],
   "Pr": 2,
   "Br": "535-PROGRESSING",
