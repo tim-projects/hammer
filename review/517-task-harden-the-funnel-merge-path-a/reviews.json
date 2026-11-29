@@ -89,6 +89,16 @@
       "bytes": 958,
       "ts": 1795966359.2170277,
       "prev_hash": "f7a77740be51837870073e618cd8ae2a047468aca79b7049895b0d29b39dd6a3"
+    },
+    {
+      "seq": 10,
+      "file": "testing/517-task-harden-the-funnel-merge-path-a/patches/tests_test_merge_lock_guard.py.patch",
+      "patch": "testing_517-task-harden-the-funnel-merge-path-a_patches_tests_test_merge_lock_guard.py.patch.patch",
+      "md5": "b5df5a372bd9ae576cd4bd1ec6e0d74e",
+      "sha256": "5bcb7d01d0698f6ee36e9a3d4a485d893ff769811ffc178a9535e089cb48bc79",
+      "bytes": 1785,
+      "ts": 1795966360.543186,
+      "prev_hash": "2608553b2369eace888882abd67bf767450b5e9044fdf8e01d1aad5ac290e401"
     }
   ]
 }
