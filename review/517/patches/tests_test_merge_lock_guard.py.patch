@@ -1,0 +1,31 @@
+diff --git a/tests/test_merge_lock_guard.py b/tests/test_merge_lock_guard.py
+index 5b343f25..07188522 100644
+--- a/tests/test_merge_lock_guard.py
++++ b/tests/test_merge_lock_guard.py
+@@ -187,6 +187,14 @@ class MergeLockGuardTest(unittest.TestCase):
+         )
+         self.assertTrue(os.path.isfile(os.path.join(worktree, ".git")))
+ 
++        from tasks_ai.utils import _merge_lock_dir
++
++        with patch(
++            "tasks_ai.utils.subprocess.check_output",
++            side_effect=OSError("git unavailable"),
++        ):
++            lock_dir = _merge_lock_dir(worktree)
++
+         with (
+             patch(
+                 "tasks_ai.utils.subprocess.check_output",
+@@ -196,6 +204,11 @@ class MergeLockGuardTest(unittest.TestCase):
+         ):
+             pass
+ 
++        self.assertTrue(
++            os.path.isfile(os.path.join(lock_dir, "hammer-merge.lock")),
++            "the fallback must still create a usable lock file",
++        )
++
+     def test_shared_target_with_tracked_changes_is_rejected(self):
+         source = self.create_branch("714-task-dirty-target", "source.txt")
+         with open(os.path.join(self.repo, "README.md"), "a", encoding="utf-8") as f:
