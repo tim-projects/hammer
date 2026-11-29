@@ -1,0 +1,1 @@
+Black-box migration-removal tests should place LIVE tasks, counters, manifests, slug branches, and old records in isolated stores and prove public commands reject them without rewriting files, refs, metadata, or Git history.

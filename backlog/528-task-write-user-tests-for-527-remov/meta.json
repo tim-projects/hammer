@@ -9,5 +9,6 @@
   "Pr": 1,
   "Br": "528-PROGRESSING",
   "Pt": 527,
-  "Tp": false
+  "Tp": false,
+  "Rr": true
 }
