@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 523: vNext version contract",
   "Ty": "task",
   "Cr": "261129 15:18",
-  "Bl": [],
+  "Bl": [
+    "523-task-define-and-enforce-the-vnext-s"
+  ],
   "Pr": 1,
   "Br": "524-PROGRESSING",
   "Pt": 523,
