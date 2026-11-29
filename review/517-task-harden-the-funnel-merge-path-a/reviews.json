@@ -159,6 +159,16 @@
       "bytes": 3025,
       "ts": 1795966368.8167279,
       "prev_hash": "81d12b002c7f5b330c1f239dbebf91a11c26a44a4814122a55b65e1d7b2376f2"
+    },
+    {
+      "seq": 17,
+      "file": "testing/517-task-harden-the-funnel-merge-path-a/verification_proof.log",
+      "patch": "testing_517-task-harden-the-funnel-merge-path-a_verification_proof.log.patch",
+      "md5": "13b60b2d76294f67928e968a63faf2fa",
+      "sha256": "95b4b87ea5eb306cf6fb68c481a849f0a6698e5957e80be339fe883083028eff",
+      "bytes": 484,
+      "ts": 1795966370.1123574,
+      "prev_hash": "0020d07d6ff88ea4184b18a7c30ac0990e366ab04857011b89e449b16115b558"
     }
   ]
 }
