@@ -1,0 +1,1 @@
+As a vNext user, I need ambiguous repository, branch, artifact, and metadata resolution to fail explicitly so behavior is deterministic and only the approved recovery exceptions remain.
