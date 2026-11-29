@@ -1,0 +1,1 @@
+Read-only fallback inventory found canonical-format alternatives in default-branch detection, audit and review artifact locations, metadata and branch resolution, plus the explicitly approved Task 515 pre-merge rollback, remote-to-local target fallback, merge-lock directory fallback, and fail-closed missing-ref errors.
