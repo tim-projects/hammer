@@ -1,0 +1,9 @@
+`tasks move` stages every record through `.tasks/.ops/staging/<task-folder>/` (`tasks_ai/commands/move.py:230-247`): the record is copied there, hooks run, then it is renamed or removed. The directory is meant to live and die inside one move, but a hard-killed move leaves the copy on disk, and any store-wide `git add` (a legacy add, or an agent's `git add -A`) commits it to the shared `tasks` branch. At ~100 concurrent worktrees that is push-conflict fodder on the branch every agent shares; it also puts per-machine receipts (`reviews.json`, `.audit_hash`, patch copies) into shared history.
+
+Root cause, one line: `tasks_ai/constants.py` lists `/.ops/` in `TASKS_GITIGNORE_MANAGED_LINES` (:70) but omits it from `TASKS_GITIGNORE_TEMPLATE`. `_ensure_tasks_store_gitignore` (`tasks_ai/cli.py:727-747`) rebuilds `.tasks/.gitignore` from the template and drops every line that is in MANAGED_LINES-but-not-template, so an operator who hand-adds `/.ops/` today has it silently deleted on the next run and the rule can never survive. Adding `/.ops/` to the template fixes it in one place and propagates to every repo, because `_commit_tasks_store_gitignore` runs on init and the store-write paths (`cli.py:795, :842, :927`).
+
+`!*.md` cannot re-include files under `/.ops/` (git never re-includes inside an excluded directory), so the record copies stay ignored.
+
+No cleanup-phase change: `CleanWorkspaceHook` runs `git clean -fd ... -e .tasks` (`tasks_ai/pipeline_hooks.py:661-688`), so no pattern there can reach `.ops`, and the move transaction already owns the lifecycle (removed on success at `move.py:283-289`, on failure at `:285-288`, and a leftover for the same task is rmtree'd by the next move at `:245-247`). Current state: 0 `.ops` files tracked, `.ops/staging` empty on disk.
+
+Scope: one template line, the regenerated `.tasks/.gitignore` in this repo, and regression tests in `tests/test_tasks_gitignore.py`.
