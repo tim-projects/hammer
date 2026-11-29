@@ -1,0 +1,1 @@
+Black-box hash tests should inspect approval metadata, review receipts, and audit artifacts for SHA-256-only fields, prove old MD5 metadata is rejected, and prove changed patch bytes invalidate approval, review coverage, audit verification, and regression checks.
