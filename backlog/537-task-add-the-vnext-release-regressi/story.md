@@ -1,0 +1,1 @@
+As the release owner, I need a comprehensive regression suite and repeatable release checklist proving that removing compatibility code did not break current workflows, concurrency safety, review integrity, or production merges.
