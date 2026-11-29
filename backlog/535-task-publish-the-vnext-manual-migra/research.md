@@ -1,0 +1,1 @@
+The manual guide must cover the version contract, task-record conversion, branch renames, SHA-256 re-approval, review and audit artifact regeneration, removal of counters, manifests, LIVE folders, scratch files, and deprecated commands, with verifiable commands but no executable migration implementation.
