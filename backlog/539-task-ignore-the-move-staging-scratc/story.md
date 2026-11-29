@@ -1,0 +1,1 @@
+As an operator running many agents against one repo I need the task store's transactional scratch to stay out of the shared `tasks` branch, so no store-wide add ever commits it and concurrent moves cannot collide on it.
