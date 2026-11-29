@@ -210,5 +210,8 @@
       "ts": 1795961521.5380392,
       "prev_hash": "59e63bddd5c1cc66d1a8558af501df28855c6714445ac260beff16a3a9b6afa7"
     }
-  ]
+  ],
+  "summary": "Reviewed all 21 patches: canonical numeric-ID review artifacts and task-record receipts, dirty-target merge refusal with safe rollback, crash-safe advisory production locking, current per-task and provisioning ancestry diagnostics, unavailable-Git common-directory fallback, and focused regressions for every safety gap.",
+  "summary_at": 1795961571.1066892,
+  "reviewed_at": 1795961571.106691
 }
