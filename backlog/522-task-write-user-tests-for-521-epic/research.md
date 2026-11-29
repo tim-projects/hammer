@@ -1,0 +1,1 @@
+The end-to-end user-test scope covers a clean vNext store, strict old-version rejection, SHA-256-only approval/review/audit, absence of runtime migrations and synthetic patches, canonical resolution, removed-command absence, preserved concurrency and push-recovery behavior, and the complete project validation gate.
