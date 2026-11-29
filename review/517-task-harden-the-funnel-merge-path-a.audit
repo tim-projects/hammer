@@ -1,0 +1,24 @@
+{
+    "task_id": "517",
+    "patch_hash": "5d5f8d1970f9e637c76c25d3a1e95f85",
+    "patch_files": [
+        "testing_517-task-harden-the-funnel-merge-path-a_.audit_hash.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_criteria.md.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_current-task.md.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_meta.json.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_notes.md.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_patches_data_next_steps.json.patch.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_patches_tasks_ai_git_service.py.patch.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_patches_tasks_ai_pipeline_hooks.py.patch.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_patches_tasks_ai_utils.py.patch.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_patches_tests_test_merge_lock_guard.py.patch.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_patches_tests_test_prod_ready_check.py.patch.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_plan.md.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_progress.md.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_research.md.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_story.md.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_tech.md.patch",
+        "testing_517-task-harden-the-funnel-merge-path-a_verification_proof.log.patch"
+    ],
+    "status": "verified"
+}
