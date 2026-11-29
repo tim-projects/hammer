@@ -59,6 +59,16 @@
       "bytes": 1523,
       "ts": 1795966354.6366367,
       "prev_hash": "f3a211fe638357f27bd9e5152af84644f48bbcc000ed3f90bd37d158ca490f38"
+    },
+    {
+      "seq": 7,
+      "file": "testing/517-task-harden-the-funnel-merge-path-a/patches/tasks_ai_git_service.py.patch",
+      "patch": "testing_517-task-harden-the-funnel-merge-path-a_patches_tasks_ai_git_service.py.patch.patch",
+      "md5": "cdd92193bf99f097710e5714218e305c",
+      "sha256": "529a887ba97439d2937a0db2a51225b885c42de48d51849bb6a376502bd944d1",
+      "bytes": 1400,
+      "ts": 1795966356.4071653,
+      "prev_hash": "b9260e45d4505c053bd78112098ea05dd1b557a0eef3f1716435d5de13c1388c"
     }
   ]
 }
