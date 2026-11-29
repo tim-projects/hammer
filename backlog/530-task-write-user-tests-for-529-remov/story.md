@@ -1,1 +1,1 @@
-As a vNext reviewer, I need every reviewed patch to come from the real task branch diff so the audit gate cannot silently review fabricated or task-store-only patches.
+As a vNext reviewer, I need tests proving audit patches always represent the real branch diff and never task-store-only or fabricated content.

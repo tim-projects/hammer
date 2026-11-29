@@ -1,5 +1,4 @@
-1. 1. Make branch and comparison base mandatory for patch generation.
-2. 2. Delete task-store scanning, force-add, walking, and synthetic patch creation.
-3. 3. Remove legacy artifact-location fallbacks and define explicit empty-change behavior.
-4. 4. Add branch-diff and tamper regression tests.
-5. 5. Run focused audit, review, and validation checks.
+1. 1. Implement the focused black-box scenarios described in the criteria.
+2. 2. Verify failures identify the owning implementation child.
+3. 3. Run the focused test file and the project validation gate.
+4. 4. Record results in the task progress notes before promotion.

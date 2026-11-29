@@ -1,8 +1,6 @@
-- [ ] Patch generation never scans or force-adds the central task store to discover changed files
-- [ ] No synthetic or empty-content patch is generated as a substitute for a branch diff
-- [ ] Every patch file contains the exact canonical branch diff for its declared file
-- [ ] Empty-diff and missing-patch cases fail or pass explicitly according to the reviewed empty-change contract
-- [ ] Legacy audit and review artifact locations are rejected rather than searched as fallbacks
-- [ ] Freshness, exact-diff, byte-count, and tamper-detection checks remain effective
-- [ ] Tests cover branch-only, task-store-only, empty, stale, and tampered patch cases
-- [ ] Focused audit and review regression tests pass
+- [ ] Code-only changes generate exact file patches from the canonical branch diff
+- [ ] Task-store-only changes never generate synthetic patches
+- [ ] The audit generator never force-adds or mutates the central task store
+- [ ] Empty and missing patch cases follow the explicit current contract
+- [ ] Stale and tampered patches fail freshness and integrity checks
+- [ ] Focused audit and review tests pass
