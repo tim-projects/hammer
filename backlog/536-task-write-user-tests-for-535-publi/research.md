@@ -1,0 +1,1 @@
+Documentation tests should execute guide examples in isolated fixtures, verify expected results, confirm every breaking change has a manual step, ensure unsupported versions and re-approval are documented accurately, and reject reliance on an automatic migration command.
