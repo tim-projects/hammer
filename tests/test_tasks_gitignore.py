@@ -121,7 +121,21 @@ class TestTasksGitignore(unittest.TestCase):
         self.assertIn("!*.md", content)
         self.assertNotIn("\n*.md\n", content)
         self.assertIn("/.hammer-lock", content)
+        self.assertIn("/.ops/", content)
         self.assertNotIn(".hammer tasks/", content)
+
+        scratch = os.path.join(self.store, ".ops", "staging", "1-task-scratch")
+        os.makedirs(scratch)
+        with open(os.path.join(scratch, "reviews.json"), "w") as handle:
+            handle.write("{}\n")
+        ignored = self.git(
+            "check-ignore",
+            "--no-index",
+            ".ops/staging/1-task-scratch/reviews.json",
+            cwd=self.store,
+            check=False,
+        )
+        self.assertEqual(0, ignored.returncode, ignored.stdout)
 
         markdown = os.path.join(self.store, "backlog", "1-test-task", "story.md")
         os.makedirs(os.path.dirname(markdown))
@@ -138,7 +152,7 @@ class TestTasksGitignore(unittest.TestCase):
 
     def test_init_updates_stale_rules_and_preserves_user_entries(self):
         self.seed_tasks_branch(
-            "*.md\n!README.md\n.hammer tasks/\n*.bak\n# User-authored entries\ncustom/\n"
+            "*.md\n!README.md\n.hammer tasks/\n*.bak\n/.ops/\n# User-authored entries\ncustom/\n"
         )
 
         self.run_init()
@@ -151,6 +165,11 @@ class TestTasksGitignore(unittest.TestCase):
         self.assertIn("custom/", content)
         self.assertEqual(content.count("!*.md"), 1)
         self.assertEqual(content.count("*.bak"), 1)
+        self.assertEqual(
+            content.count("/.ops/"),
+            1,
+            "a hand-added /.ops/ must survive reconciliation exactly once",
+        )
 
     def test_repeated_init_updates_template_without_resetting_store(self):
         self.run_init()
