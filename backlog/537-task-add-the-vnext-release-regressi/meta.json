@@ -21,5 +21,7 @@
   ],
   "Pr": 1,
   "Br": "537-PROGRESSING",
-  "Pt": 521
+  "Pt": 521,
+  "Rr": true,
+  "Tp": false
 }

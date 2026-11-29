@@ -1,0 +1,1 @@
+The release suite should run the complete current workflow matrix, all removed-behavior negative cases, concurrency and push-race recovery, store locking, task ID allocation, worktrees, doctor, cleanup, help, the complete pytest suite, hammer check all, and an allowlist audit for remaining fallback or migration code.
