@@ -1,8 +1,7 @@
-- [ ] Canonical default-branch, task-record, branch, and artifact resolution paths are singular and documented
-- [ ] Unsupported default-branch and legacy location forms fail with actionable errors
-- [ ] Task 515 pre-merge SHA rollback behavior remains covered
-- [ ] Remote-tracking-to-local target fallback behavior remains covered
-- [ ] Merge-lock directory fallback behavior remains covered
-- [ ] Missing refs, failed merges, and unavailable remotes still fail closed with actionable errors
-- [ ] Repository review identifies no unapproved fallback or legacy alias outside tests and migration documentation
-- [ ] Focused resolution and failure-mode regression tests pass
+- [ ] Unsupported canonical forms fail with actionable errors and no fallback lookup
+- [ ] Missing refs, failed merges, and unavailable remotes fail closed
+- [ ] Task 515 still rolls back to the pre-merge SHA when remote fetch fails
+- [ ] Remote-tracking-to-local target fallback remains covered
+- [ ] Merge-lock directory fallback remains covered
+- [ ] A repository allowlist test identifies unapproved fallback code
+- [ ] Focused resolution tests pass

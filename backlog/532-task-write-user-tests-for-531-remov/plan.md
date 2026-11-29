@@ -1,5 +1,4 @@
-1. 1. Inventory every runtime fallback and classify keep/remove.
-2. 2. Remove unapproved branch, location, alias, and default-branch alternatives.
-3. 3. Add focused tests for every approved safety exception.
-4. 4. Add a repository check that prevents unapproved fallback code from returning.
-5. 5. Run focused and project validation checks.
+1. 1. Implement the focused black-box scenarios described in the criteria.
+2. 2. Verify failures identify the owning implementation child.
+3. 3. Run the focused test file and the project validation gate.
+4. 4. Record results in the task progress notes before promotion.
