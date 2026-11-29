@@ -1,0 +1,1 @@
+Read-only pass found the synthetic audit fallback in audit.py:127-263: it scans the central store, runs git add -f ., walks task folders, and can fabricate patch files. Patch generation must require a canonical branch diff and represent empty changes explicitly.
