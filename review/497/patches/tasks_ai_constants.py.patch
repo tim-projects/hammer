@@ -1,0 +1,19 @@
+diff --git a/tasks_ai/constants.py b/tasks_ai/constants.py
+index 948e9139..a4d9b588 100644
+--- a/tasks_ai/constants.py
++++ b/tasks_ai/constants.py
+@@ -147,10 +147,14 @@ KEY_MAP = {
+     "Pr": "Priority",
+     "Ar": "ArchivedAt",
+     "Tp": "TestsPassed",
++    "TpBase": "TestsPassedBase",
+     "Rc": "RegressionCheck",
+     "Pt": "Parent",
+     "Ep": "Epic",
+     "Ap": "Approval",
++    "ApMd5": "ApprovalPatchHashes",
++    "ApAt": "ApprovedAt",
++    "ApBase": "ApprovedBase",
+ }
+ ALLOWED_CONFIG_KEYS = {
+     "story",

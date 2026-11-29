@@ -3,4 +3,8 @@
 - [x] PROVISIONING -> DONE when `provisioning` is already merged into `origin/<default>`: the check is skipped and the merge path still runs
 - [x] a second concurrent DONE check fails fast with the in-flight message before `check.py all` runs, and the marker is removed on exit including the failure path
 - [x] `merge_lock` does not raise when `.git` is a file and `git` is unavailable
-- [x] new tests live in `tests/test_prod_ready_check.py` and `tests/test_merge_lock_guard.py`; `./hammer check lint typecheck test` passes
+- [x] new tests live in `tests/test_prod_ready_check.py` and `tests/test_merge_lock_guard.py`; `./hammer check lint typecheck test` passes- [x] review issue 1: the stale-marker-after-kill hazard is gone — the in-flight guard is a kernel-released advisory lock in the task store's git common dir (task 519, already on main); no `.ops` marker residue remains on disk
+- [x] review issue 2: the no-git lock fallback test now asserts a usable lock file is created at the resolved directory, so a split-lock regression cannot pass silently
+- [x] review issue 3: the already-merged skip test records the `merge_branches` call and asserts it ran with `("provisioning", "main")` instead of relying on a trivially-true ref comparison
+- [x] review issue 4 (retry semantics after a guarded rollback) is intended behavior and covered by `test_rejected_push_preserves_unpushed_local_commits`; documented in notes
+- [x] review issue 5: the stale PR patch snapshot was regenerated from the current branch before re-entering the funnel

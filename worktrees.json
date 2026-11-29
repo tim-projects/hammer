@@ -340,11 +340,6 @@
       "path": "/home/vscode/git/tasks-ai/.task-worktrees/412-task-fix-hammer-check-all-so-valida",
       "task_file": "412-task-fix-hammer-check-all-so-valida"
     },
-    "406": {
-      "branch": "406-task-fix-the-check-all-baseline-deb",
-      "path": "/home/vscode/git/tasks-ai/.task-worktrees/406-task-fix-the-check-all-baseline-deb",
-      "task_file": "406-task-fix-the-check-all-baseline-deb"
-    },
     "401": {
       "branch": "401-task-write-user-tests-for-400-expos",
       "path": "/home/vscode/git/tasks-ai/.task-worktrees/401-task-write-user-tests-for-400-expos",
@@ -390,11 +385,6 @@
       "path": "/home/vscode/git/tasks-ai/.task-worktrees/398-task-add-regression-tests-for-long",
       "task_file": "398-task-add-regression-tests-for-long"
     },
-    "390": {
-      "branch": "390-task-tasks-review-can-pass-against",
-      "path": "/home/vscode/git/tasks-ai/.task-worktrees/390-task-tasks-review-can-pass-against",
-      "task_file": "390-task-tasks-review-can-pass-against"
-    },
     "409": {
       "branch": "409-task-write-user-tests-for-408-tasks",
       "path": "/home/vscode/git/tasks-ai/.task-worktrees/409-task-write-user-tests-for-408-tasks",
@@ -430,11 +420,6 @@
       "path": "/home/vscode/git/tasks-ai/.task-worktrees/410-task-guard-the-store-against-a-work",
       "task_file": "410-task-guard-the-store-against-a-work"
     },
-    "396": {
-      "branch": "396-task-pipeline-suites-are-vacuous-be",
-      "path": "/home/vscode/git/tasks-ai/.task-worktrees/396-task-pipeline-suites-are-vacuous-be",
-      "task_file": "396-task-pipeline-suites-are-vacuous-be"
-    },
     "393": {
       "branch": "393-task-write-user-tests-for-392-patch",
       "path": "/home/vscode/git/tasks-ai/.task-worktrees/393-task-write-user-tests-for-392-patch",
@@ -444,6 +429,321 @@
       "branch": "389-task-write-user-tests-for-388-drop",
       "path": "/home/vscode/git/tasks-ai/.task-worktrees/389-task-write-user-tests-for-388-drop",
       "task_file": "389-task-write-user-tests-for-388-drop"
+    },
+    "414": {
+      "branch": "414-task-write-user-tests-for-413-promo",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/414-task-write-user-tests-for-413-promo",
+      "task_file": "414-task-write-user-tests-for-413-promo"
+    },
+    "415": {
+      "branch": "415-task-mount-should-sync-clean-worktr",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/415-task-mount-should-sync-clean-worktr",
+      "task_file": "415-task-mount-should-sync-clean-worktr"
+    },
+    "416": {
+      "branch": "416-task-write-user-tests-for-415-mount",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/416-task-write-user-tests-for-415-mount",
+      "task_file": "416-task-write-user-tests-for-415-mount"
+    },
+    "418": {
+      "branch": "418-task-write-user-tests-for-417-hamme",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/418-task-write-user-tests-for-417-hamme",
+      "task_file": "418-task-write-user-tests-for-417-hamme"
+    },
+    "420": {
+      "branch": "420-task-write-user-tests-for-419-guide",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/420-task-write-user-tests-for-419-guide",
+      "task_file": "420-task-write-user-tests-for-419-guide"
+    },
+    "421": {
+      "branch": "421-task-require-blockers-done-not-arch",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/421-task-require-blockers-done-not-arch",
+      "task_file": "421-task-require-blockers-done-not-arch"
+    },
+    "422": {
+      "branch": "422-task-write-user-tests-for-421-requi",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/422-task-write-user-tests-for-421-requi",
+      "task_file": "422-task-write-user-tests-for-421-requi"
+    },
+    "423": {
+      "branch": "423-issue-enforce-one-canonical-central",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/423-issue-enforce-one-canonical-central",
+      "task_file": "423-issue-enforce-one-canonical-central"
+    },
+    "424": {
+      "branch": "424-task-write-user-tests-for-423-enfor",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/424-task-write-user-tests-for-423-enfor",
+      "task_file": "424-task-write-user-tests-for-423-enfor"
+    },
+    "425": {
+      "branch": "425-issue-fix-no-default-branch-patch-sn",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/425-issue-fix-no-default-branch-patch-sn",
+      "task_file": "425-issue-fix-no-default-branch-patch-sn"
+    },
+    "426": {
+      "branch": "426-task-write-user-tests-for-425-fix-n",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/426-task-write-user-tests-for-425-fix-n",
+      "task_file": "426-task-write-user-tests-for-425-fix-n"
+    },
+    "428": {
+      "branch": "428-task-write-user-tests-for-427-bypas",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/428-task-write-user-tests-for-427-bypas",
+      "task_file": "428-task-write-user-tests-for-427-bypas"
+    },
+    "429": {
+      "branch": "429-issue-fix-archive-cleanup-merge-dete",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/429-issue-fix-archive-cleanup-merge-dete",
+      "task_file": "429-issue-fix-archive-cleanup-merge-dete"
+    },
+    "430": {
+      "branch": "430-task-write-user-tests-for-429-fix-a",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/430-task-write-user-tests-for-429-fix-a",
+      "task_file": "430-task-write-user-tests-for-429-fix-a"
+    },
+    "431": {
+      "branch": "431-task-repair-stale-task-worktree-man",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/431-task-repair-stale-task-worktree-man",
+      "task_file": "431-task-repair-stale-task-worktree-man"
+    },
+    "432": {
+      "branch": "432-task-write-user-tests-for-431-repai",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/432-task-write-user-tests-for-431-repai",
+      "task_file": "432-task-write-user-tests-for-431-repai"
+    },
+    "433": {
+      "branch": "433-task-report-validation-failures-as",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/433-task-report-validation-failures-as",
+      "task_file": "433-task-report-validation-failures-as"
+    },
+    "434": {
+      "branch": "434-task-write-user-tests-for-433-repor",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/434-task-write-user-tests-for-433-repor",
+      "task_file": "434-task-write-user-tests-for-433-repor"
+    },
+    "435": {
+      "branch": "435-task-present-all-failed-validation",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/435-task-present-all-failed-validation",
+      "task_file": "435-task-present-all-failed-validation"
+    },
+    "436": {
+      "branch": "436-task-write-user-tests-for-435-prese",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/436-task-write-user-tests-for-435-prese",
+      "task_file": "436-task-write-user-tests-for-435-prese"
+    },
+    "437": {
+      "branch": "437-task-classify-all-hammer-usage-fail",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/437-task-classify-all-hammer-usage-fail",
+      "task_file": "437-task-classify-all-hammer-usage-fail"
+    },
+    "438": {
+      "branch": "438-task-write-user-tests-for-437-class",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/438-task-write-user-tests-for-437-class",
+      "task_file": "438-task-write-user-tests-for-437-class"
+    },
+    "439": {
+      "branch": "439-task-handle-early-closed-output-pip",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/439-task-handle-early-closed-output-pip",
+      "task_file": "439-task-handle-early-closed-output-pip"
+    },
+    "440": {
+      "branch": "440-task-write-user-tests-for-439-handl",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/440-task-write-user-tests-for-439-handl",
+      "task_file": "440-task-write-user-tests-for-439-handl"
+    },
+    "441": {
+      "branch": "441-task-force-verifiable-cat-review-of",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/441-task-force-verifiable-cat-review-of",
+      "task_file": "441-task-force-verifiable-cat-review-of"
+    },
+    "442": {
+      "branch": "442-task-write-user-tests-for-441-force",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/442-task-write-user-tests-for-441-force",
+      "task_file": "442-task-write-user-tests-for-441-force"
+    },
+    "443": {
+      "branch": "443-issue-skip-progress-hook-when-reject",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/443-issue-skip-progress-hook-when-reject",
+      "task_file": "443-issue-skip-progress-hook-when-reject"
+    },
+    "444": {
+      "branch": "444-task-write-user-tests-for-443-skip",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/444-task-write-user-tests-for-443-skip",
+      "task_file": "444-task-write-user-tests-for-443-skip"
+    },
+    "445": {
+      "branch": "445-task-report-accurate-output-for-alr",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/445-task-report-accurate-output-for-alr",
+      "task_file": "445-task-report-accurate-output-for-alr"
+    },
+    "446": {
+      "branch": "446-task-write-user-tests-for-445-repor",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/446-task-write-user-tests-for-445-repor",
+      "task_file": "446-task-write-user-tests-for-445-repor"
+    },
+    "447": {
+      "branch": "447-issue-repo-commands-must-target-link",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/447-issue-repo-commands-must-target-link",
+      "task_file": "447-issue-repo-commands-must-target-link"
+    },
+    "448": {
+      "branch": "448-task-write-user-tests-for-447-repo",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/448-task-write-user-tests-for-447-repo",
+      "task_file": "448-task-write-user-tests-for-447-repo"
+    },
+    "449": {
+      "branch": "449-issue-protect-and-publish-critical-p",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/449-issue-protect-and-publish-critical-p",
+      "task_file": "449-issue-protect-and-publish-critical-p"
+    },
+    "450": {
+      "branch": "450-task-write-user-tests-for-449-prote",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/450-task-write-user-tests-for-449-prote",
+      "task_file": "450-task-write-user-tests-for-449-prote"
+    },
+    "451": {
+      "branch": "451-issue-fix-repo-merge-task-branch-wor",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/451-issue-fix-repo-merge-task-branch-wor",
+      "task_file": "451-issue-fix-repo-merge-task-branch-wor"
+    },
+    "452": {
+      "branch": "452-task-write-user-tests-for-451-fix-r",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/452-task-write-user-tests-for-451-fix-r",
+      "task_file": "452-task-write-user-tests-for-451-fix-r"
+    },
+    "453": {
+      "branch": "453-task-implement-lazy-task-worktree-l",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/453-task-implement-lazy-task-worktree-l",
+      "task_file": "453-task-implement-lazy-task-worktree-l"
+    },
+    "454": {
+      "branch": "454-task-write-user-tests-for-453-imple",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/454-task-write-user-tests-for-453-imple",
+      "task_file": "454-task-write-user-tests-for-453-imple"
+    },
+    "455": {
+      "branch": "455-task-create-tasks-lazily-without-br",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/455-task-create-tasks-lazily-without-br",
+      "task_file": "455-task-create-tasks-lazily-without-br"
+    },
+    "456": {
+      "branch": "456-task-write-user-tests-for-455-creat",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/456-task-write-user-tests-for-455-creat",
+      "task_file": "456-task-write-user-tests-for-455-creat"
+    },
+    "457": {
+      "branch": "457-task-make-task-branch-guard-require",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/457-task-make-task-branch-guard-require",
+      "task_file": "457-task-make-task-branch-guard-require"
+    },
+    "458": {
+      "branch": "458-task-write-user-tests-for-457-make",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/458-task-write-user-tests-for-457-make",
+      "task_file": "458-task-write-user-tests-for-457-make"
+    },
+    "459": {
+      "branch": "459-task-unify-worktree-synchronization",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/459-task-unify-worktree-synchronization",
+      "task_file": "459-task-unify-worktree-synchronization"
+    },
+    "460": {
+      "branch": "460-task-write-user-tests-for-459-unify",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/460-task-write-user-tests-for-459-unify",
+      "task_file": "460-task-write-user-tests-for-459-unify"
+    },
+    "461": {
+      "branch": "461-task-synchronize-stale-task-branche",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/461-task-synchronize-stale-task-branche",
+      "task_file": "461-task-synchronize-stale-task-branche"
+    },
+    "462": {
+      "branch": "462-task-write-user-tests-for-461-synch",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/462-task-write-user-tests-for-461-synch",
+      "task_file": "462-task-write-user-tests-for-461-synch"
+    },
+    "463": {
+      "branch": "463-issue-dev-mode-leaks-per-test-throwa",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/463-issue-dev-mode-leaks-per-test-throwa",
+      "task_file": "463-issue-dev-mode-leaks-per-test-throwa"
+    },
+    "465": {
+      "branch": "465-task-unify-hammer-next-step-outputs",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/465-task-unify-hammer-next-step-outputs",
+      "task_file": "465-task-unify-hammer-next-step-outputs"
+    },
+    "469": {
+      "branch": "469-issue-fix-transition-matrix-for-unif",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/469-issue-fix-transition-matrix-for-unif",
+      "task_file": "469-issue-fix-transition-matrix-for-unif"
+    },
+    "471": {
+      "branch": "471-task-move-the-research-gate-before",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/471-task-move-the-research-gate-before",
+      "task_file": "471-task-move-the-research-gate-before"
+    },
+    "473": {
+      "branch": "473-issue-full-pytest-suite-has-order-de",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/473-issue-full-pytest-suite-has-order-de",
+      "task_file": "473-issue-full-pytest-suite-has-order-de"
+    },
+    "467": {
+      "branch": "467-task-add-optional-unref-lint-checks",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/467-task-add-optional-unref-lint-checks",
+      "task_file": "467-task-add-optional-unref-lint-checks"
+    },
+    "475": {
+      "branch": "475-task-configure-unref-checks-for-thi",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/475-task-configure-unref-checks-for-thi",
+      "task_file": "475-task-configure-unref-checks-for-thi"
+    },
+    "477": {
+      "branch": "477-task-add-pr-and-provisioning-states",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/477-task-add-pr-and-provisioning-states",
+      "task_file": "477-task-add-pr-and-provisioning-states"
+    },
+    "503": {
+      "branch": "503-task-update-pipeline-documentation",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/503-task-update-pipeline-documentation",
+      "task_file": "503-task-update-pipeline-documentation"
+    },
+    "479": {
+      "branch": "479-task-name-per-worktree-stage-branch",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/479-task-name-per-worktree-stage-branch",
+      "task_file": "479-task-name-per-worktree-stage-branch"
+    },
+    "505": {
+      "branch": "505-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/505-PROGRESSING",
+      "task_file": "505-PROGRESSING"
+    },
+    "481": {
+      "branch": "481-task-promote-tasks-through-worktree",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/481-task-promote-tasks-through-worktree",
+      "task_file": "481-task-promote-tasks-through-worktree"
+    },
+    "483": {
+      "branch": "483-task-lock-and-guard-check-the-funne",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/483-task-lock-and-guard-check-the-funne",
+      "task_file": "483-task-lock-and-guard-check-the-funne"
+    },
+    "495": {
+      "branch": "495-task-retire-the-legacy-task-counter",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/495-task-retire-the-legacy-task-counter",
+      "task_file": "495-task-retire-the-legacy-task-counter"
+    },
+    "507": {
+      "branch": "507-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/507-PROGRESSING",
+      "task_file": "507-PROGRESSING"
+    },
+    "509": {
+      "branch": "509-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/509-PROGRESSING",
+      "task_file": "509-PROGRESSING"
+    },
+    "511": {
+      "branch": "511-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/511-PROGRESSING",
+      "task_file": "511-PROGRESSING"
     }
   }
 }
