@@ -1,0 +1,1 @@
+As a vNext reviewer, I need every reviewed patch to come from the real task branch diff so the audit gate cannot silently review fabricated or task-store-only patches.

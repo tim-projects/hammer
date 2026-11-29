@@ -1,0 +1,10 @@
+{
+  "Id": 530,
+  "Ti": "Write user tests for 529: Remove synthetic audit patches and task-store diff fallbacks",
+  "Ty": "task",
+  "Cr": "261129 15:18",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "530-PROGRESSING",
+  "Pt": 529
+}
