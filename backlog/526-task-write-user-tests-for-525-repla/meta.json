@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 525: SHA-256-only integrity",
   "Ty": "task",
   "Cr": "261129 15:18",
-  "Bl": [],
+  "Bl": [
+    "525-task-replace-md5-integrity-metadata"
+  ],
   "Pr": 1,
   "Br": "526-PROGRESSING",
   "Pt": 525,
