@@ -1,5 +1,4 @@
-1. 1. Remove deprecated and duplicate public surfaces.
-2. 2. Delete confirmed empty, unused, and scratch files.
-3. 3. Consolidate check entrypoints behind one implementation.
-4. 4. Update help, documentation, and public-surface tests.
-5. 5. Run focused CLI tests and project validation.
+1. 1. Implement the focused black-box scenarios described in the criteria.
+2. 2. Verify failures identify the owning implementation child.
+3. 3. Run the focused test file and the project validation gate.
+4. 4. Record results in the task progress notes before promotion.

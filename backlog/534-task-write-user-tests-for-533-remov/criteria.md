@@ -1,7 +1,6 @@
-- [ ] Deprecated `repo promote` is absent from parser, dispatch, help, and documentation
-- [ ] The obsolete duplicate CLI and all listed empty, unused, or scratch files are deleted
-- [ ] Check commands have one implementation while `hammer check` and production validation remain functional
-- [ ] No public command, module, or file is removed accidentally; public inventory tests protect supported surfaces
-- [ ] Help and documentation list only current commands and entrypoints
-- [ ] Repository search finds no references to deleted files or symbols
-- [ ] Focused CLI, help, and entrypoint regression tests pass
+- [ ] Removed commands are rejected as unknown and absent from help
+- [ ] Supported command inventory remains complete
+- [ ] Confirmed dead files are absent and no tracked file imports them
+- [ ] `hammer check` and production validation use one implementation and both work
+- [ ] Documentation advertises only current commands and entrypoints
+- [ ] Focused CLI, help, and entrypoint tests pass

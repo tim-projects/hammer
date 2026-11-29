@@ -1,1 +1,1 @@
-As a vNext maintainer, I need obsolete commands, duplicate CLI implementations, empty modules, unused helpers, and scratch scripts removed so there is one supported interface and no misleading maintenance surface.
+As a vNext user, I need tests proving obsolete commands and entrypoints are absent while every supported command remains available.
