@@ -1,0 +1,1 @@
+Black-box version tests should cover fresh-store version writes, missing and older store versions, missing and older record versions, actionable errors, mutation-free rejection, CLI version reporting, and the absence of an automatic upgrade path.
