@@ -3,14 +3,20 @@ import shutil
 import tempfile
 from datetime import datetime
 
-from .cli_errors import PipelineMergeConflict, PipelinePushError
+from .cli_errors import PipelineDirtyTarget, PipelineMergeConflict, PipelinePushError
 from .constants import CURRENT_TASK_FILENAME, STATE_FOLDERS, load_config
 from .guard_engine import GuardEngine, GuardUnavailable
 from .hooks import PipelineHook
 from .models import Task
-from .utils import commit_task_paths, merge_lock, parse_filename
-
-PROD_CHECK_MARKER = ".prod-ready-check.inflight"
+from .review_paths import review_patch_dir
+from .utils import (
+    acquire_nonblocking_lock,
+    commit_task_paths,
+    merge_lock,
+    parse_filename,
+    release_lock,
+    task_store_lock_dir,
+)
 
 
 def get_guard_engine(cli) -> GuardEngine:
@@ -375,9 +381,10 @@ class ProdReadyCheckHook(PipelineHook):
             cli.git.run(["worktree", "prune"], cwd=repo_root, check=False)
             shutil.rmtree(temp_root, ignore_errors=True)
 
-        marker_dir = os.path.join(cli.tasks_path, ".ops")
-        marker_path = os.path.join(marker_dir, PROD_CHECK_MARKER)
-        owns_marker = False
+        lock_dir = task_store_lock_dir(cli.tasks_path)
+        os.makedirs(lock_dir, exist_ok=True)
+        lock_path = os.path.join(lock_dir, "hammer-prod-check.lock")
+        lock_fd = None
         try:
             base = cli.git.fetch_default_branch(default_branch)
             if not base or not cli.git.branch_exists(base_ref, repo_root):
@@ -402,17 +409,13 @@ class ProdReadyCheckHook(PipelineHook):
             ).stdout.strip()
 
             if not cli.git.is_ancestor("provisioning", base_ref, repo_root):
-                os.makedirs(marker_dir, exist_ok=True)
-                try:
-                    fd = os.open(marker_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-                except FileExistsError:
+                lock_fd = acquire_nonblocking_lock(lock_path)
+                if lock_fd is None:
                     cli.next_step(
                         "PROD_CHECK_IN_FLIGHT",
                         task_id=task_id,
                     )
                     return
-                os.close(fd)
-                owns_marker = True
 
                 add = cli.git.run(
                     ["worktree", "add", "--detach", worktree_path, base],
@@ -492,6 +495,14 @@ class ProdReadyCheckHook(PipelineHook):
                         expected_source=provisioning_sha,
                         expected_target=base,
                     )
+                except PipelineDirtyTarget as exc:
+                    cli.next_step(
+                        "LOCAL_CHANGES_PRESENT",
+                        task_id=task_id,
+                        branch=exc.branch,
+                        paths=", ".join(exc.paths),
+                    )
+                    return
                 except (PipelineMergeConflict, PipelinePushError) as exc:
                     cli.next_step(
                         "PROD_CHECK_FAILED",
@@ -500,11 +511,8 @@ class ProdReadyCheckHook(PipelineHook):
                     )
                     return
         finally:
-            if owns_marker:
-                try:
-                    os.remove(marker_path)
-                except FileNotFoundError:
-                    pass
+            if lock_fd is not None:
+                release_lock(lock_fd)
             cleanup()
 
 
@@ -547,18 +555,21 @@ class ReviewDiffHook(PipelineHook):
             reviews_path = os.path.join(filepath, "reviews.json")
             if os.path.exists(reviews_path):
                 os.remove(reviews_path)
+            legacy_reviews_path = os.path.join(
+                cli.tasks_path, "review", os.path.basename(filepath), "reviews.json"
+            )
+            if os.path.exists(legacy_reviews_path):
+                os.remove(legacy_reviews_path)
 
+            final_patches_dir = review_patch_dir(cli, filepath)
             patches = generate_file_patches(
                 cli,
                 str(task_id),
                 filepath,
                 branch,
-                patches_dir=os.path.join(filepath, "patches"),
+                patches_dir=final_patches_dir,
             )
             cli.log(f"Got {len(patches)} patches")
-            final_patches_dir = os.path.join(
-                cli.tasks_path, "review", os.path.basename(filepath), "patches"
-            )
             task.metadata["PatchFiles"] = [
                 {
                     "file": patch["file"],
@@ -899,12 +910,15 @@ class CleanupReviewArtifactsHook(PipelineHook):
             task_folder_name = os.path.basename(filepath)
 
             # 1. Clear patches directory
-            patches_dir = os.path.join(
-                cli.tasks_path, "review", task_folder_name, "patches"
-            )
+            patches_dir = review_patch_dir(cli, filepath)
             if os.path.exists(patches_dir):
                 cli.log(f"DEBUG: Cleaning up patches directory: {patches_dir}")
                 shutil.rmtree(patches_dir)
+            legacy_patches_dir = os.path.join(
+                cli.tasks_path, "review", task_folder_name, "patches"
+            )
+            if os.path.exists(legacy_patches_dir):
+                shutil.rmtree(legacy_patches_dir)
 
             # 2. Clear audit file
             audit_path = os.path.join(
@@ -924,6 +938,11 @@ class CleanupReviewArtifactsHook(PipelineHook):
             if os.path.exists(reviews_path):
                 cli.log(f"DEBUG: Clearing review receipts: {reviews_path}")
                 os.remove(reviews_path)
+            legacy_reviews_path = os.path.join(
+                cli.tasks_path, "review", task_folder_name, "reviews.json"
+            )
+            if os.path.exists(legacy_reviews_path):
+                os.remove(legacy_reviews_path)
 
             hash_path = os.path.join(filepath, ".audit_hash")
             if os.path.exists(hash_path):
@@ -948,9 +967,7 @@ class PatchMigrationHook(PipelineHook):
     def execute(self, cli, task, current_state, new_status, filepath):
         if current_state == "REVIEW" and new_status == "STAGING":
             task_folder_name = os.path.basename(filepath)
-            src_patches_dir = os.path.join(
-                cli.tasks_path, "review", task_folder_name, "patches"
-            )
+            src_patches_dir = review_patch_dir(cli, filepath)
             dst_patches_dir = os.path.join(
                 cli.tasks_path, "staging", task_folder_name, "patches"
             )

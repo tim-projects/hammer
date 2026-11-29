@@ -1,5 +1,7 @@
 import os
 
+from ..review_paths import review_audit_path, review_patch_dir
+
 
 def run(cli, task_id, proof):
     task_path, state = cli.find_task(task_id)
@@ -10,9 +12,8 @@ def run(cli, task_id, proof):
         )
     current_path, _ = cli.find_task(task_id)
     task_folder_name = os.path.basename(current_path)
-    review_dir = os.path.join(cli.tasks_path, "review")
-    patches_dir = os.path.join(review_dir, task_folder_name, "patches")
-    audit_file = os.path.join(review_dir, f"{task_folder_name}.audit")
+    patches_dir = review_patch_dir(cli, current_path)
+    audit_file = review_audit_path(current_path)
     from ..file_manager import FM
 
     task = FM.load(task_path)

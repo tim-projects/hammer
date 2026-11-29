@@ -31,8 +31,8 @@ LOCK_NAME = ".hammer-lock"
 MERGE_LOCK_NAME = "hammer-merge.lock"
 
 
-def _merge_lock_dir(repo_root):
-    """Return the repository's common git directory for the shared merge lock."""
+def git_common_dir(repo_root):
+    """Return the repository's common Git directory without requiring Git."""
     try:
         common_dir = (
             subprocess.check_output(
@@ -43,13 +43,65 @@ def _merge_lock_dir(repo_root):
             .decode()
             .strip()
         )
+        if common_dir:
+            if not os.path.isabs(common_dir):
+                common_dir = os.path.join(os.path.abspath(repo_root), common_dir)
+            return os.path.normpath(common_dir)
     except (subprocess.CalledProcessError, OSError):
-        common_dir = ""
-    if not common_dir:
-        return os.path.abspath(repo_root)
-    if not os.path.isabs(common_dir):
-        common_dir = os.path.join(os.path.abspath(repo_root), common_dir)
-    return os.path.normpath(common_dir)
+        pass
+
+    dot_git = os.path.join(repo_root, ".git")
+    if os.path.isdir(dot_git):
+        return os.path.abspath(dot_git)
+    if os.path.isfile(dot_git):
+        try:
+            with open(dot_git, encoding="utf-8") as handle:
+                pointer = handle.read().strip()
+            if pointer.startswith("gitdir:"):
+                gitdir = os.path.abspath(
+                    os.path.join(repo_root, pointer.split(":", 1)[1].strip())
+                )
+                common_file = os.path.join(gitdir, "commondir")
+                if os.path.isfile(common_file):
+                    with open(common_file, encoding="utf-8") as handle:
+                        common = handle.read().strip()
+                    return os.path.normpath(os.path.join(gitdir, common))
+                return gitdir
+        except OSError:
+            pass
+    return os.path.abspath(repo_root)
+
+
+def task_store_lock_dir(tasks_path):
+    """Return the lock directory owned by the task store itself."""
+    dot_git = os.path.join(tasks_path, ".git")
+    if os.path.exists(dot_git):
+        return git_common_dir(tasks_path)
+    return os.path.abspath(tasks_path)
+
+
+def acquire_nonblocking_lock(path):
+    """Acquire an advisory lock without waiting; return None when busy."""
+    fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        os.close(fd)
+        return None
+    return fd
+
+
+def release_lock(fd):
+    """Release an advisory lock and close its descriptor."""
+    try:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+    finally:
+        os.close(fd)
+
+
+def _merge_lock_dir(repo_root):
+    """Return the repository's common git directory for the shared merge lock."""
+    return git_common_dir(repo_root)
 
 
 @contextmanager
@@ -489,15 +541,15 @@ def perform_move(cli, task, current_state, new_status, filepath):
             if filepath_str != new_filepath:
                 atomic_write(new_filepath, task, fm=FM)
                 task_folder_name = os.path.basename(filepath_str)
-                patches_src = os.path.join(
-                    cli.tasks_path, "review", task_folder_name, "patches"
-                )
+                from .review_paths import review_patch_dir
+
+                patches_src = review_patch_dir(cli, filepath_str)
                 patches_dst = os.path.join(
                     cli.tasks_path, STATE_FOLDERS[new_status], fname, "patches"
                 )
                 if os.path.exists(patches_src):
                     os.makedirs(os.path.dirname(patches_dst), exist_ok=True)
-                    shutil.move(patches_src, patches_dst)
+                    shutil.copytree(patches_src, patches_dst, dirs_exist_ok=True)
                     cli.log(f"Migrated patches directory to {new_status}")
                 audit_src = os.path.join(
                     cli.tasks_path, "review", f"{task_folder_name}.audit"
@@ -506,8 +558,16 @@ def perform_move(cli, task, current_state, new_status, filepath):
                     cli.tasks_path, STATE_FOLDERS[new_status], f"{fname}.audit"
                 )
                 if os.path.exists(audit_src):
-                    shutil.move(audit_src, audit_dst)
+                    shutil.copy2(audit_src, audit_dst)
                     cli.log(f"Migrated audit file to {new_status}")
+                canonical_audit_src = os.path.join(
+                    cli.tasks_path, "review", f"{task_folder_name}.audit"
+                )
+                canonical_audit_dst = os.path.join(
+                    cli.tasks_path, STATE_FOLDERS[new_status], f"{fname}.audit"
+                )
+                if os.path.exists(canonical_audit_src):
+                    shutil.copy2(canonical_audit_src, canonical_audit_dst)
                 if os.path.exists(filepath_str):
                     if os.path.isdir(filepath_str):
                         shutil.rmtree(filepath_str)
