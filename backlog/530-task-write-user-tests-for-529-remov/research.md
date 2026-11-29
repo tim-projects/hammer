@@ -1,0 +1,1 @@
+Black-box audit tests should cover code-only, task-store-only, empty, stale, and tampered changes; verify exact branch-diff bytes; and prove the audit generator never force-adds or mutates the central task store.
