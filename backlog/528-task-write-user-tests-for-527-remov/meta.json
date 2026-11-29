@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 527: runtime migration removal",
   "Ty": "task",
   "Cr": "261129 15:18",
-  "Bl": [],
+  "Bl": [
+    "527-task-remove-runtime-migrations-and"
+  ],
   "Pr": 1,
   "Br": "528-PROGRESSING",
   "Pt": 527,
