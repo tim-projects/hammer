@@ -10,7 +10,8 @@
     "529-task-remove-synthetic-audit-patches",
     "531-task-remove-nonessential-resolution",
     "533-task-remove-deprecated-commands-dup",
-    "535-task-publish-the-vnext-manual-migra"
+    "535-task-publish-the-vnext-manual-migra",
+    "524-task-write-user-tests-for-523-defin"
   ],
   "Pr": 1,
   "Br": "537-PROGRESSING",
