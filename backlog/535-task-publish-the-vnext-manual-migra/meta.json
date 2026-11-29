@@ -3,7 +3,9 @@
   "Ti": "Publish the vNext manual migration guide",
   "Ty": "task",
   "Cr": "261129 15:19",
-  "Bl": [],
+  "Bl": [
+    "525-task-replace-md5-integrity-metadata"
+  ],
   "Pr": 2,
   "Br": "535-PROGRESSING",
   "Pt": 521
