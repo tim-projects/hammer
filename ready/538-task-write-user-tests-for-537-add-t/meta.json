@@ -8,5 +8,12 @@
   "Br": "538-PROGRESSING",
   "Pt": 537,
   "Tp": false,
-  "Rr": true
+  "Rr": true,
+  "St": "READY",
+  "Rc": "",
+  "Vp": false,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": ""
 }
