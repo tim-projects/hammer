@@ -1,0 +1,1 @@
+As a vNext user, I need the runtime to contain no automatic migrations or legacy record interpretation because a major release should have one predictable format and manual migration should be an explicit operator action.
