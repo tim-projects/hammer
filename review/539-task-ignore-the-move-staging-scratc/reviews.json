@@ -20,5 +20,8 @@
       "ts": 1795990799.391985,
       "prev_hash": "a0d349d54c2de53d45350d16b0cf0d3de9101f131a4995f864854c23407708dd"
     }
-  ]
+  ],
+  "summary": "Reviewed both patches: the template adds /.ops/ under the logs block (with a comment naming the move staging scratch), and the test module gains a check-ignore assertion for .ops scratch plus a hand-added-line-survives assertion in the stale-rules test. No unrelated changes. Evidence: tests/test_tasks_gitignore.py 4 passed; check lint/typecheck/format PASS; the TESTING gate ran the full suite.",
+  "summary_at": 1795990816.6151125,
+  "reviewed_at": 1795990816.6151137
 }
