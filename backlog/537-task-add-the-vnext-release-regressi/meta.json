@@ -3,7 +3,9 @@
   "Ti": "Add the vNext release regression suite and release checklist",
   "Ty": "task",
   "Cr": "261129 15:19",
-  "Bl": [],
+  "Bl": [
+    "523-task-define-and-enforce-the-vnext-s"
+  ],
   "Pr": 1,
   "Br": "537-PROGRESSING",
   "Pt": 521
