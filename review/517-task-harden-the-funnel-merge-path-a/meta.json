@@ -9,7 +9,7 @@
   "Pt": null,
   "Rr": true,
   "Tp": true,
-  "St": "TESTING",
+  "St": "REVIEW",
   "Rc": "",
   "Vp": true,
   "Ap": "",
@@ -18,12 +18,21 @@
   "ApBase": "",
   "Reviewed": false,
   "AuditPassed": false,
-  "PatchGenTime": null,
+  "PatchGenTime": 1795970915.428014,
   "DoneAt": null,
   "TpBase": "60edb92e22c8bc171029706590f811870d0912a7",
-  "PatchFiles": [],
+  "PatchFiles": [
+    {
+      "file": "tests/test_merge_lock_guard.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517/patches/tests_test_merge_lock_guard.py.patch"
+    },
+    {
+      "file": "tests/test_prod_ready_check.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/517/patches/tests_test_prod_ready_check.py.patch"
+    }
+  ],
   "PatchSnapshot": {
-    "head": "60edb92e22c8bc171029706590f811870d0912a7",
+    "head": "485701b8a436268e3127984b32a500e5cee86826",
     "base": "60edb92e22c8bc171029706590f811870d0912a7"
   }
 }
