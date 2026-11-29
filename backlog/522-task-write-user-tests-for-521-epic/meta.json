@@ -7,7 +7,8 @@
     "523-task-define-and-enforce-the-vnext-s",
     "525-task-replace-md5-integrity-metadata",
     "527-task-remove-runtime-migrations-and",
-    "529-task-remove-synthetic-audit-patches"
+    "529-task-remove-synthetic-audit-patches",
+    "531-task-remove-nonessential-resolution"
   ],
   "Pr": 1,
   "Br": "522-PROGRESSING",
