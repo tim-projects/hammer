@@ -3,7 +3,9 @@
   "Ti": "Remove deprecated commands, duplicate entrypoints, and dead code",
   "Ty": "task",
   "Cr": "261129 15:19",
-  "Bl": [],
+  "Bl": [
+    "523-task-define-and-enforce-the-vnext-s"
+  ],
   "Pr": 2,
   "Br": "533-PROGRESSING",
   "Pt": 521
