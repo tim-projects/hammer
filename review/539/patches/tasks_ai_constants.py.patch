@@ -1,0 +1,14 @@
+diff --git a/tasks_ai/constants.py b/tasks_ai/constants.py
+index a4d9b588..ec75ca4c 100644
+--- a/tasks_ai/constants.py
++++ b/tasks_ai/constants.py
+@@ -38,6 +38,9 @@ TASKS_GITIGNORE_TEMPLATE = """# Runtime lock
+ /.last_validation_hash
+ /log/
+ 
++# Move transaction scratch (STAGING atomic-move staging copies)
++/.ops/
++
+ # Python environments and caches
+ /.venv/
+ /venv/
