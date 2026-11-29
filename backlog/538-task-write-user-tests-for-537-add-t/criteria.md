@@ -1,10 +1,7 @@
-- [ ] A clean vNext store passes creation, move, review, approval, PR, provisioning, and DONE workflows
-- [ ] Review, SHA-256 approval, audit, tamper, empty-diff, and stale-patch regressions are covered
-- [ ] Task 515 concurrent-merge and rejected-push rollback/retry regressions remain green
-- [ ] Store locking, ID allocation, worktree, doctor, cleanup, and help regressions remain green
-- [ ] Old versions, MD5 metadata, legacy branches, synthetic patches, and removed commands fail explicitly in tests
-- [ ] The complete pytest suite passes with no skipped or commented regression tests
-- [ ] `./hammer check all` passes lint, test, typecheck, and format
-- [ ] A repository audit finds no unapproved runtime fallback or automatic migration implementation
-- [ ] The release checklist records exact commands, results, and any accepted exceptions
-- [ ] The epic remains open until every child and child user-test task is DONE
+- [ ] The release matrix covers every pipeline state and current public workflow
+- [ ] Negative cases cover every removed version, hash, branch, artifact, patch, and command behavior
+- [ ] Concurrency, store locking, task ID allocation, worktrees, doctor, cleanup, and help are covered
+- [ ] Task 515 concurrent merge and rejected-push rollback/retry remain covered
+- [ ] No regression test is skipped, weakened, or commented out
+- [ ] The complete pytest suite and `./hammer check all` pass
+- [ ] The release checklist records exact commands and results

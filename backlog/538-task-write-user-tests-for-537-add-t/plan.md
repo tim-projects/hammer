@@ -1,6 +1,4 @@
-1. 1. Build a clean-store workflow matrix from the current release contract.
-2. 2. Add negative tests for every removed compatibility path.
-3. 3. Run concurrency, push-race, review-integrity, and store-safety regressions.
-4. 4. Run the complete pytest suite and `./hammer check all`.
-5. 5. Audit remaining fallback and migration code against the approved exception list.
-6. 6. Publish the release checklist and close the epic only when every child is DONE.
+1. 1. Implement the focused black-box scenarios described in the criteria.
+2. 2. Verify failures identify the owning implementation child.
+3. 3. Run the focused test file and the project validation gate.
+4. 4. Record results in the task progress notes before promotion.
