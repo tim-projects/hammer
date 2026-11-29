@@ -1,0 +1,1 @@
+As a vNext user, I need all patch approvals, review receipts, and audit files to use one modern integrity algorithm so there is no ambiguous legacy hash format or duplicated MD5/SHA-256 fallback.
