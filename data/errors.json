@@ -80,5 +80,6 @@
   "EXISTING_TASKS_DATA": "Found existing .tasks directory with data. Use --force to reset.",
   "PROGRESS_FILE_MISSING": "No progress tracking file found (checked {progress_path} and {current_path}).",
   "PROD_CHECK_FAILED": "Production check failed for task {task_id}: {detail}.",
+  "LOCAL_CHANGES_PRESENT": "Target branch '{branch}' has tracked local changes: {paths}.",
   "INTERNAL_ERROR": "{detail}"
 }

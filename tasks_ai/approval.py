@@ -3,13 +3,12 @@ import os
 import time
 
 from .file_manager import FM
+from .review_paths import review_patch_dir
 
 
 def approval_patch_dir(cli, task_path):
     """Return the numeric task's review patch directory."""
-    task = FM.load(task_path)
-    task_id = str(task.metadata.get("Id", os.path.basename(task_path)))
-    return os.path.join(cli.tasks_path, "review", task_id, "patches")
+    return review_patch_dir(cli, task_path)
 
 
 def patch_hashes(patches_dir):

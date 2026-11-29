@@ -8,6 +8,15 @@ class PipelineMergeConflict(Exception):
         super().__init__(f"Merge conflict {branch} -> {default}.")
 
 
+class PipelineDirtyTarget(Exception):
+    """Raised when a shared merge target has tracked local changes."""
+
+    def __init__(self, branch, paths):
+        self.branch = branch
+        self.paths = paths
+        super().__init__(f"Target branch '{branch}' has tracked local changes.")
+
+
 class PipelineBranchMissing(Exception):
     """Raised when a required pipeline branch cannot be restored."""
 

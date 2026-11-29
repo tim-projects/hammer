@@ -4,6 +4,7 @@ from datetime import datetime
 
 from ..cli_errors import (
     PipelineBranchMissing,
+    PipelineDirtyTarget,
     PipelineGuardRejected,
     PipelineMergeConflict,
     PipelinePushError,
@@ -194,6 +195,14 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
                 default=e.default,
                 task_id=task_id,
                 paths=", ".join(e.paths) if e.paths else "unknown",
+            )
+            return False
+        except PipelineDirtyTarget as e:
+            cli.error(
+                "LOCAL_CHANGES_PRESENT",
+                branch=e.branch,
+                paths=", ".join(e.paths),
+                hint="Commit or stash the tracked changes, then retry.",
             )
             return False
         except PipelineBranchMissing as e:
