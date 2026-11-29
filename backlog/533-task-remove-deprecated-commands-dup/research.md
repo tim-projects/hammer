@@ -1,0 +1,1 @@
+Read-only dead-code inventory found deprecated repo promote in repo.py:464-489, duplicate CLI tests/tasks.py, empty tasks_ai/cli_commands.py and cli_help.py, unused libs/file_utils.py and libs/path_utils.py, unreferenced root scratch scripts, and duplicate check entrypoints check.py and tasks_ai/check_wrapper.py.
