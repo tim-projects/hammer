@@ -38,6 +38,9 @@ TASKS_GITIGNORE_TEMPLATE = """# Runtime lock
 /.last_validation_hash
 /log/
 
+# Move transaction scratch (STAGING atomic-move staging copies)
+/.ops/
+
 # Python environments and caches
 /.venv/
 /venv/
