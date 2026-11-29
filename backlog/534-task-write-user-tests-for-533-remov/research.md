@@ -1,0 +1,1 @@
+Black-box dead-code tests should prove removed commands are unknown and absent from help, supported commands remain complete, deleted files have no references, both hammer check and production validation work through one implementation, and documentation advertises only current surfaces.
