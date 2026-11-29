@@ -1,0 +1,1 @@
+Black-box resolution tests should prove unsupported canonical forms fail explicitly, missing refs and unavailable remotes fail closed, Task 515 fetch-failure rollback remains intact, remote-to-local fallback remains intact, merge-lock fallback remains intact, and an allowlist check detects unapproved fallback code.
