@@ -1,8 +1,7 @@
-- [ ] One source of truth defines the current application, store, and task-record format versions
-- [ ] `tasks --version` reports the major release version from that source
-- [ ] Fresh initialization writes the current store and record versions
-- [ ] An older or missing store version is rejected before any file, Git ref, or metadata mutation
-- [ ] An older or missing task-record version is rejected with an actionable manual-migration error
-- [ ] Current-version stores and task records operate normally
-- [ ] Tests prove old-version rejection is fail-closed and mutation-free
-- [ ] No automatic migration or upgrade path is introduced
+- [ ] A fresh store records the current version and passes normal commands
+- [ ] A missing or older store version produces the documented actionable error
+- [ ] A missing or older record version produces the documented actionable error
+- [ ] Rejected commands do not change files, refs, task state, or Git history
+- [ ] `tasks --version` reports the release version from the shared source of truth
+- [ ] The implementation contains no automatic migration path
+- [ ] Focused version-contract tests pass

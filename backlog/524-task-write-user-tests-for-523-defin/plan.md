@@ -1,5 +1,4 @@
-1. 1. Add shared version constants and a central store/record version check.
-2. 2. Write versions during initialization and task creation.
-3. 3. Reject unsupported versions before mutating operations.
-4. 4. Update CLI version reporting and add fail-closed regression tests.
-5. 5. Run focused tests and the project validation gate.
+1. 1. Implement the focused black-box scenarios described in the criteria.
+2. 2. Verify failures identify the owning implementation child.
+3. 3. Run the focused test file and the project validation gate.
+4. 4. Record results in the task progress notes before promotion.
