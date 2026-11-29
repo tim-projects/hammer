@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 535: vNext manual migration guide",
   "Ty": "task",
   "Cr": "261129 15:19",
-  "Bl": [],
+  "Bl": [
+    "535-task-publish-the-vnext-manual-migra"
+  ],
   "Pr": 2,
   "Br": "536-PROGRESSING",
   "Pt": 535,
