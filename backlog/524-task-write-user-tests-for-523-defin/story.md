@@ -1,0 +1,1 @@
+As a vNext user, I need the tool to identify the newest supported store and task-record formats explicitly so old installations fail with one actionable message instead of being silently migrated or interpreted through compatibility branches.
