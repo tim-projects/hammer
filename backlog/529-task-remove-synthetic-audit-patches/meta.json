@@ -3,7 +3,9 @@
   "Ti": "Remove synthetic audit patches and task-store diff fallbacks",
   "Ty": "task",
   "Cr": "261129 15:18",
-  "Bl": [],
+  "Bl": [
+    "525-task-replace-md5-integrity-metadata"
+  ],
   "Pr": 1,
   "Br": "529-PROGRESSING",
   "Pt": 521
