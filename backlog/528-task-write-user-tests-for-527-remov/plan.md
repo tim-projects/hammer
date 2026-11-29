@@ -1,5 +1,4 @@
-1. 1. Remove the LIVE-to-DONE migration and its startup call.
-2. 2. Remove automatic legacy identity-file cleanup.
-3. 3. Remove legacy branch acceptance and stale artifact handling.
-4. 4. Replace migration tests with fail-closed rejection tests.
-5. 5. Run focused store, doctor, and validation checks.
+1. 1. Implement the focused black-box scenarios described in the criteria.
+2. 2. Verify failures identify the owning implementation child.
+3. 3. Run the focused test file and the project validation gate.
+4. 4. Record results in the task progress notes before promotion.
