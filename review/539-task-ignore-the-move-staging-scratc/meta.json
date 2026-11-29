@@ -1,0 +1,38 @@
+{
+  "Id": 539,
+  "Ti": "Ignore the move staging scratch in the task store",
+  "Ty": "task",
+  "Cr": "261129 22:01",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "539-PROGRESSING",
+  "Pt": null,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1795990792.57081,
+  "DoneAt": null,
+  "TpBase": "8e3054c63bf503811eb437ec758733bc8cf34c42",
+  "PatchFiles": [
+    {
+      "file": "tasks_ai/constants.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/539/patches/tasks_ai_constants.py.patch"
+    },
+    {
+      "file": "tests/test_tasks_gitignore.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/539/patches/tests_test_tasks_gitignore.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "d3a0c4b103c8e039ba437bd3d9cc5d98dbdbb534",
+    "base": "8e3054c63bf503811eb437ec758733bc8cf34c42"
+  }
+}
