@@ -129,6 +129,16 @@
       "bytes": 464,
       "ts": 1795966364.905901,
       "prev_hash": "51e62d2ae56611944d32967d8a434cb6fd403b47a7d70f429ef1d0aa45ebaf6b"
+    },
+    {
+      "seq": 14,
+      "file": "testing/517-task-harden-the-funnel-merge-path-a/research.md",
+      "patch": "testing_517-task-harden-the-funnel-merge-path-a_research.md.patch",
+      "md5": "e0f2bea7a034703c3ce96fdf55118a50",
+      "sha256": "328beb5aed815dc0ffb8d60dfbf96bca51ecc43e5c7bf9e65fd0e3b6c53a7518",
+      "bytes": 1647,
+      "ts": 1795966366.2074392,
+      "prev_hash": "f1b9f0621964abb292cd5776b3c02c997f0cd03f5132e6391198249422efc784"
     }
   ]
 }
