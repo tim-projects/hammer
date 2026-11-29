@@ -187,6 +187,14 @@ class MergeLockGuardTest(unittest.TestCase):
         )
         self.assertTrue(os.path.isfile(os.path.join(worktree, ".git")))
 
+        from tasks_ai.utils import _merge_lock_dir
+
+        with patch(
+            "tasks_ai.utils.subprocess.check_output",
+            side_effect=OSError("git unavailable"),
+        ):
+            lock_dir = _merge_lock_dir(worktree)
+
         with (
             patch(
                 "tasks_ai.utils.subprocess.check_output",
@@ -195,6 +203,11 @@ class MergeLockGuardTest(unittest.TestCase):
             merge_lock(worktree),
         ):
             pass
+
+        self.assertTrue(
+            os.path.isfile(os.path.join(lock_dir, "hammer-merge.lock")),
+            "the fallback must still create a usable lock file",
+        )
 
     def test_shared_target_with_tracked_changes_is_rejected(self):
         source = self.create_branch("714-task-dirty-target", "source.txt")
