@@ -1,34 +1,34 @@
-- [ ] Every record in READY, PROGRESSING, TESTING, REVIEW or STAGING with Id > 400 carries `Rv` (18 records listed below)
-- [ ] Records that already carry `Rv` (541, 527, 525) are untouched
-- [ ] No other field of any record changes: only `Rv: 1` is added, existing keys and file formatting preserved
-- [ ] A store snapshot (file digests + store HEAD + status) before and after each batch proves only the targeted records changed
-- [ ] The store commits are scoped per state folder, one commit per batch, with the record ids in the message
-- [ ] After migration a mutating command runs against a migrated record and succeeds (`tasks show`, `tasks list`, and a state-preserving command on one record)
-- [ ] `hammer guard` and `hammer doctor` report a clean store after the batches
-- [ ] The 227 loose legacy artifacts in review/ and all other states are left for epic 541's children
-- [ ] 
-- [ ] ## Records to migrate (18, Id > 400, active pipeline states)
-- [ ] 
-- [ ] READY (12):
-- [ ] 538-task-write-user-tests-for-537-add-t
-- [ ] 537-task-add-the-vnext-release-regressi
-- [ ] 536-task-write-user-tests-for-535-publi
-- [ ] 535-task-publish-the-vnext-manual-migra
-- [ ] 534-task-write-user-tests-for-533-remov
-- [ ] 533-task-remove-deprecated-commands-dup
-- [ ] 532-task-write-user-tests-for-531-remov
-- [ ] 531-task-remove-nonessential-resolution
-- [ ] 530-task-write-user-tests-for-529-remov
-- [ ] 529-task-remove-synthetic-audit-patches
-- [ ] 528-task-write-user-tests-for-527-remov
-- [ ] 526-task-write-user-tests-for-525-repla
-- [ ] 522-task-write-user-tests-for-521-epic
-- [ ] 521-task-epic-remove-legacy-compatibili
-- [ ] 510-task-write-user-tests-for-509-imple
-- [ ] 493-task-refuse-promotion-when-the-work
-- [ ] 
-- [ ] PROGRESSING (3):
-- [ ] 431-task-repair-stale-task-worktree-man
-- [ ] 425-issue-fix-no-default-branch-patch-sn
-- [ ] 
-- [ ] Already current, do not touch: 541 (READY), 527 (PROGRESSING), 525 (PROGRESSING).
+- [x] Every record in READY, PROGRESSING, TESTING, REVIEW or STAGING with Id > 400 carries `Rv` (18 records listed below)
+- [x] Records that already carry `Rv` (541, 527, 525) are untouched
+- [x] No other field of any record changes: only `Rv: 1` is added, existing keys and file formatting preserved
+- [x] A store snapshot (file digests + store HEAD + status) before and after each batch proves only the targeted records changed
+- [x] The store commits are scoped per state folder, one commit per batch, with the record ids in the message
+- [x] After migration a mutating command runs against a migrated record and succeeds (`tasks show`, `tasks list`, and a state-preserving command on one record)
+- [x] `hammer guard` and `hammer doctor` report a clean store after the batches
+- [x] The 227 loose legacy artifacts in review/ and all other states are left for epic 541's children
+- [x] 
+- [x] ## Records to migrate (18, Id > 400, active pipeline states)
+- [x] 
+- [x] READY (12):
+- [x] 538-task-write-user-tests-for-537-add-t
+- [x] 537-task-add-the-vnext-release-regressi
+- [x] 536-task-write-user-tests-for-535-publi
+- [x] 535-task-publish-the-vnext-manual-migra
+- [x] 534-task-write-user-tests-for-533-remov
+- [x] 533-task-remove-deprecated-commands-dup
+- [x] 532-task-write-user-tests-for-531-remov
+- [x] 531-task-remove-nonessential-resolution
+- [x] 530-task-write-user-tests-for-529-remov
+- [x] 529-task-remove-synthetic-audit-patches
+- [x] 528-task-write-user-tests-for-527-remov
+- [x] 526-task-write-user-tests-for-525-repla
+- [x] 522-task-write-user-tests-for-521-epic
+- [x] 521-task-epic-remove-legacy-compatibili
+- [x] 510-task-write-user-tests-for-509-imple
+- [x] 493-task-refuse-promotion-when-the-work
+- [x] 
+- [x] PROGRESSING (3):
+- [x] 431-task-repair-stale-task-worktree-man
+- [x] 425-issue-fix-no-default-branch-patch-sn
+- [x] 
+- [x] Already current, do not touch: 541 (READY), 527 (PROGRESSING), 525 (PROGRESSING).
