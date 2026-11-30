@@ -9,7 +9,7 @@
   "Pt": 521,
   "Rr": true,
   "Tp": false,
-  "St": "STAGING",
+  "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "",
@@ -30,6 +30,10 @@
     {
       "file": "data/hints.json",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/523/patches/data_hints.json.patch"
+    },
+    {
+      "file": "docs/TROUBLESHOOTING.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/523/patches/docs_TROUBLESHOOTING.md.patch"
     },
     {
       "file": "tasks.py",
