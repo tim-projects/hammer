@@ -1,0 +1,11 @@
+{
+  "Id": 552,
+  "Ti": "Write user tests for 551: DONE transition leaves review artifact deletions uncommitted in the store",
+  "Ty": "task",
+  "Cr": "261130 17:16",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "552-PROGRESSING",
+  "Pt": 551,
+  "Rv": 1
+}
