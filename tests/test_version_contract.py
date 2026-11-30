@@ -29,6 +29,9 @@ BASE_ID = 9600
 class VersionContractTest(HammerTestBase):
     def setUp(self):
         super().setUp()
+        # Pin the dev repo once: ensure_dev_repo re-clones a missing directory,
+        # and a sweep by an unrelated file would change refs mid-snapshot.
+        self.dev_repo = ensure_dev_repo(self.dev_tasks_dir)
         self.seed_task_id_floor(BASE_ID - 1)
 
     # --- harness ---
@@ -105,7 +108,7 @@ class VersionContractTest(HammerTestBase):
             "store_head": self.store_git("rev-parse", "HEAD").stdout.strip(),
             "store_status": self.store_git("status", "--porcelain").stdout,
             "repo_refs": self.git_refs(self.repo_path),
-            "dev_repo_refs": self.git_refs(ensure_dev_repo(self.dev_tasks_dir)),
+            "dev_repo_refs": self.git_refs(self.dev_repo),
         }
 
     def store_git(self, *args):
