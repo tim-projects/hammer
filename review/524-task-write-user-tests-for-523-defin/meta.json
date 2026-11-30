@@ -1,0 +1,37 @@
+{
+  "Id": 524,
+  "Ti": "Write user tests for 523: vNext version contract",
+  "Ty": "task",
+  "Cr": "261129 15:18",
+  "Bl": [
+    "523-task-define-and-enforce-the-vnext-s"
+  ],
+  "Pr": 1,
+  "Br": "524-PROGRESSING",
+  "Pt": 523,
+  "Tp": true,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Rv": 1,
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796046803.215339,
+  "DoneAt": null,
+  "TpBase": "c2f69c86725e872c5d984279f5d0f7ef378fa079",
+  "PatchFiles": [
+    {
+      "file": "tests/test_version_contract_user.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/524/patches/tests_test_version_contract_user.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "969c77bc56c9c4eed4cf628e2cc96c23898d4325",
+    "base": "c2f69c86725e872c5d984279f5d0f7ef378fa079"
+  }
+}
