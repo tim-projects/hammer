@@ -1,0 +1,11 @@
+{
+  "Id": 553,
+  "Ti": "Fix store-write tests broken by the ignored .ops staging copy",
+  "Ty": "issue",
+  "Cr": "261130 20:44",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "553-PROGRESSING",
+  "Pt": null,
+  "Rv": 1
+}

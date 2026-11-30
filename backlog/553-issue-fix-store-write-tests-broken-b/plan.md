@@ -1,0 +1,1 @@
+1. 1. Decide whether .ops should stay ignored or the legacy copy tracked
