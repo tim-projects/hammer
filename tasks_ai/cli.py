@@ -52,6 +52,21 @@ from .pipeline_hooks import (
 from .task_service import TaskService
 from .utils import commit_task_paths, store_is_git, store_lock
 from .validation import Validation
+from .version import (
+    RECORD_VERSION,
+    STORE_VERSION,
+    found_label,
+    record_version,
+    store_version,
+    write_store_version,
+)
+
+# Commands that build or repair a store must run against an unversioned one:
+# rejecting them would leave an operator with no supported way forward. Every
+# other command requires the current store version before it mutates anything.
+VERSION_CHECK_EXEMPT_COMMANDS = frozenset(
+    {"init", "restore", "init-hooks", "upgrade", "config"}
+)
 
 
 def _rmtree_ignore_missing(path):
@@ -233,10 +248,64 @@ class TasksCLI:
 
         self.logs_path = os.path.join(self.tasks_path, "logs")
 
+        # Fail closed before any file, ref, or metadata mutation: a store from
+        # another format version is never interpreted or migrated in place.
+        if command not in VERSION_CHECK_EXEMPT_COMMANDS:
+            self._check_store_version()
+
         if os.path.exists(self.tasks_path):
             self._migrate_live_to_done()
             if command and command != "delete":
                 self._clear_delete_marks()
+
+    def _check_store_version(self):
+        """Reject a store that does not speak the current format version."""
+        if not os.path.exists(self.tasks_path):
+            return
+        initialized = os.path.isdir(
+            os.path.join(self.tasks_path, ".git")
+        ) or self._tasks_directory_has_data(self.tasks_path)
+        if not initialized:
+            return
+        found = store_version(self.tasks_path)
+        if found != STORE_VERSION:
+            self.error(
+                "STORE_VERSION_UNSUPPORTED",
+                store_path=self.tasks_path,
+                found=found_label(found),
+                current_version=STORE_VERSION,
+            )
+
+    def require_current_record(self, *filenames):
+        """Fail closed on a record that predates the current record format.
+
+        Called at command entry, before the command mutates anything: an
+        unsupported record must not be read through compatibility branches.
+        """
+        for filename in filenames:
+            filepath, _state = self.find_task(filename)
+            if not filepath:
+                continue  # the command's own TASK_NOT_FOUND reports it
+            task = FM.load(filepath)
+            found = record_version(task.metadata)
+            if found != RECORD_VERSION:
+                self.error(
+                    "RECORD_VERSION_UNSUPPORTED",
+                    task_id=filename,
+                    found=found_label(found),
+                    current_version=RECORD_VERSION,
+                )
+
+    def _stamp_store_version(self):
+        """Write the current store version and commit it when it changed."""
+        if not write_store_version(self.tasks_path):
+            return
+        if store_is_git(self):
+            self._run_git(["add", "config.yaml"], cwd=self.tasks_path)
+            self._run_git(
+                ["commit", "--allow-empty", "-m", "Stamp store version"],
+                cwd=self.tasks_path,
+            )
 
     @staticmethod
     def _is_within(path, directory):
@@ -840,6 +909,7 @@ class TasksCLI:
                 self._run_git(["remote", "remove", "origin"], cwd=self.tasks_path)
             self._remove_legacy_identity_files()
             self._commit_tasks_store_gitignore()
+            self._stamp_store_version()
 
             for folder in STATE_FOLDERS.values():
                 p = os.path.join(self.tasks_path, folder)
@@ -963,6 +1033,7 @@ class TasksCLI:
                 )
 
         self.install_hooks()
+        self._stamp_store_version()
         subprocess.run(  # noqa: PLW1510
             ["git", "config", "--global", "merge.message", "merge: auto-merge"],
             cwd=self.root,
@@ -1053,6 +1124,7 @@ class TasksCLI:
     def checkpoint(self, filename=None):
         from .commands import checkpoint as checkpoint_cmd
 
+        self.require_current_record(filename)
         checkpoint_cmd.run(self, filename)
 
     def create(self, title, task_type="task", priority=None, **kwargs):
@@ -1063,34 +1135,42 @@ class TasksCLI:
     def modify(self, filename, **kwargs):
         from .commands import modify as modify_cmd
 
+        self.require_current_record(filename)
         modify_cmd.run(self, filename, **kwargs)
 
     def move(self, filename, status, yes=False, force=False):
         from .commands import move as move_cmd
 
+        self.require_current_record(filename)
         move_cmd.run(self, filename, status, yes=yes, force=force)
 
     def delete(self, filename, confirm=None):
         from .commands import delete as delete_cmd
 
+        self.require_current_record(filename)
         delete_cmd.run(self, filename, confirm=confirm)
 
     def mount(self, task_id):
         from .commands import mount as mount_cmd
 
+        self.require_current_record(task_id)
         mount_cmd.run(self, task_id)
 
     def link(self, filename, blocked_by):
         from .commands import link as link_cmd
 
+        self.require_current_record(filename, blocked_by)
         link_cmd.run(self, filename, blocked_by)
 
     def unlink(self, filename, blocked_by):
         from .commands import unlink as unlink_cmd
 
+        self.require_current_record(filename, blocked_by)
         unlink_cmd.run(self, filename, blocked_by)
 
     def reconcile(self, target=None, all=False, dry_run=False):
+        if target:
+            self.require_current_record(target)
         if not target and not all:
             self._reconcile_scan(dry_run=dry_run)
         elif all:
@@ -1309,15 +1389,18 @@ class TasksCLI:
     def verify(self, task_id, proof):
         from .commands import verify as verify_cmd
 
+        self.require_current_record(task_id)
         verify_cmd.run(self, task_id, proof)
 
     def audit(self, task_id):
         from .commands import audit as audit_cmd
 
+        self.require_current_record(task_id)
         audit_cmd.run(self, task_id)
 
     def undo(self, filename):
         """Undo the last operation on a task by restoring previous state from git."""
+        self.require_current_record(filename)
         filepath, _current_state = self.find_task(filename)
         if not filepath:
             self.error("TASK_NOT_FOUND", filename=filename)
