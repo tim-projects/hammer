@@ -3,3 +3,4 @@ repo.lint: ruff
 repo.lint_secondary: unref
 repo.test: pytest
 repo.type_check: pyright
+store_version: 1
