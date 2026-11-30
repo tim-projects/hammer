@@ -1,0 +1,12 @@
+diff --git a/tasks_ai/constants.py b/tasks_ai/constants.py
+index ec75ca4c..ffb4533a 100644
+--- a/tasks_ai/constants.py
++++ b/tasks_ai/constants.py
+@@ -165,6 +165,7 @@ ALLOWED_CONFIG_KEYS = {
+     "criteria",
+     "plan",
+     "tasks_dir",
++    "store_version",
+     "repo.lint",
+     "repo.lint_secondary",
+     "repo.test",
