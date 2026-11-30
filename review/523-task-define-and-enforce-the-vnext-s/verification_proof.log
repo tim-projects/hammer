@@ -1,1 +1,1 @@
-Re-reviewed after demotion cycle: 20 patches including the troubleshooting doc entry. Contract verified: fail-closed store and record version gates, init/create stamping, no migration path, actionable errors, focused tests green.
+Canonical order re-bound: audit, review-all, reviewed, verify. Contract verified fail-closed at both gates.
