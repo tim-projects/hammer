@@ -11,11 +11,16 @@
   "Pt": 521,
   "Rr": true,
   "Tp": false,
-  "St": "READY",
+  "St": "PROGRESSING",
   "Rc": "",
   "Vp": false,
   "Ap": "",
   "ApMd5": {},
   "ApAt": null,
-  "ApBase": ""
+  "ApBase": "",
+  "Rv": 1,
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": null,
+  "DoneAt": null
 }
