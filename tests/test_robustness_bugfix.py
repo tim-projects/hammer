@@ -34,6 +34,10 @@ class TestRobustnessBugfix(unittest.TestCase):
             cwd=self.repo_dir,
             capture_output=True,
         )
+        # The fixture's store predates the version contract, so seed the current
+        # version by hand: the CLI must never stamp an old store on its own.
+        with open(os.path.join(self.dev_tasks_dir, "config.yaml"), "w") as handle:
+            json.dump({"store_version": 1}, handle)
 
     def tearDown(self):
         os.environ.pop("HAMMER_DEV_TASKS_DIR", None)
