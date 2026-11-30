@@ -22,7 +22,6 @@ STORY = "Sufficiently long story content here to pass validation"
 TECH = "Sufficiently long technical description here to pass validation"
 CRITERIA = "Sufficiently long acceptance criteria content to pass validation"
 PLAN = "Sufficiently long planning details here to pass validation"
-RESEARCH = "Read version.py, the init path and the record metadata writers."
 BASE_ID = 9600
 
 
