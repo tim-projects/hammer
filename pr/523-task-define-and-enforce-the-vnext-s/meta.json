@@ -1,0 +1,30 @@
+{
+  "Id": 523,
+  "Ti": "Define and enforce the vNext store and record version contract",
+  "Ty": "task",
+  "Cr": "261129 15:18",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "523-PROGRESSING",
+  "Pt": 521,
+  "Rr": true,
+  "Tp": false,
+  "St": "PR",
+  "Rc": "PASSED",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": true,
+  "AuditPassed": false,
+  "PatchGenTime": 1796042946.603203,
+  "DoneAt": null,
+  "Rv": 1,
+  "TpBase": "9e809dec993b7c85eb90e54266f3246a8844c1e2",
+  "PatchFiles": [],
+  "PatchSnapshot": {
+    "head": "ebd09c57f04767c8967bf7a81b22040de978241a",
+    "base": "9e809dec993b7c85eb90e54266f3246a8844c1e2"
+  }
+}
