@@ -155,7 +155,7 @@ KEY_MAP = {
     "Pt": "Parent",
     "Ep": "Epic",
     "Ap": "Approval",
-    "ApMd5": "ApprovalPatchHashes",
+    "ApSha256": "ApprovalPatchSha256Hashes",
     "ApAt": "ApprovedAt",
     "ApBase": "ApprovedBase",
 }

@@ -20,7 +20,7 @@ def patch_hashes(patches_dir):
         if not name.endswith(".patch"):
             continue
         with open(os.path.join(patches_dir, name), "rb") as handle:
-            hashes[name] = hashlib.md5(handle.read()).hexdigest()
+            hashes[name] = hashlib.sha256(handle.read()).hexdigest()
     return hashes
 
 
@@ -72,7 +72,7 @@ def approve_pr(cli, task, task_path):
     task_id = str(task.metadata.get("Id", ""))
     pr_ref = f"{task_id}-PR"
     task.metadata["Ap"] = "APPROVED"
-    task.metadata["ApMd5"] = hashes
+    task.metadata["ApSha256"] = hashes
     task.metadata["ApAt"] = time.time()
     task.metadata["ApBase"] = cli.git.run(
         ["rev-parse", pr_ref], cwd=cli.context.main_repo_root
@@ -84,7 +84,7 @@ def approval_is_current(cli, task, patches_dir):
     """True when approval exists and still matches every approved patch."""
     if task.metadata.get("Ap") != "APPROVED":
         return False
-    approved = task.metadata.get("ApMd5") or {}
+    approved = task.metadata.get("ApSha256") or {}
     current = patch_hashes(patches_dir)
     if approved != current:
         return False
@@ -100,7 +100,7 @@ def approval_hashes_match(task, patches_dir):
     """True when the recorded per-patch hashes still match disk."""
     if task.metadata.get("Ap") != "APPROVED":
         return False
-    approved = task.metadata.get("ApMd5") or {}
+    approved = task.metadata.get("ApSha256") or {}
     current = patch_hashes(patches_dir)
     if not approved and not current:
         return True
@@ -112,7 +112,7 @@ def approve_empty_pr(cli, task, task_path):
     task_id = str(task.metadata.get("Id", ""))
     pr_ref = f"{task_id}-PR"
     task.metadata["Ap"] = "APPROVED"
-    task.metadata["ApMd5"] = {}
+    task.metadata["ApSha256"] = {}
     task.metadata["ApAt"] = time.time()
     task.metadata["ApBase"] = cli.git.run(
         ["rev-parse", pr_ref], cwd=cli.context.main_repo_root

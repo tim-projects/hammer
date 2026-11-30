@@ -24,7 +24,7 @@ def run(cli, task_id):
     from ..audit import generate_file_patches, get_patch_snapshot, patches_are_fresh
 
     # A patch set that no longer matches the branch tip must be regenerated
-    # even when Rc is PASSED: the md5s below would otherwise bind stale
+    # even when Rc is PASSED: the hashes below would otherwise bind stale
     # content and the gate would attest to code that is not on the branch.
     snapshot = task.metadata.get("PatchSnapshot")
     stale = not snapshot or not patches_are_fresh(

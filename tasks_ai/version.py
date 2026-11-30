@@ -16,7 +16,7 @@ from .constants import load_config
 
 APP_VERSION = "1.0.0"
 STORE_VERSION = 1
-RECORD_VERSION = 1
+RECORD_VERSION = 2
 STORE_VERSION_KEY = "store_version"
 RECORD_VERSION_KEY = "Rv"
 

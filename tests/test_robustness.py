@@ -66,7 +66,7 @@ class TestRobustness(unittest.TestCase):
 
         STAGING needs Rc, and Rc is only granted when the patches were
         audited, a proof bound to the audit hash, and a per-patch review
-        recorded with matching md5s.
+        recorded with matching SHA-256 hashes.
         """
         res = self.run_cmd(["audit", file])
         self.assertTrue(res["success"], f"audit failed for {file}: {res}")

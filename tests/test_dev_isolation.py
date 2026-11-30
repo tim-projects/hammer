@@ -193,7 +193,7 @@ class TestDevCannotBlockARealTask(DevIsolationTestBase):
                     "Pr": 2,
                     "Bl": [],
                     "Rr": True,
-                    "Rv": 1,
+                    "Rv": 2,
                 },
                 parts={
                     "story": STORY,
