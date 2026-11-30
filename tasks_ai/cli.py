@@ -1,9 +1,11 @@
+import errno
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import cast
@@ -69,15 +71,27 @@ VERSION_CHECK_EXEMPT_COMMANDS = frozenset(
 )
 
 
-def _rmtree_ignore_missing(path):
-    """Remove a tree while tolerating Git maintenance deleting files concurrently."""
+def _ignore_missing(_function, _path, exc_info):
+    if isinstance(exc_info[1], FileNotFoundError):
+        return
+    raise exc_info[1]
 
-    def handle_missing(_function, _path, exc_info):
-        if isinstance(exc_info[1], FileNotFoundError):
+
+def _rmtree_ignore_missing(path, attempts=5):
+    """Remove a tree, tolerating Git maintenance racing the removal.
+
+    A background gc can still be writing loose objects while the store is
+    being reset, and a missing path is normal: both are transient, so retry
+    briefly before giving up.
+    """
+    for attempt in range(attempts):
+        try:
+            shutil.rmtree(path, onexc=_ignore_missing)
             return
-        raise exc_info[1]
-
-    shutil.rmtree(path, onexc=handle_missing)
+        except OSError as error:
+            if error.errno != errno.ENOTEMPTY or attempt == attempts - 1:
+                raise
+            time.sleep(0.2 * (attempt + 1))
 
 
 class TasksCLI:
