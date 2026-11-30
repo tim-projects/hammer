@@ -13,6 +13,7 @@ from ..utils import (
     store_is_git,
     store_lock,
 )
+from ..version import RECORD_VERSION, RECORD_VERSION_KEY
 
 
 def run(
@@ -172,6 +173,7 @@ def _create_locked(
             "Pr": priority or (1 if task_type == "issue" else 2),
             "Br": task_id,
             "Pt": parent_id,
+            RECORD_VERSION_KEY: RECORD_VERSION,
         },
         parts={
             "story": story or "",
@@ -268,6 +270,7 @@ def _create_locked(
                 "Pr": priority or 2,
                 "Br": pair_task_id,
                 "Pt": numeric_id,
+                RECORD_VERSION_KEY: RECORD_VERSION,
             },
             parts={
                 "story": story or "",

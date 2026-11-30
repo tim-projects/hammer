@@ -97,7 +97,8 @@ class ReviewGateIntegrationTest(unittest.TestCase):
                 "test": "noop",
                 "type_check": "noop",
                 "format": "ruff",
-            }
+            },
+            "store_version": 1,
         }
         with open(os.path.join(self.dev_tasks_dir, "config.yaml"), "w") as f:
             json.dump(config_data, f)

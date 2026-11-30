@@ -47,7 +47,8 @@ class TestRobustness(unittest.TestCase):
                 "type_check": "noop",
                 "format": "noop",
                 "skip_push": True,
-            }
+            },
+            "store_version": 1,
         }
         with open(os.path.join(config_dir, "config.yaml"), "w") as f:
             json.dump(config_data, f)
