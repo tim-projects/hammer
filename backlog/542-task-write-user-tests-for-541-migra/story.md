@@ -1,0 +1,1 @@
+As the operator of this store I need every existing task record migrated onto the vNext record version contract so the tool stops refusing records with an actionable error, and I need the corrupted and mis-stated records cleaned up on the way.
