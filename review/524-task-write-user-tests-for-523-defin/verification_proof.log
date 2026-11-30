@@ -1,0 +1,1 @@
+Focused file tests/test_version_contract_user.py passes 8/8; the documented contract holds end to end, including the manual migration and mutation-free refusals.
