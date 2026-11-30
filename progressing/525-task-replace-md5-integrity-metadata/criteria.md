@@ -1,8 +1,8 @@
-- [ ] PR approval metadata stores SHA-256 patch hashes under an explicit new field and never reads `ApMd5`
-- [ ] Review receipts contain SHA-256 and byte count but no MD5 field
-- [ ] Patch-set audit files use an explicit SHA-256 digest field
-- [ ] Approval, review, audit, and regression checks all use the SHA-256 formats
-- [ ] MD5 imports, digest computation, metadata aliases, and MD5 test fixtures are removed
-- [ ] Tampering with a patch still fails approval, review coverage, audit verification, and regression checks
-- [ ] Old MD5-only records are rejected by the version contract rather than migrated or interpreted
-- [ ] Focused hash-format and tamper-detection tests pass
+- [x] PR approval metadata stores SHA-256 patch hashes under an explicit new field and never reads `ApMd5`
+- [x] Review receipts contain SHA-256 and byte count but no MD5 field
+- [x] Patch-set audit files use an explicit SHA-256 digest field
+- [x] Approval, review, audit, and regression checks all use the SHA-256 formats
+- [x] MD5 imports, digest computation, metadata aliases, and MD5 test fixtures are removed
+- [x] Tampering with a patch still fails approval, review coverage, audit verification, and regression checks
+- [x] Old MD5-only records are rejected by the version contract rather than migrated or interpreted
+- [x] Focused hash-format and tamper-detection tests pass
