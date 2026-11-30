@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -41,6 +42,11 @@ class TestRepoProvisioningFunnel(unittest.TestCase):
         git("remote", "add", "origin", self.remote, cwd=self.seed)
         git("push", "-u", "origin", "main", cwd=self.seed)
         git("clone", self.remote, self.repo, cwd=self.tmp.name)
+        os.makedirs(os.path.join(self.repo, ".tasks"), exist_ok=True)
+        with open(
+            os.path.join(self.repo, ".tasks", "config.yaml"), "w", encoding="utf-8"
+        ) as f:
+            json.dump({"store_version": 1}, f)
         with open(os.path.join(self.repo, ".gitignore"), "w", encoding="utf-8") as f:
             f.write(".tasks/\n.task-worktrees/\n")
         git("add", ".gitignore", cwd=self.repo)
@@ -66,7 +72,7 @@ class TestRepoProvisioningFunnel(unittest.TestCase):
         with open(os.path.join(task_dir, "meta.json"), "w", encoding="utf-8") as f:
             f.write(
                 '{"Id": 42, "Ti": "Example", "Ty": "task", "St": "PR", '
-                '"Br": "42-task-example", "Bl": [], "Pr": 1}'
+                '"Br": "42-task-example", "Bl": [], "Pr": 1, "Rv": 1}'
             )
 
         task_worktree = os.path.join(self.repo, ".task-worktrees", "42-task-example")
@@ -92,7 +98,7 @@ class TestRepoProvisioningFunnel(unittest.TestCase):
         with open(os.path.join(task_dir, "meta.json"), "w", encoding="utf-8") as f:
             f.write(
                 '{"Id": 42, "Ti": "Example", "Ty": "task", "St": "PR", '
-                '"Br": "42-task-example", "Bl": [], "Pr": 1, "Tp": true, '
+                '"Br": "42-task-example", "Bl": [], "Pr": 1, "Rv": 1, "Tp": true, '
                 '"TpBase": "'
                 + git("rev-parse", "origin/main", cwd=self.repo).stdout.strip()
                 + '", "Ap": "APPROVED", "ApMd5": {"feature.txt.patch": "'

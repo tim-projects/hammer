@@ -13,7 +13,8 @@ STORE_CONFIG = {
         "type_check": "noop",
         "format": "noop",
         "skip_push": True,
-    }
+    },
+    "store_version": 1,
 }
 
 

@@ -165,6 +165,7 @@ ALLOWED_CONFIG_KEYS = {
     "criteria",
     "plan",
     "tasks_dir",
+    "store_version",
     "repo.lint",
     "repo.lint_secondary",
     "repo.test",
