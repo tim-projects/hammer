@@ -19,6 +19,16 @@
       "bytes": 2228,
       "ts": 1796042961.0393817,
       "prev_hash": "3c1055f1b5369669dd3ad2de64e6c96c77981f08e18991b7196e9cd31737784c"
+    },
+    {
+      "seq": 3,
+      "file": "docs/TROUBLESHOOTING.md",
+      "patch": "docs_TROUBLESHOOTING.md.patch",
+      "md5": "e2bf8abac2f0d578214633c058e0c974",
+      "sha256": "417ae8a13f2022dbd389152b941f6e7e518477885d6e112561d18f3e2f24fdd0",
+      "bytes": 1230,
+      "ts": 1796042962.7423987,
+      "prev_hash": "b2f27861b0b00caac67d656cb586a94f52abe53175277da64cfbaefb43f5e8bd"
     }
   ]
 }
