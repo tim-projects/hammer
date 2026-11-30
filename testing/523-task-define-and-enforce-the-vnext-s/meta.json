@@ -8,10 +8,10 @@
   "Br": "523-PROGRESSING",
   "Pt": 521,
   "Rr": true,
-  "Tp": false,
-  "St": "PROGRESSING",
+  "Tp": true,
+  "St": "TESTING",
   "Rc": "",
-  "Vp": false,
+  "Vp": true,
   "Ap": "",
   "ApMd5": {},
   "ApAt": null,
@@ -20,5 +20,6 @@
   "AuditPassed": false,
   "PatchGenTime": null,
   "DoneAt": null,
-  "Rv": 1
+  "Rv": 1,
+  "TpBase": "9e809dec993b7c85eb90e54266f3246a8844c1e2"
 }
