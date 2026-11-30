@@ -1,0 +1,1 @@
+All 18 active-state records with Id>400 carry Rv (verified by scan: none missing). Store clean before each batch; delta was exactly the targeted meta.json files. tasks checkpoint 493 succeeds on a migrated record; tasks show 521 succeeds. Pre-existing guard/doctor findings (ids<=403 only) documented for epic 541's children.
