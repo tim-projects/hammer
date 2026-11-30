@@ -1,0 +1,1 @@
+Checklist section B lists: 8 records whose meta St says LIVE while they sit in done/, one Id (137) claimed by two folders, 357 records with no St key at all, and 68 records that are empty but still have a branch. Each needs a decided state, written from the folder, the branch history, or a recorded decision.
