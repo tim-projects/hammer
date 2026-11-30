@@ -1,78 +1,171 @@
-- [ ] Child 1 complete: every clearly corrupted record with no work on any branch is REJECTED, with a store snapshot proving nothing else changed
-- [ ] Child 2 complete: every remaining record carries the correct authoritative state (St written, folder and St agree, duplicate Id 137 resolved)
-- [ ] Child 3 complete: every record in the checklist below carries `Rv` and the store passes normal commands
-- [ ] The 227 loose legacy review artifacts are cleaned out of review/
+- [ ] Child 1 complete: every BACKLOG never-actioned record in checklist section A has a recorded decision - deliberately recreated or rejected with the reason - with a store snapshot proving nothing else changed
+- [ ] Child 2 complete: every active-state shell in section B carries a correct state (demoted to BACKLOG or rejected), folder and `St` agree store-wide, and duplicate Id 137 is resolved
+- [ ] Child 3 complete: every record in the checklist carries `Rv`, the 227 loose legacy review artifacts are cleaned, and normal commands run against the whole store
+- [ ] Every terminal record in section C is kept and migrated - none is deleted for lacking a branch or content
+- [ ] The single restorable record in section D is restored from store history before migration
 - [ ] Every doctor or cleanup defect found during this migration has its own bug fix task linked to this epic, and each fix is verified before the migration batch that found it continues
 - [ ] No automatic migration or upgrade path was introduced (task 523 contract intact)
 - [ ] 
 - [ ] ## Migration directives (binding for all children)
 - [ ] 
-- [ ] 1. **Reject** clearly corrupted tasks that have no work: a record with no title, no content parts and no branch/worktree in the repo has nothing to lose.
-- [ ] 2. **Determine the correct status** of the remaining tasks and update them: folder vs `St` drift, missing `St`, duplicate Ids, and empty-but-branched records each get a decided state before anything is stamped.
-- [ ] 3. **Migrate the rest** to the new structure: stamp `Rv` on every record that survives, by a reviewed command, then commit the store.
-- [ ] 4. Any issue with the migration that is really a bug in `doctor` or `cleanup` gets a dedicated bug fix task created and linked to this epic; the migration batch that surfaced it does not continue until the fix is verified.
-- [ ] 5. Snapshot files, refs and store HEAD before and after every batch. A batch that changes anything beyond the records it targets is rolled back, not shipped.
+- [ ] 1. **A missing branch is not a deletion reason.** Terminal records (DONE/ARCHIVED/REJECTED) with no content are kept and migrated; nothing is restored for them.
+- [ ] 2. **Only BACKLOG never-actioned records are the keep-or-reject set.** No copy exists anywhere to restore (verified: the remote store is a strict subset of the local store, and these records never held content in any ref), so each is recreated deliberately or rejected - a decision, not a recovery. Many will want rejecting.
+- [ ] 3. **Active-state shells** (PROGRESSING/REVIEW/READY with no content and no branch) get the label fixed first, then the same keep-or-reject decision.
+- [ ] 4. **Doctor/cleanup defects** found during migration get a dedicated bug fix task linked to this epic; the batch that surfaced one does not continue until the fix is verified.
+- [ ] 5. **Snapshot** files, refs and store HEAD around every batch. A batch that changes anything beyond the records it targets is rolled back, not shipped.
+- [ ] 6. **No automatic migration path** (task 523 contract): `Rv` is written by a reviewed command or by hand, then committed.
 - [ ] 
-- [ ] ## Full checklist of items to migrate (generated from a full store scan)
+- [ ] ## Full checklist of items to migrate (generated from a full store scan, v2)
 - [ ] 
-- [ ] The complete per-record checklist is in the next section and in `/tmp/mig/checklist.md`; 429 records lack `Rv` today, so every mutating command against them is refused until this epic completes.
-- [ ] # Checklist: migrate every task record to the vNext record contract (Rv)
+- [ ] 483 checkboxes across every record in the shared store. 429 records lack `Rv` today, so every
+- [ ] mutating command against them is refused until this epic completes. The scan facts behind the
+- [ ] buckets: `origin/tasks` is a strict subset of the local store (132 local-only commits, 0
+- [ ] remote-only), 98 of the 99 content-less records never held a `.md` part in any ref, and exactly
+- [ ] one record ever did.
+- [ ] # Checklist: migrate every task record to the vNext record contract (Rv) - v2 (dispositions corrected)
 - [ ] 
-- [ ] Generated from a full scan of the shared `.tasks` store. Every record below
-- [ ] lacks `Rv`, so every mutating command against it is refused by task 523's
-- [ ] gate. Dispositions: **REJECT** (child 1), **STATUS** (child 2), **MIGRATE** (child 3).
+- [ ] Correction applied after the owner's review: a missing branch does NOT make a record
+- [ ] deletable. Verified against the store's git history: `origin/tasks` is a strict subset of
+- [ ] the local store (local 132 commits ahead, remote 0 ahead), and 98 of the 99 content-less
+- [ ] records never held a single .md part in ANY ref, so there is nothing to restore. Only one
+- [ ] record ever had content in history. Dispositions therefore are:
+- [ ] 
+- [ ] - TERMINAL (DONE/ARCHIVED/REJECTED): no restore needed - keep the record, child 3 stamps Rv.
+- [ ] - BACKLOG never actioned: the only keep-or-reject set. Nothing exists to restore, so each
+- [ ]   record is either deliberately recreated or rejected (many will want rejecting).
+- [ ] - Active-state shells (PROGRESSING/REVIEW/READY) with no content and no branch: child 2
+- [ ]   fixes the state first (demote to BACKLOG or reject); the label is the only thing wrong.
 - [ ] 
 - [ ] ## Inventory
 - [ ] 
-- [ ] - Record directories scanned: 432
-- [ ] - Records missing `Rv` (must be migrated): 429
-- [ ]   - by state: {'BACKLOG': 104, 'READY': 18, 'PROGRESSING': 21, 'REVIEW': 6, 'DONE': 96, 'ARCHIVED': 151, 'REJECTED': 33}
+- [ ] - Record directories scanned: 440
+- [ ] - Records missing `Rv` (must be migrated): 429 - {'BACKLOG': 104, 'READY': 18, 'PROGRESSING': 21, 'REVIEW': 6, 'DONE': 96, 'ARCHIVED': 151, 'REJECTED': 33}
 - [ ] - Records with no content (no Ti or no .md parts): 99
-- [ ]   - no branch in the repo -> no work to lose (REJECT candidates): 31
-- [ ]   - branch/worktree still exists -> keep, repair content (STATUS/MIGRATE): 68
+- [ ]   - restorable from history (some ref once held .md content): 1
+- [ ]   - dead in every ref: 98
+- [ ]     - terminal (DONE/ARCHIVED/REJECTED) -> keep, no restore, migrate: 65 ({'DONE': 2, 'ARCHIVED': 60, 'REJECTED': 3})
+- [ ]     - BACKLOG never actioned -> keep-or-reject decision: 10
+- [ ]     - active-state shells (wrong label) -> child 2 decides BACKLOG or REJECTED: 23 ({'PROGRESSING': 17, 'REVIEW': 6})
 - [ ] - Records whose `St` disagrees with their folder (STATUS): 8
-- [ ] - Records with no `St` key, folder is authoritative (STATUS decision + write): 357
+- [ ] - Records with no `St` key (STATUS decision + write): 364
 - [ ] - Duplicate Ids across folders (STATUS): ['137']
 - [ ] - Loose legacy review artifacts in review/ (cleanup): 227
 - [ ] - review/<id>/ patch directories (artifact storage, NOT records): 9
 - [ ] 
-- [ ] ## A. REJECT candidates - corrupted, no work on any branch (child 1)
+- [ ] ## A. BACKLOG never actioned - the only keep-or-reject set (child 1)
 - [ ] 
-- [ ] REJECT ARCHIVED/1-task-add-piping-support-for-tasks-a (Id=1, no branch)
-- [ ] REJECT ARCHIVED/106-task-fix-crash-when-task-files-are (Id=106, no branch)
-- [ ] REJECT ARCHIVED/107-task-investigate-no-title-bug-in-ta (Id=107, no branch)
-- [ ] REJECT ARCHIVED/113-task-bug-tasks-move-incorrectly-rep (Id=113, no branch)
-- [ ] REJECT ARCHIVED/12-task-input-validation-for-task-ids (Id=12, no branch)
-- [ ] REJECT ARCHIVED/16-task-health-check-doctor-command (Id=16, no branch)
-- [ ] REJECT ARCHIVED/4-task-create-comprehensive-test-suit (Id=4, no branch)
-- [ ] REJECT ARCHIVED/5-task-fix-race-condition-in-task-id (Id=5, no branch)
-- [ ] REJECT ARCHIVED/59-task-bug-tasks-create-does-not-supp (Id=59, no branch)
-- [ ] REJECT ARCHIVED/6-task-phase-1-add-git-functions-to-r (Id=6, no branch)
-- [ ] REJECT ARCHIVED/67-task-check-py-test-hangs-when-run-f (Id=67, no branch)
-- [ ] REJECT ARCHIVED/68-task-add-gate-for-moving-tasks-to-t (Id=68, no branch)
-- [ ] REJECT ARCHIVED/69-task-rename-live-state-to-done-thro (Id=69, no branch)
-- [ ] REJECT ARCHIVED/7-task-phase-2-update-tasks-ai-to-use (Id=7, no branch)
-- [ ] REJECT BACKLOG/158-task-test-verification-gate-task (Id=158, no branch)
-- [ ] REJECT BACKLOG/168-task-implement-safe-iterative-auto (Id=168, no branch)
-- [ ] REJECT BACKLOG/171-task-write-user-tests-for-151-secur (Id=171, no branch)
-- [ ] REJECT BACKLOG/172-task-write-user-tests-for-168-imple (Id=172, no branch)
-- [ ] REJECT BACKLOG/174-task-write-user-tests-for-87-implem (Id=174, no branch)
-- [ ] REJECT BACKLOG/175-task-write-user-tests-for-158-4-tas (Id=175, no branch)
-- [ ] REJECT DONE/137-task-unknown (Id=137, no branch)
-- [ ] REJECT PROGRESSING/164-task-write-user-tests-for-163 (Id=164, no branch)
-- [ ] REJECT PROGRESSING/166-task-write-user-tests-for-165 (Id=166, no branch)
-- [ ] REJECT PROGRESSING/176-task-create-complete-function-map-o (Id=176, no branch)
-- [ ] REJECT PROGRESSING/178-task-consolidate-repo-merge-and-tas (Id=178, no branch)
-- [ ] REJECT PROGRESSING/216 (Id=None, no branch)
-- [ ] REJECT PROGRESSING/217 (Id=None, no branch)
-- [ ] REJECT PROGRESSING/218 (Id=None, no branch)
-- [ ] REJECT REJECTED/173-task-write-user-tests-for-86-implem (Id=173, no branch)
-- [ ] REJECT REJECTED/53-task-fixed-pyright-type-errors-dupl (Id=53, no branch)
-- [ ] REJECT REVIEW/None (Id=None, no branch)
+- [ ] DECIDE BACKLOG/151-task-security-audit-test (Id=151, branch=True, no content anywhere: recreate or reject)
+- [ ] DECIDE BACKLOG/158-task-test-verification-gate-task (Id=158, branch=False, no content anywhere: recreate or reject)
+- [ ] DECIDE BACKLOG/168-task-implement-safe-iterative-auto (Id=168, branch=False, no content anywhere: recreate or reject)
+- [ ] DECIDE BACKLOG/171-task-write-user-tests-for-151-secur (Id=171, branch=False, no content anywhere: recreate or reject)
+- [ ] DECIDE BACKLOG/172-task-write-user-tests-for-168-imple (Id=172, branch=False, no content anywhere: recreate or reject)
+- [ ] DECIDE BACKLOG/174-task-write-user-tests-for-87-implem (Id=174, branch=False, no content anywhere: recreate or reject)
+- [ ] DECIDE BACKLOG/175-task-write-user-tests-for-158-4-tas (Id=175, branch=False, no content anywhere: recreate or reject)
+- [ ] DECIDE BACKLOG/182-task-implement-task-counter-protect (Id=182, branch=True, no content anywhere: recreate or reject)
+- [ ] DECIDE BACKLOG/183-task-test-task-counter-protection (Id=183, branch=True, no content anywhere: recreate or reject)
+- [ ] DECIDE BACKLOG/213-task-finalize-hammer-voice-and-full (Id=213, branch=True, no content anywhere: recreate or reject)
 - [ ] 
-- [ ] ## B. STATUS determination (child 2)
+- [ ] ## B. Active-state shells - fix the label first, then decide (child 2)
 - [ ] 
-- [ ] ### B1. `St` disagrees with the folder
+- [ ] STATUS PROGRESSING/164-task-write-user-tests-for-163 (Id=164, branch=False, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/166-task-write-user-tests-for-165 (Id=166, branch=False, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/176-task-create-complete-function-map-o (Id=176, branch=False, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/178-task-consolidate-repo-merge-and-tas (Id=178, branch=False, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/186-task-restore-hammer-tasks-list-desi (Id=186, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/193-task-fix-tasks-reconcile-all-to-avo (Id=193, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/200-task-investigate-and-fix-task-stora (Id=200, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/201-task-stabilize-pipeline-state-machi (Id=201, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/202-task-implement-type-aware-pipeline (Id=202, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/203-docs-docs-task-test-2 (Id=203, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/204-task-code-task-test (Id=204, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/207-task-implement-structured-color-cod (Id=207, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/208-task-refine-cli-table-ui-header-col (Id=208, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/209-task-refine-cli-table-ui-uniform-gr (Id=209, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/216 (Id=None, branch=False, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/218 (Id=None, branch=False, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS PROGRESSING/224-task-implement-reconcile-dry-run (Id=224, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS REVIEW/216-task-implement-fragmented-diff-revi (Id=216, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS REVIEW/217-issue-fix-pipeline-directory-collisi (Id=None, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS REVIEW/218-task-dummy-collision-test (Id=218, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS REVIEW/221-task-enforce-archive-safety (Id=221, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS REVIEW/229-issue-bug-fix-missing-branch-detecti (Id=229, branch=True, no content anywhere: demote to BACKLOG or reject)
+- [ ] STATUS REVIEW/None (Id=None, branch=False, no content anywhere: demote to BACKLOG or reject)
+- [ ] 
+- [ ] ## C. Terminal records with no content - keep, no restore (child 3 migrates)
+- [ ] 
+- [ ] KEEP ARCHIVED/1-task-add-piping-support-for-tasks-a (Id=1, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/106-task-fix-crash-when-task-files-are (Id=106, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/107-task-investigate-no-title-bug-in-ta (Id=107, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/113-task-bug-tasks-move-incorrectly-rep (Id=113, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/115-task-bug-nested-branching-state-des (Id=115, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/12-task-input-validation-for-task-ids (Id=12, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/125-task-bug-tool-fails-to-progress-alr (Id=125, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/134-task-bug-hammer-init-deletes-existi (Id=134, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/143-task-bug-repo-sync-loops-on-up-to-d (Id=143, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/145-task-fix-repo-sync-ignore-logic (Id=145, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/147-task-enable-task-unarchival-from-ar (Id=147, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/148-task-implement-mandatory-regression (Id=148, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/149-task-audit-test (Id=149, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/150-task-harden-regression-audit-with-c (Id=150, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/152-task-harden-audit-test (Id=152, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/153-task-implement-unified-taskpathreso (Id=153, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/154-task-automate-pipeline-reconciliati (Id=154, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/155-task-implement-30-day-cleanup-grace (Id=155, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/156-task-implement-90-day-retention-and (Id=156, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/157-task-implement-verification-dialogu (Id=157, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/159-task-add-status-column-to-tasks-lis (Id=159, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/16-task-health-check-doctor-command (Id=16, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/160-task-automated-safety-backup-for-ha (Id=160, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/161-task-improve-logging-structure-and (Id=161, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/162-task-ensure-all-hammer-commands-sup (Id=162, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/167-task-implement-stale-branch-detecti (Id=167, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/169-task-test-auto-promotion-gate-task (Id=169, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/184-task-test-recovery-from-scratch (Id=184, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/185-task-fix-hammer-promote-command-by (Id=185, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/187-task-repair-and-modularize-cli-py (Id=187, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/188-task-fix-audit-and-verify-command-l (Id=188, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/189-task-cli-tasks-create-fails-with-ty (Id=189, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/191-task-improve-pipeline-error-feedbac (Id=191, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/192-task-implement-comprehensive-test-s (Id=192, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/194-task-fix-path-resolution-inconsiste (Id=194, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/195-task-stabilize-state-machine-transi (Id=195, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/196-task-resolve-artifact-synchronizati (Id=196, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/197-task-reduce-validation-gate-sensiti (Id=197, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/198-task-show-actionable-hint-after-tas (Id=198, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/199-task-stabilize-dev-environment-for (Id=199, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/205-task-implement-formal-pipeline-hook (Id=205, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/210-task-refine-cryptographic-audit-int (Id=210, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/211-task-centralize-and-improve-cli-mes (Id=211, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/212-task-migrate-and-rewrite-cli-messag (Id=212, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/214-task-final-message-migration-sweep (Id=214, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/215-task-migrate-remaining-pipeline-err (Id=215, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/219-task-improve-hammer-tasks-init-help (Id=219, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/220-task-implement-branch-synchronizati (Id=220, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/222-task-implement-pipeline-integrity-a (Id=222, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/223-task-auto-reconcile-tampered-task-l (Id=223, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/226-task-add-problem-tasks-section-to-l (Id=226, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/4-task-create-comprehensive-test-suit (Id=4, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/5-task-fix-race-condition-in-task-id (Id=5, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/59-task-bug-tasks-create-does-not-supp (Id=59, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/6-task-phase-1-add-git-functions-to-r (Id=6, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/67-task-check-py-test-hangs-when-run-f (Id=67, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/68-task-add-gate-for-moving-tasks-to-t (Id=68, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/69-task-rename-live-state-to-done-thro (Id=69, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/7-task-phase-2-update-tasks-ai-to-use (Id=7, terminal: no restore needed)
+- [ ] KEEP ARCHIVED/71-task-auto-generate-diff-and-add-reg (Id=71, terminal: no restore needed)
+- [ ] KEEP DONE/137-task-unknown (Id=137, terminal: no restore needed)
+- [ ] KEEP DONE/227-issue-fix-missing-patch-generation-d (Id=227, terminal: no restore needed)
+- [ ] KEEP REJECTED/173-task-write-user-tests-for-86-implem (Id=173, terminal: no restore needed)
+- [ ] KEEP REJECTED/228-task-sync-verification-task (Id=228, terminal: no restore needed)
+- [ ] KEEP REJECTED/53-task-fixed-pyright-type-errors-dupl (Id=53, terminal: no restore needed)
+- [ ] 
+- [ ] ## D. The one record that ever had content (child 3 restores it)
+- [ ] 
+- [ ] RESTORE PROGRESSING/217 (Id=None, branch=False, content exists in store history)
+- [ ] 
+- [ ] ## E. STATUS determination (child 2)
+- [ ] 
+- [ ] ### E1. `St` disagrees with the folder
 - [ ] STATUS DONE/40-task-fix-tasks-reconcile-to-respect -> meta St=LIVE
 - [ ] STATUS DONE/44-task-delete-moves-task-to-rejected -> meta St=LIVE
 - [ ] STATUS DONE/46-task-enforce-tests-passed-before-mo -> meta St=LIVE
@@ -81,82 +174,10 @@
 - [ ] STATUS DONE/51-task-add-activity-logging-for-all-t -> meta St=LIVE
 - [ ] STATUS DONE/52-task-fix-pre-existing-test-failures -> meta St=LIVE
 - [ ] STATUS DONE/54-task-fix-all-pyright-type-errors -> meta St=LIVE
-- [ ] 
-- [ ] ### B2. Duplicate Ids across folders
+- [ ] ### E2. Duplicate Ids across folders
 - [ ] STATUS DONE/137-task-unknown (Id=137)
 - [ ] STATUS REJECTED/137-task-improve-regression-check-error (Id=137)
-- [ ] 
-- [ ] ### B3. Empty records that still have a branch (repair or reject deliberately): 68
-- [ ] STATUS ARCHIVED/115-task-bug-nested-branching-state-des (Id=115, branch exists)
-- [ ] STATUS ARCHIVED/125-task-bug-tool-fails-to-progress-alr (Id=125, branch exists)
-- [ ] STATUS ARCHIVED/134-task-bug-hammer-init-deletes-existi (Id=134, branch exists)
-- [ ] STATUS ARCHIVED/143-task-bug-repo-sync-loops-on-up-to-d (Id=143, branch exists)
-- [ ] STATUS ARCHIVED/145-task-fix-repo-sync-ignore-logic (Id=145, branch exists)
-- [ ] STATUS ARCHIVED/147-task-enable-task-unarchival-from-ar (Id=147, branch exists)
-- [ ] STATUS ARCHIVED/148-task-implement-mandatory-regression (Id=148, branch exists)
-- [ ] STATUS ARCHIVED/149-task-audit-test (Id=149, branch exists)
-- [ ] STATUS ARCHIVED/150-task-harden-regression-audit-with-c (Id=150, branch exists)
-- [ ] STATUS ARCHIVED/152-task-harden-audit-test (Id=152, branch exists)
-- [ ] STATUS ARCHIVED/153-task-implement-unified-taskpathreso (Id=153, branch exists)
-- [ ] STATUS ARCHIVED/154-task-automate-pipeline-reconciliati (Id=154, branch exists)
-- [ ] STATUS ARCHIVED/155-task-implement-30-day-cleanup-grace (Id=155, branch exists)
-- [ ] STATUS ARCHIVED/156-task-implement-90-day-retention-and (Id=156, branch exists)
-- [ ] STATUS ARCHIVED/157-task-implement-verification-dialogu (Id=157, branch exists)
-- [ ] STATUS ARCHIVED/159-task-add-status-column-to-tasks-lis (Id=159, branch exists)
-- [ ] STATUS ARCHIVED/160-task-automated-safety-backup-for-ha (Id=160, branch exists)
-- [ ] STATUS ARCHIVED/161-task-improve-logging-structure-and (Id=161, branch exists)
-- [ ] STATUS ARCHIVED/162-task-ensure-all-hammer-commands-sup (Id=162, branch exists)
-- [ ] STATUS ARCHIVED/167-task-implement-stale-branch-detecti (Id=167, branch exists)
-- [ ] STATUS ARCHIVED/169-task-test-auto-promotion-gate-task (Id=169, branch exists)
-- [ ] STATUS ARCHIVED/184-task-test-recovery-from-scratch (Id=184, branch exists)
-- [ ] STATUS ARCHIVED/185-task-fix-hammer-promote-command-by (Id=185, branch exists)
-- [ ] STATUS ARCHIVED/187-task-repair-and-modularize-cli-py (Id=187, branch exists)
-- [ ] STATUS ARCHIVED/188-task-fix-audit-and-verify-command-l (Id=188, branch exists)
-- [ ] STATUS ARCHIVED/189-task-cli-tasks-create-fails-with-ty (Id=189, branch exists)
-- [ ] STATUS ARCHIVED/191-task-improve-pipeline-error-feedbac (Id=191, branch exists)
-- [ ] STATUS ARCHIVED/192-task-implement-comprehensive-test-s (Id=192, branch exists)
-- [ ] STATUS ARCHIVED/194-task-fix-path-resolution-inconsiste (Id=194, branch exists)
-- [ ] STATUS ARCHIVED/195-task-stabilize-state-machine-transi (Id=195, branch exists)
-- [ ] STATUS ARCHIVED/196-task-resolve-artifact-synchronizati (Id=196, branch exists)
-- [ ] STATUS ARCHIVED/197-task-reduce-validation-gate-sensiti (Id=197, branch exists)
-- [ ] STATUS ARCHIVED/198-task-show-actionable-hint-after-tas (Id=198, branch exists)
-- [ ] STATUS ARCHIVED/199-task-stabilize-dev-environment-for (Id=199, branch exists)
-- [ ] STATUS ARCHIVED/205-task-implement-formal-pipeline-hook (Id=205, branch exists)
-- [ ] STATUS ARCHIVED/210-task-refine-cryptographic-audit-int (Id=210, branch exists)
-- [ ] STATUS ARCHIVED/211-task-centralize-and-improve-cli-mes (Id=211, branch exists)
-- [ ] STATUS ARCHIVED/212-task-migrate-and-rewrite-cli-messag (Id=212, branch exists)
-- [ ] STATUS ARCHIVED/214-task-final-message-migration-sweep (Id=214, branch exists)
-- [ ] STATUS ARCHIVED/215-task-migrate-remaining-pipeline-err (Id=215, branch exists)
-- [ ] STATUS ARCHIVED/219-task-improve-hammer-tasks-init-help (Id=219, branch exists)
-- [ ] STATUS ARCHIVED/220-task-implement-branch-synchronizati (Id=220, branch exists)
-- [ ] STATUS ARCHIVED/222-task-implement-pipeline-integrity-a (Id=222, branch exists)
-- [ ] STATUS ARCHIVED/223-task-auto-reconcile-tampered-task-l (Id=223, branch exists)
-- [ ] STATUS ARCHIVED/226-task-add-problem-tasks-section-to-l (Id=226, branch exists)
-- [ ] STATUS ARCHIVED/71-task-auto-generate-diff-and-add-reg (Id=71, branch exists)
-- [ ] STATUS BACKLOG/151-task-security-audit-test (Id=151, branch exists)
-- [ ] STATUS BACKLOG/182-task-implement-task-counter-protect (Id=182, branch exists)
-- [ ] STATUS BACKLOG/183-task-test-task-counter-protection (Id=183, branch exists)
-- [ ] STATUS BACKLOG/213-task-finalize-hammer-voice-and-full (Id=213, branch exists)
-- [ ] STATUS DONE/227-issue-fix-missing-patch-generation-d (Id=227, branch exists)
-- [ ] STATUS PROGRESSING/186-task-restore-hammer-tasks-list-desi (Id=186, branch exists)
-- [ ] STATUS PROGRESSING/193-task-fix-tasks-reconcile-all-to-avo (Id=193, branch exists)
-- [ ] STATUS PROGRESSING/200-task-investigate-and-fix-task-stora (Id=200, branch exists)
-- [ ] STATUS PROGRESSING/201-task-stabilize-pipeline-state-machi (Id=201, branch exists)
-- [ ] STATUS PROGRESSING/202-task-implement-type-aware-pipeline (Id=202, branch exists)
-- [ ] STATUS PROGRESSING/203-docs-docs-task-test-2 (Id=203, branch exists)
-- [ ] STATUS PROGRESSING/204-task-code-task-test (Id=204, branch exists)
-- [ ] STATUS PROGRESSING/207-task-implement-structured-color-cod (Id=207, branch exists)
-- [ ] STATUS PROGRESSING/208-task-refine-cli-table-ui-header-col (Id=208, branch exists)
-- [ ] STATUS PROGRESSING/209-task-refine-cli-table-ui-uniform-gr (Id=209, branch exists)
-- [ ] STATUS PROGRESSING/224-task-implement-reconcile-dry-run (Id=224, branch exists)
-- [ ] STATUS REJECTED/228-task-sync-verification-task (Id=228, branch exists)
-- [ ] STATUS REVIEW/216-task-implement-fragmented-diff-revi (Id=216, branch exists)
-- [ ] STATUS REVIEW/217-issue-fix-pipeline-directory-collisi (Id=None, branch exists)
-- [ ] STATUS REVIEW/218-task-dummy-collision-test (Id=218, branch exists)
-- [ ] STATUS REVIEW/221-task-enforce-archive-safety (Id=221, branch exists)
-- [ ] STATUS REVIEW/229-issue-bug-fix-missing-branch-detecti (Id=229, branch exists)
-- [ ] 
-- [ ] ### B4. Records with no `St` key (write the authoritative state): 357
+- [ ] ### E3. Records with no `St` key (write the authoritative state): 364
 - [ ] STATUS ARCHIVED/100-task-investigate-test-review-diff-i (no St)
 - [ ] STATUS ARCHIVED/101-task-fix-branch-name-word-wrap-in-t (no St)
 - [ ] STATUS ARCHIVED/102-task-automate-archived-transition-f (no St)
@@ -396,6 +417,13 @@
 - [ ] STATUS BACKLOG/518-task-write-user-tests-for-517-harde (no St)
 - [ ] STATUS BACKLOG/520-task-write-user-tests-for-519-close (no St)
 - [ ] STATUS BACKLOG/540-task-write-user-tests-for-539-ignor (no St)
+- [ ] STATUS BACKLOG/542-task-write-user-tests-for-541-migra (no St)
+- [ ] STATUS BACKLOG/543-task-reject-clearly-corrupted-task (no St)
+- [ ] STATUS BACKLOG/544-task-write-user-tests-for-543-rejec (no St)
+- [ ] STATUS BACKLOG/545-task-determine-and-write-the-correc (no St)
+- [ ] STATUS BACKLOG/546-task-write-user-tests-for-545-deter (no St)
+- [ ] STATUS BACKLOG/547-task-migrate-the-surviving-store-re (no St)
+- [ ] STATUS BACKLOG/548-task-write-user-tests-for-547-migra (no St)
 - [ ] STATUS DONE/137-task-unknown (no St)
 - [ ] STATUS DONE/141-task-remediate-task-state-corruptio (no St)
 - [ ] STATUS DONE/227-issue-fix-missing-patch-generation-d (no St)
@@ -515,29 +543,29 @@
 - [ ] STATUS REVIEW/229-issue-bug-fix-missing-branch-detecti (no St)
 - [ ] STATUS REVIEW/None (no St)
 - [ ] 
-- [ ] ## C. MIGRATE: every record missing `Rv` (child 3)
+- [ ] ## F. MIGRATE: every record missing `Rv` (child 3)
 - [ ] 
-- [ ] MIGRATE ARCHIVED/1-task-add-piping-support-for-tasks-a (Id=1, empty)
+- [ ] MIGRATE ARCHIVED/1-task-add-piping-support-for-tasks-a (Id=1, no-content, terminal-keep)
 - [ ] MIGRATE ARCHIVED/100-task-investigate-test-review-diff-i (Id=100, no-st)
 - [ ] MIGRATE ARCHIVED/101-task-fix-branch-name-word-wrap-in-t (Id=101, no-st)
 - [ ] MIGRATE ARCHIVED/102-task-automate-archived-transition-f (Id=102, no-st)
 - [ ] MIGRATE ARCHIVED/104-task-full-audit-of-commits-last-24h (Id=104, no-st)
-- [ ] MIGRATE ARCHIVED/106-task-fix-crash-when-task-files-are (Id=106, empty, no-st)
-- [ ] MIGRATE ARCHIVED/107-task-investigate-no-title-bug-in-ta (Id=107, empty, no-st)
+- [ ] MIGRATE ARCHIVED/106-task-fix-crash-when-task-files-are (Id=106, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/107-task-investigate-no-title-bug-in-ta (Id=107, no-content, terminal-keep, no-st)
 - [ ] MIGRATE ARCHIVED/108-task-test-title-with-special-charac (Id=108, no-st)
 - [ ] MIGRATE ARCHIVED/112-task-repo-py-support-configurable-r (Id=112, no-st)
-- [ ] MIGRATE ARCHIVED/113-task-bug-tasks-move-incorrectly-rep (Id=113, empty, no-st)
+- [ ] MIGRATE ARCHIVED/113-task-bug-tasks-move-incorrectly-rep (Id=113, no-content, terminal-keep, no-st)
 - [ ] MIGRATE ARCHIVED/114-task-enforce-manual-audit-for-regre (Id=114, no-st)
-- [ ] MIGRATE ARCHIVED/115-task-bug-nested-branching-state-des (Id=115, empty, has-branch, no-st)
+- [ ] MIGRATE ARCHIVED/115-task-bug-nested-branching-state-des (Id=115, no-content, terminal-keep, no-st)
 - [ ] MIGRATE ARCHIVED/118-task-bug-dev-mode-storage-failure (Id=118, no-st)
 - [ ] MIGRATE ARCHIVED/119-task-bug-fix-test-dev-mode-py-failu (Id=119, no-st)
-- [ ] MIGRATE ARCHIVED/12-task-input-validation-for-task-ids (Id=12, empty)
+- [ ] MIGRATE ARCHIVED/12-task-input-validation-for-task-ids (Id=12, no-content, terminal-keep)
 - [ ] MIGRATE ARCHIVED/120-task-bug-enforce-strict-pipeline-st (Id=120, no-st)
 - [ ] MIGRATE ARCHIVED/121-task-bug-repo-py-merge-command-thro (Id=121, no-st)
 - [ ] MIGRATE ARCHIVED/122-task-bug-repo-py-merge-command-inde (Id=122, no-st)
 - [ ] MIGRATE ARCHIVED/123-task-fix-help-on-repo-check-and-tas (Id=123, no-st)
 - [ ] MIGRATE ARCHIVED/124-task-allow-setting-multiple-criteri (Id=124, no-st)
-- [ ] MIGRATE ARCHIVED/125-task-bug-tool-fails-to-progress-alr (Id=125, empty, has-branch, no-st)
+- [ ] MIGRATE ARCHIVED/125-task-bug-tool-fails-to-progress-alr (Id=125, no-content, terminal-keep, no-st)
 - [ ] MIGRATE ARCHIVED/126-task-fix-hammer-command-path-hash-i (Id=126, no-st)
 - [ ] MIGRATE ARCHIVED/127-task-fix-repo-sync-should-not-auto (Id=127, no-st)
 - [ ] MIGRATE ARCHIVED/128-task-fix-repo-merge-indexerror-cras (Id=128, no-st)
@@ -547,59 +575,59 @@
 - [ ] MIGRATE ARCHIVED/131-task-checkpoint-should-detect-manua (Id=131, no-st)
 - [ ] MIGRATE ARCHIVED/132-task-test-transition-fix (Id=132, no-st)
 - [ ] MIGRATE ARCHIVED/133-task-make-hammer-sync-bidirectional (Id=133, no-st)
-- [ ] MIGRATE ARCHIVED/134-task-bug-hammer-init-deletes-existi (Id=134, empty, has-branch, no-st)
+- [ ] MIGRATE ARCHIVED/134-task-bug-hammer-init-deletes-existi (Id=134, no-content, terminal-keep, no-st)
 - [ ] MIGRATE ARCHIVED/135-task-enhancement-automated-tasks-wo (Id=135, no-st)
 - [ ] MIGRATE ARCHIVED/136-task-improve-task-creation-error-me (Id=136, no-st)
 - [ ] MIGRATE ARCHIVED/138-task-fix-inconsistent-diff-patch-fi (Id=138, no-st)
 - [ ] MIGRATE ARCHIVED/14-task-circular-dependency-detection (Id=14, no-st)
 - [ ] MIGRATE ARCHIVED/142-task-implement-atomic-metadata-upda (Id=142, no-st)
-- [ ] MIGRATE ARCHIVED/143-task-bug-repo-sync-loops-on-up-to-d (Id=143, empty, has-branch, no-st)
+- [ ] MIGRATE ARCHIVED/143-task-bug-repo-sync-loops-on-up-to-d (Id=143, no-content, terminal-keep, no-st)
 - [ ] MIGRATE ARCHIVED/144-task-formatting-expand-branch-colum (Id=144, no-st)
-- [ ] MIGRATE ARCHIVED/145-task-fix-repo-sync-ignore-logic (Id=145, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/147-task-enable-task-unarchival-from-ar (Id=147, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/148-task-implement-mandatory-regression (Id=148, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/149-task-audit-test (Id=149, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/150-task-harden-regression-audit-with-c (Id=150, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/152-task-harden-audit-test (Id=152, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/153-task-implement-unified-taskpathreso (Id=153, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/154-task-automate-pipeline-reconciliati (Id=154, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/155-task-implement-30-day-cleanup-grace (Id=155, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/156-task-implement-90-day-retention-and (Id=156, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/157-task-implement-verification-dialogu (Id=157, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/159-task-add-status-column-to-tasks-lis (Id=159, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/16-task-health-check-doctor-command (Id=16, empty)
-- [ ] MIGRATE ARCHIVED/160-task-automated-safety-backup-for-ha (Id=160, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/161-task-improve-logging-structure-and (Id=161, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/162-task-ensure-all-hammer-commands-sup (Id=162, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/167-task-implement-stale-branch-detecti (Id=167, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/169-task-test-auto-promotion-gate-task (Id=169, empty, has-branch, no-st)
+- [ ] MIGRATE ARCHIVED/145-task-fix-repo-sync-ignore-logic (Id=145, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/147-task-enable-task-unarchival-from-ar (Id=147, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/148-task-implement-mandatory-regression (Id=148, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/149-task-audit-test (Id=149, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/150-task-harden-regression-audit-with-c (Id=150, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/152-task-harden-audit-test (Id=152, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/153-task-implement-unified-taskpathreso (Id=153, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/154-task-automate-pipeline-reconciliati (Id=154, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/155-task-implement-30-day-cleanup-grace (Id=155, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/156-task-implement-90-day-retention-and (Id=156, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/157-task-implement-verification-dialogu (Id=157, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/159-task-add-status-column-to-tasks-lis (Id=159, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/16-task-health-check-doctor-command (Id=16, no-content, terminal-keep)
+- [ ] MIGRATE ARCHIVED/160-task-automated-safety-backup-for-ha (Id=160, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/161-task-improve-logging-structure-and (Id=161, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/162-task-ensure-all-hammer-commands-sup (Id=162, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/167-task-implement-stale-branch-detecti (Id=167, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/169-task-test-auto-promotion-gate-task (Id=169, no-content, terminal-keep, no-st)
 - [ ] MIGRATE ARCHIVED/17-task-implement-configuration-system (Id=17)
 - [ ] MIGRATE ARCHIVED/18-task-troubleshooting-documentation (Id=18)
-- [ ] MIGRATE ARCHIVED/184-task-test-recovery-from-scratch (Id=184, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/185-task-fix-hammer-promote-command-by (Id=185, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/187-task-repair-and-modularize-cli-py (Id=187, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/188-task-fix-audit-and-verify-command-l (Id=188, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/189-task-cli-tasks-create-fails-with-ty (Id=189, empty, has-branch, no-st)
+- [ ] MIGRATE ARCHIVED/184-task-test-recovery-from-scratch (Id=184, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/185-task-fix-hammer-promote-command-by (Id=185, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/187-task-repair-and-modularize-cli-py (Id=187, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/188-task-fix-audit-and-verify-command-l (Id=188, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/189-task-cli-tasks-create-fails-with-ty (Id=189, no-content, terminal-keep, no-st)
 - [ ] MIGRATE ARCHIVED/19-task-atomic-file-operations (Id=19, no-st)
-- [ ] MIGRATE ARCHIVED/191-task-improve-pipeline-error-feedbac (Id=191, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/192-task-implement-comprehensive-test-s (Id=192, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/194-task-fix-path-resolution-inconsiste (Id=194, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/195-task-stabilize-state-machine-transi (Id=195, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/196-task-resolve-artifact-synchronizati (Id=196, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/197-task-reduce-validation-gate-sensiti (Id=197, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/198-task-show-actionable-hint-after-tas (Id=198, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/199-task-stabilize-dev-environment-for (Id=199, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/205-task-implement-formal-pipeline-hook (Id=205, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/210-task-refine-cryptographic-audit-int (Id=210, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/211-task-centralize-and-improve-cli-mes (Id=211, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/212-task-migrate-and-rewrite-cli-messag (Id=212, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/214-task-final-message-migration-sweep (Id=214, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/215-task-migrate-remaining-pipeline-err (Id=215, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/219-task-improve-hammer-tasks-init-help (Id=219, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/220-task-implement-branch-synchronizati (Id=220, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/222-task-implement-pipeline-integrity-a (Id=222, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/223-task-auto-reconcile-tampered-task-l (Id=223, empty, has-branch, no-st)
-- [ ] MIGRATE ARCHIVED/226-task-add-problem-tasks-section-to-l (Id=226, empty, has-branch, no-st)
+- [ ] MIGRATE ARCHIVED/191-task-improve-pipeline-error-feedbac (Id=191, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/192-task-implement-comprehensive-test-s (Id=192, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/194-task-fix-path-resolution-inconsiste (Id=194, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/195-task-stabilize-state-machine-transi (Id=195, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/196-task-resolve-artifact-synchronizati (Id=196, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/197-task-reduce-validation-gate-sensiti (Id=197, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/198-task-show-actionable-hint-after-tas (Id=198, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/199-task-stabilize-dev-environment-for (Id=199, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/205-task-implement-formal-pipeline-hook (Id=205, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/210-task-refine-cryptographic-audit-int (Id=210, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/211-task-centralize-and-improve-cli-mes (Id=211, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/212-task-migrate-and-rewrite-cli-messag (Id=212, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/214-task-final-message-migration-sweep (Id=214, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/215-task-migrate-remaining-pipeline-err (Id=215, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/219-task-improve-hammer-tasks-init-help (Id=219, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/220-task-implement-branch-synchronizati (Id=220, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/222-task-implement-pipeline-integrity-a (Id=222, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/223-task-auto-reconcile-tampered-task-l (Id=223, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/226-task-add-problem-tasks-section-to-l (Id=226, no-content, terminal-keep, no-st)
 - [ ] MIGRATE ARCHIVED/24-task-resolve-remaining-pyright-type (Id=24)
 - [ ] MIGRATE ARCHIVED/322-task-every-hammer-subcommand-must-r (Id=322, no-st)
 - [ ] MIGRATE ARCHIVED/324-issue-require-explicit-task-id-for-c (Id=324, no-st)
@@ -626,28 +654,28 @@
 - [ ] MIGRATE ARCHIVED/392-task-patch-generation-goes-stale-ag (Id=392, no-st)
 - [ ] MIGRATE ARCHIVED/394-task-new-error-codes-fall-back-to-u (Id=394, no-st)
 - [ ] MIGRATE ARCHIVED/396-task-pipeline-suites-are-vacuous-be (Id=396, no-st)
-- [ ] MIGRATE ARCHIVED/4-task-create-comprehensive-test-suit (Id=4, empty)
+- [ ] MIGRATE ARCHIVED/4-task-create-comprehensive-test-suit (Id=4, no-content, terminal-keep)
 - [ ] MIGRATE ARCHIVED/406-task-fix-the-check-all-baseline-deb (Id=406, no-st)
 - [ ] MIGRATE ARCHIVED/413-issue-promotion-merge-conflict-halts (Id=413, no-st)
 - [ ] MIGRATE ARCHIVED/417-task-hammer-init-must-create-or-upd (Id=417, no-st)
 - [ ] MIGRATE ARCHIVED/419-task-guide-agents-through-patch-rev (Id=419, no-st)
-- [ ] MIGRATE ARCHIVED/5-task-fix-race-condition-in-task-id (Id=5, empty)
+- [ ] MIGRATE ARCHIVED/5-task-fix-race-condition-in-task-id (Id=5, no-content, terminal-keep)
 - [ ] MIGRATE ARCHIVED/55-task-fix-live-status-requires-merge (Id=55)
 - [ ] MIGRATE ARCHIVED/56-task-fix-test-full-lifecycle-and-te (Id=56)
 - [ ] MIGRATE ARCHIVED/57-task-fix-pre-existing-pyright-type (Id=57, no-st)
 - [ ] MIGRATE ARCHIVED/58-task-robustness-test-suite-for-task (Id=58)
-- [ ] MIGRATE ARCHIVED/59-task-bug-tasks-create-does-not-supp (Id=59, empty)
-- [ ] MIGRATE ARCHIVED/6-task-phase-1-add-git-functions-to-r (Id=6, empty)
+- [ ] MIGRATE ARCHIVED/59-task-bug-tasks-create-does-not-supp (Id=59, no-content, terminal-keep)
+- [ ] MIGRATE ARCHIVED/6-task-phase-1-add-git-functions-to-r (Id=6, no-content, terminal-keep)
 - [ ] MIGRATE ARCHIVED/60-task-add-priority-modification-feat (Id=60)
 - [ ] MIGRATE ARCHIVED/63-task-add-tasks-save-command-to-push (Id=63)
 - [ ] MIGRATE ARCHIVED/64-task-refactor-task-state-storage-re (Id=64, no-st)
 - [ ] MIGRATE ARCHIVED/65-task-fix-test-tasks-py-checkbox-com (Id=65, no-st)
 - [ ] MIGRATE ARCHIVED/66-task-fix-pre-existing-pyright-type (Id=66, no-st)
-- [ ] MIGRATE ARCHIVED/67-task-check-py-test-hangs-when-run-f (Id=67, empty, no-st)
-- [ ] MIGRATE ARCHIVED/68-task-add-gate-for-moving-tasks-to-t (Id=68, empty, no-st)
-- [ ] MIGRATE ARCHIVED/69-task-rename-live-state-to-done-thro (Id=69, empty, no-st)
-- [ ] MIGRATE ARCHIVED/7-task-phase-2-update-tasks-ai-to-use (Id=7, empty)
-- [ ] MIGRATE ARCHIVED/71-task-auto-generate-diff-and-add-reg (Id=71, empty, has-branch, no-st)
+- [ ] MIGRATE ARCHIVED/67-task-check-py-test-hangs-when-run-f (Id=67, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/68-task-add-gate-for-moving-tasks-to-t (Id=68, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/69-task-rename-live-state-to-done-thro (Id=69, no-content, terminal-keep, no-st)
+- [ ] MIGRATE ARCHIVED/7-task-phase-2-update-tasks-ai-to-use (Id=7, no-content, terminal-keep)
+- [ ] MIGRATE ARCHIVED/71-task-auto-generate-diff-and-add-reg (Id=71, no-content, terminal-keep, no-st)
 - [ ] MIGRATE ARCHIVED/73-task-update-doctor-command-to-detec (Id=73, no-st)
 - [ ] MIGRATE ARCHIVED/75-task-investigate-missing-repo-binar (Id=75, no-st)
 - [ ] MIGRATE ARCHIVED/76-task-implement-codebase-hash-based (Id=76, no-st)
@@ -668,18 +696,18 @@
 - [ ] MIGRATE ARCHIVED/97-task-test-auto-promo (Id=97, no-st)
 - [ ] MIGRATE ARCHIVED/98-task-test-auto-promo (Id=98, no-st)
 - [ ] MIGRATE ARCHIVED/99-task-enhance-repo-py-merge-to-handl (Id=99, no-st)
-- [ ] MIGRATE BACKLOG/151-task-security-audit-test (Id=151, empty, has-branch, no-st)
-- [ ] MIGRATE BACKLOG/158-task-test-verification-gate-task (Id=158, empty, no-st)
+- [ ] MIGRATE BACKLOG/151-task-security-audit-test (Id=151, no-content, decide-reject, no-st)
+- [ ] MIGRATE BACKLOG/158-task-test-verification-gate-task (Id=158, no-content, decide-reject, no-st)
 - [ ] MIGRATE BACKLOG/163-task-automatically-create-a-pair-ta (Id=163, no-st)
 - [ ] MIGRATE BACKLOG/165-task-implement-git-hook-to-restrict (Id=165, no-st)
-- [ ] MIGRATE BACKLOG/168-task-implement-safe-iterative-auto (Id=168, empty, no-st)
-- [ ] MIGRATE BACKLOG/171-task-write-user-tests-for-151-secur (Id=171, empty, no-st)
-- [ ] MIGRATE BACKLOG/172-task-write-user-tests-for-168-imple (Id=172, empty, no-st)
-- [ ] MIGRATE BACKLOG/174-task-write-user-tests-for-87-implem (Id=174, empty, no-st)
-- [ ] MIGRATE BACKLOG/175-task-write-user-tests-for-158-4-tas (Id=175, empty, no-st)
-- [ ] MIGRATE BACKLOG/182-task-implement-task-counter-protect (Id=182, empty, has-branch, no-st)
-- [ ] MIGRATE BACKLOG/183-task-test-task-counter-protection (Id=183, empty, has-branch, no-st)
-- [ ] MIGRATE BACKLOG/213-task-finalize-hammer-voice-and-full (Id=213, empty, has-branch, no-st)
+- [ ] MIGRATE BACKLOG/168-task-implement-safe-iterative-auto (Id=168, no-content, decide-reject, no-st)
+- [ ] MIGRATE BACKLOG/171-task-write-user-tests-for-151-secur (Id=171, no-content, decide-reject, no-st)
+- [ ] MIGRATE BACKLOG/172-task-write-user-tests-for-168-imple (Id=172, no-content, decide-reject, no-st)
+- [ ] MIGRATE BACKLOG/174-task-write-user-tests-for-87-implem (Id=174, no-content, decide-reject, no-st)
+- [ ] MIGRATE BACKLOG/175-task-write-user-tests-for-158-4-tas (Id=175, no-content, decide-reject, no-st)
+- [ ] MIGRATE BACKLOG/182-task-implement-task-counter-protect (Id=182, no-content, decide-reject, no-st)
+- [ ] MIGRATE BACKLOG/183-task-test-task-counter-protection (Id=183, no-content, decide-reject, no-st)
+- [ ] MIGRATE BACKLOG/213-task-finalize-hammer-voice-and-full (Id=213, no-content, decide-reject, no-st)
 - [ ] MIGRATE BACKLOG/233-task-write-user-tests-for-232-resto (Id=233, no-st)
 - [ ] MIGRATE BACKLOG/240-task-write-user-tests-for-239-verif (Id=240, no-st)
 - [ ] MIGRATE BACKLOG/241-issue-fast-track-gate-bypass-on-unco (Id=241, no-st)
@@ -772,9 +800,9 @@
 - [ ] MIGRATE BACKLOG/518-task-write-user-tests-for-517-harde (Id=518, no-st)
 - [ ] MIGRATE BACKLOG/520-task-write-user-tests-for-519-close (Id=520, no-st)
 - [ ] MIGRATE BACKLOG/540-task-write-user-tests-for-539-ignor (Id=540, no-st)
-- [ ] MIGRATE DONE/137-task-unknown (Id=137, empty, no-st)
+- [ ] MIGRATE DONE/137-task-unknown (Id=137, no-content, terminal-keep, no-st)
 - [ ] MIGRATE DONE/141-task-remediate-task-state-corruptio (Id=141, no-st)
-- [ ] MIGRATE DONE/227-issue-fix-missing-patch-generation-d (Id=227, empty, has-branch, no-st)
+- [ ] MIGRATE DONE/227-issue-fix-missing-patch-generation-d (Id=227, no-content, terminal-keep, no-st)
 - [ ] MIGRATE DONE/232-task-restore-test-fixes (Id=232, no-st)
 - [ ] MIGRATE DONE/234-task-integration-test-failure-audit (Id=234, no-st)
 - [ ] MIGRATE DONE/235-task-write-user-tests-for-234-integ (Id=235, no-st)
@@ -868,24 +896,24 @@
 - [ ] MIGRATE DONE/54-task-fix-all-pyright-type-errors (Id=54, st-drift)
 - [ ] MIGRATE DONE/86-task-implement-epic-feature-branch (Id=86, no-st)
 - [ ] MIGRATE DONE/87-task-implement-worktree-based-task (Id=87, no-st)
-- [ ] MIGRATE PROGRESSING/164-task-write-user-tests-for-163 (Id=164, empty, no-st)
-- [ ] MIGRATE PROGRESSING/166-task-write-user-tests-for-165 (Id=166, empty, no-st)
-- [ ] MIGRATE PROGRESSING/176-task-create-complete-function-map-o (Id=176, empty, no-st)
-- [ ] MIGRATE PROGRESSING/178-task-consolidate-repo-merge-and-tas (Id=178, empty, no-st)
-- [ ] MIGRATE PROGRESSING/186-task-restore-hammer-tasks-list-desi (Id=186, empty, has-branch, no-st)
-- [ ] MIGRATE PROGRESSING/193-task-fix-tasks-reconcile-all-to-avo (Id=193, empty, has-branch, no-st)
-- [ ] MIGRATE PROGRESSING/200-task-investigate-and-fix-task-stora (Id=200, empty, has-branch, no-st)
-- [ ] MIGRATE PROGRESSING/201-task-stabilize-pipeline-state-machi (Id=201, empty, has-branch, no-st)
-- [ ] MIGRATE PROGRESSING/202-task-implement-type-aware-pipeline (Id=202, empty, has-branch, no-st)
-- [ ] MIGRATE PROGRESSING/203-docs-docs-task-test-2 (Id=203, empty, has-branch, no-st)
-- [ ] MIGRATE PROGRESSING/204-task-code-task-test (Id=204, empty, has-branch, no-st)
-- [ ] MIGRATE PROGRESSING/207-task-implement-structured-color-cod (Id=207, empty, has-branch, no-st)
-- [ ] MIGRATE PROGRESSING/208-task-refine-cli-table-ui-header-col (Id=208, empty, has-branch, no-st)
-- [ ] MIGRATE PROGRESSING/209-task-refine-cli-table-ui-uniform-gr (Id=209, empty, has-branch, no-st)
-- [ ] MIGRATE PROGRESSING/216 (Id=None, empty, no-st)
-- [ ] MIGRATE PROGRESSING/217 (Id=None, empty, no-st)
-- [ ] MIGRATE PROGRESSING/218 (Id=None, empty, no-st)
-- [ ] MIGRATE PROGRESSING/224-task-implement-reconcile-dry-run (Id=224, empty, has-branch, no-st)
+- [ ] MIGRATE PROGRESSING/164-task-write-user-tests-for-163 (Id=164, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/166-task-write-user-tests-for-165 (Id=166, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/176-task-create-complete-function-map-o (Id=176, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/178-task-consolidate-repo-merge-and-tas (Id=178, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/186-task-restore-hammer-tasks-list-desi (Id=186, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/193-task-fix-tasks-reconcile-all-to-avo (Id=193, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/200-task-investigate-and-fix-task-stora (Id=200, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/201-task-stabilize-pipeline-state-machi (Id=201, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/202-task-implement-type-aware-pipeline (Id=202, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/203-docs-docs-task-test-2 (Id=203, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/204-task-code-task-test (Id=204, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/207-task-implement-structured-color-cod (Id=207, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/208-task-refine-cli-table-ui-header-col (Id=208, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/209-task-refine-cli-table-ui-uniform-gr (Id=209, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/216 (Id=None, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/217 (Id=None, no-content, no-st)
+- [ ] MIGRATE PROGRESSING/218 (Id=None, no-content, wrong-state, no-st)
+- [ ] MIGRATE PROGRESSING/224-task-implement-reconcile-dry-run (Id=224, no-content, wrong-state, no-st)
 - [ ] MIGRATE PROGRESSING/380-issue-tasks-move-to-blocked-crashes (Id=380)
 - [ ] MIGRATE PROGRESSING/425-issue-fix-no-default-branch-patch-sn (Id=425, no-st)
 - [ ] MIGRATE PROGRESSING/431-task-repair-stale-task-worktree-man (Id=431, no-st)
@@ -910,13 +938,13 @@
 - [ ] MIGRATE REJECTED/116-task-test-nested-branching-fix-1234 (Id=116, no-st)
 - [ ] MIGRATE REJECTED/117-task-test-merged-branching-5678 (Id=117, no-st)
 - [ ] MIGRATE REJECTED/137-task-improve-regression-check-error (Id=137, no-st)
-- [ ] MIGRATE REJECTED/173-task-write-user-tests-for-86-implem (Id=173, empty, no-st)
+- [ ] MIGRATE REJECTED/173-task-write-user-tests-for-86-implem (Id=173, no-content, terminal-keep, no-st)
 - [ ] MIGRATE REJECTED/177-task-plan-modular-refactoring-of-mo (Id=177, no-st)
 - [ ] MIGRATE REJECTED/179-task-valid-task-title (Id=179, no-st)
 - [ ] MIGRATE REJECTED/180-task-valid-task-title (Id=180, no-st)
 - [ ] MIGRATE REJECTED/190-issue-test-bug-type-alias (Id=190, no-st)
 - [ ] MIGRATE REJECTED/206-task-test-hook-2-long-enough (Id=206, no-st)
-- [ ] MIGRATE REJECTED/228-task-sync-verification-task (Id=228, empty, has-branch, no-st)
+- [ ] MIGRATE REJECTED/228-task-sync-verification-task (Id=228, no-content, terminal-keep, no-st)
 - [ ] MIGRATE REJECTED/230-task-enforce-branch-naming-conventi (Id=230, no-st)
 - [ ] MIGRATE REJECTED/231-task-implement-hammer-init-hooks-co (Id=231, no-st)
 - [ ] MIGRATE REJECTED/237-task-write-user-tests-for-236-imple (Id=237, no-st)
@@ -935,19 +963,19 @@
 - [ ] MIGRATE REJECTED/444-task-write-user-tests-for-443-skip (Id=444, no-st)
 - [ ] MIGRATE REJECTED/448-task-write-user-tests-for-447-repo (Id=448, no-st)
 - [ ] MIGRATE REJECTED/450-task-write-user-tests-for-449-prote (Id=450, no-st)
-- [ ] MIGRATE REJECTED/53-task-fixed-pyright-type-errors-dupl (Id=53, empty)
+- [ ] MIGRATE REJECTED/53-task-fixed-pyright-type-errors-dupl (Id=53, no-content, terminal-keep)
 - [ ] MIGRATE REJECTED/81-task-test-review-gate (Id=81, no-st)
 - [ ] MIGRATE REJECTED/82-task-test-gate-regression-flag-very (Id=82, no-st)
 - [ ] MIGRATE REJECTED/84-task-fix-pre-existing-regression-te (Id=84, no-st)
 - [ ] MIGRATE REJECTED/90-task-fix-test-environment-toolchain (Id=90, no-st)
-- [ ] MIGRATE REVIEW/216-task-implement-fragmented-diff-revi (Id=216, empty, has-branch, no-st)
-- [ ] MIGRATE REVIEW/217-issue-fix-pipeline-directory-collisi (Id=None, empty, has-branch, no-st)
-- [ ] MIGRATE REVIEW/218-task-dummy-collision-test (Id=218, empty, has-branch, no-st)
-- [ ] MIGRATE REVIEW/221-task-enforce-archive-safety (Id=221, empty, has-branch, no-st)
-- [ ] MIGRATE REVIEW/229-issue-bug-fix-missing-branch-detecti (Id=229, empty, has-branch, no-st)
-- [ ] MIGRATE REVIEW/None (Id=None, empty, no-st)
+- [ ] MIGRATE REVIEW/216-task-implement-fragmented-diff-revi (Id=216, no-content, wrong-state, no-st)
+- [ ] MIGRATE REVIEW/217-issue-fix-pipeline-directory-collisi (Id=None, no-content, wrong-state, no-st)
+- [ ] MIGRATE REVIEW/218-task-dummy-collision-test (Id=218, no-content, wrong-state, no-st)
+- [ ] MIGRATE REVIEW/221-task-enforce-archive-safety (Id=221, no-content, wrong-state, no-st)
+- [ ] MIGRATE REVIEW/229-issue-bug-fix-missing-branch-detecti (Id=229, no-content, wrong-state, no-st)
+- [ ] MIGRATE REVIEW/None (Id=None, no-content, wrong-state, no-st)
 - [ ] 
-- [ ] ## D. Legacy loose review artifacts to clean (review/ folder)
+- [ ] ## G. Legacy loose review artifacts to clean (review/ folder)
 - [ ] 
 - [ ] CLEAN review/100-task-investigate-test-review-diff-i.patch
 - [ ] CLEAN review/101-task-fix-branch-name-word-wrap-in-t.patch
@@ -1177,7 +1205,7 @@
 - [ ] CLEAN review/98-task-test-auto-promo.patch
 - [ ] CLEAN review/verification_proof.log
 - [ ] 
-- [ ] ## E. review/<id>/ patch directories (artifact storage, not records - leave)
+- [ ] ## H. review/<id>/ patch directories (artifact storage, not records - leave)
 - [ ] 
 - [ ] VERIFY REVIEW/497 is patch storage only
 - [ ] VERIFY REVIEW/499 is patch storage only
@@ -1189,13 +1217,15 @@
 - [ ] VERIFY REVIEW/524 is patch storage only
 - [ ] VERIFY REVIEW/539 is patch storage only
 - [ ] 
-- [ ] ## F. Migration directives
+- [ ] ## I. Migration directives (binding)
 - [ ] 
-- [ ] - No record may be rewritten by a migration script without `Rv`: the value is
-- [ ]   written once, by hand or by a reviewed command, then committed to the store.
-- [ ] - No automatic upgrade path may be introduced (task 523 contract).
-- [ ] - Snapshot the store (files + refs + HEAD) before every batch; verify the
-- [ ]   snapshot after; a batch that changes anything beyond the stamped records is a
-- [ ]   rollback, not a migration.
-- [ ] - Any bug found in `doctor` or `cleanup` while doing this work gets its own bug
-- [ ]   fix task, linked to this epic, before the migration continues.
+- [ ] 1. A missing branch is NOT a deletion reason. Terminal records (DONE/ARCHIVED/REJECTED)
+- [ ]    with no content are kept and migrated; nothing is restored for them.
+- [ ] 2. Only BACKLOG never-actioned records are the keep-or-reject set: recreate deliberately
+- [ ]    or reject. No copy exists anywhere to restore, so rejection is a decision, not a recovery.
+- [ ] 3. Active-state shells (PROGRESSING/REVIEW/READY with no content and no branch) get their
+- [ ]    label fixed first (child 2), then the same keep-or-reject decision.
+- [ ] 4. Doctor/cleanup defects found during migration get their own linked bug fix task, verified
+- [ ]    before the batch that found them continues.
+- [ ] 5. Snapshot files, refs and store HEAD around every batch; roll back anything wider.
+- [ ] 6. No automatic migration path is introduced (task 523 contract).
