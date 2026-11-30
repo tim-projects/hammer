@@ -200,5 +200,8 @@
       "ts": 1796042993.4099686,
       "prev_hash": "94e8065965077bb125e9b693cb215287da2d02e316a8ebaa46d21a02d1be6d17"
     }
-  ]
+  ],
+  "summary": "All 20 patches read after the demotion cycle, including the new troubleshooting entry.",
+  "summary_at": 1796043003.115606,
+  "reviewed_at": 1796043003.1156075
 }
