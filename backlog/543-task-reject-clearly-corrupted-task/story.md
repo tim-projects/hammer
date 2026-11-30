@@ -1,0 +1,1 @@
+As the store operator I need the dead records removed first so the migration batch does not carry corrupted metadata forward into the new contract.

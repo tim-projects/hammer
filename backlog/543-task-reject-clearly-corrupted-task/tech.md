@@ -1,0 +1,1 @@
+Checklist section A lists 31 records with no title, no content parts and no branch in the repo. These are shells from early or aborted runs. They must be rejected, not migrated, and each rejection must be snapshotted so the batch proves it changed nothing else.

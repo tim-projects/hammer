@@ -1,0 +1,5 @@
+- [ ] Every record in checklist section A (31 candidates) is inspected against the repo: no branch, no worktree, no unmerged work
+- [ ] Clearly corrupted records with no work are rejected one by one with a store snapshot before and after the batch
+- [ ] Each rejection records why it was rejected (no title, no content parts, no branch) in the task's notes before the move
+- [ ] Records that look empty but have a branch are NOT rejected; they are handed to child 2 instead
+- [ ] After the batch the store snapshot differs only by the rejected records and the comments explaining them

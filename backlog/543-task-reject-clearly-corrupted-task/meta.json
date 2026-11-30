@@ -1,0 +1,11 @@
+{
+  "Id": 543,
+  "Ti": "Reject clearly corrupted task records that have no work",
+  "Ty": "task",
+  "Cr": "261130 15:35",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "543-PROGRESSING",
+  "Pt": 541,
+  "Rv": 1
+}
