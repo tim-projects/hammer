@@ -1,0 +1,1 @@
+As the store operator I need every record's status decided from evidence before anything is migrated, so the store does not carry contradictory state into the new contract.

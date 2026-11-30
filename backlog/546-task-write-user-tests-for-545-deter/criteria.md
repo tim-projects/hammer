@@ -1,0 +1,6 @@
+- [ ] The 8 records with `St`=LIVE in done/ have their correct state written (DONE, or the state their branch/history proves)
+- [ ] The duplicate Id 137 in two folders is resolved: one record keeps the id, the other is corrected or rejected with the reason recorded
+- [ ] The 357 records with no `St` key carry the authoritative state of their folder
+- [ ] The 68 empty-but-branched records each get a decision: repaired content, or a deliberate rejection with the reason recorded
+- [ ] Folder and `St` agree for every record in the store after this child completes
+- [ ] Every decision is recorded in the task's notes so the next batch can audit it
