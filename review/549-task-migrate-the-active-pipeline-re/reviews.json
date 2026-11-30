@@ -9,6 +9,16 @@
       "bytes": 2274,
       "ts": 1796057113.8326242,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "testing/549-task-migrate-the-active-pipeline-re/current-task.md",
+      "patch": "testing_549-task-migrate-the-active-pipeline-re_current-task.md.patch",
+      "md5": "be22f445a7ab2a6aa0ff957c7b10a160",
+      "sha256": "11568dfbe6b3f1412b8883a8edee80f552c7f2401147b93deb19591f3b516af7",
+      "bytes": 1993,
+      "ts": 1796057120.4291282,
+      "prev_hash": "348479f24a83701baf56289c404c2a420abea96c9843f3a6744a69c91cf2821d"
     }
   ]
 }
