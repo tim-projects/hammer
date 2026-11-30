@@ -250,7 +250,9 @@ class TasksCLI:
 
         # Fail closed before any file, ref, or metadata mutation: a store from
         # another format version is never interpreted or migrated in place.
-        if command not in VERSION_CHECK_EXEMPT_COMMANDS:
+        # command=None means an embedding tool (repo merge) is only looking a
+        # task up; its mutations run through a real command and are gated there.
+        if command and command not in VERSION_CHECK_EXEMPT_COMMANDS:
             self._check_store_version()
 
         if os.path.exists(self.tasks_path):
@@ -302,8 +304,17 @@ class TasksCLI:
             return
         if store_is_git(self):
             self._run_git(["add", "config.yaml"], cwd=self.tasks_path)
+            # gc.auto=0: this plumbing commit must not kick off a background
+            # pack that races the next init --force's rmtree of the store.
             self._run_git(
-                ["commit", "--allow-empty", "-m", "Stamp store version"],
+                [
+                    "-c",
+                    "gc.auto=0",
+                    "commit",
+                    "--allow-empty",
+                    "-m",
+                    "Stamp store version",
+                ],
                 cwd=self.tasks_path,
             )
 
