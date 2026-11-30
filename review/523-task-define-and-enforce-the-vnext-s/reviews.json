@@ -190,5 +190,8 @@
       "ts": 1796041061.5004308,
       "prev_hash": "42b0c41a236543c9c6317ce0855053519d64bc4e5f385b4bf40a0cf6a3976210"
     }
-  ]
+  ],
+  "summary": "Read all 19 patches: version.py source of truth, cli.py store/record gates and init stamping, create.py record stamping, two new error codes with hammer-voice hints, and the six fixture stores that predate the contract. No migration path, no unrelated edits.",
+  "summary_at": 1796041080.1117883,
+  "reviewed_at": 1796041080.11179
 }
