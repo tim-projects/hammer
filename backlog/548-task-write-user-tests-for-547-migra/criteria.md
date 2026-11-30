@@ -1,0 +1,7 @@
+- [ ] Every record in checklist section C carries `Rv` and no mutating command is refused any more
+- [ ] The 227 loose legacy artifacts in review/ (section D) are removed and the removal is snapshotted
+- [ ] The review/<id>/ directories (section E) are verified as patch storage, not records
+- [ ] A store snapshot before and after each batch proves only targeted records changed
+- [ ] `hammer guard` and `hammer doctor` report a clean store after the final batch
+- [ ] Every doctor or cleanup defect found during this work has a linked bug fix task and its fix is verified
+- [ ] No automatic migration path was introduced anywhere (task 523 contract intact)

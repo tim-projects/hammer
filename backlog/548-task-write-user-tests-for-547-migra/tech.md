@@ -1,0 +1,1 @@
+Checklist section C lists the 429 records missing Rv (fewer once children 1 and 2 have rejected and corrected their share), plus 227 loose legacy review artifacts to clean and 9 review/<id>/ patch directories to verify. Each batch is snapshotted before and after and commits only the records it targets.

@@ -1,0 +1,1 @@
+As the store operator I need every surviving record stamped with the current record version so the tool operates normally again on the whole store.
