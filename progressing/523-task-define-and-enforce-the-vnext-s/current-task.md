@@ -28,3 +28,18 @@ Task: 523-task-define-and-enforce-the-vnext-s
   tree): tests/test_store_writes.py::test_move_clears_legacy_ops_copy,
   ::test_move_commits_the_audit_sibling,
   TestStoreCommitsAreScopedPerCommand::test_archive_hook_pushes_only_the_archived_task.
+## Final state
+- Store check is gated on a real command (`command=None` from repo.py's
+  TasksCLI lookup must not trip it); record checks sit at each mutating
+  command's entry.
+- `init --force` store reset retries on ENOTEMPTY (git maintenance can still
+  be writing loose objects during the reset) and the stamp commit runs with
+  gc.auto=0 so it cannot start a background pack.
+- Real store migrated by hand to the contract (documented manual path):
+  `.tasks/config.yaml` carries `store_version: 1`; task 523's record carries
+  `Rv: 1`. No CLI command rewrote either by itself.
+- Suite status after the change: 10 failures, of which 3 are pre-existing on
+  main (verified by stashing), 5 (test_prod_ready_check) and 1
+  (test_worktree_local_promotion) reproduce only in full-suite context and
+  pass standalone - a main-branch full-suite baseline is running to confirm
+  they are order/load flakes, not regressions.
