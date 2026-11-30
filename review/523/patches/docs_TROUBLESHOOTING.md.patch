@@ -1,0 +1,36 @@
+diff --git a/docs/TROUBLESHOOTING.md b/docs/TROUBLESHOOTING.md
+index dec7e080..3db21cfd 100644
+--- a/docs/TROUBLESHOOTING.md
++++ b/docs/TROUBLESHOOTING.md
+@@ -110,6 +110,31 @@ git checkout -b 17-task-description origin/17-task-description
+ git fetch origin
+ ```
+ 
++### Store or Task Record Version Unsupported
++
++**Symptom**: `Error [STORE_VERSION_UNSUPPORTED]` or `Error [RECORD_VERSION_UNSUPPORTED]`
++on every command, before anything is written.
++
++**Cause**: The store or the task record was written by a build that speaks a
++different format version. Hammer never migrates data on its own: it stops
++before touching any file, Git ref, or metadata, and tells you which version it
++found.
++
++**Solution**: migrate the store by hand, then retry.
++```bash
++# Store: stamp the current version into .tasks/config.yaml (commit the store)
++tasks config set store_version 1
++
++# Record: add the record version to that task's meta.json (or front matter)
++#   "Rv": 1
++# then commit the store
++
++# A store that is simply uninitialized is fixed by:
++tasks init
++```
++
++`tasks --version` reports the release version this build speaks.
++
+ ### Circular Dependency Detected
+ 
+ **Symptom**: `Error: circular dependency detected: X -> Y -> X`
