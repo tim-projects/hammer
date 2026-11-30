@@ -1,0 +1,8 @@
+diff --git a/testing/549-task-migrate-the-active-pipeline-re/story.md b/testing/549-task-migrate-the-active-pipeline-re/story.md
+new file mode 100644
+index 00000000..a9a0968e
+--- /dev/null
++++ b/testing/549-task-migrate-the-active-pipeline-re/story.md
+@@ -0,0 +1 @@
++As the store operator I need the records in the active pipeline states (ready, progressing, testing, review, staging) above id 400 to speak the current record version so the tool stops refusing them, while the rest of the store migration stays scoped to epic 541.
+\ No newline at end of file

@@ -1,0 +1,16 @@
+{
+    "task_id": "549",
+    "patch_hash": "9095ba89d71528d641c8d660e418928e",
+    "patch_files": [
+        "testing_549-task-migrate-the-active-pipeline-re_criteria.md.patch",
+        "testing_549-task-migrate-the-active-pipeline-re_current-task.md.patch",
+        "testing_549-task-migrate-the-active-pipeline-re_meta.json.patch",
+        "testing_549-task-migrate-the-active-pipeline-re_notes.md.patch",
+        "testing_549-task-migrate-the-active-pipeline-re_plan.md.patch",
+        "testing_549-task-migrate-the-active-pipeline-re_progress.md.patch",
+        "testing_549-task-migrate-the-active-pipeline-re_research.md.patch",
+        "testing_549-task-migrate-the-active-pipeline-re_story.md.patch",
+        "testing_549-task-migrate-the-active-pipeline-re_tech.md.patch"
+    ],
+    "status": "verified"
+}

@@ -1,0 +1,9 @@
+diff --git a/testing/549-task-migrate-the-active-pipeline-re/progress.md b/testing/549-task-migrate-the-active-pipeline-re/progress.md
+new file mode 100644
+index 00000000..82e15f2d
+--- /dev/null
++++ b/testing/549-task-migrate-the-active-pipeline-re/progress.md
+@@ -0,0 +1,3 @@
++[2026-11-30 16:16:29] Cr
++[2026-11-30 16:16:41] Mod
++[2026-11-30 16:20:40] Mod

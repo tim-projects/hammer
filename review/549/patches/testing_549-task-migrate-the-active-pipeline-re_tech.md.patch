@@ -1,0 +1,8 @@
+diff --git a/testing/549-task-migrate-the-active-pipeline-re/tech.md b/testing/549-task-migrate-the-active-pipeline-re/tech.md
+new file mode 100644
+index 00000000..4088f71e
+--- /dev/null
++++ b/testing/549-task-migrate-the-active-pipeline-re/tech.md
+@@ -0,0 +1 @@
++Task 523's gate refuses every record lacking Rv. Of the records in the active pipeline states with Id > 400, 18 lack Rv (16 READY, 2 PROGRESSING) and 3 already carry it (541, 527, 525). Terminal states and ids <= 400 are epic 541's remaining children and are out of scope here. Rv is written by hand per the contract (no automatic migration path), one store commit per state batch, snapshotted before and after.
+\ No newline at end of file

@@ -1,0 +1,32 @@
+diff --git a/testing/549-task-migrate-the-active-pipeline-re/meta.json b/testing/549-task-migrate-the-active-pipeline-re/meta.json
+new file mode 100644
+index 00000000..7ffdc7bc
+--- /dev/null
++++ b/testing/549-task-migrate-the-active-pipeline-re/meta.json
+@@ -0,0 +1,25 @@
++{
++  "Id": 549,
++  "Ti": "Migrate the active pipeline records over id 400 to the record version contract",
++  "Ty": "task",
++  "Cr": "261130 16:16",
++  "Bl": [],
++  "Pr": 2,
++  "Br": "549-PROGRESSING",
++  "Pt": 541,
++  "Rv": 1,
++  "Rr": true,
++  "Tp": true,
++  "St": "TESTING",
++  "Rc": "",
++  "Vp": true,
++  "Ap": "",
++  "ApMd5": {},
++  "ApAt": null,
++  "ApBase": "",
++  "Reviewed": false,
++  "AuditPassed": false,
++  "PatchGenTime": null,
++  "DoneAt": null,
++  "TpBase": "e1721ab24c9e9037620e33e466a7719666f11db8"
++}
+\ No newline at end of file
