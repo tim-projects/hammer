@@ -1,0 +1,1 @@
+- [ ] Both failing tests pass again without weakening the .ops ignore rule
