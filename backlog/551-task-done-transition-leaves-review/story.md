@@ -1,0 +1,1 @@
+As a store operator I need every pipeline transition to leave the shared store clean, so one agent's uncommitted deletions are never swept into another agent's unrelated commit.

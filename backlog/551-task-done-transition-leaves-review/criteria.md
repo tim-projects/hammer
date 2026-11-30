@@ -1,0 +1,5 @@
+- [ ] Reproduced: a task reaching DONE leaves its review/<id>/patches deletions uncommitted in the shared store
+- [ ] Root cause identified in the DONE-path cleanup (which hook deletes, and why the deletion is not staged/committed)
+- [ ] Fixed: after `tasks move <id> DONE` the store porcelain is empty
+- [ ] A regression test proves a DONE transition commits its own artifact deletions
+- [ ] No other transition path regresses (the full pinned suite passes)
