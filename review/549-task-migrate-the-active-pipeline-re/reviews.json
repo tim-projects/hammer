@@ -90,5 +90,8 @@
       "ts": 1796057149.1023142,
       "prev_hash": "7534c987dd195dfa32451d5b76c1fdc536941e6bab497ddca9c700f5618018ab"
     }
-  ]
+  ],
+  "summary": "All patches re-reviewed after the audit refresh: this task's own record files only - no code changes. The deliverable is the store migration recorded in the notes (18 records stamped Rv=1 in two scoped, snapshotted batches, verified by a mutating command on a migrated record).",
+  "summary_at": 1796057165.9111562,
+  "reviewed_at": 1796057165.9111576
 }
