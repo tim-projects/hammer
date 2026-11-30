@@ -1,8 +1,0 @@
-diff --git a/testing/549-task-migrate-the-active-pipeline-re/research.md b/testing/549-task-migrate-the-active-pipeline-re/research.md
-new file mode 100644
-index 00000000..71654092
---- /dev/null
-+++ b/testing/549-task-migrate-the-active-pipeline-re/research.md
-@@ -0,0 +1 @@
-+Full store scan of ready/progressing/testing/review/staging: 46 record directories, 21 with Id > 400, 18 missing Rv (READY: 493, 510, 521, 522, 526, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538; PROGRESSING: 425, 431). 3 already stamped: 541, 527, 525. TESTING/REVIEW/STAGING hold no records with Id > 400. review/ also holds 227 loose legacy artifacts (86 .patch, 138 .audit, 2 .audit_hash, 1 .log) and 9 review/<id>/ patch dirs - all out of scope, left to epic 541 children. Records 425 and 431 have no St key; status determination belongs to epic 541 child 545, so this migration adds only Rv.
-\ No newline at end of file
