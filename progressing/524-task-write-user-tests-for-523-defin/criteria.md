@@ -1,7 +1,7 @@
-- [ ] A fresh store records the current version and passes normal commands
-- [ ] A missing or older store version produces the documented actionable error
-- [ ] A missing or older record version produces the documented actionable error
-- [ ] Rejected commands do not change files, refs, task state, or Git history
-- [ ] `tasks --version` reports the release version from the shared source of truth
-- [ ] The implementation contains no automatic migration path
-- [ ] Focused version-contract tests pass
+- [x] A fresh store records the current version and passes normal commands
+- [x] A missing or older store version produces the documented actionable error
+- [x] A missing or older record version produces the documented actionable error
+- [x] Rejected commands do not change files, refs, task state, or Git history
+- [x] `tasks --version` reports the release version from the shared source of truth
+- [x] The implementation contains no automatic migration path
+- [x] Focused version-contract tests pass
