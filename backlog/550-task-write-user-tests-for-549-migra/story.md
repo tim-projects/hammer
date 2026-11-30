@@ -1,0 +1,1 @@
+As the store operator I need the records in the active pipeline states (ready, progressing, testing, review, staging) above id 400 to speak the current record version so the tool stops refusing them, while the rest of the store migration stays scoped to epic 541.
