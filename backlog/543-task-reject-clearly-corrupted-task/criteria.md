@@ -1,5 +1,6 @@
-- [ ] Every record in checklist section A (31 candidates) is inspected against the repo: no branch, no worktree, no unmerged work
-- [ ] Clearly corrupted records with no work are rejected one by one with a store snapshot before and after the batch
-- [ ] Each rejection records why it was rejected (no title, no content parts, no branch) in the task's notes before the move
-- [ ] Records that look empty but have a branch are NOT rejected; they are handed to child 2 instead
-- [ ] After the batch the store snapshot differs only by the rejected records and the comments explaining them
+- [ ] Every record in checklist section A (10 BACKLOG never-actioned) has a recorded decision: deliberately recreated, or rejected with the reason written into the task's notes
+- [ ] No terminal record (DONE/ARCHIVED/REJECTED) is rejected for lacking a branch or content - those are kept and handed to child 3
+- [ ] No active-state shell is rejected before child 2 fixes its label
+- [ ] The keep-or-reject decision cites evidence per record: no branch, no content, nothing in any ref (the remote store is a strict subset of local, so there is nothing to restore)
+- [ ] A store snapshot before and after the batch proves only the decided records changed
+- [ ] Rejections happen through the pipeline (`tasks move <id> REJECTED`), never by deleting files from the store

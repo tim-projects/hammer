@@ -1,11 +1,12 @@
 {
   "Id": 543,
-  "Ti": "Reject clearly corrupted task records that have no work",
+  "Ti": "Decide keep-or-reject for the never-actioned BACKLOG records",
   "Ty": "task",
   "Cr": "261130 15:35",
   "Bl": [],
   "Pr": 2,
   "Br": "543-PROGRESSING",
   "Pt": 541,
-  "Rv": 1
+  "Rv": 1,
+  "Tp": false
 }
