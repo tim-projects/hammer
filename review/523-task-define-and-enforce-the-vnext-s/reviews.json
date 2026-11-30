@@ -169,6 +169,16 @@
       "bytes": 495,
       "ts": 1796042987.813167,
       "prev_hash": "0a665511a8b4a0dc48120008b116b303150bc57d4546d2028ebc8877ceadd1a4"
+    },
+    {
+      "seq": 18,
+      "file": "tests/test_tasks_gitignore.py",
+      "patch": "tests_test_tasks_gitignore.py.patch",
+      "md5": "01cbd50097c4e04ce90001637d6529c2",
+      "sha256": "1a122704fccfca55deeb1bca832aa406ee51474022dbb1ddb669595d32613868",
+      "bytes": 347,
+      "ts": 1796042989.5133066,
+      "prev_hash": "303e253aeb299d6b7069feae156d7f00ae701b5466f2b25d9271585d1a26ccdd"
     }
   ]
 }
