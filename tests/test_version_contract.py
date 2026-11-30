@@ -265,6 +265,10 @@ class VersionContractTest(HammerTestBase):
 
         metadata["Rv"] = RECORD_VERSION
         self.write_record_metadata("backlog", record, metadata)
+        readied = self.run_json(["move", record, "READY"])
+        self.assertTrue(
+            readied["success"], f"a current-version record must operate: {readied}"
+        )
         moved = self.run_json(["move", record, "PROGRESSING"])
         self.assertTrue(
             moved["success"], f"a current-version record must operate: {moved}"
