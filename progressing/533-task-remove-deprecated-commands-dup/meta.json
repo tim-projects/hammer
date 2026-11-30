@@ -4,7 +4,8 @@
   "Ty": "task",
   "Cr": "261129 15:19",
   "Bl": [
-    "523-task-define-and-enforce-the-vnext-s"
+    "523-task-define-and-enforce-the-vnext-s",
+    "555-issue-fix-pinned-pytest-validation-t"
   ],
   "Pr": 2,
   "Br": "533-PROGRESSING",
