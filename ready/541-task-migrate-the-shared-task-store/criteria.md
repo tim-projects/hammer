@@ -159,9 +159,9 @@
 - [ ] KEEP REJECTED/228-task-sync-verification-task (Id=228, terminal: no restore needed)
 - [ ] KEEP REJECTED/53-task-fixed-pyright-type-errors-dupl (Id=53, terminal: no restore needed)
 - [ ] 
-- [ ] ## D. The one record that ever had content (child 3 restores it)
+- [ ] ## D. Duplicate shell that once held content (child 2 resolves against the canonical record)
 - [ ] 
-- [ ] RESTORE PROGRESSING/217 (Id=None, branch=False, content exists in store history)
+- [ ] DUPLICATE PROGRESSING/217 (Id=217, duplicate shell of review/217-issue-fix-pipeline-directory-collisi: resolve with the canonical record, do not restore)
 - [ ] 
 - [ ] ## E. STATUS determination (child 2)
 - [ ] 
