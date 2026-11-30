@@ -10,5 +10,8 @@
       "ts": 1796046807.7034137,
       "prev_hash": null
     }
-  ]
+  ],
+  "summary": "Read the single new patch: tests/test_version_contract_user.py - black-box CLI tests for the fresh store, missing/older store version, missing/older record version, mutation-free refusals, the documented manual migration and --version reporting. No implementation changes in this task.",
+  "summary_at": 1796046838.9391582,
+  "reviewed_at": 1796046838.9391594
 }
