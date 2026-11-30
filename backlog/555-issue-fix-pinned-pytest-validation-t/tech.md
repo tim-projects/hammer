@@ -1,0 +1,1 @@
+Task 533 focused lint, typecheck, format, and CLI tests pass, but both hammer check test and check all time out after 30 minutes running the pinned pytest list. Investigate the slow or hanging pinned suite, fix the root cause, and preserve the pinned-list anti-flake contract.

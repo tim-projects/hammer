@@ -1,0 +1,1 @@
+As a Hammer maintainer, I need the pinned pytest validation gate to complete within its configured timeout so task promotion does not fail solely because the suite exceeds 30 minutes.
