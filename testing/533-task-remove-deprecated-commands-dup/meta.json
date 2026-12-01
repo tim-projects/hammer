@@ -13,9 +13,9 @@
   "Rv": 2,
   "Rr": true,
   "Tp": true,
-  "St": "PROGRESSING",
+  "St": "TESTING",
   "Rc": "",
-  "Vp": false,
+  "Vp": true,
   "Ap": "",
   "ApMd5": {
     "check.py.patch": "3e7574f7d20ba4e2c351238cddfc6b82",
