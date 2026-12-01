@@ -249,6 +249,16 @@
       "bytes": 553,
       "ts": 1796117466.2014005,
       "prev_hash": "a846ddf7b1e6bb65b7d0c6be95246e26ea23ee22f9f2292bb855ea3615582bfa"
+    },
+    {
+      "seq": 26,
+      "file": "tests/test_public_inventory.py",
+      "patch": "tests_test_public_inventory.py.patch",
+      "md5": "dbf885d01c1f498619ef9fca66b13575",
+      "sha256": "a2282673f7e5975d542661c28c7e99ce74d075116d550c1ed75493710ac307e8",
+      "bytes": 2392,
+      "ts": 1796117471.3345075,
+      "prev_hash": "19447e18f55b688e74d6f0dfc08bfd675fdf1332add936b7839680399d1065cf"
     }
   ]
 }
