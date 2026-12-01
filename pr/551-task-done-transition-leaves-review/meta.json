@@ -13,16 +13,20 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
+  "Ap": "APPROVED",
   "ApMd5": {},
-  "ApAt": null,
-  "ApBase": "",
+  "ApAt": 1796126747.4340796,
+  "ApBase": "9486b3e6b2bf712c790b9d06839b8114f5708597",
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1796126591.33357,
   "DoneAt": null,
   "TpBase": "82d2e7c0643e444a08721f32b60cb50839bdae27",
-  "ApSha256": {},
+  "ApSha256": {
+    "tasks_ai_commands_move.py.patch": "0f5bb3b1d9d8869476f07ee4906dbcf16772c743c215c14fe72b54634ae81e67",
+    "tasks_ai_validator.py.patch": "18389f8d131cf05fd57022195a0a266b921132a2c6574333ece4bad8decc0b9b",
+    "tests_test_store_writes.py.patch": "de38e833ada38389b33a4154060ac3f15fa1c2cfaac863cbfa29d664ce82379e"
+  },
   "PatchFiles": [
     {
       "file": "tasks_ai/commands/move.py",
