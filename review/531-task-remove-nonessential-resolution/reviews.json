@@ -279,6 +279,16 @@
       "bytes": 872,
       "ts": 1796106529.1747909,
       "prev_hash": "f9c67b8d9e5a101dc7a6fa1910965426f313f26a1040552330ab4b30f1f7fc90"
+    },
+    {
+      "seq": 29,
+      "file": "tests/test_canonical_resolution.py",
+      "patch": "tests_test_canonical_resolution.py.patch",
+      "md5": "dba11c0cb9cad0267e0e833f1c468491",
+      "sha256": "fb84d0c51a7cba9a1e3ee6099c28e459204292e77e4aa311618306839a87edef",
+      "bytes": 7133,
+      "ts": 1796106540.3734896,
+      "prev_hash": "855aee9bb2ab95600d0964a096a1681189ed0a9e6b9cbe7de4ab4c58b2f94189"
     }
   ]
 }
