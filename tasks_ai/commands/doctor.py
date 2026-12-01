@@ -12,6 +12,7 @@ from ..utils import (
     parse_filename,
     worktree_path_matches,
 )
+from ..version import RECORD_VERSION, record_version
 
 # Every guard anomaly is structural: none are repaired by doctor.
 REPAIRABLE_GUARD_CODES = frozenset()
@@ -34,6 +35,40 @@ def run(cli, fix=False):
     fix_id = None
     if isinstance(fix, str):
         fix_id = int(fix)
+
+    # Reject legacy records before doctor can rewrite any record in the store.
+    for state, folder in STATE_FOLDERS.items():
+        state_path = os.path.join(cli.tasks_path, folder)
+        if not os.path.isdir(state_path):
+            continue
+        for item in os.listdir(state_path):
+            if item == ".gitkeep":
+                continue
+            item_path = os.path.join(state_path, item)
+            if not os.path.isdir(item_path):
+                continue
+            task = FM.load(item_path)
+            found_version = record_version(task.metadata)
+            if found_version != RECORD_VERSION:
+                cli.error(
+                    "RECORD_VERSION_UNSUPPORTED",
+                    task_id=item,
+                    found=found_version if found_version is not None else "missing",
+                    current_version=RECORD_VERSION,
+                )
+            correct_id = task.metadata.get("Id")
+            task_type = task.metadata.get("Ty") or "task"
+            title = task.metadata.get("Ti", "")
+            expected_br = derive_task_id(correct_id, task_type, title)
+            expected_dir = derive_task_folder(correct_id, task_type, title)
+            branch = task.metadata.get("Br")
+            if branch == expected_dir and expected_dir != expected_br:
+                cli.error(
+                    "LEGACY_RECORD_UNSUPPORTED",
+                    task_id=item,
+                    branch=branch,
+                    expected_branch=expected_br,
+                )
 
     # Check each state folder for inconsistencies
     guard_tasks = []
@@ -108,13 +143,11 @@ def run(cli, fix=False):
 
             expected_br = derive_task_id(correct_id, task_type, title_for_branch)
             expected_dir = derive_task_folder(correct_id, task_type, title_for_branch)
-            legacy_br = expected_dir
-            valid_branches = {expected_br, legacy_br}
 
             if not (
                 branch_from_metadata
                 and isinstance(branch_from_metadata, str)
-                and branch_from_metadata in valid_branches
+                and branch_from_metadata == expected_br
             ):
                 inconsistencies.append(
                     ("metadata.Br", branch_from_metadata, expected_br)
@@ -138,11 +171,7 @@ def run(cli, fix=False):
             # The worktree directory must be the branch name, so no agent has to
             # guess which spelling resolves the task's path.
             wt_path = cli.git.worktrees.get_worktree_path(str(correct_id))
-            expected_worktree_branch = (
-                branch_from_metadata
-                if branch_from_metadata in valid_branches
-                else expected_br
-            )
+            expected_worktree_branch = expected_br
             if wt_path and not worktree_path_matches(
                 wt_path, cli.git.worktrees.worktrees_base, expected_worktree_branch
             ):
@@ -207,7 +236,7 @@ def run(cli, fix=False):
                 if not (
                     branch_from_metadata
                     and isinstance(branch_from_metadata, str)
-                    and branch_from_metadata in valid_branches
+                    and branch_from_metadata == expected_br
                 ):
                     task.metadata["Br"] = expected_br
                     id_changed = True
