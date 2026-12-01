@@ -170,6 +170,15 @@
       "bytes": 1643,
       "ts": 1796114174.5703454,
       "prev_hash": "ab32fb81f58ce1354c32a3890db95a35332971dd7f32e628b95b07027b19cc5a"
+    },
+    {
+      "seq": 20,
+      "file": "tests/test_version_contract_user.py",
+      "patch": "tests_test_version_contract_user.py.patch",
+      "sha256": "f124f09a349e2b3a97b49777c2ad4f7be9edc937e1ac39ae6a9fe90286b37357",
+      "bytes": 674,
+      "ts": 1796114178.8890479,
+      "prev_hash": "590de52039225883781a621c27002e706e1e1d938c2f2de495f73f95cfab4e7b"
     }
   ]
 }
