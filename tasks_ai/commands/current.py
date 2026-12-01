@@ -17,8 +17,8 @@ def run(cli, filename=None):
         )
     filepath_str = str(filepath)
     tn = os.path.basename(filepath_str)
-    tt, br = parse_filename(tn)
-    br = task.metadata.get("Br") or br
+    tt, _ = parse_filename(tn)
+    br = task.metadata["Br"]
     data = {
         "file": os.path.relpath(filepath_str, cli.root),
         "name": tn,
