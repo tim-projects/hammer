@@ -7,5 +7,7 @@
   "Pr": 2,
   "Br": "557-PROGRESSING",
   "Pt": null,
-  "Rv": 1
+  "Rv": 1,
+  "Rr": true,
+  "Tp": false
 }
