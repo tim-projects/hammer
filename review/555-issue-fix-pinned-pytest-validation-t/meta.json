@@ -1,0 +1,47 @@
+{
+  "Id": 555,
+  "Ti": "Fix pinned pytest validation timeout",
+  "Ty": "issue",
+  "Cr": "261130 22:52",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "555-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796096781.390926,
+  "DoneAt": null,
+  "TpBase": "1e99b65d51c3c68a1dbd1287dd23338f07af4730",
+  "PatchFiles": [
+    {
+      "file": "tasks_ai/context.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/555/patches/tasks_ai_context.py.patch"
+    },
+    {
+      "file": "tasks_ai/validator.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/555/patches/tasks_ai_validator.py.patch"
+    },
+    {
+      "file": "tests/test_check_worktree.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/555/patches/tests_test_check_worktree.py.patch"
+    },
+    {
+      "file": "tests/test_dev_isolation.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/555/patches/tests_test_dev_isolation.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "2da66606286be28e0bf448d9fd2a4ee690868e7c",
+    "base": "1e99b65d51c3c68a1dbd1287dd23338f07af4730"
+  }
+}
