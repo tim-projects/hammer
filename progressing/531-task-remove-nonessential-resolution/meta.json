@@ -10,7 +10,7 @@
   "Br": "531-PROGRESSING",
   "Pt": 521,
   "Rr": true,
-  "Tp": true,
+  "Tp": false,
   "St": "PROGRESSING",
   "Rc": "",
   "Vp": false,
