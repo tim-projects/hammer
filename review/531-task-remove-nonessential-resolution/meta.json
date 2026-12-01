@@ -1,0 +1,165 @@
+{
+  "Id": 531,
+  "Ti": "Remove nonessential resolution fallbacks and enforce canonical formats",
+  "Ty": "task",
+  "Cr": "261129 15:19",
+  "Bl": [
+    "523-task-define-and-enforce-the-vnext-s"
+  ],
+  "Pr": 1,
+  "Br": "531-PROGRESSING",
+  "Pt": 521,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Rv": 1,
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796092693.10625,
+  "DoneAt": null,
+  "TpBase": "1e99b65d51c3c68a1dbd1287dd23338f07af4730",
+  "PatchFiles": [
+    {
+      "file": "README.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/README.md.patch"
+    },
+    {
+      "file": "check.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/check.py.patch"
+    },
+    {
+      "file": "data/errors.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/data_errors.json.patch"
+    },
+    {
+      "file": "data/hints.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/data_hints.json.patch"
+    },
+    {
+      "file": "pyproject.toml",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/pyproject.toml.patch"
+    },
+    {
+      "file": "repo.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/repo.py.patch"
+    },
+    {
+      "file": "tasks_ai/approval.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_approval.py.patch"
+    },
+    {
+      "file": "tasks_ai/audit.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_audit.py.patch"
+    },
+    {
+      "file": "tasks_ai/cli.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_cli.py.patch"
+    },
+    {
+      "file": "tasks_ai/cli_errors.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_cli_errors.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/audit.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_commands_audit.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/current.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_commands_current.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/list.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_commands_list.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/modify.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_commands_modify.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/mount.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_commands_mount.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/move.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_commands_move.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/review.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_commands_review.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/show.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_commands_show.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/verify.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_commands_verify.py.patch"
+    },
+    {
+      "file": "tasks_ai/constants.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_constants.py.patch"
+    },
+    {
+      "file": "tasks_ai/git_service.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_git_service.py.patch"
+    },
+    {
+      "file": "tasks_ai/pipeline.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_pipeline.py.patch"
+    },
+    {
+      "file": "tasks_ai/pipeline_hooks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_pipeline_hooks.py.patch"
+    },
+    {
+      "file": "tasks_ai/review_paths.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_review_paths.py.patch"
+    },
+    {
+      "file": "tasks_ai/task_service.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_task_service.py.patch"
+    },
+    {
+      "file": "tasks_ai/utils.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_utils.py.patch"
+    },
+    {
+      "file": "tasks_ai/validator.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tasks_ai_validator.py.patch"
+    },
+    {
+      "file": "tests/test_audit_verify_integration.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tests_test_audit_verify_integration.py.patch"
+    },
+    {
+      "file": "tests/test_canonical_resolution.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tests_test_canonical_resolution.py.patch"
+    },
+    {
+      "file": "tests/test_default_branch.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tests_test_default_branch.py.patch"
+    },
+    {
+      "file": "tests/test_hooks_default_branch.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tests_test_hooks_default_branch.py.patch"
+    },
+    {
+      "file": "tests/test_robustness.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tests_test_robustness.py.patch"
+    },
+    {
+      "file": "tests/test_store_writes.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/531/patches/tests_test_store_writes.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "6676416aed69533c05c292589d5d4c116d6e1051",
+    "base": "1e99b65d51c3c68a1dbd1287dd23338f07af4730"
+  }
+}

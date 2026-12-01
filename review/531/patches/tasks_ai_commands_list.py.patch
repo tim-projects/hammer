@@ -1,0 +1,15 @@
+diff --git a/tasks_ai/commands/list.py b/tasks_ai/commands/list.py
+index fc18c70d..ac37c07a 100644
+--- a/tasks_ai/commands/list.py
++++ b/tasks_ai/commands/list.py
+@@ -56,8 +56,8 @@ def run(cli, show_all=False):
+         if task.corrupted:
+             summary = "CORRUPTED TASK"
+ 
+-        tt, tb = parse_filename(item)
+-        tb = task.metadata.get("Br") or tb
++        tt, _ = parse_filename(item)
++        tb = task.metadata.get("Br")
+         task_id = task.metadata.get("Id")
+ 
+         all_data.setdefault(state, []).append(

@@ -1,0 +1,26 @@
+diff --git a/tasks_ai/commands/show.py b/tasks_ai/commands/show.py
+index e0f47810..ff2522da 100644
+--- a/tasks_ai/commands/show.py
++++ b/tasks_ai/commands/show.py
+@@ -9,8 +9,8 @@ def _task_record(cli, path, state):
+     """Metadata plus every .md file of one task directory."""
+     task = FM.load(path)
+     tn = os.path.basename(path)
+-    tt, br = parse_filename(tn)
+-    br = task.metadata.get("Br") or br
++    tt, _ = parse_filename(tn)
++    br = task.metadata["Br"]
+     files = {
+         name: content
+         for name, content in task.parts.items()
+@@ -98,8 +98,8 @@ def run(cli, filename, section=None, show_all=False):
+     filepath_str = str(filepath)
+     task = FM.load(filepath_str)
+     tn = os.path.basename(filepath_str)
+-    tt, br = parse_filename(tn)
+-    br = task.metadata.get("Br") or br
++    tt, _ = parse_filename(tn)
++    br = task.metadata["Br"]
+     data = {
+         "file": os.path.relpath(filepath_str, cli.root),
+         "name": tn,

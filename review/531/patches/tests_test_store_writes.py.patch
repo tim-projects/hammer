@@ -1,0 +1,31 @@
+diff --git a/tests/test_store_writes.py b/tests/test_store_writes.py
+index 0a486cd5..0df16dbc 100644
+--- a/tests/test_store_writes.py
++++ b/tests/test_store_writes.py
+@@ -548,7 +548,7 @@ class TestCheckpointStoreWrites(unittest.TestCase):
+         Both used to sit untracked in the shared store until some other
+         command's store-wide add swept them up.
+         """
+-        _, file_a = self.make_processing_task("Iota task for audit store write")
++        task_id, file_a = self.make_processing_task("Iota task for audit store write")
+         with open(os.path.join(self.task_dir(file_a), "criteria.md"), "w") as handle:
+             handle.write("- [x] done\n- [x] also done\n")
+         for state in ("TESTING", "REVIEW"):
+@@ -556,7 +556,7 @@ class TestCheckpointStoreWrites(unittest.TestCase):
+ 
+         audited = self.run_cmd(["audit", file_a])
+         self.assertTrue(audited["success"], audited)
+-        audit_rel = f"review/{file_a}.audit"
++        audit_rel = f"review/{task_id}.audit"
+ 
+         self.assertIn(audit_rel, self.commit_files(), "audit output must be committed")
+         subject = self.store_git("log", "-1", "--format=%s").stdout.strip()
+@@ -566,7 +566,7 @@ class TestCheckpointStoreWrites(unittest.TestCase):
+             for line in self.store_git(
+                 "status", "--porcelain", "--untracked-files=all"
+             ).stdout.splitlines()
+-            if file_a in line
++            if task_id in line or file_a in line
+         ]
+         self.assertEqual(pending, [], f"audit must leave nothing pending: {pending}")
+ 
