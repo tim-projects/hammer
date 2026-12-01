@@ -5,3 +5,7 @@ Retry validation completed the pinned pytest command within 30 minutes and repor
 Synced with main after task 525 raised the record format to version 2. Focused migration/version/doctor/store suite now passes: 50 tests.
 
 Promotion reached PROVISIONING, but the DONE gate reported stale audit artifacts after the provisioning merge. Demoted to PROGRESSING to refresh review/audit artifacts against the current branch.
+
+Promotion reached PROVISIONING, but the DONE gate reported stale audit artifacts after the provisioning merge. Demoted to PROGRESSING to refresh review/audit artifacts against the current branch.
+
+After syncing current main, the pinned validation suite reported an assertion failure. Focused migration/version/doctor/store suite passes; the full failure details need investigation before promotion.
