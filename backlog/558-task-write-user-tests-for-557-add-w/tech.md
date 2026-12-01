@@ -1,0 +1,1 @@
+Replace immediate STORE_WRITE_FAIL on index.lock contention with a bounded wait-and-retry loop around the locked store transaction. Detect only a live index.lock contention, preserve fail-closed behavior for other Git errors, and cover concurrent store writes with focused tests.
