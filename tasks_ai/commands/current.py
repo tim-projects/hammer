@@ -16,6 +16,7 @@ def run(cli, filename=None):
             candidates=", ".join(candidates) if candidates else "none",
         )
     filepath_str = str(filepath)
+    cli.require_current_record(os.path.basename(filepath_str))
     tn = os.path.basename(filepath_str)
     tt, _ = parse_filename(tn)
     br = task.metadata["Br"]

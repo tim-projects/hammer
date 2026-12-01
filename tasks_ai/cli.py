@@ -1124,6 +1124,9 @@ class TasksCLI:
     def show(self, filename, section=None, show_all=False):
         from .commands import show as show_cmd
 
+        if filename:
+            self.require_current_record(filename)
+
         show_cmd.run(self, filename, section=section, show_all=show_all)
 
     def review(self, filename, file=None):
