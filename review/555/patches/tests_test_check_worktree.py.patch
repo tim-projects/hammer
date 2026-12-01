@@ -1,0 +1,46 @@
+diff --git a/tests/test_check_worktree.py b/tests/test_check_worktree.py
+index 58221980..b1485af8 100644
+--- a/tests/test_check_worktree.py
++++ b/tests/test_check_worktree.py
+@@ -19,6 +19,8 @@ import subprocess
+ import sys
+ import tempfile
+ import unittest
++from pathlib import Path
++from unittest.mock import patch
+ 
+ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ 
+@@ -185,9 +187,30 @@ class TestPinnedPytestList(unittest.TestCase):
+     """'hammer check' and the promotion gate must run the same pytest list."""
+ 
+     def test_validator_uses_the_pinned_list(self):
+-        # A bare 'pytest' collects the whole tree (~909s) and blows check.py's
+-        # 300s timeout; both entry points must pin the same files.
++        # A bare 'pytest' collects the whole tree and exceeds the standard
++        # timeout; both entry points must pin the same files.
+         from tasks_ai.validator import PINNED_PYTEST_ARGS, Validator
+ 
+         cmd = Validator(os.getcwd())._get_commands(False)["test"]["pytest"]
+         self.assertEqual(cmd, ["pytest"] + PINNED_PYTEST_ARGS)
++
++    def test_test_check_allows_the_full_pinned_suite(self):
++        from tasks_ai.validator import Validator
++
++        validator = Validator.__new__(Validator)
++        validator.config = {"repo.test": "pytest"}
++        validator.project_root = Path(os.getcwd())
++        validator.dev = False
++
++        with (
++            patch.object(
++                validator,
++                "_run_secondary_lint",
++                return_value=None,
++            ),
++            patch("tasks_ai.validator.subprocess.run") as run,
++        ):
++            run.return_value = subprocess.CompletedProcess([], 0, "", "")
++            validator.run_check("test")
++
++        self.assertEqual(run.call_args.kwargs["timeout"], 1800)
