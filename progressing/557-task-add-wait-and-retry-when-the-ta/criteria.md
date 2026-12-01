@@ -1,4 +1,4 @@
-- [ ] - A store write waits and retries when index.lock is held by another process
-- The retry is bounded and returns an actionable error after the limit
-- Non-lock Git failures still fail immediately
-- Focused concurrent-lock tests pass
+- [x] A store write waits and retries when index.lock is held by another process
+- [x] The retry is bounded and returns an actionable error after the limit
+- [x] Non-lock Git failures still fail immediately
+- [x] Focused concurrent-lock tests pass
