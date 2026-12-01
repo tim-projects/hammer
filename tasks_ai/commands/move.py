@@ -12,6 +12,7 @@ from ..cli_errors import (
 from ..constants import STATE_FOLDERS
 from ..file_manager import FM
 from ..pipeline import PipelineError
+from ..review_paths import review_audit_path, review_patch_dir
 from ..utils import commit_task_paths, parse_filename, perform_move, store_lock
 
 
@@ -177,9 +178,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
 
     # Archived check: Enforce worktree branch merge to main
     if not force and new_status == "ARCHIVED":
-        branch = task.metadata.get("Br", "")
-        if not branch:
-            _, branch = parse_filename(os.path.basename(filepath_str))
+        branch = task.metadata["Br"]
         if not cli.git.is_merged(branch):
             cli.error("BRANCH_NOT_MERGED", branch=branch)
 
@@ -305,9 +304,8 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
         # legacy store-wide adds committed) too, and the task's audit sibling, which
         # 'tasks audit' writes into review/ and which must not stay pending for
         # someone else's commit to sweep up.
-        audit_sibling = os.path.join(
-            cli.tasks_path, "review", f"{os.path.basename(filepath_str)}.audit"
-        )
+        audit_sibling = review_audit_path(cli, new_filepath)
+        patches_dir = review_patch_dir(cli, new_filepath)
         commit_task_paths(
             cli,
             new_filepath,
@@ -315,6 +313,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             filepath_str,
             staged_task_path,
             audit_sibling,
+            patches_dir,
         )
 
     return True

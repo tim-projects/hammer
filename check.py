@@ -522,9 +522,15 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
                     cwd=project_root,
                     stdout=stdout_file,
                     stderr=stderr_file,
+<<<<<<< HEAD
                     # The pinned pytest list includes slow pipeline suites and
                     # can exceed 30 minutes under full validation load.
                     timeout=timeout,
+=======
+                    # The pinned pytest list includes the slow pipeline suites
+                    # and can exceed 30 minutes in CI.
+                    timeout=3600,
+>>>>>>> origin/main
                     env=env,
                     check=False,
                 )
@@ -543,15 +549,23 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
             result = subprocess.run(
                 cmd_to_run,
                 cwd=project_root,
+<<<<<<< HEAD
                 timeout=timeout,
+=======
+                timeout=3600,
+>>>>>>> origin/main
                 env=env,
                 check=False,
             )
             stdout_content = ""
             stderr_content = ""
     except subprocess.TimeoutExpired:
+<<<<<<< HEAD
         minutes = timeout // 60
         msg = f"Tool '{tool}' timed out after {minutes} minutes."
+=======
+        msg = f"Tool '{tool}' timed out after 60 minutes."
+>>>>>>> origin/main
         if as_json:
             print(
                 json.dumps(
