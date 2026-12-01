@@ -13,16 +13,28 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
-  "ApSha256": {},
-  "ApAt": null,
-  "ApBase": "",
+  "Ap": "APPROVED",
+  "ApSha256": {
+    "tasks_ai_utils.py.patch": "dadd9825cb08f6647150bbd1a199c7f7ac42fb9eaf85c4c3718cac63a1f74664",
+    "tests_test_store_writes.py.patch": "a39b14399d2c0ed17e4b51e8c3248bc59314ca04f7476bef30fad39264a450d1"
+  },
+  "ApAt": 1796156469.2208047,
+  "ApBase": "bafd43a5203d08cbaceaddc7e58684e2e0cfe086",
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1796150524.494465,
   "DoneAt": null,
   "TpBase": "bafd43a5203d08cbaceaddc7e58684e2e0cfe086",
-  "PatchFiles": [],
+  "PatchFiles": [
+    {
+      "file": "tasks_ai/utils.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/468/patches/tasks_ai_utils.py.patch"
+    },
+    {
+      "file": "tests/test_store_writes.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/468/patches/tests_test_store_writes.py.patch"
+    }
+  ],
   "PatchSnapshot": {
     "head": "bafd43a5203d08cbaceaddc7e58684e2e0cfe086",
     "base": "bafd43a5203d08cbaceaddc7e58684e2e0cfe086"
