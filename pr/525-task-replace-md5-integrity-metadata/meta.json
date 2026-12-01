@@ -12,7 +12,7 @@
   "Pt": 521,
   "Rr": true,
   "Tp": false,
-  "St": "STAGING",
+  "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "APPROVED",
@@ -70,6 +70,10 @@
     {
       "file": "tasks_ai/constants.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/525/patches/tasks_ai_constants.py.patch"
+    },
+    {
+      "file": "tasks_ai/context.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/525/patches/tasks_ai_context.py.patch"
     },
     {
       "file": "tasks_ai/help_text.py",
