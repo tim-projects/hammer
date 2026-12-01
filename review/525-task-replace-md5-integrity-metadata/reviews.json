@@ -98,6 +98,15 @@
       "bytes": 1499,
       "ts": 1796114147.7741222,
       "prev_hash": "3f42d8c9f17bf8d29d9fb1086f6e66888aa9c961ee053857888c36f6cb8e0198"
+    },
+    {
+      "seq": 12,
+      "file": "tests/test_audit_verify_integration.py",
+      "patch": "tests_test_audit_verify_integration.py.patch",
+      "sha256": "f8ed54f5e5b0d27ca5f0be8725a3bcb93ac9a3ecc65223ba870eee5768e1b9e1",
+      "bytes": 1993,
+      "ts": 1796114150.7846828,
+      "prev_hash": "771d9f305055921a3839b5d15f0c5e8ffc2dab26505f556470d639e5bc887683"
     }
   ]
 }
