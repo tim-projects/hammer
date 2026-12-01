@@ -299,6 +299,16 @@
       "bytes": 14591,
       "ts": 1796106552.4858444,
       "prev_hash": "3c7c692abfef8d3cfcf96d08e25f286394186f29fe0de31ac566e95b8ea6dffc"
+    },
+    {
+      "seq": 31,
+      "file": "tests/test_hooks_default_branch.py",
+      "patch": "tests_test_hooks_default_branch.py.patch",
+      "md5": "2aac41298a6419c640ab4e6794b8833b",
+      "sha256": "b62076256d101a74b0e8a94b7432eeaa960b0ef4cffa54cb81d9296cef885ae0",
+      "bytes": 7926,
+      "ts": 1796106565.4608178,
+      "prev_hash": "d1527c74c219c7b9d9e477ab0d6f030e72eace6d99d03b6f98569dbd24833948"
     }
   ]
 }
