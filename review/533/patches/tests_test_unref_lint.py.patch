@@ -1,0 +1,26 @@
+diff --git a/tests/test_unref_lint.py b/tests/test_unref_lint.py
+index f43baea8..194ca051 100644
+--- a/tests/test_unref_lint.py
++++ b/tests/test_unref_lint.py
+@@ -186,6 +186,21 @@ class TestOptionalUnrefLint(unittest.TestCase):
+         self.assertIn("unref:", details["msg"])
+         self.assertIn("not found in PATH", details["msg"])
+ 
++    def test_production_test_check_allows_the_full_pinned_suite(self):
++        config = {"repo": {"test": "pytest"}}
++        pytest = completed(["pytest"], stdout="ok")
++
++        with (
++            patch.object(root_check, "load_config", return_value=config),
++            patch.object(root_check, "find_project_root", return_value=os.getcwd()),
++            patch.object(root_check.shutil, "which", return_value="/usr/bin/pytest"),
++            patch.object(root_check.subprocess, "run", return_value=pytest) as run,
++        ):
++            result = root_check.run_check("test", as_json=True)
++
++        self.assertEqual(result, 0)
++        self.assertEqual(run.call_args.kwargs["timeout"], 3600)
++
+     def test_legacy_gate_supports_the_same_opt_in_contract(self):
+         config = {"repo": {"lint": "ruff", "lint_secondary": "unref"}}
+         ruff = completed(["ruff"], stdout="[]")

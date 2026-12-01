@@ -1,0 +1,29 @@
+diff --git a/tests/test_check_worktree.py b/tests/test_check_worktree.py
+index b1485af8..a833ff3b 100644
+--- a/tests/test_check_worktree.py
++++ b/tests/test_check_worktree.py
+@@ -137,7 +137,8 @@ class TestCheckFromWorktree(unittest.TestCase):
+             _code, out, results = self.run_hammer_check(cwd)
+             self.assertNotIn("not configured", out)
+             self.assertEqual(
+-                [r["tool"] for r in results], ["lint", "test", "typecheck", "format"]
++                [r["tool"] for r in results],
++                ["lint", "test", "typecheck", "format", "debug"],
+             )
+             self.assertTrue(all(r["success"] for r in results), out)
+ 
+@@ -170,11 +171,11 @@ class TestCheckFromWorktree(unittest.TestCase):
+         self.assertNotIn("skipping validation", out)
+         self.assertIn("Running noop (lint)", out)
+ 
+-        # The wrapper drives Validator.run_all: a stale hash must not collapse
+-        # it into the single 'all' skip entry either.
++        # The wrapper drives the same root implementation: a stale hash must not
++        # collapse it into the single 'all' skip entry either.
+         _code, out, results = self.run_hammer_check(self.wt)
+         self.assertNotIn("skipping validation", out)
+-        self.assertEqual(len(results), 4, out)
++        self.assertEqual(len(results), 5, out)
+ 
+     def test_check_all_still_runs_on_main(self):
+         code, out = self.run_check("all", cwd=self.main_dir)
