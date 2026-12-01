@@ -5,7 +5,6 @@ Usage: repo <command> [args]
 
 Commands:
   merge <src> <dest>        Merge <src> into <dest> (exit 0 = merged)
-  promote <branch>          DEPRECATED: promote a branch (use 'tasks move')
   demote <task-id> <state>  Demote a task to an earlier state (exit 0 = demoted)
   sync                      Sync provisioning -> default branch (exit 0 = synced)
   commit <message>          Validate, commit, and optionally push (exit 0 = committed)
@@ -457,34 +456,6 @@ def cmd_commit(message):
         warn("No changes to commit")
 
 
-def cmd_promote(src_input, original_task_id=None):
-    """
-    DEPRECATED: Promote a branch through the pipeline.
-    This command is legacy. Use 'hammer tasks move' instead.
-    """
-    warn(
-        "'repo promote' is DEPRECATED. Please use 'hammer tasks move' for unified task promotion."
-    )
-
-    src = resolve_branch(src_input)
-    task_id = original_task_id or (
-        src.split("-")[0] if src.split("-")[0].isdigit() else None
-    )
-
-    if task_id and TasksCLI:
-        # Redirect to hammer tasks move
-        log(f"Redirecting promotion of task {task_id} to 'tasks move'...")
-        cmd = ["./hammer", "tasks", "move", task_id]
-        if FLAGS["yes"]:
-            cmd.append("-y")
-        subprocess.run(cmd)  # noqa: PLW1510
-        return
-
-    error(
-        "Promotion of non-task branches is not supported via this legacy command. Use 'git merge' manually."
-    )
-
-
 def cmd_demote(task_id_input, target_state):
     from tasks_ai.file_manager import FM
 
@@ -634,13 +605,6 @@ def build_parser():
         "dest", help="Target branch or pipeline stage (provisioning, default)."
     )
 
-    promote = sub.add_parser(
-        "promote",
-        parents=[global_flags()],
-        help="DEPRECATED: promote a branch. Use 'hammer tasks move' instead.",
-    )
-    promote.add_argument("branch", help="Branch name or task id.")
-
     demote = sub.add_parser(
         "demote", parents=[global_flags()], help="Demote a task to an earlier state."
     )
@@ -725,8 +689,6 @@ def main():
 
     if args.command == "merge":
         cmd_merge(args.src, args.dest)
-    elif args.command == "promote":
-        cmd_promote(args.branch)
     elif args.command == "demote":
         cmd_demote(args.task_id, args.state)
     elif args.command == "sync":
