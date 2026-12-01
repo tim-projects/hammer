@@ -36,5 +36,8 @@
       "ts": 1796096803.9048114,
       "prev_hash": "582838ec137519f9ffce1a3193a7342c0c769bce5a5ffd54a43dedd0129702f3"
     }
-  ]
+  ],
+  "summary": "Reviewed all four patches: local dev clones share objects and use a shallow throwaway repo, the dedicated test check receives the established 30-minute suite timeout, and focused regressions cover both behaviors.",
+  "summary_at": 1796096811.8133533,
+  "reviewed_at": 1796096811.8133547
 }
