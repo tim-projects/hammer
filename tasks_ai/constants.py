@@ -30,6 +30,7 @@ def save_config(tasks_path, cfg):
 
 TASKS_DIR = ".tasks"
 TASKS_BRANCH = "tasks"
+DEFAULT_BRANCH = "main"
 CURRENT_TASK_FILENAME = "current-task.md"
 TASKS_GITIGNORE_TEMPLATE = """# Runtime lock
 /.hammer-lock
@@ -155,7 +156,7 @@ KEY_MAP = {
     "Pt": "Parent",
     "Ep": "Epic",
     "Ap": "Approval",
-    "ApMd5": "ApprovalPatchHashes",
+    "ApSha256": "ApprovalPatchSha256Hashes",
     "ApAt": "ApprovedAt",
     "ApBase": "ApprovedBase",
 }
