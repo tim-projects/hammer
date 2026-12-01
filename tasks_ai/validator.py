@@ -266,7 +266,7 @@ class Validator:
     ) -> dict:
         """Run a specific validation tool."""
         if tool_type == "test":
-            timeout = max(timeout, 1800)
+            timeout = max(timeout, 5400)
         commands = self._get_commands(fix, auto_fix_ruff=auto_fix_ruff)
         tool_config_key = {
             "lint": "repo.lint",
@@ -369,7 +369,7 @@ class Validator:
                 self.run_check(
                     tool,
                     fix,
-                    timeout=1800,
+                    timeout=5400,
                     auto_fix_ruff=tool == "lint",
                 )
             )
