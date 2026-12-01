@@ -1,0 +1,44 @@
+{
+  "Id": 551,
+  "Ti": "DONE transition leaves review artifact deletions uncommitted in the store",
+  "Ty": "task",
+  "Cr": "261130 17:16",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "551-PROGRESSING",
+  "Pt": 541,
+  "Rv": 2,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796126591.33357,
+  "DoneAt": null,
+  "TpBase": "82d2e7c0643e444a08721f32b60cb50839bdae27",
+  "ApSha256": {},
+  "PatchFiles": [
+    {
+      "file": "tasks_ai/commands/move.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/551/patches/tasks_ai_commands_move.py.patch"
+    },
+    {
+      "file": "tasks_ai/validator.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/551/patches/tasks_ai_validator.py.patch"
+    },
+    {
+      "file": "tests/test_store_writes.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/551/patches/tests_test_store_writes.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "9486b3e6b2bf712c790b9d06839b8114f5708597",
+    "base": "82d2e7c0643e444a08721f32b60cb50839bdae27"
+  }
+}
