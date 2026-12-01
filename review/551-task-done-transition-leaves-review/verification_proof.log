@@ -1,0 +1,1 @@
+Ran the new regression test against the fix and with the fix reverted (fails: the PR move commit has no review/ paths); pinned suite 111 passed, 1 skipped; ruff and pyright clean on the changed files.
