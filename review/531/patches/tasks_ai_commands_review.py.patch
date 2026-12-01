@@ -1,0 +1,13 @@
+diff --git a/tasks_ai/commands/review.py b/tasks_ai/commands/review.py
+index 6c0fdd71..045854eb 100644
+--- a/tasks_ai/commands/review.py
++++ b/tasks_ai/commands/review.py
+@@ -100,7 +100,7 @@ def run(cli, task_id, file=None):
+             hint=f"Run 'tasks audit {task_id}' to generate patches.",
+         )
+ 
+-    branch = task.metadata.get("Br") or task_id
++    branch = task.metadata["Br"]
+     snapshot = task.metadata.get("PatchSnapshot")
+     from ..audit import patches_are_fresh
+ 

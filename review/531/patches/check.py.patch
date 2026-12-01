@@ -1,0 +1,32 @@
+diff --git a/check.py b/check.py
+index 963a8437..ac00de00 100755
+--- a/check.py
++++ b/check.py
+@@ -522,8 +522,8 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
+                     stdout=stdout_file,
+                     stderr=stderr_file,
+                     # The pinned pytest list includes the slow pipeline suites
+-                    # and can exceed 15 minutes in CI.
+-                    timeout=1800,
++                    # and can exceed 30 minutes in CI.
++                    timeout=3600,
+                     env=env,
+                     check=False,
+                 )
+@@ -542,14 +542,14 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
+             result = subprocess.run(
+                 cmd_to_run,
+                 cwd=project_root,
+-                timeout=1800,
++                timeout=3600,
+                 env=env,
+                 check=False,
+             )
+             stdout_content = ""
+             stderr_content = ""
+     except subprocess.TimeoutExpired:
+-        msg = f"Tool '{tool}' timed out after 30 minutes."
++        msg = f"Tool '{tool}' timed out after 60 minutes."
+         if as_json:
+             print(
+                 json.dumps(

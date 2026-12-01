@@ -1,0 +1,49 @@
+diff --git a/tasks_ai/approval.py b/tasks_ai/approval.py
+index 4cd301be..3412352b 100644
+--- a/tasks_ai/approval.py
++++ b/tasks_ai/approval.py
+@@ -29,7 +29,7 @@ def refresh_pr_patches(cli, task, task_path):
+     from .audit import generate_file_patches
+ 
+     cli.git.ensure_pipeline_branch("provisioning")
+-    task_id = str(task.metadata.get("Id", ""))
++    task_id = str(task.metadata["Id"])
+     pr_ref = f"{task_id}-PR"
+     patches_dir = approval_patch_dir(cli, task_path)
+     patches = generate_file_patches(
+@@ -60,7 +60,7 @@ def approve_pr(cli, task, task_path):
+     if state != "PR":
+         cli.next_step(
+             "PR_STATE_REQUIRED",
+-            task_id=task.metadata.get("Id"),
++            task_id=task.metadata["Id"],
+             hint="Move the task to PR before approving its patches.",
+         )
+ 
+@@ -69,7 +69,7 @@ def approve_pr(cli, task, task_path):
+     if not hashes:
+         approve_empty_pr(cli, task, task_path)
+         return
+-    task_id = str(task.metadata.get("Id", ""))
++    task_id = str(task.metadata["Id"])
+     pr_ref = f"{task_id}-PR"
+     task.metadata["Ap"] = "APPROVED"
+     task.metadata["ApMd5"] = hashes
+@@ -88,7 +88,7 @@ def approval_is_current(cli, task, patches_dir):
+     current = patch_hashes(patches_dir)
+     if approved != current:
+         return False
+-    task_id = str(task.metadata.get("Id", ""))
++    task_id = str(task.metadata["Id"])
+     pr_ref = f"{task_id}-PR"
+     current_base = cli.git.run(
+         ["rev-parse", pr_ref], cwd=cli.context.main_repo_root
+@@ -109,7 +109,7 @@ def approval_hashes_match(task, patches_dir):
+ 
+ def approve_empty_pr(cli, task, task_path):
+     """Approve a PR with no file-level differences."""
+-    task_id = str(task.metadata.get("Id", ""))
++    task_id = str(task.metadata["Id"])
+     pr_ref = f"{task_id}-PR"
+     task.metadata["Ap"] = "APPROVED"
+     task.metadata["ApMd5"] = {}
