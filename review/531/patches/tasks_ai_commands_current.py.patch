@@ -1,0 +1,17 @@
+diff --git a/tasks_ai/commands/current.py b/tasks_ai/commands/current.py
+index 9077cb5e..ee287f07 100644
+--- a/tasks_ai/commands/current.py
++++ b/tasks_ai/commands/current.py
+@@ -16,9 +16,10 @@ def run(cli, filename=None):
+             candidates=", ".join(candidates) if candidates else "none",
+         )
+     filepath_str = str(filepath)
++    cli.require_current_record(os.path.basename(filepath_str))
+     tn = os.path.basename(filepath_str)
+-    tt, br = parse_filename(tn)
+-    br = task.metadata.get("Br") or br
++    tt, _ = parse_filename(tn)
++    br = task.metadata["Br"]
+     data = {
+         "file": os.path.relpath(filepath_str, cli.root),
+         "name": tn,

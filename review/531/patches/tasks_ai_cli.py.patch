@@ -1,0 +1,133 @@
+diff --git a/tasks_ai/cli.py b/tasks_ai/cli.py
+index 0c640566..a80c966c 100644
+--- a/tasks_ai/cli.py
++++ b/tasks_ai/cli.py
+@@ -13,6 +13,7 @@ from typing import cast
+ from .cli_io import error, finish, log, next_step
+ from .constants import (
+     CURRENT_TASK_FILENAME,
++    DEFAULT_BRANCH,
+     STATE_FOLDERS,
+     TASKS_DIR,
+     TASKS_GITIGNORE_MANAGED_LINES,
+@@ -311,6 +312,13 @@ class TasksCLI:
+                     found=found_label(found),
+                     current_version=RECORD_VERSION,
+                 )
++            for field in ("Id", "Br"):
++                if task.metadata.get(field) in (None, ""):
++                    self.error(
++                        "TASK_METADATA_INVALID",
++                        task_id=filename,
++                        field=field,
++                    )
+ 
+     def _stamp_store_version(self):
+         """Write the current store version and commit it when it changed."""
+@@ -597,18 +605,6 @@ class TasksCLI:
+         )
+         return result
+ 
+-    def _parse_filename(self, name):
+-        if not name:
+-            return "task", ""
+-        name_part = str(name).rsplit(".", 1)[0]
+-        if "-" in name_part:
+-            parts = name_part.split("-", 2)
+-            if len(parts) >= 3:
+-                return parts[1], name_part
+-        if "_" in name_part:
+-            return name_part.split("_", 1)
+-        return "task", name_part
+-
+     def _auto_archive(self):
+         for state in ["DONE"]:
+             folder = STATE_FOLDERS.get(state)
+@@ -664,9 +660,7 @@ class TasksCLI:
+         if not filepath:
+             return False
+         filepath_str = cast(str, filepath)
+-        tn = os.path.basename(filepath_str)
+-        _, branch = self._parse_filename(tn)
+-        branch = task.metadata.get("Br") or branch
++        branch = task.metadata["Br"]
+         updated = False
+         default_branch = self._get_default_branch()
+         res = (
+@@ -741,17 +735,13 @@ class TasksCLI:
+         if not hook_dir:
+             return
+ 
+-        # The hooks must target the repo's actual default branch, not assume
+-        # 'main': same resolution as GitService.get_default_branch (origin/HEAD,
+-        # then the first existing of main/master, with main as final fallback).
++        # vNext has one default-branch contract: local ``main``.
+         default_branch_snippet = (
+-            "default_branch=$(git symbolic-ref --quiet refs/remotes/origin/HEAD 2>/dev/null)\n"
+-            "default_branch=${default_branch#refs/remotes/origin/}\n"
+-            'if [ -z "$default_branch" ]; then\n'
+-            "    if git rev-parse --verify --quiet main >/dev/null; then default_branch=main\n"
+-            "    elif git rev-parse --verify --quiet master >/dev/null; then default_branch=master\n"
+-            "    else default_branch=main\n"
+-            "    fi\n"
++            f"default_branch={DEFAULT_BRANCH}\n"
++            'if ! git rev-parse --verify --quiet "$default_branch" >/dev/null; then\n'
++            '    echo "Unsupported repository: canonical default branch '
++            f'{DEFAULT_BRANCH} is missing." >&2\n'
++            "    exit 1\n"
+             "fi"
+         )
+ 
+@@ -1134,11 +1124,15 @@ class TasksCLI:
+     def show(self, filename, section=None, show_all=False):
+         from .commands import show as show_cmd
+ 
++        if filename:
++            self.require_current_record(filename)
++
+         show_cmd.run(self, filename, section=section, show_all=show_all)
+ 
+     def review(self, filename, file=None):
+         from .commands import review as review_cmd
+ 
++        self.require_current_record(filename)
+         review_cmd.run(self, filename, file)
+ 
+     def current(self, filename=None):
+@@ -1243,7 +1237,7 @@ class TasksCLI:
+ 
+                 if task_state == "DONE":
+                     # Archive scan - check worktree branch merged to the default branch
+-                    branch = item
++                    branch = task.metadata["Br"]
+                     default_branch = self._get_default_branch()
+                     if not default_branch:
+                         continue
+@@ -1309,13 +1303,12 @@ class TasksCLI:
+             path = os.path.join(fp, item)
+             if not os.path.isdir(path):
+                 continue
+-            branch = item
+             try:
++                task = FM.load(os.path.join(fp, item))
++                branch = task.metadata["Br"]
+                 default_branch = self._get_default_branch()
+                 if not default_branch:
+-                    print(
+-                        f"⚠️ Skipping {branch}: no default branch (main/master) found."
+-                    )
++                    print(f"⚠️ Skipping {branch}: no canonical 'main' branch found.")
+                     continue
+                 main_sha = self._run_git(
+                     ["rev-parse", default_branch], cwd=self.root
+@@ -1353,9 +1346,7 @@ class TasksCLI:
+         if not filepath:
+             self.error("TASK_NOT_FOUND", filename=filename)
+         task = FM.load(filepath)
+-        branch = task.metadata.get("Br", "")
+-        if not branch:
+-            branch = os.path.basename(filepath).rsplit(".", 1)[0]
++        branch = task.metadata["Br"]
+ 
+         has_origin = (
+             self._run_git(

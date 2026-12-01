@@ -1,0 +1,35 @@
+diff --git a/tasks_ai/audit.py b/tasks_ai/audit.py
+index e51c0a14..20b5cabc 100644
+--- a/tasks_ai/audit.py
++++ b/tasks_ai/audit.py
+@@ -7,24 +7,13 @@ from .utils import store_is_git
+ 
+ 
+ def _patch_base_ref(cli, branch):
+-    """Return the stable comparison base for a task branch.
+-
+-    Repositories without a main or master branch still need review patches.
+-    Their task branch root commit is the only stable base that does not move
+-    when pipeline branches advance.
+-    """
++    """Return the canonical comparison base for a task branch."""
+     main_branch = cli.git.get_default_branch()
+-    if main_branch:
+-        return main_branch
+-    root = (
+-        cli.git.run(
+-            ["rev-list", "--max-parents=0", branch],
+-            cwd=cli.context.main_repo_root,
+-        )
+-        .stdout.strip()
+-        .splitlines()
+-    )
+-    return root[0] if root else "HEAD"
++    if not main_branch:
++        from .cli_errors import PipelineBranchMissing
++
++        raise PipelineBranchMissing("main")
++    return main_branch
+ 
+ 
+ def get_changed_files(cli, task_path, branch, base_ref=None, exact_diff=False):
