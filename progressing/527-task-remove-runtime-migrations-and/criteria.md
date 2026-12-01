@@ -1,7 +1,7 @@
-- [ ] No command automatically migrates `live/` tasks or removes legacy identity files
-- [ ] Doctor accepts only the current task branch and record conventions
-- [ ] Legacy store layouts and record metadata are rejected explicitly rather than rewritten
-- [ ] Current delete-mark behavior remains covered and unchanged
-- [ ] Tests invoke every former migration path and prove no store mutation occurs
-- [ ] Repository search finds no executable legacy migration implementation
-- [ ] Focused store and doctor regression tests pass
+- [x] No command automatically migrates `live/` tasks or removes legacy identity files
+- [x] Doctor accepts only the current task branch and record conventions
+- [x] Legacy store layouts and record metadata are rejected explicitly rather than rewritten
+- [x] Current delete-mark behavior remains covered and unchanged
+- [x] Tests invoke every former migration path and prove no store mutation occurs
+- [x] Repository search finds no executable legacy migration implementation
+- [x] Focused store and doctor regression tests pass
