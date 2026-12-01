@@ -83,5 +83,7 @@
   "LOCAL_CHANGES_PRESENT": "Target branch '{branch}' has tracked local changes: {paths}.",
   "INTERNAL_ERROR": "{detail}",
   "STORE_VERSION_UNSUPPORTED": "Task store '{store_path}' uses format version {found}; this build speaks {current_version}.",
-  "RECORD_VERSION_UNSUPPORTED": "Task record {task_id} uses format version {found}; this build speaks {current_version}."
+  "RECORD_VERSION_UNSUPPORTED": "Task record {task_id} uses format version {found}; this build speaks {current_version}.",
+  "LEGACY_RECORD_UNSUPPORTED": "Task record {task_id} uses the legacy branch '{branch}'.",
+  "LEGACY_STORE_LAYOUT_UNSUPPORTED": "Task store '{store_path}' uses the legacy '{layout}' layout."
 }
