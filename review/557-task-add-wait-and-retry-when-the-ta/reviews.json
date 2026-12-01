@@ -18,5 +18,8 @@
       "ts": 1796142999.395966,
       "prev_hash": "b884bfac3dd7ef3c70ea07d8d7cf4979e5040b77f0bfdcd66e9aca5f396a516d"
     }
-  ]
+  ],
+  "summary": "Reviewed both generated patches: retry is limited to Git index.lock File exists contention, bounded by attempts, preserves fail-fast behavior for other Git errors, and is covered by focused concurrency and failure-mode tests.",
+  "summary_at": 1796143194.364543,
+  "reviewed_at": 1796143194.364544
 }
