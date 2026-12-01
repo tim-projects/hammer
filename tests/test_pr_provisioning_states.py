@@ -103,6 +103,10 @@ class TestPRProvisioningStates(HammerTestBase):
 
         approved = self.run_tasks(["modify", task_id, "--approve"])
         self.assertTrue(json.loads(approved.stdout)["success"], approved.stdout)
+        task_dir = os.path.join(self.dev_tasks_dir, "pr", task_file)
+        metadata = FM.load(task_dir).metadata
+        self.assertIn("ApSha256", metadata)
+        self.assertNotIn("ApMd5", metadata)
 
         result = self.run_tasks(["move", task_id, "PROVISIONING"])
         self.assertTrue(json.loads(result.stdout)["success"], result.stdout)

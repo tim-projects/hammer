@@ -67,11 +67,9 @@ def covered_patches(reviews, pdir, expected):
         if name in expected and os.path.exists(patch_path):
             with open(patch_path, "rb") as fh:
                 content = fh.read()
-            if (
-                hashlib.md5(content).hexdigest() == receipt.get("md5")
-                and hashlib.sha256(content).hexdigest() == receipt.get("sha256")
-                and len(content) == receipt.get("bytes")
-            ):
+            if hashlib.sha256(content).hexdigest() == receipt.get("sha256") and len(
+                content
+            ) == receipt.get("bytes"):
                 covered.add(name)
     return covered
 
@@ -164,7 +162,6 @@ def run(cli, task_id, file=None):
                 if _patch_name(info["file"]) == target
             ),
             "patch": target,
-            "md5": hashlib.md5(content).hexdigest(),
             "sha256": hashlib.sha256(content).hexdigest(),
             "bytes": len(content),
             "ts": time.time(),

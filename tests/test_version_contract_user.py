@@ -124,7 +124,7 @@ class VersionContractUserTest(HammerTestBase):
                 for name in names:
                     path = os.path.join(base, name)
                     with open(path, "rb") as handle:
-                        found[os.path.relpath(path, root)] = hashlib.md5(
+                        found[os.path.relpath(path, root)] = hashlib.sha256(
                             handle.read()
                         ).hexdigest()
             return found
