@@ -138,7 +138,7 @@ class TaskRepairHook(PipelineHook):
             task.metadata["PatchGenTime"] = None
             task.metadata["DoneAt"] = None
             task.metadata["Ap"] = ""
-            task.metadata["ApMd5"] = {}
+            task.metadata["ApSha256"] = {}
             task.metadata["ApAt"] = None
             task.metadata["ApBase"] = ""
 
@@ -541,7 +541,7 @@ class ReviewDiffHook(PipelineHook):
             task.metadata["Reviewed"] = False
             task.metadata["Rc"] = ""
             task.metadata["Ap"] = ""
-            task.metadata["ApMd5"] = {}
+            task.metadata["ApSha256"] = {}
             task.metadata["ApAt"] = None
             task.metadata["ApBase"] = ""
             task.metadata["PatchGenTime"] = datetime.now().timestamp()  # noqa: DTZ005
@@ -924,7 +924,7 @@ class CleanupReviewArtifactsHook(PipelineHook):
             task.metadata["Rc"] = ""
             task.metadata["Vp"] = False
             task.metadata["Ap"] = ""
-            task.metadata["ApMd5"] = {}
+            task.metadata["ApSha256"] = {}
             task.metadata["ApAt"] = None
             task.metadata["ApBase"] = ""
 

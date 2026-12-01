@@ -235,8 +235,8 @@ class PRMergeViabilityTest(unittest.TestCase):
         metadata.update(
             {
                 "Ap": "APPROVED",
-                "ApMd5": {
-                    "base.txt.patch": hashlib.md5(b"approved content\n").hexdigest()
+                "ApSha256": {
+                    "base.txt.patch": hashlib.sha256(b"approved content\n").hexdigest()
                 },
                 "ApBase": git("rev-parse", "main", cwd=self.repo).stdout.strip(),
             }
