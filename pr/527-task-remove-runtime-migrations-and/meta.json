@@ -11,7 +11,7 @@
   "Pt": 521,
   "Rr": true,
   "Tp": false,
-  "St": "STAGING",
+  "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "APPROVED",
@@ -52,10 +52,6 @@
     {
       "file": "tasks_ai/commands/doctor.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/527/patches/tasks_ai_commands_doctor.py.patch"
-    },
-    {
-      "file": "tasks_ai/utils.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/527/patches/tasks_ai_utils.py.patch"
     },
     {
       "file": "tests/hammer_test_base.py",
