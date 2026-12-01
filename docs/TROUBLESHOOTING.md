@@ -120,20 +120,32 @@ different format version. Hammer never migrates data on its own: it stops
 before touching any file, Git ref, or metadata, and tells you which version it
 found.
 
-**Solution**: migrate the store by hand, then retry.
+**Solution**: migrate the affected store or record by hand, then retry. Do not
+change the version until you have compared the old and new record formats.
+
 ```bash
-# Store: stamp the current version into .tasks/config.yaml (commit the store)
-tasks config set store_version 1
+# Read the current contract from the source of truth.
+rg '^(STORE_VERSION|RECORD_VERSION) =' tasks_ai/version.py
 
-# Record: add the record version to that task's meta.json (or front matter)
-#   "Rv": 1
-# then commit the store
+# Store migration: update store_version in .tasks/config.yaml to STORE_VERSION.
+# Record migration: update the task's meta.json so it contains exactly one
+# "Rv" field whose value is RECORD_VERSION. Remove duplicate Rv fields; JSON
+# parsers keep the last occurrence, which can leave the record on an old value.
 
-# A store that is simply uninitialized is fixed by:
-tasks init
+# Commit only the migrated store files, then retry the original command.
+git -C .tasks add <migrated-path>
+git -C .tasks commit -m "Migrate task record to version <version>"
 ```
 
-`tasks --version` reports the release version this build speaks.
+Current contract:
+
+- Store version: `store_version: 1` in `.tasks/config.yaml`
+- Record version: `"Rv": 2` in the task record's `meta.json`
+
+A store that is simply uninitialized is fixed by `tasks init`. Hammer never
+migrates records automatically, because stamping a version does not itself
+convert legacy fields or artifacts; operators must also migrate any changed
+fields before approving the task.
 
 ### Circular Dependency Detected
 
