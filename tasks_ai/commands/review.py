@@ -100,7 +100,7 @@ def run(cli, task_id, file=None):
             hint=f"Run 'tasks audit {task_id}' to generate patches.",
         )
 
-    branch = task.metadata.get("Br") or task_id
+    branch = task.metadata["Br"]
     snapshot = task.metadata.get("PatchSnapshot")
     from ..audit import patches_are_fresh
 
