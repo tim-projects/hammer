@@ -81,5 +81,8 @@
       "ts": 1796151467.1929233,
       "prev_hash": "0e0876c24fcad323c1c4f4ac7bb2fdbcbe7132f92d7b5b0f6bd71fadd2569f8a"
     }
-  ]
+  ],
+  "summary": "Read all 9 patches: runtime migrations and legacy compatibility are removed, legacy data fails closed, and focused regressions cover the behavior.",
+  "summary_at": 1796151586.3803926,
+  "reviewed_at": 1796151586.380394
 }
