@@ -1,0 +1,1 @@
+As a maintainer, I need the legacy ops staging store-write test to create a stageable fixture so the full store-write suite can pass.

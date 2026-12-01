@@ -1,0 +1,3 @@
+- [ ] The legacy ops staging fixture can be staged successfully
+- [ ] The focused test passes
+- [ ] The full store-write suite passes
