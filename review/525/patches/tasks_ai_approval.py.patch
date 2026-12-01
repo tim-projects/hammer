@@ -1,5 +1,5 @@
 diff --git a/tasks_ai/approval.py b/tasks_ai/approval.py
-index 4cd301be..44ea1c69 100644
+index 3412352b..fb09bd13 100644
 --- a/tasks_ai/approval.py
 +++ b/tasks_ai/approval.py
 @@ -20,7 +20,7 @@ def patch_hashes(patches_dir):
@@ -12,7 +12,7 @@ index 4cd301be..44ea1c69 100644
  
  
 @@ -72,7 +72,7 @@ def approve_pr(cli, task, task_path):
-     task_id = str(task.metadata.get("Id", ""))
+     task_id = str(task.metadata["Id"])
      pr_ref = f"{task_id}-PR"
      task.metadata["Ap"] = "APPROVED"
 -    task.metadata["ApMd5"] = hashes
@@ -39,7 +39,7 @@ index 4cd301be..44ea1c69 100644
      if not approved and not current:
          return True
 @@ -112,7 +112,7 @@ def approve_empty_pr(cli, task, task_path):
-     task_id = str(task.metadata.get("Id", ""))
+     task_id = str(task.metadata["Id"])
      pr_ref = f"{task_id}-PR"
      task.metadata["Ap"] = "APPROVED"
 -    task.metadata["ApMd5"] = {}

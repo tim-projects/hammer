@@ -1,5 +1,5 @@
 diff --git a/tasks_ai/commands/modify.py b/tasks_ai/commands/modify.py
-index 1017c6e1..efd33060 100644
+index 95442b06..706d0bab 100644
 --- a/tasks_ai/commands/modify.py
 +++ b/tasks_ai/commands/modify.py
 @@ -192,7 +192,7 @@ def run(

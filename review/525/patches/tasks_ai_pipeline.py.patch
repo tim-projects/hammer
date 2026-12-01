@@ -1,5 +1,5 @@
 diff --git a/tasks_ai/pipeline.py b/tasks_ai/pipeline.py
-index d5b860d0..de3ee431 100644
+index 7cd5cdee..febb87cc 100644
 --- a/tasks_ai/pipeline.py
 +++ b/tasks_ai/pipeline.py
 @@ -170,7 +170,7 @@ class PipelineService:

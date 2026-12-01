@@ -1,5 +1,5 @@
 diff --git a/tests/test_audit_verify_integration.py b/tests/test_audit_verify_integration.py
-index 2556abc1..5dfdc4ff 100644
+index 2498eb8c..dce74fd3 100644
 --- a/tests/test_audit_verify_integration.py
 +++ b/tests/test_audit_verify_integration.py
 @@ -10,7 +10,7 @@ real patch changes:

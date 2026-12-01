@@ -1,5 +1,5 @@
 diff --git a/tasks_ai/commands/review.py b/tasks_ai/commands/review.py
-index 6c0fdd71..0f62f3a8 100644
+index 045854eb..25239a5a 100644
 --- a/tasks_ai/commands/review.py
 +++ b/tasks_ai/commands/review.py
 @@ -67,11 +67,9 @@ def covered_patches(reviews, pdir, expected):

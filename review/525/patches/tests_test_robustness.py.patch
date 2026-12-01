@@ -1,8 +1,8 @@
 diff --git a/tests/test_robustness.py b/tests/test_robustness.py
-index 5b450ec9..b1444295 100755
+index ab0e9c54..a6d079c1 100755
 --- a/tests/test_robustness.py
 +++ b/tests/test_robustness.py
-@@ -66,7 +66,7 @@ class TestRobustness(unittest.TestCase):
+@@ -65,7 +65,7 @@ class TestRobustness(unittest.TestCase):
  
          STAGING needs Rc, and Rc is only granted when the patches were
          audited, a proof bound to the audit hash, and a per-patch review
