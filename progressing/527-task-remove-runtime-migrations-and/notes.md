@@ -3,3 +3,5 @@ Validation blocked by the repository-wide pinned pytest command exceeding the ex
 Retry validation completed the pinned pytest command within 30 minutes and reported an assertion failure. The complete captured output is in the task record's validation artifact/log; investigate the first failing pinned test before retrying.
 
 Retry validation completed the pinned pytest command within 30 minutes and reported an assertion failure. The complete captured output is in the task record's validation artifact/log; investigate the first failing pinned test before retrying.
+
+Retry validation completed the pinned pytest command within 30 minutes and reported an assertion failure. The complete captured output is in the task record's validation artifact/log; investigate the first failing pinned test before retrying.
