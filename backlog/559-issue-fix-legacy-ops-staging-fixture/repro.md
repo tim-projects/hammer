@@ -1,0 +1,1 @@
+1. Run python3 -m unittest tests.test_store_writes.TestCheckpointStoreWrites.test_move_clears_legacy_ops_copy -v from the repository root.

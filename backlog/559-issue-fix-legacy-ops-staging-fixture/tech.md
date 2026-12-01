@@ -1,0 +1,1 @@
+The pre-existing test_move_clears_legacy_ops_copy fails on main because git add .ops/staging cannot stage the copied fixture. Reproduce with python3 -m unittest tests.test_store_writes.TestCheckpointStoreWrites.test_move_clears_legacy_ops_copy -v.
