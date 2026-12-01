@@ -1,0 +1,1 @@
+Validation gate passed: 120 pinned tests passed, 1 skipped; Ruff lint and format passed; Pyright passed; debug check passed. Focused public inventory, CLI, help, check adapter, and timeout regression tests passed.
