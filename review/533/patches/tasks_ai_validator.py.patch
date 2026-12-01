@@ -1,5 +1,5 @@
 diff --git a/tasks_ai/validator.py b/tasks_ai/validator.py
-index 0c3d8185..af33edc0 100644
+index 0c3d8185..e51cc3a9 100644
 --- a/tasks_ai/validator.py
 +++ b/tasks_ai/validator.py
 @@ -16,6 +16,10 @@ def format_check_results(results: list[dict]) -> str:
@@ -13,23 +13,7 @@ index 0c3d8185..af33edc0 100644
          for label in ("stdout", "stderr", "secondary_stdout", "secondary_stderr"):
              output = str(result.get(label) or "").strip()
              if output:
-@@ -266,7 +270,7 @@ class Validator:
-     ) -> dict:
-         """Run a specific validation tool."""
-         if tool_type == "test":
--            timeout = max(timeout, 5400)
-+            timeout = max(timeout, 1800)
-         commands = self._get_commands(fix, auto_fix_ruff=auto_fix_ruff)
-         tool_config_key = {
-             "lint": "repo.lint",
-@@ -369,30 +373,9 @@ class Validator:
-                 self.run_check(
-                     tool,
-                     fix,
--                    timeout=5400,
-+                    timeout=1800,
-                     auto_fix_ruff=tool == "lint",
-                 )
+@@ -375,24 +379,3 @@ class Validator:
              )
  
          return results

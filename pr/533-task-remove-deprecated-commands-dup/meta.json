@@ -13,7 +13,7 @@
   "Rv": 2,
   "Rr": true,
   "Tp": false,
-  "St": "STAGING",
+  "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "APPROVED",
@@ -128,14 +128,6 @@
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/setup_test_env.py.patch"
     },
     {
-      "file": "tasks_ai/approval.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_approval.py.patch"
-    },
-    {
-      "file": "tasks_ai/audit.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_audit.py.patch"
-    },
-    {
       "file": "tasks_ai/check_wrapper.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_check_wrapper.py.patch"
     },
@@ -148,32 +140,8 @@
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_cli_help.py.patch"
     },
     {
-      "file": "tasks_ai/commands/audit.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_commands_audit.py.patch"
-    },
-    {
-      "file": "tasks_ai/commands/modify.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_commands_modify.py.patch"
-    },
-    {
-      "file": "tasks_ai/commands/move.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_commands_move.py.patch"
-    },
-    {
-      "file": "tasks_ai/commands/review.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_commands_review.py.patch"
-    },
-    {
       "file": "tasks_ai/constants.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_constants.py.patch"
-    },
-    {
-      "file": "tasks_ai/context.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_context.py.patch"
-    },
-    {
-      "file": "tasks_ai/help_text.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_help_text.py.patch"
     },
     {
       "file": "tasks_ai/libs/file_utils.py",
@@ -184,20 +152,8 @@
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_libs_path_utils.py.patch"
     },
     {
-      "file": "tasks_ai/pipeline.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_pipeline.py.patch"
-    },
-    {
-      "file": "tasks_ai/pipeline_hooks.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_pipeline_hooks.py.patch"
-    },
-    {
       "file": "tasks_ai/validator.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_validator.py.patch"
-    },
-    {
-      "file": "tasks_ai/version.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_version.py.patch"
     },
     {
       "file": "tests/check.py",
@@ -212,64 +168,20 @@
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_tasks.py.patch"
     },
     {
-      "file": "tests/test_audit_verify.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_audit_verify.py.patch"
-    },
-    {
-      "file": "tests/test_audit_verify_integration.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_audit_verify_integration.py.patch"
-    },
-    {
       "file": "tests/test_check_worktree.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_check_worktree.py.patch"
-    },
-    {
-      "file": "tests/test_dev_isolation.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_dev_isolation.py.patch"
     },
     {
       "file": "tests/test_help_coverage.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_help_coverage.py.patch"
     },
     {
-      "file": "tests/test_pr_merge_viability.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_pr_merge_viability.py.patch"
-    },
-    {
-      "file": "tests/test_pr_provisioning_states.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_pr_provisioning_states.py.patch"
-    },
-    {
       "file": "tests/test_public_inventory.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_public_inventory.py.patch"
     },
     {
-      "file": "tests/test_repo_provisioning.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_repo_provisioning.py.patch"
-    },
-    {
-      "file": "tests/test_robustness.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_robustness.py.patch"
-    },
-    {
-      "file": "tests/test_store_writes.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_store_writes.py.patch"
-    },
-    {
-      "file": "tests/test_tasks.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_tasks.py.patch"
-    },
-    {
       "file": "tests/test_unref_lint.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_unref_lint.py.patch"
-    },
-    {
-      "file": "tests/test_version_contract.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_version_contract.py.patch"
-    },
-    {
-      "file": "tests/test_version_contract_user.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_version_contract_user.py.patch"
     },
     {
       "file": "tmp_cli.py",
