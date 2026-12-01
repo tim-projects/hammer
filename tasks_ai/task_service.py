@@ -22,9 +22,6 @@ class TaskService:
             state_dir = os.path.join(self.cli.tasks_path, folder)
             if not os.path.exists(state_dir):
                 continue
-            direct_path = os.path.join(state_dir, task_id)
-            if os.path.isdir(direct_path):
-                matches.append((direct_path, state))
             if task_id.isdigit():
                 prefix = f"{task_id}-"
                 for item in os.listdir(state_dir):
@@ -32,6 +29,10 @@ class TaskService:
                         path = os.path.join(state_dir, item)
                         if os.path.isdir(path):
                             matches.append((path, state))
+            else:
+                direct_path = os.path.join(state_dir, task_id)
+                if os.path.isdir(direct_path):
+                    matches.append((direct_path, state))
         if not matches and task_id.isdigit():
             for state, folder in STATE_FOLDERS.items():
                 fp = os.path.join(self.cli.tasks_path, folder)
