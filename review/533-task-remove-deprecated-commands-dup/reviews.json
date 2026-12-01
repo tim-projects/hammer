@@ -239,6 +239,16 @@
       "bytes": 1461,
       "ts": 1796117459.8343377,
       "prev_hash": "687c425d9d72e9ede4816dff184375acb047f0ae620749403d76ed0fa63867bf"
+    },
+    {
+      "seq": 25,
+      "file": "tests/test_help_coverage.py",
+      "patch": "tests_test_help_coverage.py.patch",
+      "md5": "b64236688e3e5559e44cdcbf23ae1344",
+      "sha256": "1ab25f12e76b6efb16bd2e7356a862841fb79c2de464945b6416cf30f6d9eb5a",
+      "bytes": 553,
+      "ts": 1796117466.2014005,
+      "prev_hash": "a846ddf7b1e6bb65b7d0c6be95246e26ea23ee22f9f2292bb855ea3615582bfa"
     }
   ]
 }
