@@ -67,7 +67,7 @@ used-names = ["check_transition"]
 
 [[tool.unref.overrides]]
 paths = ["tasks_ai/pipeline_hooks.py"]
-used-names = ["PatchMigrationHook", "VerifyArtifactsHook"]
+used-names = ["VerifyArtifactsHook"]
 
 [[tool.unref.overrides]]
 paths = ["tasks_ai/worktree_manager.py"]
