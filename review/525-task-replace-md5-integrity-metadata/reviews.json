@@ -189,5 +189,8 @@
       "ts": 1796116890.824837,
       "prev_hash": "9b4ad0c0e128dbb4c91c90c4e02838ebf67c9615cb29c1f33bbc081b9407a94a"
     }
-  ]
+  ],
+  "summary": "Reviewed all 21 patches: approval, review receipts, and audit use explicit SHA-256 formats; legacy MD5 records fail closed under record version 2; all callers, hooks, aliases, fixtures, and tamper/rejection tests are updated.",
+  "summary_at": 1796117007.618679,
+  "reviewed_at": 1796117007.6186807
 }
