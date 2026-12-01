@@ -79,6 +79,16 @@
       "bytes": 97,
       "ts": 1796117358.7428005,
       "prev_hash": "c7ebd0a7c11df6d7778c770aaa582a7c7ca5ebeb89d1a42577b9e0361d47bdea"
+    },
+    {
+      "seq": 9,
+      "file": "pyproject.toml",
+      "patch": "pyproject.toml.patch",
+      "md5": "2b08ff10971a1e8af0564335a3b6dd4e",
+      "sha256": "021a1117b389d1fc37f6fd936a7ecfe2abaa6a226efc525f4f13d61f6c50b64e",
+      "bytes": 1517,
+      "ts": 1796117364.6356213,
+      "prev_hash": "b9e2c553196674df59f1d019921fd6aef6d0df2fec50d65fdb777ff8ead548c1"
     }
   ]
 }
