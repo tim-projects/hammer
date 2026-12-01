@@ -280,5 +280,8 @@
       "ts": 1796117483.726207,
       "prev_hash": "4adddd91279c9f8dbfec625dbe99ee402d1ee2e65b2f587d9082fabd9c124124"
     }
-  ]
+  ],
+  "summary": "Reviewed all 28 patches: deprecated repo promote removed; stale CLI mirrors, empty modules, unused helpers, and scratch scripts deleted; root check.py remains the single implementation with the package wrapper reduced to an adapter; public inventory, timeout regression, help, docs, and validation coverage updated. No regressions found.",
+  "summary_at": 1796117547.7281818,
+  "reviewed_at": 1796117547.728183
 }
