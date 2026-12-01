@@ -192,7 +192,7 @@ def run(
     if approve is not None:
         if not approve:
             task.metadata["Ap"] = ""
-            task.metadata["ApMd5"] = {}
+            task.metadata["ApSha256"] = {}
             task.metadata["ApAt"] = None
             task.metadata["ApBase"] = ""
             updated = True
