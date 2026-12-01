@@ -330,5 +330,8 @@
       "ts": 1796106590.5795834,
       "prev_hash": "e11a59e0e35935b8bf8dd0906b641d4990f82d7131e1060fbd3f571a93f6762b"
     }
-  ]
+  ],
+  "summary": "Reviewed all 33 refreshed canonical patches after the final stage-ref demotion; the resolution contract, approved safety exceptions, fail-closed paths, and tests remain complete.",
+  "summary_at": 1796106597.4783466,
+  "reviewed_at": 1796106597.4783478
 }
