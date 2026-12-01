@@ -9,5 +9,12 @@
   "Pt": null,
   "Rv": 1,
   "Rr": true,
-  "Tp": false
+  "Tp": false,
+  "St": "READY",
+  "Rc": "",
+  "Vp": false,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": ""
 }
