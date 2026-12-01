@@ -161,6 +161,15 @@
       "bytes": 497,
       "ts": 1796135179.4429836,
       "prev_hash": "b5bdb3a45d83c4ab06ec463b9879f994a4bc40e9215296975790bb16af0b0dad"
+    },
+    {
+      "seq": 19,
+      "file": "tasks_ai/libs/path_utils.py",
+      "patch": "tasks_ai_libs_path_utils.py.patch",
+      "sha256": "20f6bc9b30eab61463cf1e5e1402a69c2a8fca088e8a79dcbc6fec1162515a90",
+      "bytes": 358,
+      "ts": 1796135181.342457,
+      "prev_hash": "8798ce845b163e04fb866dbe0581aff54900f57d4d61f60312d77ca0c22faa64"
     }
   ]
 }
