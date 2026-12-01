@@ -53,6 +53,15 @@
       "bytes": 386,
       "ts": 1796114133.185011,
       "prev_hash": "952c25199b6412097a2abe02ab5cf3153be8908a218e52921a0727688cd48ac7"
+    },
+    {
+      "seq": 7,
+      "file": "tasks_ai/help_text.py",
+      "patch": "tasks_ai_help_text.py.patch",
+      "sha256": "d3a3996a424131c3666f2645d16a2b8c31ce265aca15de2d9557aaabc7091b62",
+      "bytes": 5867,
+      "ts": 1796114136.193238,
+      "prev_hash": "70168425eccfe524e18f1a3410b5bb56a3c29bb8a3333701e3af7ab99a23b446"
     }
   ]
 }
