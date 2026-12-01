@@ -1,0 +1,22 @@
+diff --git a/tasks_ai/context.py b/tasks_ai/context.py
+index 39b149eb..2d248950 100644
+--- a/tasks_ai/context.py
++++ b/tasks_ai/context.py
+@@ -47,6 +47,8 @@ def clone_local(
+         clone_args = ["git", "clone", "--quiet"]
+         if "://" not in source_url:
+             clone_args.append("--shared")
++            clone_args.append("--depth")
++            clone_args.append("1")
+         clone_args.extend(extra_args)
+         last = subprocess.run(
+             [*clone_args, source_url, tmp],
+@@ -190,7 +192,7 @@ class ProjectContext:
+         # place where sweeping abandoned harness dirs is free of live-state risk.
+         self.reclaim_stale_dev_dirs(tasks_path)
+         os.makedirs(os.path.dirname(path), exist_ok=True)
+-        result = clone_local(source, path, "--depth", "1")
++        result = clone_local(source, path)
+         if result.returncode != 0:
+             raise DevRepoUnavailable(
+                 f"detached dev repo could not be cloned from {source} "

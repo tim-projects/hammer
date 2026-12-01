@@ -1,0 +1,13 @@
+diff --git a/tests/test_tasks.py b/tests/test_tasks.py
+index 2ebfd12f..48788ee5 100755
+--- a/tests/test_tasks.py
++++ b/tests/test_tasks.py
+@@ -148,7 +148,7 @@ class TestTasksAI(unittest.TestCase):
+                 return
+ 
+     def generate_audit(self, file, stage=None):
+-        """Generate a REAL audit (patches + md5) for a task in REVIEW."""
++        """Generate a REAL audit (patches + SHA-256) for a task in REVIEW."""
+         res = self.run_cmd(["audit", file])
+         self.assertTrue(res["success"], f"audit failed for {file}: {res}")
+ 
