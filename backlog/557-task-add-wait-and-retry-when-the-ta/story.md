@@ -1,0 +1,1 @@
+As a pipeline operator, I need store writes to wait and retry when another process holds the Git index lock so valid transitions do not fail on a transient shared-store collision.
