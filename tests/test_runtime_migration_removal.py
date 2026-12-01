@@ -4,6 +4,7 @@ import json
 import os
 import unittest
 
+from tasks_ai.version import RECORD_VERSION
 from tests.hammer_test_base import HammerTestBase
 
 
@@ -37,7 +38,7 @@ class RuntimeMigrationRemovalTest(HammerTestBase):
         live = os.path.join(self.dev_tasks_dir, "live", "1-task-legacy-live")
         os.makedirs(live)
         with open(os.path.join(live, "meta.json"), "w") as handle:
-            json.dump({"Id": 1, "St": "DONE", "Rv": 1}, handle)
+            json.dump({"Id": 1, "St": "DONE", "Rv": RECORD_VERSION}, handle)
 
         payload = self.run_tasks(["list"])
 

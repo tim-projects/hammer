@@ -7,6 +7,8 @@ import tempfile
 import time
 import unittest
 
+from tasks_ai.version import RECORD_VERSION
+
 
 def dev_repo_path(tasks_dir):
     """Where the --dev CLI keeps its throwaway repo (see tasks_ai/context.py)."""
@@ -189,7 +191,7 @@ class HammerTestBase(unittest.TestCase):
                     continue
                 with open(meta_path) as handle:
                     metadata = json.load(handle)
-                if metadata.get("Rv") != 1:
+                if metadata.get("Rv") != RECORD_VERSION:
                     shutil.rmtree(item_path)
         config_data = {
             "repo": {
