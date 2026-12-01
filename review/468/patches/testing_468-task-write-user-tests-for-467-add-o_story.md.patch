@@ -1,0 +1,7 @@
+diff --git a/testing/468-task-write-user-tests-for-467-add-o/story.md b/testing/468-task-write-user-tests-for-467-add-o/story.md
+new file mode 100644
+index 00000000..dd052fb4
+--- /dev/null
++++ b/testing/468-task-write-user-tests-for-467-add-o/story.md
+@@ -0,0 +1 @@
++As a Python maintainer, I want an optional `unref` check to run alongside Ruff so I can detect unreferenced Python definitions when that extra analysis is useful, without forcing every project or contributor to install or run `unref`.
