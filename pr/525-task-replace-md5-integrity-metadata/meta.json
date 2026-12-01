@@ -1,0 +1,33 @@
+{
+  "Id": 525,
+  "Ti": "Replace MD5 integrity metadata with SHA-256-only formats",
+  "Ty": "task",
+  "Cr": "261129 15:18",
+  "Bl": [
+    "523-task-define-and-enforce-the-vnext-s",
+    "555-issue-fix-pinned-pytest-validation-t"
+  ],
+  "Pr": 1,
+  "Br": "525-PROGRESSING",
+  "Pt": 521,
+  "Rr": true,
+  "Tp": false,
+  "St": "PR",
+  "Rc": "PASSED",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Rv": 2,
+  "Reviewed": true,
+  "AuditPassed": false,
+  "PatchGenTime": 1796116763.71457,
+  "DoneAt": null,
+  "TpBase": "d7ec0cde8758ddbd0f244825c768a3e83b616b0d",
+  "PatchFiles": [],
+  "PatchSnapshot": {
+    "head": "9e9519a8b28eb5dcde8c1ab3fd053cae51c1aa73",
+    "base": "d7ec0cde8758ddbd0f244825c768a3e83b616b0d"
+  }
+}
