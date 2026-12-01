@@ -10,7 +10,7 @@
   "Tp": false,
   "Rv": 2,
   "Rr": true,
-  "St": "STAGING",
+  "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "APPROVED",
@@ -25,16 +25,7 @@
   "PatchGenTime": 1796150524.494465,
   "DoneAt": null,
   "TpBase": "bafd43a5203d08cbaceaddc7e58684e2e0cfe086",
-  "PatchFiles": [
-    {
-      "file": "tasks_ai/utils.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/468/patches/tasks_ai_utils.py.patch"
-    },
-    {
-      "file": "tests/test_store_writes.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/468/patches/tests_test_store_writes.py.patch"
-    }
-  ],
+  "PatchFiles": [],
   "PatchSnapshot": {
     "head": "bafd43a5203d08cbaceaddc7e58684e2e0cfe086",
     "base": "bafd43a5203d08cbaceaddc7e58684e2e0cfe086"
