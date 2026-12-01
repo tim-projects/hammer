@@ -1,0 +1,1 @@
+Verified task 467's merged tests/test_unref_lint.py contains nine focused unref user/regression tests covering disabled behavior, enabled pass/fail, missing executable, Ruff fix preservation, promotion output, production suite selection, and legacy gate behavior. The work is merged into main in commit c32ef41a.
