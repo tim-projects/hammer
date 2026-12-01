@@ -59,6 +59,16 @@
       "bytes": 976,
       "ts": 1796117349.1328287,
       "prev_hash": "7a8fd0dec875d01ea05ac0940f380ec49f19f251eb049dc903f761a93613b162"
+    },
+    {
+      "seq": 7,
+      "file": "docs/spec-worktrees.md",
+      "patch": "docs_spec-worktrees.md.patch",
+      "md5": "842fbe1cc4ae6ea21bec4765e5035fd3",
+      "sha256": "533a95513e1fb97b4c4ff3b8ac0ad69de9d89a7ea23b8ec6a4ce7603fab85d8f",
+      "bytes": 813,
+      "ts": 1796117353.4171169,
+      "prev_hash": "bd8202933a6fce02c52ff0afac2b0f7b715e2d489dc044c186c21d31ed48fd15"
     }
   ]
 }
