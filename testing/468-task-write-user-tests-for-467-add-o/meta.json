@@ -7,12 +7,12 @@
   "Pr": 2,
   "Br": "468-task-write-user-tests-for-467-add-o",
   "Pt": 467,
-  "Tp": false,
+  "Tp": true,
   "Rv": 2,
   "Rr": true,
-  "St": "PROGRESSING",
+  "St": "TESTING",
   "Rc": "",
-  "Vp": false,
+  "Vp": true,
   "Ap": "",
   "ApSha256": {},
   "ApAt": null,
@@ -20,5 +20,6 @@
   "Reviewed": false,
   "AuditPassed": false,
   "PatchGenTime": null,
-  "DoneAt": null
+  "DoneAt": null,
+  "TpBase": "bafd43a5203d08cbaceaddc7e58684e2e0cfe086"
 }
