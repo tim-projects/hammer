@@ -1,7 +1,7 @@
-- [ ] New approval metadata contains SHA-256 patch hashes and no MD5 field
-- [ ] New review receipts contain SHA-256 and byte count and no MD5 field
-- [ ] New patch audit artifacts use an explicit SHA-256 digest field
-- [ ] Changing patch bytes invalidates approval, review coverage, audit verification, and regression checks
-- [ ] Old MD5-only metadata is rejected by the version contract
-- [ ] Repository search finds no runtime MD5 digest use
-- [ ] Focused SHA-256 integrity tests pass
+- [x] New approval metadata contains SHA-256 patch hashes and no MD5 field
+- [x] New review receipts contain SHA-256 and byte count and no MD5 field
+- [x] New patch audit artifacts use an explicit SHA-256 digest field
+- [x] Changing patch bytes invalidates approval, review coverage, audit verification, and regression checks
+- [x] Old MD5-only metadata is rejected by the version contract
+- [x] Repository search finds no runtime MD5 digest use
+- [x] Focused SHA-256 integrity tests pass
