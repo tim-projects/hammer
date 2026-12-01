@@ -81,5 +81,8 @@
       "ts": 1796150668.4594555,
       "prev_hash": "073896df0cfda377eba394743a8af3b2f06fd5d33d583a8f249088e79b053ecb"
     }
-  ]
+  ],
+  "summary": "Read all 9 task-record patches in full. Verified #468's intended user-test work is already merged through #467 in main's tests/test_unref_lint.py, with nine focused tests and a passing full validation gate.",
+  "summary_at": 1796150755.000601,
+  "reviewed_at": 1796150755.000602
 }
