@@ -67,7 +67,7 @@
     "tests_test_version_contract_user.py.patch": "139002503a7d65e7e364ad5810d3dd27",
     "tmp_cli.py.patch": "78045575b1d9e7adb679d07d6f859ad6"
   },
-  "ApAt": 1796124676.3075302,
+  "ApAt": 1796132014.601429,
   "ApBase": "f1d669adfef7d28c9d23ea382bbfe3961f9739a3",
   "Reviewed": true,
   "AuditPassed": false,
@@ -154,6 +154,10 @@
     {
       "file": "tasks_ai/commands/modify.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_commands_modify.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/move.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_commands_move.py.patch"
     },
     {
       "file": "tasks_ai/commands/review.py",
@@ -248,6 +252,10 @@
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_robustness.py.patch"
     },
     {
+      "file": "tests/test_store_writes.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_store_writes.py.patch"
+    },
+    {
       "file": "tests/test_tasks.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_tasks.py.patch"
     },
@@ -271,5 +279,57 @@
   "PatchSnapshot": {
     "head": "ebb510f4e2f65bd92eb7cbd24357d8abb59f8d58",
     "base": "d7ec0cde8758ddbd0f244825c768a3e83b616b0d"
+  },
+  "ApSha256": {
+    "check.py.patch": "eecf959332dae16947d0e629a21acd6d908b7bfa7132f3618fa2e5334d112e70",
+    "check_cols.py.patch": "5465dd7c84166ce7c474775301a7abb7a8eb40060c11dbded488c750202be754",
+    "check_env.py.patch": "b8739d1d2cef3f29de472cd40704499c7705c8fc9f3658ab98c6571a7a7c2a9f",
+    "check_shutil.py.patch": "d0d8f7e864b60c73f841f830a42124642b21952337bab1d18782323856ef2f45",
+    "check_width.py.patch": "96c7427e111b7735159c15ded50155d8549f6fb3c6a5d3de453ebb2dd4783421",
+    "docs_TROUBLESHOOTING.md.patch": "855d0cc10789c979cbf28c72355f1d101edef2eddb9a9f7e0dcb7113681f6477",
+    "docs_spec-worktrees.md.patch": "533a95513e1fb97b4c4ff3b8ac0ad69de9d89a7ea23b8ec6a4ce7603fab85d8f",
+    "feature_file.py.patch": "b4afd3a50a8198a8adfac717872249d3ff362e278c0f8d908bf2219a8d4467ea",
+    "pyproject.toml.patch": "021a1117b389d1fc37f6fd936a7ecfe2abaa6a226efc525f4f13d61f6c50b64e",
+    "repo.py.patch": "3093516f0babe722ff54b5acf5576db875d4af486ebd35f6cc277bbca7d8a911",
+    "repo_fix.py.patch": "f2f3229b6f27f73a42739dbbfb5d55f90be17551a12d86841b9db5706a65adcc",
+    "repro_audit_script.py.patch": "a54f2914ab21860c76182dc4c1cbe13b76323c697893fc81319ab4070929d660",
+    "setup_test_env.py.patch": "4d054b4e9c847b466620aa1ec1a94d8272563285c11fb1fa5bbd1bd3d5a5808a",
+    "tasks_ai_approval.py.patch": "ccdc5c766abc812f6fb320623e74f68cd05352f612d1a63511b88b058850be1e",
+    "tasks_ai_audit.py.patch": "e325d839c8ced5b48bf36da8bd47978687cabbff79c20ded46366f98328b3b9e",
+    "tasks_ai_check_wrapper.py.patch": "cbe68e54ab55d0fbbdf912f5cd739477f582fb9a1a34e7e86f2e149fb70a8937",
+    "tasks_ai_cli_commands.py.patch": "84a67dde3be074d66450bdd6c9be5477e7ec43bdf4f455ff2a4294ecb8264f3f",
+    "tasks_ai_cli_help.py.patch": "ccbd9dcffc4e388c23e70c18c9513a10f81a7937feb6e12b4b1576336dd778c8",
+    "tasks_ai_commands_audit.py.patch": "65a5908226c41b0936cb75ef86f439aba16fe46c123cc413d3be29ff6a22a9c6",
+    "tasks_ai_commands_modify.py.patch": "ae952681c38f323dcb4b13b041a5ea2a5ee89e3037cca97899243e0ba49ae6d0",
+    "tasks_ai_commands_move.py.patch": "0f4d30b41d1f158f13d6d591e5310b59e64d6d90b9a2b589e05905f92ab23017",
+    "tasks_ai_commands_review.py.patch": "f478d36360e2b669b0e1fd854af9a4a7af0618b94f0f07eae22331c6a6adcab7",
+    "tasks_ai_constants.py.patch": "c1d9984207ed43a50007816956c4a3b5e0546fd6a588d1321bf357aa752a220e",
+    "tasks_ai_context.py.patch": "7e731513b74963a9686c37b87e59a0549c4140e89b1a9d8df23a817ef416a8ad",
+    "tasks_ai_help_text.py.patch": "ba404c04804ef9f007c7bae5f73253f667908d829ea67a83f09431f504efb197",
+    "tasks_ai_libs_file_utils.py.patch": "d80079fcd7509487e5ef05acba00908dedbacd95b5f95518a57fb2f36eb096f1",
+    "tasks_ai_libs_path_utils.py.patch": "20f6bc9b30eab61463cf1e5e1402a69c2a8fca088e8a79dcbc6fec1162515a90",
+    "tasks_ai_pipeline.py.patch": "eebb5315fb7c2eef11702ce245262b51abe654d6d2a62c61d5ab4d49159cf80e",
+    "tasks_ai_pipeline_hooks.py.patch": "be73566cd2513d84dfed2e338b8b4fd7b58bd928e931ef1019921078c40373be",
+    "tasks_ai_validator.py.patch": "19689679a87571f00df2bc99c63f6bd1b8b85abd040beee3c8688bc227d4a58b",
+    "tasks_ai_version.py.patch": "5c4208ec54b9e4a59b7b69d29cc7d059c750449f7874a03de5a7bbd96557f640",
+    "tests_check.py.patch": "df786ffcd6ec69970775de25cd40915c5735ac83d6f77c2f9e5695694e3686c1",
+    "tests_repo.py.patch": "6cde74bcf3fe70d64c8249d04801f4d6dd5b11d3c1f934409088ebbb1bd3bb25",
+    "tests_tasks.py.patch": "f09f1d865e3249c36e83110301ff35fa5dea797d4062994f8db3faefd63ed018",
+    "tests_test_audit_verify.py.patch": "60ac3bcd53f2d1fbee6071a9d29d7f369c1f4c510072bbb9b0829b184a65aab2",
+    "tests_test_audit_verify_integration.py.patch": "682a96f73b93c7536022ac5d424dc5dbc8687d067433a198446b43f68c277e04",
+    "tests_test_check_worktree.py.patch": "5dd04de7b65023c44ab434e6b53c3fa00b05dc7c213922277b076ec05b2eae42",
+    "tests_test_dev_isolation.py.patch": "fb6812ac7bc6abebd9d3071dc08df4882682648e3ffd764d8fb7473302e9566f",
+    "tests_test_help_coverage.py.patch": "1ab25f12e76b6efb16bd2e7356a862841fb79c2de464945b6416cf30f6d9eb5a",
+    "tests_test_pr_merge_viability.py.patch": "438c994879d1db23bc7bceeb8a5ddbab17ab12ceb660bb076ba856bd2383a278",
+    "tests_test_pr_provisioning_states.py.patch": "b077870772cfbd2b29773955014b0444163722e9cb3b73b2300cbe9b417b5b3d",
+    "tests_test_public_inventory.py.patch": "a2282673f7e5975d542661c28c7e99ce74d075116d550c1ed75493710ac307e8",
+    "tests_test_repo_provisioning.py.patch": "1bdfd7ce6a3a99c57dba7c2507a381c01b272d1bbae8119761949a1ca954ce3a",
+    "tests_test_robustness.py.patch": "cfd19433d206b943cafd4fc29de098964c678a10056fc8cd28f171c75a382c18",
+    "tests_test_store_writes.py.patch": "75d9b3db9bb182d0f120765bbcfe2589f2f6fa11a0d84c9b896432c47e600ad0",
+    "tests_test_tasks.py.patch": "1b426a84fb716c30fb183006c37979b049177eeac46a217841c4d66a46472d96",
+    "tests_test_unref_lint.py.patch": "b59fe68c8958bbe2ab8c55ac5c3b07fcd2b335e57236e907d36eb7653af6f097",
+    "tests_test_version_contract.py.patch": "dcfa0e58f1a8c0c9228a8be40dede295b1e71fa9a5a21c2206a608f14a90eb23",
+    "tests_test_version_contract_user.py.patch": "a2300c229451843497a51155a7ad6eddcfa9452988babcff3b1874788ae14112",
+    "tmp_cli.py.patch": "0a65ad50304d7e4a8adc00ad8afc7d1737ed69f2c086f6e74f214bf98a2f0733"
   }
 }
