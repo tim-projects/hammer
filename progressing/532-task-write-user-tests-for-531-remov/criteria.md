@@ -1,7 +1,7 @@
-- [ ] Unsupported canonical forms fail with actionable errors and no fallback lookup
-- [ ] Missing refs, failed merges, and unavailable remotes fail closed
-- [ ] Task 515 still rolls back to the pre-merge SHA when remote fetch fails
-- [ ] Remote-tracking-to-local target fallback remains covered
-- [ ] Merge-lock directory fallback remains covered
-- [ ] A repository allowlist test identifies unapproved fallback code
-- [ ] Focused resolution tests pass
+- [x] Unsupported canonical forms fail with actionable errors and no fallback lookup
+- [x] Missing refs, failed merges, and unavailable remotes fail closed
+- [x] Task 515 still rolls back to the pre-merge SHA when remote fetch fails
+- [x] Remote-tracking-to-local target fallback remains covered
+- [x] Merge-lock directory fallback remains covered
+- [x] A repository allowlist test identifies unapproved fallback code
+- [x] Focused resolution tests pass
