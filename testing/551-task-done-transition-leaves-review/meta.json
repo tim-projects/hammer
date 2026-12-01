@@ -9,10 +9,10 @@
   "Pt": 541,
   "Rv": 2,
   "Rr": true,
-  "Tp": false,
-  "St": "PROGRESSING",
+  "Tp": true,
+  "St": "TESTING",
   "Rc": "",
-  "Vp": false,
+  "Vp": true,
   "Ap": "",
   "ApMd5": {},
   "ApAt": null,
@@ -21,5 +21,5 @@
   "AuditPassed": false,
   "PatchGenTime": null,
   "DoneAt": null,
-  "TpBase": ""
+  "TpBase": "82d2e7c0643e444a08721f32b60cb50839bdae27"
 }
