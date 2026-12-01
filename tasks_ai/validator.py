@@ -16,6 +16,10 @@ def format_check_results(results: list[dict]) -> str:
         if success:
             continue
         lines.append(f"  exit_code: {result.get('exit_code', 'unknown')}")
+        next_step = str(result.get("next_step") or "").strip()
+        if next_step:
+            lines.append("  next_step:")
+            lines.extend(f"    {line}" for line in next_step.splitlines())
         for label in ("stdout", "stderr", "secondary_stdout", "secondary_stderr"):
             output = str(result.get(label) or "").strip()
             if output:
@@ -374,24 +378,3 @@ class Validator:
             )
 
         return results
-
-    def run_debug(self) -> dict:
-        """Run debug messages check."""
-        script_path = (
-            self.project_root / "scripts" / "staging-remove-debug-messages-check.sh"
-        )
-        if not script_path.exists():
-            raise ValidationError(f"Debug check script not found at {script_path}")
-
-        result = subprocess.run(  # noqa: PLW1510
-            [str(script_path)], cwd=self.project_root, capture_output=True, text=True
-        )
-        success = result.returncode == 0
-        return {
-            "success": success,
-            "status": "pass" if success else "next_step",
-            "tool": "debug",
-            "stdout": result.stdout,
-            "stderr": result.stderr,
-            "exit_code": result.returncode,
-        }

@@ -662,6 +662,12 @@ def main():
     parser = argparse.ArgumentParser(
         prog="check",
         description="Run validation and quality checks on the codebase",
+        epilog=(
+            "IMPORTANT: Always use -j for JSON output "
+            "(machine-parseable for agents).\n"
+            "For help on any command, use check <command> -h"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "command",
