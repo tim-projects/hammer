@@ -17,6 +17,15 @@
       "bytes": 560,
       "ts": 1796150630.9842162,
       "prev_hash": "2b4c12a5ef3b35a20a1ab682431c3fd17e95219419769836183a7778f53f370a"
+    },
+    {
+      "seq": 3,
+      "file": "testing/468-task-write-user-tests-for-467-add-o/meta.json",
+      "patch": "testing_468-task-write-user-tests-for-467-add-o_meta.json.patch",
+      "sha256": "aab21bdfee09ba8b0df3133f644a74a233c80a3f9bcb162d97a53899bf015ce3",
+      "bytes": 840,
+      "ts": 1796150635.1652682,
+      "prev_hash": "5f89fc151c26d8f62b3d758b12c774fc6ab9b5f9db52de177fed7f281c13febf"
     }
   ]
 }
