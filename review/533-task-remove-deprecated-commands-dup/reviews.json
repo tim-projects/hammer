@@ -242,6 +242,15 @@
       "bytes": 1233,
       "ts": 1796135196.0147352,
       "prev_hash": "464bdf51947c9323de53377fbfc42ecb6c8ec9a658ffe1aba14c1c6412946a7d"
+    },
+    {
+      "seq": 28,
+      "file": "tmp_cli.py",
+      "patch": "tmp_cli.py.patch",
+      "sha256": "0a65ad50304d7e4a8adc00ad8afc7d1737ed69f2c086f6e74f214bf98a2f0733",
+      "bytes": 87,
+      "ts": 1796135198.139977,
+      "prev_hash": "209f885fb5c5dbd3d3d8a4fc3b71e549b193e2ebb32687b892e09061e0b38ed7"
     }
   ]
 }
