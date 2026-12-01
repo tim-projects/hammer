@@ -149,6 +149,16 @@
       "bytes": 115,
       "ts": 1796117399.5170434,
       "prev_hash": "49a40a147cd718addd95353d507a2762ed55d92ef78e4cb6bfa0ec3aec7e37a9"
+    },
+    {
+      "seq": 16,
+      "file": "tasks_ai/cli_help.py",
+      "patch": "tasks_ai_cli_help.py.patch",
+      "md5": "17e0f176e73f794ee1b9c3f7ad535be4",
+      "sha256": "ccbd9dcffc4e388c23e70c18c9513a10f81a7937feb6e12b4b1576336dd778c8",
+      "bytes": 107,
+      "ts": 1796117407.825132,
+      "prev_hash": "0e0004d8db2371ac3faa0e5ae86fba290d645ffe401ac978e7ad9f9822c75265"
     }
   ]
 }
