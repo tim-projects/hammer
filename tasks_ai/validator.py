@@ -52,7 +52,7 @@ class ValidationError(Exception):
 
 
 # The list the promotion gate runs (check.py). 'hammer check' must run the same
-# one: a bare 'pytest' collects the whole tree (~909s) and blows the 300s
+# one: a bare 'pytest' collects the whole tree and exceeds the standard check
 # timeout, so the user-facing check could never go green.
 PINNED_PYTEST_ARGS = [
     "tests/test_cli_robustness.py",
@@ -265,6 +265,8 @@ class Validator:
         auto_fix_ruff: bool = False,
     ) -> dict:
         """Run a specific validation tool."""
+        if tool_type == "test":
+            timeout = max(timeout, 1800)
         commands = self._get_commands(fix, auto_fix_ruff=auto_fix_ruff)
         tool_config_key = {
             "lint": "repo.lint",
@@ -363,8 +365,6 @@ class Validator:
         """Run all configured checks."""
         results = []
         for tool in ["lint", "test", "typecheck", "format"]:
-            # The pinned pytest list includes the slow pipeline suites and can
-            # exceed 15 minutes in CI, so `check all` allows 30 minutes.
             results.append(
                 self.run_check(
                     tool,
