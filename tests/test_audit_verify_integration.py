@@ -827,8 +827,9 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         # reset Reviewed/Rc. The gate must auto-pass without a review record.
         review_dir = os.path.join(self.dev_tasks_dir, "review", task_file)
         patches_dir = os.path.join(review_dir, "patches")
-        audit_path = os.path.join(self.dev_tasks_dir, "review", f"{task_file}.audit")
         task = FM.load(review_dir)
+        task_id = str(task.metadata["Id"])
+        audit_path = os.path.join(self.dev_tasks_dir, "review", f"{task_id}.audit")
         task.metadata["PatchFiles"] = []
         task.metadata["Reviewed"] = False
         task.metadata["Rc"] = ""
