@@ -16,8 +16,8 @@
   "Vp": true,
   "Ap": "APPROVED",
   "ApMd5": {},
-  "ApAt": 1796155690.6504462,
-  "ApBase": "0a70e6c58f4f6206f11a07564fc40dd465db3031",
+  "ApAt": 1796156223.1242483,
+  "ApBase": "0096543bf35050fb15f01bfd8914c378d9de6f64",
   "Rv": 2,
   "Reviewed": true,
   "AuditPassed": false,
@@ -29,11 +29,10 @@
     "data_hints.json.patch": "78262e4c152213caa0eb7167a916147dcfb21f707962ded59a2184c87ed1a181",
     "tasks_ai_cli.py.patch": "232bc15ae4ebb282b0593d2bb562a81f115b36e8cd0660324d54cbec3d2d11b6",
     "tasks_ai_commands_doctor.py.patch": "ecb140ac34906e26279fa7e693b08c2e9bc0296e96ca378912778f0fdff3fe21",
-    "tasks_ai_utils.py.patch": "dadd9825cb08f6647150bbd1a199c7f7ac42fb9eaf85c4c3718cac63a1f74664",
     "tests_hammer_test_base.py.patch": "9adcc3ef678c89c5d655c50a6d066b63fa70fe91ed58d5208fe9d647ec3938b5",
     "tests_test_lazy_task_creation.py.patch": "3002713989884449b46aa1f8e05dbc51ee5c6ed567be279cc6af2fba697f1f5d",
     "tests_test_runtime_migration_removal.py.patch": "ec0c25ab3a116e52af293fa570059c35025a83760e3a21b46008b18e36694a31",
-    "tests_test_store_writes.py.patch": "bc6336b015b2df93bc11b7348646588a1b44efb6598f87e8fd8205dd512508ea",
+    "tests_test_store_writes.py.patch": "03dc05601dbc90bbf3294f87c30e213faf3ae5ea9faafd809ccd4260eb795359",
     "tests_test_task_id_allocator.py.patch": "fe92ad5c223c29998cb36d47e83e7045430fe69ecdf9f5ad45815d7e0e497e3d"
   },
   "PatchFiles": [
