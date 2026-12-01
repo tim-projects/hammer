@@ -1,0 +1,13 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": "testing/468-task-write-user-tests-for-467-add-o/criteria.md",
+      "patch": "testing_468-task-write-user-tests-for-467-add-o_criteria.md.patch",
+      "sha256": "084ffda5ab3e332a5571abc9c4af12ca3d415a477da7fda4a4e2e96561541608",
+      "bytes": 1402,
+      "ts": 1796150537.378162,
+      "prev_hash": null
+    }
+  ]
+}
