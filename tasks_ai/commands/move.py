@@ -305,6 +305,10 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
         # 'tasks audit' writes into review/ and which must not stay pending for
         # someone else's commit to sweep up.
         audit_sibling = review_audit_path(cli, new_filepath)
+        # The move's own enter hooks rewrite review/<id>/patches: entering PR
+        # refreshes the set, entering REVIEW generates it, and a demotion deletes
+        # it. Those deletions must land in this move's commit, not sit pending in
+        # the shared store for another agent's commit to sweep up.
         patches_dir = review_patch_dir(cli, new_filepath)
         commit_task_paths(
             cli,
