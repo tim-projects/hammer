@@ -1,0 +1,35 @@
+diff --git a/docs/TROUBLESHOOTING.md b/docs/TROUBLESHOOTING.md
+index 3db21cfd..8454ede2 100644
+--- a/docs/TROUBLESHOOTING.md
++++ b/docs/TROUBLESHOOTING.md
+@@ -58,8 +58,8 @@ tasks modify 17 --story /tmp/story.md --criteria /tmp/criteria.md --plan /tmp/pl
+ # Switch to the task branch
+ git checkout 17-task-description
+ 
+-# Or use repo to handle branch switching
+-repo promote 17
++# Or let Hammer handle the pipeline transition
++hammer tasks move 17 TESTING
+ ```
+ 
+ ### Cannot Move to REVIEW
+@@ -149,7 +149,7 @@ tasks unlink 17 18
+ 
+ ### Merge Conflicts During Promotion
+ 
+-**Symptom**: Merge conflicts when using `repo promote`
++**Symptom**: Merge conflicts when moving a task to `DONE`
+ 
+ **Cause**: Branch has diverged from target branch.
+ 
+@@ -160,8 +160,8 @@ git checkout testing
+ git merge 17-task-description
+ # Fix conflicts, then commit
+ 
+-# Continue promotion
+-repo promote 17
++# Continue the pipeline transition
++hammer tasks move 17 DONE
+ ```
+ 
+ ### Orphan Branches

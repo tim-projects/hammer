@@ -1,0 +1,146 @@
+{
+  "Id": 533,
+  "Ti": "Remove deprecated commands, duplicate entrypoints, and dead code",
+  "Ty": "task",
+  "Cr": "261129 15:19",
+  "Bl": [
+    "523-task-define-and-enforce-the-vnext-s",
+    "555-issue-fix-pinned-pytest-validation-t"
+  ],
+  "Pr": 2,
+  "Br": "533-PROGRESSING",
+  "Pt": 521,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Rv": 1,
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796116991.841844,
+  "DoneAt": null,
+  "TpBase": "d7ec0cde8758ddbd0f244825c768a3e83b616b0d",
+  "PatchFiles": [
+    {
+      "file": "check.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/check.py.patch"
+    },
+    {
+      "file": "check_cols.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/check_cols.py.patch"
+    },
+    {
+      "file": "check_env.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/check_env.py.patch"
+    },
+    {
+      "file": "check_shutil.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/check_shutil.py.patch"
+    },
+    {
+      "file": "check_width.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/check_width.py.patch"
+    },
+    {
+      "file": "docs/TROUBLESHOOTING.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/docs_TROUBLESHOOTING.md.patch"
+    },
+    {
+      "file": "docs/spec-worktrees.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/docs_spec-worktrees.md.patch"
+    },
+    {
+      "file": "feature_file.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/feature_file.py.patch"
+    },
+    {
+      "file": "pyproject.toml",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/pyproject.toml.patch"
+    },
+    {
+      "file": "repo.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/repo.py.patch"
+    },
+    {
+      "file": "repo_fix.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/repo_fix.py.patch"
+    },
+    {
+      "file": "repro_audit_script.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/repro_audit_script.py.patch"
+    },
+    {
+      "file": "setup_test_env.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/setup_test_env.py.patch"
+    },
+    {
+      "file": "tasks_ai/check_wrapper.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_check_wrapper.py.patch"
+    },
+    {
+      "file": "tasks_ai/cli_commands.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_cli_commands.py.patch"
+    },
+    {
+      "file": "tasks_ai/cli_help.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_cli_help.py.patch"
+    },
+    {
+      "file": "tasks_ai/constants.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_constants.py.patch"
+    },
+    {
+      "file": "tasks_ai/libs/file_utils.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_libs_file_utils.py.patch"
+    },
+    {
+      "file": "tasks_ai/libs/path_utils.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_libs_path_utils.py.patch"
+    },
+    {
+      "file": "tasks_ai/validator.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tasks_ai_validator.py.patch"
+    },
+    {
+      "file": "tests/check.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_check.py.patch"
+    },
+    {
+      "file": "tests/repo.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_repo.py.patch"
+    },
+    {
+      "file": "tests/tasks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_tasks.py.patch"
+    },
+    {
+      "file": "tests/test_check_worktree.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_check_worktree.py.patch"
+    },
+    {
+      "file": "tests/test_help_coverage.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_help_coverage.py.patch"
+    },
+    {
+      "file": "tests/test_public_inventory.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_public_inventory.py.patch"
+    },
+    {
+      "file": "tests/test_unref_lint.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tests_test_unref_lint.py.patch"
+    },
+    {
+      "file": "tmp_cli.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/533/patches/tmp_cli.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "ebb510f4e2f65bd92eb7cbd24357d8abb59f8d58",
+    "base": "d7ec0cde8758ddbd0f244825c768a3e83b616b0d"
+  }
+}

@@ -1,0 +1,17 @@
+diff --git a/check_cols.py b/check_cols.py
+deleted file mode 100644
+index a4a704fc..00000000
+--- a/check_cols.py
++++ /dev/null
+@@ -1,11 +0,0 @@
+-import os
+-
+-
+-def get_terminal_width():
+-    try:
+-        return os.get_terminal_size().columns
+-    except OSError:
+-        return 80
+-
+-
+-print(get_terminal_width())
