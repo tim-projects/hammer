@@ -10,7 +10,7 @@
   "Rv": 2,
   "Rr": true,
   "Tp": true,
-  "St": "PROVISIONING",
+  "St": "DONE",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "APPROVED",
@@ -20,7 +20,7 @@
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1796126591.33357,
-  "DoneAt": null,
+  "DoneAt": 1796128806.019001,
   "TpBase": "82d2e7c0643e444a08721f32b60cb50839bdae27",
   "ApSha256": {
     "tasks_ai_commands_move.py.patch": "0f5bb3b1d9d8869476f07ee4906dbcf16772c743c215c14fe72b54634ae81e67",
