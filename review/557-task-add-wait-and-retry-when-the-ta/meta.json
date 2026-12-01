@@ -1,0 +1,40 @@
+{
+  "Id": 557,
+  "Ti": "Add wait and retry when the task store lock is held",
+  "Ty": "task",
+  "Cr": "261201 04:59",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "557-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "ApSha256": {},
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796142742.907535,
+  "DoneAt": null,
+  "TpBase": "bafd43a5203d08cbaceaddc7e58684e2e0cfe086",
+  "PatchFiles": [
+    {
+      "file": "tasks_ai/utils.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/557/patches/tasks_ai_utils.py.patch"
+    },
+    {
+      "file": "tests/test_store_writes.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/557/patches/tests_test_store_writes.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "d28bb17a93658d95088f45eba872a67a822ca2b9",
+    "base": "bafd43a5203d08cbaceaddc7e58684e2e0cfe086"
+  }
+}
