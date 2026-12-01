@@ -27,5 +27,8 @@
       "ts": 1796126630.4018176,
       "prev_hash": "3e40d1ddf686ddacf29117ecf5d6a85f38a1f96e45bae0c49b98135f816e766c"
     }
-  ]
+  ],
+  "summary": "move.py adds review/<id>/patches to the scoped move commit so the deletions its own enter hooks cause land in the same transaction; validator.py raises the pinned-pytest budget from 30 to 90 minutes as requested; the regression test drives a task through audit, STAGING, PR and DONE and asserts the deletion is committed and the store is clean.",
+  "summary_at": 1796126638.036197,
+  "reviewed_at": 1796126638.036198
 }
