@@ -11,8 +11,8 @@ def run(cli, task_id):
         cli.error("TASK_NOT_FOUND", filename=str(task_id))
 
     task = FM.load(str(filepath))
-    branch = task.metadata.get("Br", "") or str(task_id)
-    task_id = str(task.metadata.get("Id", task_id))
+    branch = task.metadata["Br"]
+    task_id = str(task.metadata["Id"])
 
     hook = WorktreeSyncHook()
     wt_path = hook.ensure_worktree(cli, task_id, branch)
