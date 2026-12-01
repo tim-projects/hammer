@@ -330,5 +330,8 @@
       "ts": 1796101790.3117716,
       "prev_hash": "917f816e1925459a69ff603e70269eca393830a35ac574642a2fd84373cdcc99"
     }
-  ]
+  ],
+  "summary": "Reviewed all 33 canonical patches: default-branch and metadata resolution are singular, legacy artifact paths are removed, approved safety exceptions remain, fail-closed paths are covered, and tests document the new contract.",
+  "summary_at": 1796101847.4130812,
+  "reviewed_at": 1796101847.4130824
 }
