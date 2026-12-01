@@ -141,9 +141,8 @@ $ vi code.py                          # edits on the branch in the ONLY working 
 $ git add . && git commit -m work
 $ hammer tasks move 87 TESTING
 $ hammer tasks move 87 REVIEW        # ReviewDiffHook + verify/audit/regression gates
-$ hammer tasks move 87 STAGING         # merge 87-... into staging then main via repo
-$ hammer repo promote 87-...          # merge branch → main
-$ hammer tasks move 87 DONE
+$ hammer tasks move 87 STAGING         # stage the reviewed branch
+$ hammer tasks move 87 DONE            # merge through provisioning into main
 $ hammer tasks move 87 ARCHIVED -y    # commit/push .tasks, delete branch
 ```
 
