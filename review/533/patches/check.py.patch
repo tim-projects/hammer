@@ -1,5 +1,5 @@
 diff --git a/check.py b/check.py
-index ac00de00..760ebc54 100755
+index ac00de00..9436448d 100755
 --- a/check.py
 +++ b/check.py
 @@ -506,6 +506,7 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
@@ -10,38 +10,47 @@ index ac00de00..760ebc54 100755
      if not as_json:
          print(f"Running {tool} ({tool_type})...")
  
-@@ -521,9 +522,9 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
+@@ -521,9 +522,15 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
                      cwd=project_root,
                      stdout=stdout_file,
                      stderr=stderr_file,
--                    # The pinned pytest list includes the slow pipeline suites
--                    # and can exceed 30 minutes in CI.
--                    timeout=3600,
++<<<<<<< HEAD
 +                    # The pinned pytest list includes slow pipeline suites and
 +                    # can exceed 30 minutes under full validation load.
 +                    timeout=timeout,
++=======
+                     # The pinned pytest list includes the slow pipeline suites
+                     # and can exceed 30 minutes in CI.
+                     timeout=3600,
++>>>>>>> origin/main
                      env=env,
                      check=False,
                  )
-@@ -542,14 +543,15 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
+@@ -542,14 +549,23 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
              result = subprocess.run(
                  cmd_to_run,
                  cwd=project_root,
--                timeout=3600,
++<<<<<<< HEAD
 +                timeout=timeout,
++=======
+                 timeout=3600,
++>>>>>>> origin/main
                  env=env,
                  check=False,
              )
              stdout_content = ""
              stderr_content = ""
      except subprocess.TimeoutExpired:
--        msg = f"Tool '{tool}' timed out after 60 minutes."
++<<<<<<< HEAD
 +        minutes = timeout // 60
 +        msg = f"Tool '{tool}' timed out after {minutes} minutes."
++=======
+         msg = f"Tool '{tool}' timed out after 60 minutes."
++>>>>>>> origin/main
          if as_json:
              print(
                  json.dumps(
-@@ -662,6 +664,12 @@ def main():
+@@ -662,6 +678,12 @@ def main():
      parser = argparse.ArgumentParser(
          prog="check",
          description="Run validation and quality checks on the codebase",

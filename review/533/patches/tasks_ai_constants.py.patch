@@ -1,7 +1,16 @@
 diff --git a/tasks_ai/constants.py b/tasks_ai/constants.py
-index 45949112..c82b1720 100644
+index 60675c67..c82b1720 100644
 --- a/tasks_ai/constants.py
 +++ b/tasks_ai/constants.py
+@@ -156,7 +156,7 @@ KEY_MAP = {
+     "Pt": "Parent",
+     "Ep": "Epic",
+     "Ap": "Approval",
+-    "ApSha256": "ApprovalPatchSha256Hashes",
++    "ApMd5": "ApprovalPatchHashes",
+     "ApAt": "ApprovedAt",
+     "ApBase": "ApprovedBase",
+ }
 @@ -175,5 +175,5 @@ ALLOWED_CONFIG_KEYS = {
      "repo.skip_user_test_prompt",
      "workflows",

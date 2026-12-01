@@ -1,0 +1,15 @@
+diff --git a/tests/test_pr_merge_viability.py b/tests/test_pr_merge_viability.py
+index b22d0e88..983bb0bb 100644
+--- a/tests/test_pr_merge_viability.py
++++ b/tests/test_pr_merge_viability.py
+@@ -235,8 +235,8 @@ class PRMergeViabilityTest(unittest.TestCase):
+         metadata.update(
+             {
+                 "Ap": "APPROVED",
+-                "ApSha256": {
+-                    "base.txt.patch": hashlib.sha256(b"approved content\n").hexdigest()
++                "ApMd5": {
++                    "base.txt.patch": hashlib.md5(b"approved content\n").hexdigest()
+                 },
+                 "ApBase": git("rev-parse", "main", cwd=self.repo).stdout.strip(),
+             }

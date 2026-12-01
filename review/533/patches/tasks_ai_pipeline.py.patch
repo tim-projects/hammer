@@ -1,0 +1,13 @@
+diff --git a/tasks_ai/pipeline.py b/tasks_ai/pipeline.py
+index febb87cc..7cd5cdee 100644
+--- a/tasks_ai/pipeline.py
++++ b/tasks_ai/pipeline.py
+@@ -170,7 +170,7 @@ class PipelineService:
+         if "audit_integrity" in enabled_gates:
+             # Rc == "PASSED" is only set by `tasks modify --regression-check`,
+             # which now requires verifiable per-patch review (--reviewed),
+-            # SHA-256 patch audit, review, and outer integrity. A bare flag flip cannot
++            # validate_audit md5, and sha256 integrity. A bare flag flip cannot
+             # reach here through the CLI. For STAGING we additionally require the
+             # Reviewed flag (defence in depth). Empty-diff tasks skip review.
+             if task.metadata.get("Rc") != "PASSED":
