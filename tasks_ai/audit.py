@@ -7,24 +7,13 @@ from .utils import store_is_git
 
 
 def _patch_base_ref(cli, branch):
-    """Return the stable comparison base for a task branch.
-
-    Repositories without a main or master branch still need review patches.
-    Their task branch root commit is the only stable base that does not move
-    when pipeline branches advance.
-    """
+    """Return the canonical comparison base for a task branch."""
     main_branch = cli.git.get_default_branch()
-    if main_branch:
-        return main_branch
-    root = (
-        cli.git.run(
-            ["rev-list", "--max-parents=0", branch],
-            cwd=cli.context.main_repo_root,
-        )
-        .stdout.strip()
-        .splitlines()
-    )
-    return root[0] if root else "HEAD"
+    if not main_branch:
+        from .cli_errors import PipelineBranchMissing
+
+        raise PipelineBranchMissing("main")
+    return main_branch
 
 
 def get_changed_files(cli, task_path, branch, base_ref=None, exact_diff=False):
@@ -60,7 +49,7 @@ def patches_are_fresh(cli, branch, patches_dir, patch_files, snapshot=None) -> b
     """True when the patch set matches the branch and base it was generated from.
 
     A patch set goes stale whenever its diff base moves (main advances, the
-    branch is reworked). A stale set is dangerous: the audit/review md5s then
+    branch is reworked). A stale set is dangerous: the audit/review hashes then
     bind content that no longer exists on the branch, and the whole gate
     attests to fiction.
     """
@@ -265,7 +254,7 @@ def generate_file_patches(
 
 
 def _hash_patches(patches_dir):
-    """Deterministic MD5 over the *contents* of every patch file (sorted by name).
+    """Deterministic SHA-256 over the *contents* of every patch file (sorted by name).
 
     Only patch bytes are hashed so the digest is stable as task metadata
     (e.g. Rc/Reviewed/PatchFiles) evolves between audit generation and
@@ -273,7 +262,7 @@ def _hash_patches(patches_dir):
     review "verifiable": if the diff content changed, the hash no longer
     matches.
     """
-    hasher = hashlib.md5()
+    hasher = hashlib.sha256()
     patch_files = sorted(f for f in os.listdir(patches_dir) if f.endswith(".patch"))
     for patch_file in patch_files:
         with open(os.path.join(patches_dir, patch_file), "rb") as f:
@@ -282,11 +271,11 @@ def _hash_patches(patches_dir):
 
 
 def generate_audit(task_id, task_path, patches_dir, output_path):
-    """Generate audit file recording an MD5 of the patch contents."""
+    """Generate audit file recording a SHA-256 digest of the patch contents."""
     patch_hash, patch_files = _hash_patches(patches_dir)
     audit_data = {
         "task_id": task_id,
-        "patch_hash": patch_hash,
+        "patch_sha256": patch_hash,
         "patch_files": patch_files,
         "status": "verified",
     }
@@ -301,4 +290,4 @@ def verify_audit(task_path, patches_dir, audit_path):
     patch_hash, _ = _hash_patches(patches_dir)
     with open(audit_path, "r") as f:
         audit_data = json.load(f)
-    return audit_data.get("patch_hash") == patch_hash
+    return audit_data.get("patch_sha256") == patch_hash

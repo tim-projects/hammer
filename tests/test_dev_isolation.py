@@ -193,7 +193,7 @@ class TestDevCannotBlockARealTask(DevIsolationTestBase):
                     "Pr": 2,
                     "Bl": [],
                     "Rr": True,
-                    "Rv": 1,
+                    "Rv": 2,
                 },
                 parts={
                     "story": STORY,
@@ -389,6 +389,21 @@ class TestCloneRobustness(unittest.TestCase):
         )
         self.dest = tempfile.mkdtemp(prefix="clone_dst_")
         shutil.rmtree(self.dest)
+
+    def test_local_clone_uses_shared_objects(self):
+        real_run = context_module.subprocess.run
+        calls = []
+
+        def record(cmd, *a, **k):
+            if cmd[:2] == ["git", "clone"]:
+                calls.append(cmd)
+            return real_run(cmd, *a, **k)
+
+        with patch.object(context_module.subprocess, "run", record):
+            result = clone_local(self.source, self.dest)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--shared", calls[0])
 
     def test_retries_a_transient_failure(self):
         real_run = context_module.subprocess.run

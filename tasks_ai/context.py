@@ -41,10 +41,17 @@ def clone_local(
             f"destination path '{dest}' exists and is not a directory",
         )
     last: subprocess.CompletedProcess | None = None
+    source_url = source if "://" in source else os.path.abspath(source)
     for attempt in range(5):
         shutil.rmtree(tmp, ignore_errors=True)
+        clone_args = ["git", "clone", "--quiet"]
+        if "://" not in source_url:
+            clone_args.append("--shared")
+            clone_args.append("--depth")
+            clone_args.append("1")
+        clone_args.extend(extra_args)
         last = subprocess.run(
-            ["git", "clone", "--quiet", "--no-hardlinks", *extra_args, source, tmp],
+            [*clone_args, source_url, tmp],
             capture_output=True,
             text=True,
             check=False,

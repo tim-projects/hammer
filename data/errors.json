@@ -40,7 +40,7 @@
   "TASK_METADATA_CORRUPTED": "Task {detail}",
   "AUDIT_FAILURE": "Audit failed: {audit_code}.",
   "MAIN_DIVERGED": "Local main is out of sync with origin/main (Local: {local}, Remote: {remote}).",
-  "NO_DEFAULT_BRANCH": "No default branch ('main' or 'master') exists in this repository.",
+  "NO_DEFAULT_BRANCH": "Canonical default branch 'main' is missing from this repository.",
   "CLEANUP_BRANCH_INVALID": "Cleanup must be run from {default_branch}, staging, or testing branch. Currently on: {current_branch}",
   "WORKTREE_MERGE_CONFLICT": "[{task_id}] Merge conflict while syncing worktree '{branch}' with '{default}'.",
   "CONFLICT_DETECTED": "Merge conflicts detected in worktree '{branch}'. Resolve manually in the worktree directory.",
@@ -85,5 +85,6 @@
   "STORE_VERSION_UNSUPPORTED": "Task store '{store_path}' uses format version {found}; this build speaks {current_version}.",
   "RECORD_VERSION_UNSUPPORTED": "Task record {task_id} uses format version {found}; this build speaks {current_version}.",
   "LEGACY_RECORD_UNSUPPORTED": "Task record {task_id} uses the legacy branch '{branch}'.",
-  "LEGACY_STORE_LAYOUT_UNSUPPORTED": "Task store '{store_path}' uses the legacy '{layout}' layout."
+  "LEGACY_STORE_LAYOUT_UNSUPPORTED": "Task store '{store_path}' uses the legacy '{layout}' layout.",
+  "TASK_METADATA_INVALID": "Task {task_id} is missing required canonical metadata '{field}'."
 }
