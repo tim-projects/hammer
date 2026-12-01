@@ -252,5 +252,8 @@
       "ts": 1796135198.139977,
       "prev_hash": "209f885fb5c5dbd3d3d8a4fc3b71e549b193e2ebb32687b892e09061e0b38ed7"
     }
-  ]
+  ],
+  "summary": "Re-reviewed refreshed 28-file patch set after record-version migration and corrected migration documentation. Validation remains green: 120 tests passed, 1 skipped; Ruff lint and format passed; Pyright passed; debug check passed.",
+  "summary_at": 1796135296.3162153,
+  "reviewed_at": 1796135296.316217
 }
