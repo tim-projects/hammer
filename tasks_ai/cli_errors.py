@@ -25,6 +25,15 @@ class PipelineBranchMissing(Exception):
         super().__init__(f"Required pipeline branch '{branch}' is missing.")
 
 
+class TaskMetadataInvalid(Exception):
+    """Raised when a task record omits required canonical metadata."""
+
+    def __init__(self, task_id, field):
+        self.task_id = task_id
+        self.field = field
+        super().__init__(f"Task {task_id} is missing required metadata '{field}'.")
+
+
 class PipelinePushError(Exception):
     """Raised when a pipeline branch cannot be published."""
 

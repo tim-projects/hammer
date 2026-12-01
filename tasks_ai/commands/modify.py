@@ -246,10 +246,7 @@ def run(
 
                 from ..audit import patches_are_fresh
 
-                branch = (
-                    task.metadata.get("Br")
-                    or parse_filename(os.path.basename(filepath))[1]
-                )
+                branch = task.metadata["Br"]
                 snapshot = task.metadata.get("PatchSnapshot")
                 if not snapshot or not patches_are_fresh(
                     cli, branch, patches_dir, patch_files, snapshot
@@ -260,7 +257,7 @@ def run(
                         hint=f"Patch set is stale against the branch. Run 'tasks audit {task_id}' to refresh it, then review every refreshed patch.",
                     )
 
-                audit_path = review_audit_path(filepath)
+                audit_path = review_audit_path(cli, filepath)
                 if not os.path.exists(audit_path):
                     cli.next_step("AUDIT_MISSING", audit_path=audit_path)
                 from ..audit import verify_audit
@@ -294,7 +291,6 @@ def run(
         cli.log(
             f"Modified: [{task.metadata.get('Id', '')}] {tt} | {task.metadata.get('Ti', '')}"
         )
-        _, _branch = parse_filename(os.path.basename(filepath))
     else:
         cli.log("No changes.")
     cli.finish(
