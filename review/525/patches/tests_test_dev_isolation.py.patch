@@ -1,0 +1,13 @@
+diff --git a/tests/test_dev_isolation.py b/tests/test_dev_isolation.py
+index 6c96eaba..f7e76631 100644
+--- a/tests/test_dev_isolation.py
++++ b/tests/test_dev_isolation.py
+@@ -193,7 +193,7 @@ class TestDevCannotBlockARealTask(DevIsolationTestBase):
+                     "Pr": 2,
+                     "Bl": [],
+                     "Rr": True,
+-                    "Rv": 1,
++                    "Rv": 2,
+                 },
+                 parts={
+                     "story": STORY,
