@@ -18,5 +18,8 @@
       "ts": 1796175940.129403,
       "prev_hash": "afbd91f781c698d4967b1558f8eaebc460455cafe6cb559136d8d6b5399b68eb"
     }
-  ]
+  ],
+  "summary": "Reviewed both patches: added focused canonical-resolution user coverage and pinned it in the validation suite; no regressions found.",
+  "summary_at": 1796175951.6257348,
+  "reviewed_at": 1796175951.6257355
 }
