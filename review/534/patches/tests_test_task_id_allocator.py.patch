@@ -1,0 +1,39 @@
+diff --git a/tests/test_task_id_allocator.py b/tests/test_task_id_allocator.py
+index b7f5cc37..78f0183f 100644
+--- a/tests/test_task_id_allocator.py
++++ b/tests/test_task_id_allocator.py
+@@ -166,9 +166,7 @@ class ConcurrentTaskIdAllocatorTest(HammerTestBase):
+         self.assertEqual(len(set(record_ids)), len(record_ids))
+         self.assertEqual(len(set(returned_ids)), len(returned_ids))
+ 
+-    def test_two_creates_use_sequential_ref_derived_ids_without_rewriting_legacy_files(
+-        self,
+-    ):
++    def test_two_creates_use_sequential_ref_derived_ids_without_legacy_files(self):
+         self.seed_task_id_floor(9200)
+ 
+         first = self.run_tasks(self.create_args("First ref derived allocator task"))
+@@ -183,13 +181,17 @@ class ConcurrentTaskIdAllocatorTest(HammerTestBase):
+ 
+         mounted = self.run_tasks(["mount", str(first_id)])
+         self.assertEqual(mounted.returncode, 0, mounted.stdout + mounted.stderr)
+-        self.assertTrue(
+-            os.path.exists(os.path.join(self.dev_tasks_dir, ".task_counter")),
+-            "legacy identity files must remain for explicit operator migration",
++        self.assertFalse(
++            os.path.exists(os.path.join(self.dev_tasks_dir, ".task_counter"))
+         )
+-        self.assertTrue(
+-            os.path.exists(os.path.join(self.dev_tasks_dir, "worktrees.json")),
+-            "legacy identity files must remain for explicit operator migration",
++        self.assertFalse(
++            any(
++                name.startswith(".task_counter")
++                for name in os.listdir(self.dev_tasks_dir)
++            )
++        )
++        self.assertFalse(
++            os.path.exists(os.path.join(self.dev_tasks_dir, "worktrees.json"))
+         )
+ 
+     def test_fresh_clone_agrees_with_the_original_store_high_water(self):
