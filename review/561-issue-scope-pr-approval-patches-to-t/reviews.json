@@ -89,6 +89,15 @@
       "bytes": 1770,
       "ts": 1796243702.0106676,
       "prev_hash": "723aed92f9e051bf79315b64472bc3b3907e7bc9acfd4dc048b64a27270fe10d"
+    },
+    {
+      "seq": 11,
+      "file": "tests/test_lazy_task_creation.py",
+      "patch": "tests_test_lazy_task_creation.py.patch",
+      "sha256": "3002713989884449b46aa1f8e05dbc51ee5c6ed567be279cc6af2fba697f1f5d",
+      "bytes": 962,
+      "ts": 1796243703.916792,
+      "prev_hash": "43068721763658ba801a89e83a246aef348e954ab4a773fb0f3d2c9774cdd221"
     }
   ]
 }
