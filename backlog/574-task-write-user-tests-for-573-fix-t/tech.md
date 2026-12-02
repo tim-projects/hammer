@@ -1,0 +1,1 @@
+Reproduce PR or TESTING to BLOCKED in tasks_ai/commands/move.py. Add the canonical BLOCKED state folder or route blocked tasks to the supported store layout, preserve atomic rollback, and add focused regression coverage.

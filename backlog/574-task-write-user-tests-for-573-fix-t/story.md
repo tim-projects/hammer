@@ -1,0 +1,1 @@
+As a pipeline operator, I need tasks move to BLOCKED to move the record safely instead of crashing with KeyError BLOCKED.
