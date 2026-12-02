@@ -58,8 +58,8 @@ tasks modify 17 --story /tmp/story.md --criteria /tmp/criteria.md --plan /tmp/pl
 # Switch to the task branch
 git checkout 17-task-description
 
-# Or use repo to handle branch switching
-repo promote 17
+# Or let Hammer handle the pipeline transition
+hammer tasks move 17 TESTING
 ```
 
 ### Cannot Move to REVIEW
@@ -110,6 +110,43 @@ git checkout -b 17-task-description origin/17-task-description
 git fetch origin
 ```
 
+### Store or Task Record Version Unsupported
+
+**Symptom**: `Error [STORE_VERSION_UNSUPPORTED]` or `Error [RECORD_VERSION_UNSUPPORTED]`
+on every command, before anything is written.
+
+**Cause**: The store or the task record was written by a build that speaks a
+different format version. Hammer never migrates data on its own: it stops
+before touching any file, Git ref, or metadata, and tells you which version it
+found.
+
+**Solution**: migrate the affected store or record by hand, then retry. Do not
+change the version until you have compared the old and new record formats.
+
+```bash
+# Read the current contract from the source of truth.
+rg '^(STORE_VERSION|RECORD_VERSION) =' tasks_ai/version.py
+
+# Store migration: update store_version in .tasks/config.yaml to STORE_VERSION.
+# Record migration: update the task's meta.json so it contains exactly one
+# "Rv" field whose value is RECORD_VERSION. Remove duplicate Rv fields; JSON
+# parsers keep the last occurrence, which can leave the record on an old value.
+
+# Commit only the migrated store files, then retry the original command.
+git -C .tasks add <migrated-path>
+git -C .tasks commit -m "Migrate task record to version <version>"
+```
+
+Current contract:
+
+- Store version: `store_version: 1` in `.tasks/config.yaml`
+- Record version: `"Rv": 2` in the task record's `meta.json`
+
+A store that is simply uninitialized is fixed by `tasks init`. Hammer never
+migrates records automatically, because stamping a version does not itself
+convert legacy fields or artifacts; operators must also migrate any changed
+fields before approving the task.
+
 ### Circular Dependency Detected
 
 **Symptom**: `Error: circular dependency detected: X -> Y -> X`
@@ -124,7 +161,7 @@ tasks unlink 17 18
 
 ### Merge Conflicts During Promotion
 
-**Symptom**: Merge conflicts when using `repo promote`
+**Symptom**: Merge conflicts when moving a task to `DONE`
 
 **Cause**: Branch has diverged from target branch.
 
@@ -135,8 +172,8 @@ git checkout testing
 git merge 17-task-description
 # Fix conflicts, then commit
 
-# Continue promotion
-repo promote 17
+# Continue the pipeline transition
+hammer tasks move 17 DONE
 ```
 
 ### Orphan Branches

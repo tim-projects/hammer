@@ -2,6 +2,7 @@ import hashlib
 import os
 
 from .constants import PIPELINE_STAGES
+from .review_paths import review_audit_path, review_patch_dir, review_receipts_path
 
 
 class PipelineError(Exception):
@@ -71,8 +72,8 @@ class PipelineService:
         Enforce pipeline gates for a given task and target state.
         Raises PipelineError with descriptive message and hint if gate fails.
         """
-        task_id = str(task.metadata.get("Id", "unknown"))
-        branch = task.metadata.get("Br", "")
+        task_id = str(task.metadata["Id"])
+        branch = task.metadata["Br"]
         default_branch = self.git.get_default_branch()
 
         current_state = os.path.basename(os.path.dirname(task_path)).upper()
@@ -90,6 +91,7 @@ class PipelineService:
                 branch
                 and self.git.is_merged(branch, default_branch)
                 and (task.parts.get("commits") or "").strip()
+                and not task.metadata.get("PatchFiles")
             ):
                 if not (
                     target_state == "DONE"
@@ -168,7 +170,7 @@ class PipelineService:
         if "audit_integrity" in enabled_gates:
             # Rc == "PASSED" is only set by `tasks modify --regression-check`,
             # which now requires verifiable per-patch review (--reviewed),
-            # validate_audit md5, and sha256 integrity. A bare flag flip cannot
+            # SHA-256 patch audit, review, and outer integrity. A bare flag flip cannot
             # reach here through the CLI. For STAGING we additionally require the
             # Reviewed flag (defence in depth). Empty-diff tasks skip review.
             if task.metadata.get("Rc") != "PASSED":
@@ -188,14 +190,13 @@ class PipelineService:
                     hint=f"Run 'tasks modify {task_id} --reviewed' after reading the patches.",
                 )
 
-        # 5. Terminal promotions land on the default branch: without main or
-        # master there is nothing to merge into, so say so instead of letting
+        # 5. Terminal promotions land on the default branch: without canonical 'main' there is nothing to merge into, so say so instead of letting
         # git fail on a ref that was never resolved.
         if target_state in ["DONE", "ARCHIVED"] and not default_branch:
             raise PipelineError(
                 "NO_DEFAULT_BRANCH",
                 task_id=task_id,
-                hint="No 'main' or 'master' branch exists. Create one (e.g. git checkout -b main) before promoting.",
+                hint="The canonical 'main' branch is missing. Create it with 'git checkout -b main' before promoting.",
             )
 
         # 6. Check default branch divergence for terminal states. A dev run
@@ -209,18 +210,19 @@ class PipelineService:
                     "MAIN_DIVERGED", task_id=task_id, local=local, remote=remote
                 )
 
-        # 7. Check if staging is synced with source for DONE
-        if (
-            target_state == "DONE"
-            and branch
-            and not self.git.is_merged(branch, "staging")
-        ):
-            # Re-verify: Check specifically if the commit in the worktree branch is reachable from the default branch
-            # Since is_merged passed, we know it is.
-            # However, we also want to ensure no local default branch divergence.
-            self.log(
-                f"Warning: Worktree branch {branch} not fully merged to staging. Promotion might be incomplete."
-            )
+        # 7. Check the current per-task pipeline ancestry for DONE
+        if target_state == "DONE" and branch:
+            task_id = str(task.metadata.get("Id", task_id))
+            pr_ref = f"{task_id}-PR"
+            if not (
+                self.git.branch_exists(pr_ref)
+                and self.git.is_merged(branch, pr_ref)
+                and self.git.branch_exists("provisioning")
+                and self.git.is_merged(branch, "provisioning")
+            ):
+                self.log(
+                    f"Warning: Worktree branch {branch} is not contained in both {pr_ref} and provisioning. Promotion might be incomplete."
+                )
 
         # 8. Mandatory Verification for DONE
         if "mandatory_verification" in enabled_gates:
@@ -232,7 +234,7 @@ class PipelineService:
         """Require explicit approval of the current PR patch contents."""
         from .approval import approval_is_current, approval_patch_dir
 
-        task_id = str(task.metadata.get("Id", "unknown"))
+        task_id = str(task.metadata["Id"])
         patches_dir = approval_patch_dir(cli, task_path)
         if not approval_is_current(cli, task, patches_dir):
             raise PipelineError(
@@ -245,7 +247,7 @@ class PipelineService:
         """Run every PR exit gate before provisioning receives a merge."""
         from .approval import approval_is_current, approval_patch_dir
 
-        task_id = str(task.metadata.get("Id", "unknown"))
+        task_id = str(task.metadata["Id"])
         pr_ref = f"{task_id}-PR"
         default_branch = self.git.get_default_branch()
         if not default_branch:
@@ -354,16 +356,9 @@ class PipelineService:
                 task, target_state, current_state=current_state, yes=yes
             )
 
-    def update_audit_hash(self, task_id: str, task_path: str):
+    def update_audit_hash(self, cli, task_id: str, task_path: str):
         """Update the cryptographic hash of criteria and proof for integrity tracking."""
-        audit_path = os.path.join(
-            os.path.dirname(task_path), "review", f"{task_id}.audit"
-        )
-        if not os.path.exists(audit_path):
-            audit_path = os.path.join(
-                os.path.dirname(task_path),
-                os.path.basename(task_path) + ".audit",
-            )
+        audit_path = review_audit_path(cli, task_path)
 
         proof_path = os.path.join(task_path, "verification_proof.log")
         hash_path = os.path.join(task_path, ".audit_hash")
@@ -373,16 +368,7 @@ class PipelineService:
             hasher.update(f.read())
         with open(proof_path, "rb") as f:
             hasher.update(f.read())
-        reviews_path = os.path.join(
-            os.path.dirname(task_path), os.path.basename(task_path), "reviews.json"
-        )
-        if not os.path.exists(reviews_path):
-            reviews_path = os.path.join(
-                os.path.dirname(task_path),
-                "review",
-                os.path.basename(task_path),
-                "reviews.json",
-            )
+        reviews_path = review_receipts_path(task_path)
         if os.path.exists(reviews_path):
             with open(reviews_path, "rb") as f:
                 hasher.update(f.read())
@@ -399,13 +385,7 @@ class PipelineService:
         Such tasks have "nothing to review", so the review/regression gate is
         auto-passed for them.
         """
-        task_folder_name = os.path.basename(task_path)
-        patches_dir = os.path.join(
-            cli.tasks_path, "review", task_folder_name, "patches"
-        )
-        if not task.metadata.get("PatchFiles"):
-            return True
-        return not (os.path.isdir(patches_dir) and os.listdir(patches_dir))
+        return not bool(task.metadata.get("PatchFiles"))
 
     def check_audit_integrity(self, cli, task_id: str, task_path: str):
         """
@@ -422,26 +402,14 @@ class PipelineService:
             self.log(f"DEBUG: Skipping audit integrity check for empty task {task_id}")
             return True
 
-        audit_path = os.path.join(
-            os.path.dirname(task_path), "review", f"{task_id}.audit"
-        )
-        # Handle case where task_id is the directory name (id-type-title)
-        if not os.path.exists(audit_path):
-            audit_path = os.path.join(
-                os.path.dirname(task_path),
-                os.path.basename(task_path) + ".audit",
-            )
+        audit_path = review_audit_path(cli, task_path)
 
         proof_path = os.path.join(task_path, "verification_proof.log")
         hash_path = os.path.join(task_path, ".audit_hash")
         # In REVIEW, files might be in the parent dir of patches or sibling?
         # Actually, audit files stay in the state folder where they were created.
 
-        # Look for patches folder (same place as ReviewDiffHook)
-        task_folder_name = os.path.basename(task_path)
-        patches_dir = os.path.join(
-            cli.tasks_path, "review", task_folder_name, "patches"
-        )
+        patches_dir = review_patch_dir(cli, task_path)
 
         from .audit import verify_audit
 
@@ -486,9 +454,7 @@ class PipelineService:
                 hasher.update(f.read())
             with open(proof_path, "rb") as f:
                 hasher.update(f.read())
-            reviews_path = os.path.join(
-                cli.tasks_path, "review", os.path.basename(task_path), "reviews.json"
-            )
+            reviews_path = review_receipts_path(task_path)
             if os.path.exists(reviews_path):
                 with open(reviews_path, "rb") as f:
                     hasher.update(f.read())

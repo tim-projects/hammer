@@ -19,6 +19,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -135,7 +137,8 @@ class TestCheckFromWorktree(unittest.TestCase):
             _code, out, results = self.run_hammer_check(cwd)
             self.assertNotIn("not configured", out)
             self.assertEqual(
-                [r["tool"] for r in results], ["lint", "test", "typecheck", "format"]
+                [r["tool"] for r in results],
+                ["lint", "test", "typecheck", "format", "debug"],
             )
             self.assertTrue(all(r["success"] for r in results), out)
 
@@ -168,11 +171,11 @@ class TestCheckFromWorktree(unittest.TestCase):
         self.assertNotIn("skipping validation", out)
         self.assertIn("Running noop (lint)", out)
 
-        # The wrapper drives Validator.run_all: a stale hash must not collapse
-        # it into the single 'all' skip entry either.
+        # The wrapper drives the same root implementation: a stale hash must not
+        # collapse it into the single 'all' skip entry either.
         _code, out, results = self.run_hammer_check(self.wt)
         self.assertNotIn("skipping validation", out)
-        self.assertEqual(len(results), 4, out)
+        self.assertEqual(len(results), 5, out)
 
     def test_check_all_still_runs_on_main(self):
         code, out = self.run_check("all", cwd=self.main_dir)
@@ -185,9 +188,30 @@ class TestPinnedPytestList(unittest.TestCase):
     """'hammer check' and the promotion gate must run the same pytest list."""
 
     def test_validator_uses_the_pinned_list(self):
-        # A bare 'pytest' collects the whole tree (~909s) and blows check.py's
-        # 300s timeout; both entry points must pin the same files.
+        # A bare 'pytest' collects the whole tree and exceeds the standard
+        # timeout; both entry points must pin the same files.
         from tasks_ai.validator import PINNED_PYTEST_ARGS, Validator
 
         cmd = Validator(os.getcwd())._get_commands(False)["test"]["pytest"]
         self.assertEqual(cmd, ["pytest"] + PINNED_PYTEST_ARGS)
+
+    def test_test_check_allows_the_full_pinned_suite(self):
+        from tasks_ai.validator import Validator
+
+        validator = Validator.__new__(Validator)
+        validator.config = {"repo.test": "pytest"}
+        validator.project_root = Path(os.getcwd())
+        validator.dev = False
+
+        with (
+            patch.object(
+                validator,
+                "_run_secondary_lint",
+                return_value=None,
+            ),
+            patch("tasks_ai.validator.subprocess.run") as run,
+        ):
+            run.return_value = subprocess.CompletedProcess([], 0, "", "")
+            validator.run_check("test")
+
+        self.assertEqual(run.call_args.kwargs["timeout"], 1800)

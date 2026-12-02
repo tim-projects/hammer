@@ -8,6 +8,7 @@ import threading
 import types
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
 
 from tasks_ai.git_service import GitService
 from tasks_ai.utils import merge_lock
@@ -173,6 +174,71 @@ class MergeLockGuardTest(unittest.TestCase):
 
         lock_path = os.path.join(self.repo, ".git", "hammer-merge.lock")
         self.assertTrue(os.path.isfile(lock_path))
+
+    def test_merge_lock_fallback_accepts_file_git_without_git(self):
+        worktree = os.path.join(self.root, "linked-worktree-no-git")
+        git(
+            "worktree",
+            "add",
+            "-b",
+            "712-task-no-git",
+            worktree,
+            cwd=self.repo,
+        )
+        self.assertTrue(os.path.isfile(os.path.join(worktree, ".git")))
+
+        from tasks_ai.utils import _merge_lock_dir
+
+        with patch(
+            "tasks_ai.utils.subprocess.check_output",
+            side_effect=OSError("git unavailable"),
+        ):
+            lock_dir = _merge_lock_dir(worktree)
+
+        with (
+            patch(
+                "tasks_ai.utils.subprocess.check_output",
+                side_effect=OSError("git unavailable"),
+            ),
+            merge_lock(worktree),
+        ):
+            pass
+
+        self.assertTrue(
+            os.path.isfile(os.path.join(lock_dir, "hammer-merge.lock")),
+            "the fallback must still create a usable lock file",
+        )
+
+    def test_shared_target_with_tracked_changes_is_rejected(self):
+        source = self.create_branch("714-task-dirty-target", "source.txt")
+        with open(os.path.join(self.repo, "README.md"), "a", encoding="utf-8") as f:
+            f.write("local work\n")
+
+        from tasks_ai.cli_errors import PipelineDirtyTarget
+
+        with self.assertRaises(PipelineDirtyTarget) as caught:
+            self.service.merge_branches(source, "provisioning")
+
+        self.assertEqual("provisioning", caught.exception.branch)
+        self.assertIn("README.md", caught.exception.paths)
+
+    def test_unavailable_git_linked_worktrees_share_the_same_lock(self):
+        worktree = os.path.join(self.root, "linked-worktree-no-git")
+        git(
+            "worktree",
+            "add",
+            "-b",
+            "713-task-no-git",
+            worktree,
+            cwd=self.repo,
+        )
+        with patch(
+            "tasks_ai.utils.subprocess.check_output",
+            side_effect=OSError("git unavailable"),
+        ):
+            from tasks_ai.utils import _merge_lock_dir
+
+            self.assertEqual(_merge_lock_dir(self.repo), _merge_lock_dir(worktree))
 
     def test_sigkill_releases_merge_lock(self):
         source = self.create_branch("702-task-kill", "kill.txt")

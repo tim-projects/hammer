@@ -5,6 +5,7 @@ import time
 
 from ..constants import CURRENT_TASK_FILENAME
 from ..file_manager import FM
+from ..review_paths import review_audit_path, review_patch_dir
 from ..utils import _patch_name, commit_task_paths, parse_filename, resolve_content
 
 
@@ -16,7 +17,7 @@ def _review_paths(cli, filepath, state_folder):
         cli.tasks_path, STATE_FOLDERS.get(state_folder, state_folder.lower())
     )
     task_folder_name = os.path.basename(filepath)
-    patches_dir = os.path.join(review_dir, task_folder_name, "patches")
+    patches_dir = review_patch_dir(cli, filepath)
     return review_dir, task_folder_name, patches_dir
 
 
@@ -129,9 +130,7 @@ def run(
         task.metadata["Tp"] = bool(tests_passed)
         updated = True
     if reviewed is not None:
-        review_dir, task_folder_name, patches_dir = _review_paths(
-            cli, filepath, "REVIEW"
-        )
+        _, _, patches_dir = _review_paths(cli, filepath, "REVIEW")
         has_changes = _has_real_patches(task, patches_dir)
         if not has_changes:
             task.metadata["Reviewed"] = bool(reviewed)
@@ -175,10 +174,10 @@ def run(
             reviews["summary_at"] = time.time()
             reviews["reviewed_at"] = reviews.get("reviewed_at", time.time())
             write_reviews(cli, filepath, reviews)
-            reviews_path = os.path.join(review_dir, task_folder_name, "reviews.json")
+            reviews_path = os.path.join(filepath, "reviews.json")
             commit_task_paths(
                 cli,
-                os.path.join(review_dir, task_folder_name),
+                filepath,
                 f"Review summary {task_id}",
                 reviews_path,
             )
@@ -193,7 +192,7 @@ def run(
     if approve is not None:
         if not approve:
             task.metadata["Ap"] = ""
-            task.metadata["ApMd5"] = {}
+            task.metadata["ApSha256"] = {}
             task.metadata["ApAt"] = None
             task.metadata["ApBase"] = ""
             updated = True
@@ -207,9 +206,7 @@ def run(
         updated = True
     if regression_check is not None:
         if regression_check:
-            review_dir, task_folder_name, patches_dir = _review_paths(
-                cli, filepath, "REVIEW"
-            )
+            _, _, patches_dir = _review_paths(cli, filepath, "REVIEW")
             has_changes = _has_real_patches(task, patches_dir)
             if has_changes:
                 if not task.metadata.get("Reviewed"):
@@ -218,9 +215,7 @@ def run(
                         task_id=task_id,
                         hint=f"Run 'tasks review {task_id}' and then 'tasks modify {task_id} --reviewed \"<summary>\"'.",
                     )
-                reviews_path = os.path.join(
-                    review_dir, task_folder_name, "reviews.json"
-                )
+                reviews_path = os.path.join(filepath, "reviews.json")
                 if not os.path.exists(reviews_path):
                     cli.next_step(
                         "REGRESSION_CHECK_NOT_PASSED",
@@ -251,10 +246,7 @@ def run(
 
                 from ..audit import patches_are_fresh
 
-                branch = (
-                    task.metadata.get("Br")
-                    or parse_filename(os.path.basename(filepath))[1]
-                )
+                branch = task.metadata["Br"]
                 snapshot = task.metadata.get("PatchSnapshot")
                 if not snapshot or not patches_are_fresh(
                     cli, branch, patches_dir, patch_files, snapshot
@@ -265,7 +257,7 @@ def run(
                         hint=f"Patch set is stale against the branch. Run 'tasks audit {task_id}' to refresh it, then review every refreshed patch.",
                     )
 
-                audit_path = os.path.join(review_dir, f"{task_id}.audit")
+                audit_path = review_audit_path(cli, filepath)
                 if not os.path.exists(audit_path):
                     cli.next_step("AUDIT_MISSING", audit_path=audit_path)
                 from ..audit import verify_audit
@@ -299,7 +291,6 @@ def run(
         cli.log(
             f"Modified: [{task.metadata.get('Id', '')}] {tt} | {task.metadata.get('Ti', '')}"
         )
-        _, _branch = parse_filename(os.path.basename(filepath))
     else:
         cli.log("No changes.")
     cli.finish(

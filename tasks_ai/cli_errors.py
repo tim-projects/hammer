@@ -8,12 +8,30 @@ class PipelineMergeConflict(Exception):
         super().__init__(f"Merge conflict {branch} -> {default}.")
 
 
+class PipelineDirtyTarget(Exception):
+    """Raised when a shared merge target has tracked local changes."""
+
+    def __init__(self, branch, paths):
+        self.branch = branch
+        self.paths = paths
+        super().__init__(f"Target branch '{branch}' has tracked local changes.")
+
+
 class PipelineBranchMissing(Exception):
     """Raised when a required pipeline branch cannot be restored."""
 
     def __init__(self, branch):
         self.branch = branch
         super().__init__(f"Required pipeline branch '{branch}' is missing.")
+
+
+class TaskMetadataInvalid(Exception):
+    """Raised when a task record omits required canonical metadata."""
+
+    def __init__(self, task_id, field):
+        self.task_id = task_id
+        self.field = field
+        super().__init__(f"Task {task_id} is missing required metadata '{field}'.")
 
 
 class PipelinePushError(Exception):

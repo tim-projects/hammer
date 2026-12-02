@@ -1,17 +1,18 @@
 import hashlib
+import json
 import os
 
 from tasks_ai.audit import generate_audit, verify_audit
 
 
-def test_md5_hashing_consistency(tmp_path):
-    """Test that hashing files produces consistent MD5 hashes."""
+def test_sha256_hashing_consistency(tmp_path):
+    """Test that hashing files produces consistent SHA-256 hashes."""
     test_file = tmp_path / "test.txt"
     content = b"test content"
     test_file.write_bytes(content)
-    expected_hash = hashlib.md5(content).hexdigest()
+    expected_hash = hashlib.sha256(content).hexdigest()
     with open(test_file, "rb") as f:
-        actual_hash = hashlib.md5(f.read()).hexdigest()
+        actual_hash = hashlib.sha256(f.read()).hexdigest()
     assert actual_hash == expected_hash
 
 
@@ -27,6 +28,11 @@ def test_generate_and_verify_audit(tmp_path):
     patch_file.write_bytes(patch_content)
     generate_audit("192", str(task_path), str(patches_dir), str(audit_file))
     assert audit_file.exists()
+    with open(audit_file) as handle:
+        audit = json.load(handle)
+    assert "patch_sha256" in audit
+    assert "patch_hash" not in audit
+    assert len(audit["patch_sha256"]) == 64
     assert verify_audit(str(task_path), str(patches_dir), str(audit_file))
     with open(patch_file, "wb") as f:
         f.write(b"tampered content")
