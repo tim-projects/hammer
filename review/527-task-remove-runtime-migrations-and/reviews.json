@@ -81,5 +81,8 @@
       "ts": 1796210005.727165,
       "prev_hash": "2e313d1499d3a55cb7ffb562344136f62d4b35d9aae5e4278efc83116e09be18"
     }
-  ]
+  ],
+  "summary": "Reviewed all 9 current patches: runtime migrations and automatic legacy cleanup are removed; legacy layouts, record versions, and slug branches fail closed; DeleteCode behavior remains covered; focused regressions and the full pinned gate pass.",
+  "summary_at": 1796210453.9411485,
+  "reviewed_at": 1796210453.9411492
 }
