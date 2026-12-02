@@ -27,5 +27,8 @@
       "ts": 1796208947.1656818,
       "prev_hash": "b87e8f38c46cc5b9fc6ad25a2153fec5c99ba961a70b618ac5d2d96a7b9547e6"
     }
-  ]
+  ],
+  "summary": "Read all 3 patches in full. Verified every fixture Git setup command now shares maintenance.auto=false, failures expose command/exit/stderr, and the focused regression module is pinned into the promotion suite. No test is skipped or isolation weakened.",
+  "summary_at": 1796209012.091458,
+  "reviewed_at": 1796209012.091459
 }
