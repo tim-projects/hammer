@@ -1,6 +1,6 @@
-- [ ] Removed commands are rejected as unknown and absent from help
-- [ ] Supported command inventory remains complete
-- [ ] Confirmed dead files are absent and no tracked file imports them
-- [ ] `hammer check` and production validation use one implementation and both work
-- [ ] Documentation advertises only current commands and entrypoints
-- [ ] Focused CLI, help, and entrypoint tests pass
+- [x] Removed commands are rejected as unknown and absent from help
+- [x] Supported command inventory remains complete
+- [x] Confirmed dead files are absent and no tracked file imports them
+- [x] `hammer check` and production validation use one implementation and both work
+- [x] Documentation advertises only current commands and entrypoints
+- [x] Focused CLI, help, and entrypoint tests pass
