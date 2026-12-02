@@ -162,5 +162,8 @@
       "ts": 1796241940.4916148,
       "prev_hash": "3292d81687cdca5836359d5ef06336c936fec1eb2221ee5f13eefc9c4a88796b"
     }
-  ]
+  ],
+  "summary": "Read all 18 refreshed patches in full. Verified canonical #561 keeps approval and audit bound to the same reviewed task-owned patch set, rejects stale reviews and tampering, and stabilizes fixture Git setup; unrelated current provisioning changes are included only to resolve the PR merge conflict.",
+  "summary_at": 1796241976.2146497,
+  "reviewed_at": 1796241976.2146506
 }
