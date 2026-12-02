@@ -1,0 +1,5 @@
+- [ ] The three listed genuinely unused test helpers are removed.
+- [ ] Their matching `pyproject.toml` unref baseline entries are removed.
+- [ ] The `MockGitRemote` and `runTest` overrides remain narrowly path-scoped as confirmed analyzer false positives.
+- [ ] No test behavior or fixture capability is lost.
+- [ ] Focused tests, `unref`, and project validation pass.
