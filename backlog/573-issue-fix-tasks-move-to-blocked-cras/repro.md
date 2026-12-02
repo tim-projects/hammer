@@ -1,0 +1,1 @@
+1. From a task worktree in PR or TESTING state, run './hammer tasks move <id> BLOCKED'. The command raises KeyError: 'BLOCKED' at tasks_ai/commands/move.py when it indexes STATE_FOLDERS for the destination.
