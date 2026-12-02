@@ -1,0 +1,1 @@
+Affected focused tests: 5 passed. Full ./hammer check all passed lint/test/typecheck/format/debug. Promotion pinned suite: 132 passed, 1 skipped; Ruff lint and format passed; Pyright passed; debug check passed.
