@@ -15,12 +15,6 @@ def review_patch_dir(cli, task_path):
     return os.path.join(cli.tasks_path, "review", task_id, "patches")
 
 
-def approval_patch_dir(cli, task_path):
-    """Return the canonical PR approval patch directory for a task."""
-    task_id = numeric_task_id(task_path)
-    return os.path.join(cli.tasks_path, "review", task_id, "approval-patches")
-
-
 def review_audit_path(cli, task_path):
     """Return the canonical audit file for a task."""
     task_id = numeric_task_id(task_path)
