@@ -56,8 +56,8 @@ def run(cli, show_all=False):
         if task.corrupted:
             summary = "CORRUPTED TASK"
 
-        tt, tb = parse_filename(item)
-        tb = task.metadata.get("Br") or tb
+        tt, _ = parse_filename(item)
+        tb = task.metadata.get("Br")
         task_id = task.metadata.get("Id")
 
         all_data.setdefault(state, []).append(

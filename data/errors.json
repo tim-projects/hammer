@@ -10,6 +10,8 @@
   "PRIORITY_INVALID": "Priority must be number between 1 and 9.",
   "TASK_EXISTS": "Task {task_id} exist.",
   "TASK_ID_EXISTS": "Task with Id {numeric_id} already exist (in {state}).",
+  "TASK_ID_REF_EXISTS": "Task ID {task_id} is already claimed by ref '{ref}'.",
+  "TASK_ID_REF_CHECK_FAILED": "Could not verify whether task ID {task_id} is unique: {detail}.",
   "INVALID_CONFIG_KEY": "Invalid config key '{key}'.",
   "AUTO_PROMOTE_FAIL": "Auto-promotion fail: {error}",
   "FORBIDDEN_TRANSITION": "Forbidden transition: {from_state} -> {to_state}",
@@ -38,7 +40,7 @@
   "TASK_METADATA_CORRUPTED": "Task {detail}",
   "AUDIT_FAILURE": "Audit failed: {audit_code}.",
   "MAIN_DIVERGED": "Local main is out of sync with origin/main (Local: {local}, Remote: {remote}).",
-  "NO_DEFAULT_BRANCH": "No default branch ('main' or 'master') exists in this repository.",
+  "NO_DEFAULT_BRANCH": "Canonical default branch 'main' is missing from this repository.",
   "CLEANUP_BRANCH_INVALID": "Cleanup must be run from {default_branch}, staging, or testing branch. Currently on: {current_branch}",
   "WORKTREE_MERGE_CONFLICT": "[{task_id}] Merge conflict while syncing worktree '{branch}' with '{default}'.",
   "CONFLICT_DETECTED": "Merge conflicts detected in worktree '{branch}'. Resolve manually in the worktree directory.",
@@ -77,5 +79,10 @@
   "CHECK_TOOL_MISSING": "check.py not found in project root.",
   "EXISTING_TASKS_DATA": "Found existing .tasks directory with data. Use --force to reset.",
   "PROGRESS_FILE_MISSING": "No progress tracking file found (checked {progress_path} and {current_path}).",
-  "INTERNAL_ERROR": "{detail}"
+  "PROD_CHECK_FAILED": "Production check failed for task {task_id}: {detail}.",
+  "LOCAL_CHANGES_PRESENT": "Target branch '{branch}' has tracked local changes: {paths}.",
+  "INTERNAL_ERROR": "{detail}",
+  "STORE_VERSION_UNSUPPORTED": "Task store '{store_path}' uses format version {found}; this build speaks {current_version}.",
+  "RECORD_VERSION_UNSUPPORTED": "Task record {task_id} uses format version {found}; this build speaks {current_version}.",
+  "TASK_METADATA_INVALID": "Task {task_id} is missing required canonical metadata '{field}'."
 }

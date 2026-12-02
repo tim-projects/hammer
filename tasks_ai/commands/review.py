@@ -12,23 +12,18 @@ import os
 import time
 
 from ..file_manager import FM
+from ..review_paths import review_patch_dir
 from ..utils import _patch_name, commit_task_paths
 
 
-def review_dir(cli):
-    return os.path.join(cli.tasks_path, "review")
-
-
-def task_review_dir(cli, task_path):
-    return os.path.join(review_dir(cli), os.path.basename(task_path))
-
-
 def patches_dir(cli, task_path):
-    return os.path.join(task_review_dir(cli, task_path), "patches")
+    return review_patch_dir(cli, task_path)
 
 
 def reviews_path(cli, task_path):
-    return os.path.join(task_review_dir(cli, task_path), "reviews.json")
+    from ..review_paths import review_receipts_path
+
+    return review_receipts_path(task_path)
 
 
 def load_reviews(cli, task_path):
@@ -72,11 +67,9 @@ def covered_patches(reviews, pdir, expected):
         if name in expected and os.path.exists(patch_path):
             with open(patch_path, "rb") as fh:
                 content = fh.read()
-            if (
-                hashlib.md5(content).hexdigest() == receipt.get("md5")
-                and hashlib.sha256(content).hexdigest() == receipt.get("sha256")
-                and len(content) == receipt.get("bytes")
-            ):
+            if hashlib.sha256(content).hexdigest() == receipt.get("sha256") and len(
+                content
+            ) == receipt.get("bytes"):
                 covered.add(name)
     return covered
 
@@ -105,7 +98,7 @@ def run(cli, task_id, file=None):
             hint=f"Run 'tasks audit {task_id}' to generate patches.",
         )
 
-    branch = task.metadata.get("Br") or task_id
+    branch = task.metadata["Br"]
     snapshot = task.metadata.get("PatchSnapshot")
     from ..audit import patches_are_fresh
 
@@ -169,7 +162,6 @@ def run(cli, task_id, file=None):
                 if _patch_name(info["file"]) == target
             ),
             "patch": target,
-            "md5": hashlib.md5(content).hexdigest(),
             "sha256": hashlib.sha256(content).hexdigest(),
             "bytes": len(content),
             "ts": time.time(),
@@ -183,9 +175,10 @@ def run(cli, task_id, file=None):
     write_reviews(cli, task_path, reviews)
     commit_task_paths(
         cli,
-        task_review_dir(cli, task_path),
+        task_path,
         f"Review {task_id}: {target}",
         reviews_path(cli, task_path),
+        pdir,
     )
 
     covered = covered_patches(reviews, pdir, expected)

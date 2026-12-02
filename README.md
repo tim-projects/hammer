@@ -62,6 +62,19 @@ The Pipeline consists of sequential Stages (BACKLOG -> READY -> PROGRESSING -> T
 * **Automation Rule:** The Automation Engine will chain all Jobs within a Stage automatically.
 * **Halt Policy:** The Pipeline halts only when a Check fails or Manual Intervention (e.g., audit) is required.
 
+### Canonical vNext Resolution
+
+The release has one supported path for every resolved value:
+
+- **Default branch:** local `main`. `master`, `origin/HEAD`, and other default-branch names are unsupported.
+- **Task record:** `.tasks/<state>/<id>-<type>-<slug>/meta.json`, with numeric `Id` and canonical `Br` metadata.
+- **Task branch:** the `Br` value. Folder names are not branch aliases.
+- **Review patches:** `.tasks/review/<numeric-id>/patches/`.
+- **Review audit:** `.tasks/review/<numeric-id>.audit`.
+- **Review receipts:** `reviews.json` inside the task record.
+
+Missing or unsupported forms fail with an actionable error. Operators migrate old records and artifacts manually; the runtime does not search legacy locations or aliases.
+
 ## 🔨 HAMMER PIPELINE STAGES
 
 ```

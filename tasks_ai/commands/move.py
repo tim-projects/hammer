@@ -4,6 +4,7 @@ from datetime import datetime
 
 from ..cli_errors import (
     PipelineBranchMissing,
+    PipelineDirtyTarget,
     PipelineGuardRejected,
     PipelineMergeConflict,
     PipelinePushError,
@@ -11,6 +12,7 @@ from ..cli_errors import (
 from ..constants import STATE_FOLDERS
 from ..file_manager import FM
 from ..pipeline import PipelineError
+from ..review_paths import review_audit_path, review_patch_dir
 from ..utils import commit_task_paths, parse_filename, perform_move, store_lock
 
 
@@ -176,9 +178,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
 
     # Archived check: Enforce worktree branch merge to main
     if not force and new_status == "ARCHIVED":
-        branch = task.metadata.get("Br", "")
-        if not branch:
-            _, branch = parse_filename(os.path.basename(filepath_str))
+        branch = task.metadata["Br"]
         if not cli.git.is_merged(branch):
             cli.error("BRANCH_NOT_MERGED", branch=branch)
 
@@ -194,6 +194,14 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
                 default=e.default,
                 task_id=task_id,
                 paths=", ".join(e.paths) if e.paths else "unknown",
+            )
+            return False
+        except PipelineDirtyTarget as e:
+            cli.error(
+                "LOCAL_CHANGES_PRESENT",
+                branch=e.branch,
+                paths=", ".join(e.paths),
+                hint="Commit or stash the tracked changes, then retry.",
             )
             return False
         except PipelineBranchMissing as e:
@@ -224,6 +232,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
 
     with store_lock(cli):
         original_state = FM.load(filepath_str).metadata.get("St")
+        source_task = None
         try:
             # Both records declare the destination state while the move is in
             # flight, so readers can reject the stale source copy deterministically.
@@ -275,11 +284,13 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
                     shutil.rmtree(filepath_str)
                 else:
                     os.remove(filepath_str)
-        except Exception:
-            # Cleanup staging on failure
+        except BaseException:
+            # Cleanup staging on failure, including a hook's expected exit.
             if os.path.exists(staged_task_path):
                 shutil.rmtree(staged_task_path)
             if os.path.exists(filepath_str):
+                if source_task is None:
+                    source_task = FM.load(filepath_str)
                 if original_state is None:
                     source_task.metadata.pop("St", None)
                 else:
@@ -293,9 +304,12 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
         # legacy store-wide adds committed) too, and the task's audit sibling, which
         # 'tasks audit' writes into review/ and which must not stay pending for
         # someone else's commit to sweep up.
-        audit_sibling = os.path.join(
-            cli.tasks_path, "review", f"{os.path.basename(filepath_str)}.audit"
-        )
+        audit_sibling = review_audit_path(cli, new_filepath)
+        # The move's own enter hooks rewrite review/<id>/patches: entering PR
+        # refreshes the set, entering REVIEW generates it, and a demotion deletes
+        # it. Those deletions must land in this move's commit, not sit pending in
+        # the shared store for another agent's commit to sweep up.
+        patches_dir = review_patch_dir(cli, new_filepath)
         commit_task_paths(
             cli,
             new_filepath,
@@ -303,6 +317,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             filepath_str,
             staged_task_path,
             audit_sibling,
+            patches_dir,
         )
 
     return True

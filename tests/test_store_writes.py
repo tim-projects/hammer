@@ -18,8 +18,10 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 import unittest
+from unittest.mock import Mock, patch
 
 STORY = "Sufficiently long story content here to pass validation"
 TECH = "Sufficiently long technical description here to pass validation"
@@ -296,7 +298,34 @@ class TestCheckpointStoreWrites(unittest.TestCase):
         ]
         self.assertEqual(leftover, [], "both task records must be fully committed")
 
-    def test_checkpoint_add_failure_is_fatal(self):
+    def test_checkpoint_waits_for_index_lock_and_retries(self):
+        _, file_a = self.make_processing_task("Gamma task for checkpoint lock")
+        self.write_part(file_a, "story", f"{STORY}\nagent edit before lock")
+        lock = os.path.join(self.store, ".git", "index.lock")
+        with open(lock, "w") as handle:
+            handle.write("")
+
+        def release_lock():
+            time.sleep(0.25)
+            os.remove(lock)
+
+        releaser = threading.Thread(target=release_lock)
+        releaser.start()
+        try:
+            res = self.run_cmd(["checkpoint", file_a])
+        finally:
+            releaser.join(timeout=5)
+            if os.path.exists(lock):
+                os.remove(lock)
+
+        self.assertTrue(res["success"], res)
+        self.assertIn(
+            f"progressing/{file_a}/story.md",
+            self.commit_files(),
+            "the checkpoint must commit after index.lock is released",
+        )
+
+    def test_checkpoint_add_failure_is_fatal_after_retries(self):
         _, file_a = self.make_processing_task("Gamma task for checkpoint failure")
         self.write_part(file_a, "story", f"{STORY}\nagent edit before lock")
         lock = os.path.join(self.store, ".git", "index.lock")
@@ -312,6 +341,7 @@ class TestCheckpointStoreWrites(unittest.TestCase):
         )
         self.assertFalse(res["success"], res)
         self.assertIn("Store write failed", res.get("error", ""), res)
+        self.assertIn("index.lock", res.get("hint", ""), res)
         self.assertNotIn("Done.", json.dumps(res.get("messages", [])), res)
         pending = self.store_git("status", "--porcelain").stdout
         self.assertIn(
@@ -325,6 +355,41 @@ class TestCheckpointStoreWrites(unittest.TestCase):
             self.commit_files(),
             "retry after the lock clears must commit the pending edit",
         )
+
+    def test_index_lock_retry_is_bounded(self):
+        from tasks_ai.utils import _run_git_with_index_lock_retry
+
+        result = subprocess.CompletedProcess(
+            args=["git", "add"],
+            returncode=128,
+            stdout="",
+            stderr="fatal: Unable to create '.git/index.lock': File exists.",
+        )
+        cli = Mock()
+        cli._run_git.return_value = result
+
+        with patch("tasks_ai.utils.time.sleep") as sleep:
+            returned = _run_git_with_index_lock_retry(cli, ["add"], self.store)
+
+        self.assertIs(returned, result)
+        self.assertEqual(cli._run_git.call_count, 6)
+        self.assertEqual(sleep.call_count, 5)
+
+    def test_non_lock_git_failure_fails_without_retry(self):
+        from tasks_ai.utils import _run_git_with_index_lock_retry
+
+        result = subprocess.CompletedProcess(
+            args=["git", "commit"], returncode=1, stdout="", stderr="fatal: bad date"
+        )
+        cli = Mock()
+        cli._run_git.return_value = result
+
+        with patch("tasks_ai.utils.time.sleep") as sleep:
+            returned = _run_git_with_index_lock_retry(cli, ["commit"], self.store)
+
+        self.assertIs(returned, result)
+        cli._run_git.assert_called_once_with(["commit"], cwd=self.store)
+        sleep.assert_not_called()
 
     def test_checkpoint_commit_failure_is_fatal(self):
         _, file_a = self.make_processing_task("Delta task for commit failure")
@@ -548,7 +613,7 @@ class TestCheckpointStoreWrites(unittest.TestCase):
         Both used to sit untracked in the shared store until some other
         command's store-wide add swept them up.
         """
-        _, file_a = self.make_processing_task("Iota task for audit store write")
+        task_id, file_a = self.make_processing_task("Iota task for audit store write")
         with open(os.path.join(self.task_dir(file_a), "criteria.md"), "w") as handle:
             handle.write("- [x] done\n- [x] also done\n")
         for state in ("TESTING", "REVIEW"):
@@ -556,7 +621,7 @@ class TestCheckpointStoreWrites(unittest.TestCase):
 
         audited = self.run_cmd(["audit", file_a])
         self.assertTrue(audited["success"], audited)
-        audit_rel = f"review/{file_a}.audit"
+        audit_rel = f"review/{task_id}.audit"
 
         self.assertIn(audit_rel, self.commit_files(), "audit output must be committed")
         subject = self.store_git("log", "-1", "--format=%s").stdout.strip()
@@ -566,7 +631,7 @@ class TestCheckpointStoreWrites(unittest.TestCase):
             for line in self.store_git(
                 "status", "--porcelain", "--untracked-files=all"
             ).stdout.splitlines()
-            if file_a in line
+            if task_id in line or file_a in line
         ]
         self.assertEqual(pending, [], f"audit must leave nothing pending: {pending}")
 
@@ -601,6 +666,70 @@ class TestCheckpointStoreWrites(unittest.TestCase):
         ]
         self.assertEqual(
             pending, [], f"the move must close out its artifacts: {pending}"
+        )
+
+    def test_done_transition_commits_review_patch_deletions(self):
+        """A DONE transition must commit the review-patch deletions it causes.
+
+        Reaching DONE rewrites review/<id>/patches (the PR entry refreshes the
+        set against provisioning; the DONE entry re-verifies it). The deletion
+        used to stay pending in the shared store - porcelain ' D review/<id>/
+        patches/...' - until another agent's commit swept it up under its own
+        message.
+        """
+        _, file_a = self.make_processing_task("Mu task for review patch residue")
+        with open(os.path.join(self.task_dir(file_a), "criteria.md"), "w") as handle:
+            handle.write("- [x] done\n- [x] also done\n")
+        self.assertTrue(self.run_cmd(["checkpoint", file_a])["success"])
+        for state in ("TESTING", "REVIEW"):
+            self.assertTrue(self.run_cmd(["move", file_a, state])["success"], state)
+        self.assertTrue(self.run_cmd(["audit", file_a])["success"])
+        while True:
+            reviewed = self.run_cmd(["review", file_a])
+            self.assertTrue(reviewed["success"], reviewed)
+            if not reviewed["data"]["remaining"]:
+                break
+        for args in (
+            [
+                "modify",
+                file_a,
+                "--reviewed",
+                "Read every patch: the fix is scoped and tested.",
+            ],
+            ["verify", file_a, "--proof", "Reviewed patches and criteria pass."],
+            ["modify", file_a, "--regression-check"],
+        ):
+            self.assertTrue(self.run_cmd(args)["success"], args)
+        self.assertTrue(self.run_cmd(["move", file_a, "STAGING"])["success"])
+
+        tracked_patches = [
+            line
+            for line in self.store_git("ls-files", "review").stdout.splitlines()
+            if "/patches/" in line
+        ]
+        self.assertTrue(
+            tracked_patches,
+            f"the audited patch set must be tracked in the store: {tracked_patches}",
+        )
+
+        # Entering PR regenerates the patch set against provisioning, which
+        # deletes the audited set; --force only skips the PR gates, the refresh
+        # hook still runs.
+        for state in ("PR", "DONE"):
+            moved = self.run_cmd(["move", file_a, state, "--force"])
+            self.assertTrue(moved["success"], moved)
+        committed = self.store_git(
+            "log", "-1", "--name-only", "--no-renames", "--format=", "HEAD~1"
+        ).stdout.splitlines()
+        self.assertTrue(
+            [p for p in tracked_patches if p in committed],
+            f"the review patch deletions must be committed: {committed}",
+        )
+        pending = self.store_git(
+            "status", "--porcelain", "--untracked-files=all"
+        ).stdout.splitlines()
+        self.assertEqual(
+            pending, [], f"reaching DONE must leave the store clean: {pending}"
         )
 
 

@@ -63,7 +63,8 @@ class TestTasksAI(unittest.TestCase):
                 "test": "noop",
                 "type_check": "noop",
                 "format": "ruff",
-            }
+            },
+            "store_version": 1,
         }
         with open(os.path.join(self.dev_tasks_dir, "config.yaml"), "w") as f:
             json.dump(config_data, f)
@@ -147,7 +148,7 @@ class TestTasksAI(unittest.TestCase):
                 return
 
     def generate_audit(self, file, stage=None):
-        """Generate a REAL audit (patches + md5) for a task in REVIEW."""
+        """Generate a REAL audit (patches + SHA-256) for a task in REVIEW."""
         res = self.run_cmd(["audit", file])
         self.assertTrue(res["success"], f"audit failed for {file}: {res}")
 
@@ -1001,7 +1002,9 @@ class TestTasksAI(unittest.TestCase):
         self.assertTrue(res["success"], f"Move to REVIEW failed: {res}")
 
         # Verify diff files exist
-        patches_dir = os.path.join(self.dev_tasks_dir, "review", task_file, "patches")
+        patches_dir = os.path.join(
+            self.dev_tasks_dir, "review", str(task_id), "patches"
+        )
         self.assertTrue(
             os.path.exists(patches_dir),
             f"Review patches dir not found at {patches_dir}",
@@ -1236,7 +1239,9 @@ class TestTasksAI(unittest.TestCase):
         self.run_cmd(["move", task_file, "REVIEW"])
 
         # Diff should exist
-        patches_dir = os.path.join(self.dev_tasks_dir, "review", task_file, "patches")
+        patches_dir = os.path.join(
+            self.dev_tasks_dir, "review", str(task_id), "patches"
+        )
         self.assertTrue(os.path.exists(patches_dir), "Initial patches dir should exist")
         patch_files = [f for f in os.listdir(patches_dir) if f.endswith(".patch")]
         self.assertTrue(len(patch_files) > 0, "Initial diff should exist")

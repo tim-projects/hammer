@@ -5,9 +5,11 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 from contextlib import contextmanager
 from typing import Any
 
+from tasks_ai.cli_errors import TaskMetadataInvalid
 from tasks_ai.file_manager import FM
 
 """Store-wide write lock for the shared .tasks repo.
@@ -29,10 +31,12 @@ _merge_local = threading.local()
 
 LOCK_NAME = ".hammer-lock"
 MERGE_LOCK_NAME = "hammer-merge.lock"
+INDEX_LOCK_RETRIES = 6
+INDEX_LOCK_RETRY_DELAY = 0.2
 
 
-def _merge_lock_dir(repo_root):
-    """Return the repository's common git directory for the shared merge lock."""
+def git_common_dir(repo_root):
+    """Return the repository's common Git directory without requiring Git."""
     try:
         common_dir = (
             subprocess.check_output(
@@ -43,15 +47,65 @@ def _merge_lock_dir(repo_root):
             .decode()
             .strip()
         )
+        if common_dir:
+            if not os.path.isabs(common_dir):
+                common_dir = os.path.join(os.path.abspath(repo_root), common_dir)
+            return os.path.normpath(common_dir)
     except (subprocess.CalledProcessError, OSError):
-        common_dir = ""
-    if not common_dir:
-        fallback = os.path.join(repo_root, ".git")
-        os.makedirs(fallback, exist_ok=True)
-        return fallback
-    if not os.path.isabs(common_dir):
-        common_dir = os.path.join(os.path.abspath(repo_root), common_dir)
-    return os.path.normpath(common_dir)
+        pass
+
+    dot_git = os.path.join(repo_root, ".git")
+    if os.path.isdir(dot_git):
+        return os.path.abspath(dot_git)
+    if os.path.isfile(dot_git):
+        try:
+            with open(dot_git, encoding="utf-8") as handle:
+                pointer = handle.read().strip()
+            if pointer.startswith("gitdir:"):
+                gitdir = os.path.abspath(
+                    os.path.join(repo_root, pointer.split(":", 1)[1].strip())
+                )
+                common_file = os.path.join(gitdir, "commondir")
+                if os.path.isfile(common_file):
+                    with open(common_file, encoding="utf-8") as handle:
+                        common = handle.read().strip()
+                    return os.path.normpath(os.path.join(gitdir, common))
+                return gitdir
+        except OSError:
+            pass
+    return os.path.abspath(repo_root)
+
+
+def task_store_lock_dir(tasks_path):
+    """Return the lock directory owned by the task store itself."""
+    dot_git = os.path.join(tasks_path, ".git")
+    if os.path.exists(dot_git):
+        return git_common_dir(tasks_path)
+    return os.path.abspath(tasks_path)
+
+
+def acquire_nonblocking_lock(path):
+    """Acquire an advisory lock without waiting; return None when busy."""
+    fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        os.close(fd)
+        return None
+    return fd
+
+
+def release_lock(fd):
+    """Release an advisory lock and close its descriptor."""
+    try:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+    finally:
+        os.close(fd)
+
+
+def _merge_lock_dir(repo_root):
+    """Return the repository's common git directory for the shared merge lock."""
+    return git_common_dir(repo_root)
 
 
 @contextmanager
@@ -102,6 +156,15 @@ def store_lock(cli):
     finally:
         fcntl.flock(fd, fcntl.LOCK_UN)
         os.close(fd)
+
+
+def require_task_metadata(task, field: str):
+    """Return required canonical task metadata or fail explicitly."""
+    value = task.metadata.get(field)
+    if value is None or value == "":
+        task_id = task.metadata.get("Id", "unknown")
+        raise TaskMetadataInvalid(task_id, field)
+    return value
 
 
 def derive_task_id(numeric_id, task_type: str, title: str) -> str:
@@ -372,6 +435,31 @@ def _patch_name(file_path):
     return f"{file_path.replace(os.sep, '_')}.patch"
 
 
+def _is_index_lock_contention(result):
+    """True only when Git failed because another process holds index.lock."""
+    detail = (result.stderr or "").lower()
+    return (
+        "unable to create" in detail
+        and "index.lock" in detail
+        and "file exists" in detail
+    )
+
+
+def _run_git_with_index_lock_retry(cli, args, cwd):
+    """Retry a Git write while another process transiently owns index.lock.
+
+    The limit counts attempts, not elapsed time. The store lock is acquired
+    before this helper, so waiting for that lock cannot consume retry attempts.
+    """
+    for attempt in range(INDEX_LOCK_RETRIES):
+        result = cli._run_git(args, cwd=cwd)
+        if result.returncode == 0 or not _is_index_lock_contention(result):
+            return result
+        if attempt < INDEX_LOCK_RETRIES - 1:
+            time.sleep(INDEX_LOCK_RETRY_DELAY)
+    return result
+
+
 def commit_task_paths(cli, task_filepath, message, *extra_paths):
     """Stage and commit only these task paths in the shared store.
 
@@ -391,15 +479,17 @@ def commit_task_paths(cli, task_filepath, message, *extra_paths):
         ]
         if not specs:
             return
-        add = cli._run_git(["add", "--", *specs], cwd=cli.tasks_path)
+        add = _run_git_with_index_lock_retry(cli, ["add", "--", *specs], cli.tasks_path)
         if add.returncode != 0:
             cli.error(
                 "STORE_WRITE_FAIL",
                 message=message,
                 detail=(add.stderr or "").strip() or "git add failed",
             )
-        commit = cli._run_git(
-            ["commit", "--allow-empty", "-m", message], cwd=cli.tasks_path
+        commit = _run_git_with_index_lock_retry(
+            cli,
+            ["commit", "--allow-empty", "-m", message],
+            cli.tasks_path,
         )
         if commit.returncode != 0:
             cli.error(
@@ -416,9 +506,7 @@ def sync_task_content(cli, filepath, task, is_final=False) -> bool:
     if not filepath:
         return False
     filepath_str = str(filepath)
-    tn = os.path.basename(filepath_str)
-    _, branch = parse_filename(tn)
-    branch = task.metadata.get("Br") or branch
+    branch = task.metadata["Br"]
     updated = False
     main_root = cli.context.main_repo_root
     default_branch = cli.git.get_default_branch()
@@ -471,7 +559,7 @@ def sync_task_content(cli, filepath, task, is_final=False) -> bool:
 
 
 def perform_move(cli, task, current_state, new_status, filepath):
-    """Execute the physical move of task files on disk, including auxiliary artifacts."""
+    """Execute the physical move of a task record on disk."""
     from .constants import STATE_FOLDERS
     from .file_manager import FM
 
@@ -490,26 +578,6 @@ def perform_move(cli, task, current_state, new_status, filepath):
             )
             if filepath_str != new_filepath:
                 atomic_write(new_filepath, task, fm=FM)
-                task_folder_name = os.path.basename(filepath_str)
-                patches_src = os.path.join(
-                    cli.tasks_path, "review", task_folder_name, "patches"
-                )
-                patches_dst = os.path.join(
-                    cli.tasks_path, STATE_FOLDERS[new_status], fname, "patches"
-                )
-                if os.path.exists(patches_src):
-                    os.makedirs(os.path.dirname(patches_dst), exist_ok=True)
-                    shutil.move(patches_src, patches_dst)
-                    cli.log(f"Migrated patches directory to {new_status}")
-                audit_src = os.path.join(
-                    cli.tasks_path, "review", f"{task_folder_name}.audit"
-                )
-                audit_dst = os.path.join(
-                    cli.tasks_path, STATE_FOLDERS[new_status], f"{fname}.audit"
-                )
-                if os.path.exists(audit_src):
-                    shutil.move(audit_src, audit_dst)
-                    cli.log(f"Migrated audit file to {new_status}")
                 if os.path.exists(filepath_str):
                     if os.path.isdir(filepath_str):
                         shutil.rmtree(filepath_str)

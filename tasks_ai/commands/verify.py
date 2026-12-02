@@ -1,5 +1,7 @@
 import os
 
+from ..review_paths import review_audit_path, review_patch_dir
+
 
 def run(cli, task_id, proof):
     task_path, state = cli.find_task(task_id)
@@ -10,9 +12,8 @@ def run(cli, task_id, proof):
         )
     current_path, _ = cli.find_task(task_id)
     task_folder_name = os.path.basename(current_path)
-    review_dir = os.path.join(cli.tasks_path, "review")
-    patches_dir = os.path.join(review_dir, task_folder_name, "patches")
-    audit_file = os.path.join(review_dir, f"{task_folder_name}.audit")
+    patches_dir = review_patch_dir(cli, current_path)
+    audit_file = review_audit_path(cli, current_path)
     from ..file_manager import FM
 
     task = FM.load(task_path)
@@ -30,7 +31,7 @@ def run(cli, task_id, proof):
     with open(proof_path, "w") as f:
         f.write(proof)
     if not is_auto_passed:
-        cli.pipeline.update_audit_hash(task_id, task_path)
+        cli.pipeline.update_audit_hash(cli, task_id, task_path)
     else:
         cli.log(f"DEBUG: Skipping audit hash update for auto-passed task {task_id}")
     cli.log(f"✅ Task {task_id} verified.")

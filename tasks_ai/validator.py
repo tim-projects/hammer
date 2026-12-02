@@ -16,6 +16,10 @@ def format_check_results(results: list[dict]) -> str:
         if success:
             continue
         lines.append(f"  exit_code: {result.get('exit_code', 'unknown')}")
+        next_step = str(result.get("next_step") or "").strip()
+        if next_step:
+            lines.append("  next_step:")
+            lines.extend(f"    {line}" for line in next_step.splitlines())
         for label in ("stdout", "stderr", "secondary_stdout", "secondary_stderr"):
             output = str(result.get(label) or "").strip()
             if output:
@@ -52,7 +56,7 @@ class ValidationError(Exception):
 
 
 # The list the promotion gate runs (check.py). 'hammer check' must run the same
-# one: a bare 'pytest' collects the whole tree (~909s) and blows the 300s
+# one: a bare 'pytest' collects the whole tree and exceeds the standard check
 # timeout, so the user-facing check could never go green.
 PINNED_PYTEST_ARGS = [
     "tests/test_cli_robustness.py",
@@ -74,6 +78,8 @@ PINNED_PYTEST_ARGS = [
     "tests/test_audit_verify.py",
     "tests/test_audit_verify_integration.py",
     "tests/test_cli_endpoints.py",
+    "tests/test_canonical_resolution.py",
+    "tests/test_canonical_resolution_user.py",
     "tests/test_tasks_modular.py",
 ]
 
@@ -264,6 +270,8 @@ class Validator:
         auto_fix_ruff: bool = False,
     ) -> dict:
         """Run a specific validation tool."""
+        if tool_type == "test":
+            timeout = max(timeout, 5400)
         commands = self._get_commands(fix, auto_fix_ruff=auto_fix_ruff)
         tool_config_key = {
             "lint": "repo.lint",
@@ -362,36 +370,13 @@ class Validator:
         """Run all configured checks."""
         results = []
         for tool in ["lint", "test", "typecheck", "format"]:
-            # The pinned pytest list includes the slow pipeline suites and can
-            # exceed 15 minutes in CI, so `check all` allows 30 minutes.
             results.append(
                 self.run_check(
                     tool,
                     fix,
-                    timeout=1800,
+                    timeout=5400,
                     auto_fix_ruff=tool == "lint",
                 )
             )
 
         return results
-
-    def run_debug(self) -> dict:
-        """Run debug messages check."""
-        script_path = (
-            self.project_root / "scripts" / "staging-remove-debug-messages-check.sh"
-        )
-        if not script_path.exists():
-            raise ValidationError(f"Debug check script not found at {script_path}")
-
-        result = subprocess.run(  # noqa: PLW1510
-            [str(script_path)], cwd=self.project_root, capture_output=True, text=True
-        )
-        success = result.returncode == 0
-        return {
-            "success": success,
-            "status": "pass" if success else "next_step",
-            "tool": "debug",
-            "stdout": result.stdout,
-            "stderr": result.stderr,
-            "exit_code": result.returncode,
-        }

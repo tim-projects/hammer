@@ -5,7 +5,6 @@ Usage: repo <command> [args]
 
 Commands:
   merge <src> <dest>        Merge <src> into <dest> (exit 0 = merged)
-  promote <branch>          DEPRECATED: promote a branch (use 'tasks move')
   demote <task-id> <state>  Demote a task to an earlier state (exit 0 = demoted)
   sync                      Sync provisioning -> default branch (exit 0 = synced)
   commit <message>          Validate, commit, and optionally push (exit 0 = committed)
@@ -41,6 +40,7 @@ from pathlib import Path
 sys.path.append(os.getcwd())
 from tasks_ai.cli_errors import PipelineGuardRejected
 from tasks_ai.cli_io import NextStepArgumentParser, configure_sigpipe
+from tasks_ai.constants import DEFAULT_BRANCH
 from tasks_ai.utils import merge_lock
 
 try:
@@ -61,19 +61,14 @@ FLAGS = {"yes": False, "quiet": False, "json": False, "dev": False}
 
 
 def get_default_branch():
-    """The repo's actual default branch: origin/HEAD, then the first existing
-    of main/master - never assume 'main' exists."""
-    result = run(
-        ["git", "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"],
-        check=False,
-        capture=True,
+    """Return the canonical local ``main`` branch or fail explicitly."""
+    if branch_exists(DEFAULT_BRANCH):
+        return DEFAULT_BRANCH
+    error(
+        f"Canonical default branch '{DEFAULT_BRANCH}' is missing.",
+        hint=f"Create it with 'git checkout -b {DEFAULT_BRANCH}', then retry.",
+        error_code="NO_DEFAULT_BRANCH",
     )
-    if result.returncode == 0 and result.stdout.strip():
-        return result.stdout.strip().removeprefix("refs/remotes/origin/")
-    for branch in ("main", "master"):
-        if branch_exists(branch):
-            return branch
-    return "main"
 
 
 def pipeline():
@@ -368,7 +363,7 @@ def _cmd_merge_locked(src_input, target_input):
             from tasks_ai.file_manager import FM
 
             task = FM.load(path)
-            task_id = str(task.metadata.get("Id") or task_id)
+            task_id = str(task.metadata["Id"])
             # Map git branch target to pipeline status
             pipeline_to_status = {
                 "provisioning": "PROVISIONING",
@@ -461,34 +456,6 @@ def cmd_commit(message):
         warn("No changes to commit")
 
 
-def cmd_promote(src_input, original_task_id=None):
-    """
-    DEPRECATED: Promote a branch through the pipeline.
-    This command is legacy. Use 'hammer tasks move' instead.
-    """
-    warn(
-        "'repo promote' is DEPRECATED. Please use 'hammer tasks move' for unified task promotion."
-    )
-
-    src = resolve_branch(src_input)
-    task_id = original_task_id or (
-        src.split("-")[0] if src.split("-")[0].isdigit() else None
-    )
-
-    if task_id and TasksCLI:
-        # Redirect to hammer tasks move
-        log(f"Redirecting promotion of task {task_id} to 'tasks move'...")
-        cmd = ["./hammer", "tasks", "move", task_id]
-        if FLAGS["yes"]:
-            cmd.append("-y")
-        subprocess.run(cmd)  # noqa: PLW1510
-        return
-
-    error(
-        "Promotion of non-task branches is not supported via this legacy command. Use 'git merge' manually."
-    )
-
-
 def cmd_demote(task_id_input, target_state):
     from tasks_ai.file_manager import FM
 
@@ -504,6 +471,8 @@ def cmd_demote(task_id_input, target_state):
         error("TasksCLI not initialized")
     task = FM.load(path)
     branch = task.metadata.get("Br")
+    if not branch:
+        error(f"Task {task_id} is missing required canonical metadata 'Br'.")
     info(f"Demoting {task_id} to {target_state}...")
     branches_to_sync = (
         ["staging", "testing"] if target_state == "PROGRESSING" else ["staging"]
@@ -528,20 +497,23 @@ def cmd_demote(task_id_input, target_state):
 def resolve_branch(name):
     if name == "current":
         return get_current_branch()
+    if name and branch_exists(name):
+        return name
     numeric_id = name.split("-")[0] if name else None
-    if numeric_id and numeric_id.isdigit() and TasksCLI:
-        cli = (
-            TasksCLI(quiet=True, dev=FLAGS["dev"], yes=FLAGS["yes"])
-            if TasksCLI
-            else None
-        )
+    if numeric_id and numeric_id.isdigit():
+        if not TasksCLI:
+            error(f"COULD NOT RESOLVE BRANCH: {name}!")
+            raise RuntimeError("TasksCLI is unavailable")
+        cli = TasksCLI(quiet=True, dev=FLAGS["dev"], yes=FLAGS["yes"])
         path, _ = cli.find_task(numeric_id)
-        if path:
-            from tasks_ai.file_manager import FM
+        if not path:
+            error(f"COULD NOT RESOLVE BRANCH: {name}!")
+        from tasks_ai.file_manager import FM
 
-            branch = FM.load(path).metadata.get("Br")
-            if branch:
-                return branch
+        branch = FM.load(path).metadata.get("Br")
+        if not branch:
+            error(f"Task {numeric_id} is missing required canonical metadata 'Br'.")
+        return branch
     if branch_exists(name):
         return name
     error(f"COULD NOT RESOLVE BRANCH: {name}!")
@@ -570,12 +542,12 @@ def ensure_pipeline_branch(name):
         error(f"Branch {name} not in pipeline.")
     idx = stages.index(name)
     base = stages[idx + 1] if idx + 1 < len(stages) else get_default_branch()
-    if name == "provisioning":
-        remote_default = f"{PRIMARY_REMOTE}/{base}"
-        if branch_exists(remote_default):
-            base = remote_default
     if not branch_exists(base):
-        base = get_current_branch()
+        error(
+            f"Canonical base branch '{base}' is missing.",
+            hint=f"Create '{base}' before recreating '{name}'.",
+            error_code="PIPELINE_BRANCH_MISSING",
+        )
     run(["git", "checkout", "-b", name, base], quiet=True)
     run(["git", "checkout", "-"], quiet=True)
 
@@ -632,13 +604,6 @@ def build_parser():
     merge.add_argument(
         "dest", help="Target branch or pipeline stage (provisioning, default)."
     )
-
-    promote = sub.add_parser(
-        "promote",
-        parents=[global_flags()],
-        help="DEPRECATED: promote a branch. Use 'hammer tasks move' instead.",
-    )
-    promote.add_argument("branch", help="Branch name or task id.")
 
     demote = sub.add_parser(
         "demote", parents=[global_flags()], help="Demote a task to an earlier state."
@@ -724,8 +689,6 @@ def main():
 
     if args.command == "merge":
         cmd_merge(args.src, args.dest)
-    elif args.command == "promote":
-        cmd_promote(args.branch)
     elif args.command == "demote":
         cmd_demote(args.task_id, args.state)
     elif args.command == "sync":
