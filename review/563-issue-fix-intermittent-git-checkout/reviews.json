@@ -1,0 +1,13 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": "staging/563-issue-fix-intermittent-git-checkout/.audit_hash",
+      "patch": "staging_563-issue-fix-intermittent-git-checkout_.audit_hash.patch",
+      "sha256": "c404c2053f87509f1ef8b473d162dbd96c1c6bcd6f3f3100681143611ca42bd5",
+      "bytes": 369,
+      "ts": 1796245882.1308792,
+      "prev_hash": null
+    }
+  ]
+}
