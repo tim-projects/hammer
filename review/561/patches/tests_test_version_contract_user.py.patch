@@ -1,0 +1,30 @@
+diff --git a/tests/test_version_contract_user.py b/tests/test_version_contract_user.py
+index 7087d9ac..cff233d5 100644
+--- a/tests/test_version_contract_user.py
++++ b/tests/test_version_contract_user.py
+@@ -209,6 +209,25 @@ class VersionContractUserTest(HammerTestBase):
+         )
+         self.assertEqual(before, after, "a refused command mutates nothing")
+ 
++    def test_legacy_md5_only_record_is_refused_without_mutating(self):
++        folder = self.create_task()
++        path = os.path.join(self.dev_tasks_dir, "backlog", folder, "meta.json")
++        with open(path) as handle:
++            metadata = json.load(handle)
++        metadata["Rv"] = RECORD_VERSION - 1
++        metadata["ApMd5"] = {"example.patch": "0" * 32}
++        metadata.pop("ApSha256", None)
++        with open(path, "w") as handle:
++            json.dump(metadata, handle, indent=2)
++
++        before = self.snapshot()
++        payload = self.run_json(["move", folder, "PROGRESSING"])
++        after = self.snapshot()
++        self.assert_refused(
++            payload, "RECORD_VERSION_UNSUPPORTED", str(RECORD_VERSION - 1)
++        )
++        self.assertEqual(before, after, "a refused legacy record mutates nothing")
++
+     def test_the_documented_manual_migration_restores_service(self):
+         folder = self.create_task()
+         self.set_store_version(None)
