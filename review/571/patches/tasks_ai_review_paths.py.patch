@@ -1,0 +1,17 @@
+diff --git a/tasks_ai/review_paths.py b/tasks_ai/review_paths.py
+index 084d8607..85567911 100644
+--- a/tasks_ai/review_paths.py
++++ b/tasks_ai/review_paths.py
+@@ -15,6 +15,12 @@ def review_patch_dir(cli, task_path):
+     return os.path.join(cli.tasks_path, "review", task_id, "patches")
+ 
+ 
++def approval_patch_dir(cli, task_path):
++    """Return the canonical PR approval patch directory for a task."""
++    task_id = numeric_task_id(task_path)
++    return os.path.join(cli.tasks_path, "review", task_id, "approval-patches")
++
++
+ def review_audit_path(cli, task_path):
+     """Return the canonical audit file for a task."""
+     task_id = numeric_task_id(task_path)
