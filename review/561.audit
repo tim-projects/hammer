@@ -1,0 +1,25 @@
+{
+    "task_id": "561",
+    "patch_sha256": "145144292c10d315f98c2327929652e530b2255a705b1d095c9f44f5816b2fa9",
+    "patch_files": [
+        "data_errors.json.patch",
+        "data_hints.json.patch",
+        "docs_JSON_FLAG_MATRIX.md.patch",
+        "tasks_ai_approval.py.patch",
+        "tasks_ai_cli.py.patch",
+        "tasks_ai_commands_doctor.py.patch",
+        "tasks_ai_validator.py.patch",
+        "tests_hammer_test_base.py.patch",
+        "tests_test_audit_verify_integration.py.patch",
+        "tests_test_fixture_git.py.patch",
+        "tests_test_lazy_task_creation.py.patch",
+        "tests_test_pr_merge_viability.py.patch",
+        "tests_test_removed_surface_user.py.patch",
+        "tests_test_runtime_migration_removal.py.patch",
+        "tests_test_sha256_integrity_user.py.patch",
+        "tests_test_store_writes.py.patch",
+        "tests_test_task_id_allocator.py.patch",
+        "tests_test_version_contract_user.py.patch"
+    ],
+    "status": "verified"
+}
