@@ -1,0 +1,36 @@
+diff --git a/tests/hammer_test_base.py b/tests/hammer_test_base.py
+index 87be94a5..f5284bbc 100644
+--- a/tests/hammer_test_base.py
++++ b/tests/hammer_test_base.py
+@@ -7,8 +7,6 @@ import tempfile
+ import time
+ import unittest
+ 
+-from tasks_ai.version import RECORD_VERSION
+-
+ 
+ def dev_repo_path(tasks_dir):
+     """Where the --dev CLI keeps its throwaway repo (see tasks_ai/context.py)."""
+@@ -177,22 +175,6 @@ class HammerTestBase(unittest.TestCase):
+         ops_path = os.path.join(self.dev_tasks_dir, ".ops")
+         if os.path.exists(ops_path):
+             shutil.rmtree(ops_path)
+-        # The shared tasks branch still contains pre-vNext records. Tests need a
+-        # current-version store, so discard them explicitly in the fixture
+-        # rather than teaching the runtime to migrate records.
+-        for state in os.listdir(self.dev_tasks_dir):
+-            state_path = os.path.join(self.dev_tasks_dir, state)
+-            if not os.path.isdir(state_path):
+-                continue
+-            for item in os.listdir(state_path):
+-                item_path = os.path.join(state_path, item)
+-                meta_path = os.path.join(item_path, "meta.json")
+-                if not os.path.isfile(meta_path):
+-                    continue
+-                with open(meta_path) as handle:
+-                    metadata = json.load(handle)
+-                if metadata.get("Rv") != RECORD_VERSION:
+-                    shutil.rmtree(item_path)
+         config_data = {
+             "repo": {
+                 "lint": "ruff",

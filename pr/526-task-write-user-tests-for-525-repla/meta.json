@@ -1,0 +1,82 @@
+{
+  "Id": 526,
+  "Ti": "Write user tests for 525: SHA-256-only integrity",
+  "Ty": "task",
+  "Cr": "261129 15:18",
+  "Bl": [
+    "525-task-replace-md5-integrity-metadata"
+  ],
+  "Pr": 1,
+  "Br": "526-PROGRESSING",
+  "Pt": 525,
+  "Tp": false,
+  "Rr": true,
+  "St": "PR",
+  "Rc": "PASSED",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Rv": 2,
+  "ApSha256": {},
+  "Reviewed": true,
+  "AuditPassed": false,
+  "PatchGenTime": 1796170458.481987,
+  "DoneAt": null,
+  "TpBase": "922c6ab08ab1056ae66e0198a34ff58ef683ebff",
+  "PatchFiles": [
+    {
+      "file": "data/errors.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/526/patches/data_errors.json.patch"
+    },
+    {
+      "file": "data/hints.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/526/patches/data_hints.json.patch"
+    },
+    {
+      "file": "tasks_ai/cli.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/526/patches/tasks_ai_cli.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/doctor.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/526/patches/tasks_ai_commands_doctor.py.patch"
+    },
+    {
+      "file": "tests/hammer_test_base.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/526/patches/tests_hammer_test_base.py.patch"
+    },
+    {
+      "file": "tests/test_audit_verify_integration.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/526/patches/tests_test_audit_verify_integration.py.patch"
+    },
+    {
+      "file": "tests/test_lazy_task_creation.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/526/patches/tests_test_lazy_task_creation.py.patch"
+    },
+    {
+      "file": "tests/test_runtime_migration_removal.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/526/patches/tests_test_runtime_migration_removal.py.patch"
+    },
+    {
+      "file": "tests/test_sha256_integrity_user.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/526/patches/tests_test_sha256_integrity_user.py.patch"
+    },
+    {
+      "file": "tests/test_store_writes.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/526/patches/tests_test_store_writes.py.patch"
+    },
+    {
+      "file": "tests/test_task_id_allocator.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/526/patches/tests_test_task_id_allocator.py.patch"
+    },
+    {
+      "file": "tests/test_version_contract_user.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/526/patches/tests_test_version_contract_user.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "1ffd11e0d57ff3db46063dad1fbb204bb5ab3fe4",
+    "base": "922c6ab08ab1056ae66e0198a34ff58ef683ebff"
+  }
+}
