@@ -1,0 +1,79 @@
+{
+  "Id": 563,
+  "Ti": "Fix intermittent Git checkout failure in shared test fixture",
+  "Ty": "issue",
+  "Cr": "261202 09:15",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "563-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Rr": true,
+  "Tp": false,
+  "St": "PR",
+  "Rc": "PASSED",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": true,
+  "AuditPassed": false,
+  "PatchGenTime": 1796213002.202901,
+  "DoneAt": null,
+  "TpBase": "d0b29dfaaae5a3f5b99e000492e84d39ddf6b1e1",
+  "PatchFiles": [
+    {
+      "file": "data/errors.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/data_errors.json.patch"
+    },
+    {
+      "file": "data/hints.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/data_hints.json.patch"
+    },
+    {
+      "file": "tasks_ai/cli.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/tasks_ai_cli.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/doctor.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/tasks_ai_commands_doctor.py.patch"
+    },
+    {
+      "file": "tests/hammer_test_base.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/tests_hammer_test_base.py.patch"
+    },
+    {
+      "file": "tests/test_audit_verify_integration.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/tests_test_audit_verify_integration.py.patch"
+    },
+    {
+      "file": "tests/test_lazy_task_creation.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/tests_test_lazy_task_creation.py.patch"
+    },
+    {
+      "file": "tests/test_runtime_migration_removal.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/tests_test_runtime_migration_removal.py.patch"
+    },
+    {
+      "file": "tests/test_sha256_integrity_user.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/tests_test_sha256_integrity_user.py.patch"
+    },
+    {
+      "file": "tests/test_store_writes.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/tests_test_store_writes.py.patch"
+    },
+    {
+      "file": "tests/test_task_id_allocator.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/tests_test_task_id_allocator.py.patch"
+    },
+    {
+      "file": "tests/test_version_contract_user.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/tests_test_version_contract_user.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "daa68cdd567a5363229606800bf27e7b106b79f3",
+    "base": "d0b29dfaaae5a3f5b99e000492e84d39ddf6b1e1"
+  }
+}
