@@ -35,6 +35,15 @@
       "bytes": 1770,
       "ts": 1796236070.0122917,
       "prev_hash": "6ef00352f12f53790859187228d378cc11262fb88e894423be64e371f4c33a9f"
+    },
+    {
+      "seq": 5,
+      "file": "tests/test_pr_merge_viability.py",
+      "patch": "tests_test_pr_merge_viability.py.patch",
+      "sha256": "e7da57893e2b82f43f92537343af15678697135fceac99e996fc81832a8ede69",
+      "bytes": 5619,
+      "ts": 1796236074.7348218,
+      "prev_hash": "5940bcbc4299bb5637699222a7e51c3675e38385ea8f3c8a5308c64d8e268ac0"
     }
   ]
 }
