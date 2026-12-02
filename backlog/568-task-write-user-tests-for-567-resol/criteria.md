@@ -1,0 +1,5 @@
+- [ ] Each of the four listed public-looking APIs has an explicit keep/retire compatibility decision backed by repository and supported-surface research.
+- [ ] Unsupported APIs are removed with any documentation or exports updated; supported APIs have a live supported caller.
+- [ ] Matching `pyproject.toml` unref baseline entries reflect each final decision.
+- [ ] Public-surface inventory tests and focused behavior tests pass.
+- [ ] `unref` exits zero and project validation passes.
