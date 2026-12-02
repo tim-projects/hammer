@@ -8,6 +8,15 @@
       "bytes": 369,
       "ts": 1796245882.1308792,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "staging/563-issue-fix-intermittent-git-checkout/criteria.md",
+      "patch": "staging_563-issue-fix-intermittent-git-checkout_criteria.md.patch",
+      "sha256": "8c281084485d245707ec9bde6113b859e6a6a264e39fba0b110333efe06ca968",
+      "bytes": 745,
+      "ts": 1796245883.6034393,
+      "prev_hash": "692081c6f77cc82b16ec9137fd5761e2249d281f89f679d27dbee42756cc99c1"
     }
   ]
 }
