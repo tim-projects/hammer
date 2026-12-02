@@ -1,12 +1,10 @@
 diff --git a/tasks_ai/validator.py b/tasks_ai/validator.py
-index e51cc3a9..1b70b21d 100644
+index f2c2bd3b..1b70b21d 100644
 --- a/tasks_ai/validator.py
 +++ b/tasks_ai/validator.py
-@@ -79,7 +79,9 @@ PINNED_PYTEST_ARGS = [
-     "tests/test_audit_verify_integration.py",
-     "tests/test_cli_endpoints.py",
+@@ -81,6 +81,7 @@ PINNED_PYTEST_ARGS = [
      "tests/test_canonical_resolution.py",
-+    "tests/test_canonical_resolution_user.py",
+     "tests/test_canonical_resolution_user.py",
      "tests/test_tasks_modular.py",
 +    "tests/test_fixture_git.py",
  ]
