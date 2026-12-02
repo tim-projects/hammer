@@ -1,0 +1,5 @@
+- [ ] PR approval patches are stored separately from the audited human-review patch set.
+- [ ] Running `tasks modify <id> --approve` does not change, replace, or delete any audited review patch file.
+- [ ] Approval hashes and base still detect edited or stale PR patches.
+- [ ] The terminal audit/proof remains valid after PR approval and provisioning promotion.
+- [ ] Focused regression tests and project validation pass.
