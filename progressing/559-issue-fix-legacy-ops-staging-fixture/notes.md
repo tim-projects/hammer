@@ -1,10 +1,10 @@
-- Progress:
+- Progress: Implemented scoped staging split in tasks_ai/utils.py and corrected the legacy fixture to use git add -f. Focused test passes; all 23 store-write tests pass; project lint, test, type-check, debug, and format checks pass.
   - Reproduced the focused failure: `python3 -m unittest tests.test_store_writes.TestCheckpointStoreWrites.test_move_clears_legacy_ops_copy -v`.
   - Confirmed the fixture must model the documented legacy store-wide force-add by changing `git add -- .ops/staging` to `git add -f -- .ops/staging` in `tests/test_store_writes.py`.
   - The fixture now stages successfully, exposing a production failure in `tasks_ai/utils.py:commit_task_paths`: plain `git add -- .ops/staging` rejects the store's ignored `/.ops/` path with `STORE_WRITE_FAIL`.
   - Confirmed the shared scoped staging helper is the root-cause location; a move-only workaround would leave other scoped store writes broken.
 
-- Findings:
+- Findings: Plain git add rejects the store's ignored /.ops/ path. git add -u stages tracked legacy ignored deletions without force-adding unrelated ignored content.
   - The store `.gitignore` intentionally contains `/.ops/`.
   - Git cannot add an untracked ignored `.ops/staging` path without `-f`.
   - Git can stage deletion of an already tracked but ignored legacy `.ops` path with `git add -u -- <path>`.
@@ -12,7 +12,7 @@
   - The safe mitigation is to split staging: stage tracked updates/deletions with `git add -u -- <scoped specs>`, then stage new/untracked non-ignored paths with normal `git add -- <scoped specs>`.
   - The focused test currently fails during the production move after the fixture change; the full suite has not yet been run against a production fix.
 
-- Mitigations:
+- Mitigations: All staging remains limited to commit_task_paths path specs. Tracked paths use git add -u; only existing non-ignored paths use normal git add. No store-wide add --all or unconditional add -f is used.
   - Keep staging scoped to the task paths already passed to `commit_task_paths`.
   - Do not use store-wide `git add --all` or unconditional `git add -f`.
   - Use `git add -u` only for tracked content under the scoped paths so legacy ignored `.ops` deletions are committed without force-adding unrelated ignored files.
