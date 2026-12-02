@@ -1,0 +1,7 @@
+diff --git a/testing/561-issue-scope-pr-approval-patches-to-t/tech.md b/testing/561-issue-scope-pr-approval-patches-to-t/tech.md
+new file mode 100644
+index 00000000..7eb40d48
+--- /dev/null
++++ b/testing/561-issue-scope-pr-approval-patches-to-t/tech.md
+@@ -0,0 +1 @@
++Observed while promoting task 526. The task's REVIEW audit covered three task-owned test patches. After the shared `provisioning` branch advanced with task 527, entering PR and running `--approve` regenerated patches from `provisioning..526-PR`, producing twelve patches. Nine belonged to unrelated task 527 work and appeared as reverse differences because the PR ref did not contain the newer provisioning tip. Approval then bound the unrelated files, and PROVISIONING -> DONE failed with `AUDIT_MISMATCH` because the canonical patch set had changed after REVIEW. Existing task 497 intentionally made PR patches provisioning-relative and notes inherited default-branch files may appear, but no task covers concurrent provisioning advancement causing unrelated reverse patches and invalidating the earlier review audit. Scope the PR patch set to task-owned changes, or synchronize and re-review atomically so approval and the DONE audit bind the same patch set.

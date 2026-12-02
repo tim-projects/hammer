@@ -1,0 +1,11 @@
+diff --git a/testing/561-issue-scope-pr-approval-patches-to-t/plan.md b/testing/561-issue-scope-pr-approval-patches-to-t/plan.md
+new file mode 100644
+index 00000000..1a3983c1
+--- /dev/null
++++ b/testing/561-issue-scope-pr-approval-patches-to-t/plan.md
+@@ -0,0 +1,4 @@
++1. 1. Reproduce the task 526 sequence with a concurrent provisioning-only change.
++2. 2. Choose and implement one canonical patch-scope contract for PR approval and final audit integrity.
++3. 3. Add focused tests for patch names, approval hashes, stale-audit behavior, and successful promotion.
++4. 4. Run the focused funnel tests and project validation gate.
+\ No newline at end of file

@@ -1,0 +1,7 @@
+diff --git a/testing/561-issue-scope-pr-approval-patches-to-t/story.md b/testing/561-issue-scope-pr-approval-patches-to-t/story.md
+new file mode 100644
+index 00000000..d4fb38bc
+--- /dev/null
++++ b/testing/561-issue-scope-pr-approval-patches-to-t/story.md
+@@ -0,0 +1 @@
++As a task reviewer, I need the PR approval patch set to contain only the task's intended changes, so unrelated work already in the shared provisioning funnel cannot appear as approval patches or stale review artifacts.
