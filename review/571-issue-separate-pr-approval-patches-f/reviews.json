@@ -27,5 +27,8 @@
       "ts": 1796217779.8168106,
       "prev_hash": "525790cdbe7bd14eff230e43a3709db3c2147f7244ba9f5e0032b90d58f9ce52"
     }
-  ]
+  ],
+  "summary": "Read all 3 patches in full. Verified approval patches now use a separate canonical directory, audited review patches remain byte-identical after PR refresh, and existing stale-approval checks remain intact.",
+  "summary_at": 1796217896.6840277,
+  "reviewed_at": 1796217896.6840286
 }
