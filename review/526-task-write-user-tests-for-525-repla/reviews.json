@@ -27,5 +27,8 @@
       "ts": 1796170480.1015277,
       "prev_hash": "fc3c2cc977f74a31fe4ab9ab8fea0956e7d73331d3eb4d5bb0a8c4695b42fb4c"
     }
-  ]
+  ],
+  "summary": "Read all three test patches: public approval, receipt, audit, tamper, legacy-record, and runtime MD5 assertions are scoped and complete.",
+  "summary_at": 1796170488.709005,
+  "reviewed_at": 1796170488.7090063
 }
