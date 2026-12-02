@@ -1,1 +1,1 @@
-Refreshed against synchronized main d0b29dfa. Focused affected tests passed 5/5; full project gate and promotion pinned suite passed with 132 tests passed, 1 skipped, plus Ruff lint/format, Pyright, and debug checks.
+Fixture fix is merged in main through task 561. Focused affected tests passed 5/5; full project and promotion gates passed with at least 132 tests passed, 1 skipped, plus Ruff lint/format, Pyright, and debug checks.
