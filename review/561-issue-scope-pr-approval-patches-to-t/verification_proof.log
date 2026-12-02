@@ -1,1 +1,1 @@
-Focused combined PR/fixture suite: 12 passed, 3 subtests passed. Full project gate passed. Promotion pinned suite: 132 passed, 1 skipped; Ruff lint and format passed; Pyright passed; debug check passed.
+After resolving the provisioning conflict in favor of canonical task 561, focused PR/fixture tests passed 12 tests plus 3 subtests, Ruff lint/format passed, and the full project gate passed lint/test/typecheck/format/debug.
