@@ -9,8 +9,8 @@
   "Pt": null,
   "Rv": 2,
   "Rr": true,
-  "Tp": false,
-  "St": "TESTING",
+  "Tp": true,
+  "St": "REVIEW",
   "Rc": "",
   "Vp": true,
   "Ap": "",
@@ -19,7 +19,7 @@
   "ApBase": "",
   "Reviewed": false,
   "AuditPassed": false,
-  "PatchGenTime": 1796224488.24106,
+  "PatchGenTime": 1796227739.320257,
   "DoneAt": null,
   "TpBase": "d0b29dfaaae5a3f5b99e000492e84d39ddf6b1e1",
   "PatchFiles": [
@@ -28,12 +28,24 @@
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/561/patches/tasks_ai_approval.py.patch"
     },
     {
+      "file": "tasks_ai/validator.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/561/patches/tasks_ai_validator.py.patch"
+    },
+    {
+      "file": "tests/hammer_test_base.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/561/patches/tests_hammer_test_base.py.patch"
+    },
+    {
+      "file": "tests/test_fixture_git.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/561/patches/tests_test_fixture_git.py.patch"
+    },
+    {
       "file": "tests/test_pr_merge_viability.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/561/patches/tests_test_pr_merge_viability.py.patch"
     }
   ],
   "PatchSnapshot": {
-    "head": "1320e571d75800777bf75bbf4d36b5f88edddc0d",
+    "head": "73d4546d362c34fde40feafd8cac040560229c09",
     "base": "d0b29dfaaae5a3f5b99e000492e84d39ddf6b1e1"
   }
 }
