@@ -162,5 +162,8 @@
       "ts": 1796243718.2391484,
       "prev_hash": "ecd0f1322f6ca2eecfba5ef2ac09a4c30fb3f818509e4d6df6da4e17e9ab9db1"
     }
-  ]
+  ],
+  "summary": "Read all 18 final patches in full. Verified canonical task 561 binds approval and audit to the same reviewed task-owned patch set, rejects stale reviews and tampering, and stabilizes fixture Git setup; current provisioning changes are included only for a conflict-free merge.",
+  "summary_at": 1796243737.920369,
+  "reviewed_at": 1796243737.92037
 }
