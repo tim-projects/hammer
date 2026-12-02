@@ -25,20 +25,45 @@ def patch_hashes(patches_dir):
 
 
 def refresh_pr_patches(cli, task, task_path):
-    """Regenerate the human-review patch set against the provisioning funnel."""
-    from .audit import generate_file_patches
+    """Preserve the reviewed task-owned patch set for PR approval."""
+    from .audit import generate_file_patches, get_patch_snapshot, patches_are_fresh
 
-    cli.git.ensure_pipeline_branch("provisioning")
     task_id = str(task.metadata["Id"])
     pr_ref = f"{task_id}-PR"
     patches_dir = approval_patch_dir(cli, task_path)
+    patch_files = task.metadata.get("PatchFiles", [])
+    task_branch = task.metadata.get("Br")
+    snapshot = task.metadata.get("PatchSnapshot")
+
+    if patch_files:
+        freshness_branch = task_branch
+        if snapshot and task_branch:
+            snapshot_head = snapshot.get("head")
+            for candidate in (task_branch, pr_ref):
+                head = cli.git.run(
+                    ["rev-parse", candidate], cwd=cli.context.main_repo_root
+                ).stdout.strip()
+                if head == snapshot_head:
+                    freshness_branch = candidate
+                    break
+        if freshness_branch and patches_are_fresh(
+            cli, freshness_branch, patches_dir, patch_files, snapshot
+        ):
+            return patches_dir
+        cli.next_step(
+            "AUDIT_MISMATCH",
+            task_id=task_id,
+            hint="The task branch changed after review. Demote the task to REVIEW, refresh the patches, and review every patch again.",
+        )
+
+    default_branch = cli.git.get_default_branch()
     patches = generate_file_patches(
         cli,
         task_id,
         task_path,
         pr_ref,
         patches_dir=patches_dir,
-        base_ref="provisioning",
+        base_ref=default_branch,
         exact_diff=True,
     )
     task.metadata["PatchFiles"] = [
@@ -50,6 +75,7 @@ def refresh_pr_patches(cli, task, task_path):
         }
         for patch in patches
     ]
+    task.metadata["PatchSnapshot"] = get_patch_snapshot(cli, pr_ref)
     FM.dump(task, task_path)
     return patches_dir
 
