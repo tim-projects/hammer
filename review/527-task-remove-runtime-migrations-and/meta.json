@@ -22,50 +22,8 @@
   "Rv": 2,
   "Reviewed": true,
   "AuditPassed": false,
-  "PatchGenTime": 1796213684.710889,
+  "PatchGenTime": null,
   "DoneAt": null,
   "TpBase": "d0b29dfaaae5a3f5b99e000492e84d39ddf6b1e1",
-  "ApSha256": {},
-  "PatchFiles": [
-    {
-      "file": "data/errors.json",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/527/patches/data_errors.json.patch"
-    },
-    {
-      "file": "data/hints.json",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/527/patches/data_hints.json.patch"
-    },
-    {
-      "file": "tasks_ai/cli.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/527/patches/tasks_ai_cli.py.patch"
-    },
-    {
-      "file": "tasks_ai/commands/doctor.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/527/patches/tasks_ai_commands_doctor.py.patch"
-    },
-    {
-      "file": "tests/hammer_test_base.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/527/patches/tests_hammer_test_base.py.patch"
-    },
-    {
-      "file": "tests/test_lazy_task_creation.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/527/patches/tests_test_lazy_task_creation.py.patch"
-    },
-    {
-      "file": "tests/test_runtime_migration_removal.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/527/patches/tests_test_runtime_migration_removal.py.patch"
-    },
-    {
-      "file": "tests/test_store_writes.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/527/patches/tests_test_store_writes.py.patch"
-    },
-    {
-      "file": "tests/test_task_id_allocator.py",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/527/patches/tests_test_task_id_allocator.py.patch"
-    }
-  ],
-  "PatchSnapshot": {
-    "head": "2801558966cbd2745f2add8c58a7a7dd18f56b7c",
-    "base": "d0b29dfaaae5a3f5b99e000492e84d39ddf6b1e1"
-  }
+  "ApSha256": {}
 }
