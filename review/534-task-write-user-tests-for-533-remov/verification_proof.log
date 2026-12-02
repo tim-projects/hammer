@@ -1,1 +1,1 @@
-5 focused tests passed with 68 subtests; ./hammer check all passed lint, test, typecheck, format, and debug
+Full three-file patch review completed after demotion; merged-tree focused regressions passed (5 tests, 68 subtests); full project validation passed.
