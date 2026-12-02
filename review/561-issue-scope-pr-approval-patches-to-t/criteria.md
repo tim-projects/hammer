@@ -1,7 +1,0 @@
-- [x] A task whose PR ref predates a concurrent `provisioning` advance does not generate approval patches for unrelated provisioning-only files
-- [x] Approval metadata hashes only the task-owned patch set and contains no unrelated file names
-- [x] The audit and review receipts used by PROVISIONING -> DONE bind the same patch set that approval signed
-- [x] A concurrent provisioning advance either refreshes the PR ref and invalidates review for a fresh public review flow, or preserves the reviewed task-only patch set without stale-artifact failure
-- [x] Promotion to DONE succeeds for the valid task after a concurrent provisioning advance, without weakening approval, tamper, or audit-integrity gates
-- [x] The shared test fixture performs its initial clone/branch/detach setup without intermittent exit-128 failures, and Git failures include command, exit code, and stderr
-- [x] Focused promotion-funnel tests pass
