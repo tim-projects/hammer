@@ -2,6 +2,7 @@
 Task: 532-task-write-user-tests-for-531-remov
 ---
 
+
 ## Progress
 
 - Added `tests/test_canonical_resolution_user.py` with 10 focused user scenarios covering canonical-only default branches, metadata and artifact locations, fail-closed refs/merges/remotes, task 515 SHA rollback, remote-to-local target fallback, merge-lock common-directory fallback, and the runtime fallback allowlist.
