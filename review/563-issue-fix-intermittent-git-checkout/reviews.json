@@ -80,6 +80,15 @@
       "bytes": 539,
       "ts": 1796245892.7043116,
       "prev_hash": "c8ef37de06b100920b24225881af15902fbfa47c6754453b58360e19592a9296"
+    },
+    {
+      "seq": 10,
+      "file": "staging/563-issue-fix-intermittent-git-checkout/reviews.json",
+      "patch": "staging_563-issue-fix-intermittent-git-checkout_reviews.json.patch",
+      "sha256": "bfcc19936d5d72e59a90b5b1a2fef1c60d37404c5c3d1573762a2b511a1778fe",
+      "bytes": 1614,
+      "ts": 1796245893.728893,
+      "prev_hash": "e5103cdc85f85b1389833d879d95c311aa98fee3c072ddbde7a99e86fd4444f8"
     }
   ]
 }
