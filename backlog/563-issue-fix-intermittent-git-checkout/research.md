@@ -1,0 +1,1 @@
+Observed three full pinned-suite runs where tests/hammer_test_base.py git checkout --detach exited 128 in different tests; each failing test passed in isolation. Existing task 473 fixed related clone flakes but not this setup failure.
