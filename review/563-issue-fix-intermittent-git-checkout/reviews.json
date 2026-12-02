@@ -27,5 +27,8 @@
       "ts": 1796211199.6459208,
       "prev_hash": "a53e4e63fa3b6aa877d87a937922b07549f578f96efe898125906dda878fa278"
     }
-  ]
+  ],
+  "summary": "Re-read all 3 refreshed patches against current main. Confirmed the patch set remains exactly the fixture maintenance fix, actionable Git failures, and pinned regression test; no unrelated changes are included.",
+  "summary_at": 1796211249.7385652,
+  "reviewed_at": 1796211249.7385662
 }
