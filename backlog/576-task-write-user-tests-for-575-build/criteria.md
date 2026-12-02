@@ -1,0 +1,13 @@
+- [ ] - A reusable command or documented entry point creates a weekly review from Hammer Agent session JSONL files across project buckets
+- [ ] - The analyzer applies undo records before analysis and pairs tool calls/results by call_id
+- [ ] - The analyzer preserves and reports provenance for interrupted, skipped, refused, summarized, task-note, and compaction records
+- [ ] - Weekly selection handles sessions spanning or resumed across multiple days without dropping or double-counting records
+- [ ] - A generated Markdown report states its date range, project scope, corpus coverage, and methodology
+- [ ] - The report identifies recurring workflows and repeated correction/tool loops with supporting frequency or evidence counts
+- [ ] - The report summarizes context pressure, compaction/undo behavior, interruptions/refusals, elapsed time, token usage, and estimated cost where recorded
+- [ ] - The report provides prioritized, evidence-linked workflow, prompt, tool, and model/provider improvement recommendations
+- [ ] - Re-running the review is idempotent for the same interval and does not duplicate previously reported records
+- [ ] - Sensitive values are redacted or minimized by default, and the implementation documents that session content may contain secrets and private source
+- [ ] - Global HTTP tracing is not required; any targeted trace support uses unique rotated paths and bounded retention
+- [ ] - Automated tests cover JSONL parsing, undo reconstruction, call/result pairing, weekly interval selection, idempotency, and report generation
+- [ ] - The workflow is piloted against the existing corpus and its findings are reviewed for usefulness before enabling it as a recurring process
