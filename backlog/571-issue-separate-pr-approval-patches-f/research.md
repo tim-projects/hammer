@@ -1,0 +1,1 @@
+Confirmed approval_patch_dir aliases review_patch_dir. refresh_pr_patches replaces audited patch bytes, causing terminal AUDIT_MISMATCH. Correct fix is a separate canonical approval patch directory with regression coverage.
