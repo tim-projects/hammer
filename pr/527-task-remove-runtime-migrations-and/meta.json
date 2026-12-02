@@ -12,7 +12,7 @@
   "Pt": 521,
   "Rr": true,
   "Tp": false,
-  "St": "STAGING",
+  "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "",
@@ -25,5 +25,10 @@
   "PatchGenTime": null,
   "DoneAt": null,
   "TpBase": "d0b29dfaaae5a3f5b99e000492e84d39ddf6b1e1",
-  "ApSha256": {}
+  "ApSha256": {},
+  "PatchFiles": [],
+  "PatchSnapshot": {
+    "head": "1406bf851b67737f90d3c646933fe689aa9caf3c",
+    "base": "802119f6ff4820d8bc99b5bf0e81645972a4b818"
+  }
 }
