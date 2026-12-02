@@ -3,12 +3,7 @@ import os
 import time
 
 from .file_manager import FM
-from .review_paths import review_patch_dir
-
-
-def approval_patch_dir(cli, task_path):
-    """Return the numeric task's review patch directory."""
-    return review_patch_dir(cli, task_path)
+from .review_paths import approval_patch_dir
 
 
 def patch_hashes(patches_dir):
