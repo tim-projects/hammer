@@ -1,1 +1,1 @@
-After synchronizing current main, the refreshed three-file patch passed review. Earlier affected focused tests passed 5/5; full project gate and promotion pinned suite passed with 132 tests passed, 1 skipped, plus Ruff lint/format, Pyright, and debug checks.
+Refreshed against synchronized main d0b29dfa. Focused affected tests passed 5/5; full project gate and promotion pinned suite passed with 132 tests passed, 1 skipped, plus Ruff lint/format, Pyright, and debug checks.
