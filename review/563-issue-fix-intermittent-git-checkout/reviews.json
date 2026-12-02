@@ -17,6 +17,15 @@
       "bytes": 3488,
       "ts": 1796213213.3391562,
       "prev_hash": "365b2a55a1e88a9c5dbbd4979ce822ee6e35a372246deefca4b23f93f0a91cfd"
+    },
+    {
+      "seq": 3,
+      "file": "tests/test_fixture_git.py",
+      "patch": "tests_test_fixture_git.py.patch",
+      "sha256": "cc0608dee1ee530924a50b4d84c5e97374bb41571f5ab88beef63784af3c6713",
+      "bytes": 1770,
+      "ts": 1796213214.5421388,
+      "prev_hash": "b7d0367c008d643aff0e41461374878613bd60829d13961495a166c4b7b30a0c"
     }
   ]
 }
