@@ -117,5 +117,8 @@
       "ts": 1796245897.8200426,
       "prev_hash": "9f418d270553b065a42f0d7f34e315a1ade7a7b5f0f0cfbce312135bdafca2f8"
     }
-  ]
+  ],
+  "summary": "Read all 13 remaining task-record patches in full. The fixture Git stabilization code and pinned regression test are already merged in main through canonical task 561; these patches only close the original task record and integrity proof.",
+  "summary_at": 1796245923.706186,
+  "reviewed_at": 1796245923.7061875
 }
