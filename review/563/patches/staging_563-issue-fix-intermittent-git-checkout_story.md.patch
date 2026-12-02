@@ -1,0 +1,7 @@
+diff --git a/staging/563-issue-fix-intermittent-git-checkout/story.md b/staging/563-issue-fix-intermittent-git-checkout/story.md
+new file mode 100644
+index 00000000..58399f70
+--- /dev/null
++++ b/staging/563-issue-fix-intermittent-git-checkout/story.md
+@@ -0,0 +1 @@
++As a maintainer, I want the shared test fixture's Git setup to be deterministic so the pinned promotion suite does not intermittently fail while detaching a freshly cloned repository.

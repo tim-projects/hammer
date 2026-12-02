@@ -1,0 +1,11 @@
+diff --git a/staging/563-issue-fix-intermittent-git-checkout/plan.md b/staging/563-issue-fix-intermittent-git-checkout/plan.md
+new file mode 100644
+index 00000000..be81b945
+--- /dev/null
++++ b/staging/563-issue-fix-intermittent-git-checkout/plan.md
+@@ -0,0 +1,4 @@
++1. 1. Reproduce the intermittent fixture checkout failure while retaining Git stderr.
++2. 2. Make clone/branch/detach setup atomic or safely retryable.
++3. 3. Add focused regression coverage for repeated fixture setup.
++4. 4. Run the affected endpoint/repo suites and the pinned promotion suite.
+\ No newline at end of file

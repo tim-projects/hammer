@@ -1,0 +1,8 @@
+diff --git a/staging/563-issue-fix-intermittent-git-checkout/research.md b/staging/563-issue-fix-intermittent-git-checkout/research.md
+new file mode 100644
+index 00000000..9773b531
+--- /dev/null
++++ b/staging/563-issue-fix-intermittent-git-checkout/research.md
+@@ -0,0 +1 @@
++Observed three full pinned-suite runs where tests/hammer_test_base.py git checkout --detach exited 128 in different tests; each failing test passed in isolation. Existing task 473 fixed related clone flakes but not this setup failure.
+\ No newline at end of file

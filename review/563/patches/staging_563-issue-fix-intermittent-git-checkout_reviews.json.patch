@@ -1,0 +1,41 @@
+diff --git a/staging/563-issue-fix-intermittent-git-checkout/reviews.json b/staging/563-issue-fix-intermittent-git-checkout/reviews.json
+new file mode 100644
+index 00000000..f806a2e2
+--- /dev/null
++++ b/staging/563-issue-fix-intermittent-git-checkout/reviews.json
+@@ -0,0 +1,34 @@
++{
++  "reviews": [
++    {
++      "seq": 1,
++      "file": "tasks_ai/validator.py",
++      "patch": "tasks_ai_validator.py.patch",
++      "sha256": "302ebf29bebb0d40e33418abfc59c62df4cb19e14d7b2a214c4f995daf3034f1",
++      "bytes": 356,
++      "ts": 1796213212.1347852,
++      "prev_hash": null
++    },
++    {
++      "seq": 2,
++      "file": "tests/hammer_test_base.py",
++      "patch": "tests_hammer_test_base.py.patch",
++      "sha256": "36fb9f94cded59a7379e3112c34563cac7a7491b0c23eddcf7c3322626a39be7",
++      "bytes": 3488,
++      "ts": 1796213213.3391562,
++      "prev_hash": "365b2a55a1e88a9c5dbbd4979ce822ee6e35a372246deefca4b23f93f0a91cfd"
++    },
++    {
++      "seq": 3,
++      "file": "tests/test_fixture_git.py",
++      "patch": "tests_test_fixture_git.py.patch",
++      "sha256": "cc0608dee1ee530924a50b4d84c5e97374bb41571f5ab88beef63784af3c6713",
++      "bytes": 1770,
++      "ts": 1796213214.5421388,
++      "prev_hash": "b7d0367c008d643aff0e41461374878613bd60829d13961495a166c4b7b30a0c"
++    }
++  ],
++  "summary": "Re-read the refreshed three-file patch set against synchronized main d0b29dfa. Verified the fixture Git maintenance fix, actionable failure reporting, and pinned regression test remain unchanged.",
++  "summary_at": 1796213215.8231792,
++  "reviewed_at": 1796213215.8231812
++}
+\ No newline at end of file

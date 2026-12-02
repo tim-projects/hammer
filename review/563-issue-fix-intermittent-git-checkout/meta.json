@@ -1,0 +1,85 @@
+{
+  "Id": 563,
+  "Ti": "Fix intermittent Git checkout failure in shared test fixture",
+  "Ty": "issue",
+  "Cr": "261202 09:15",
+  "Bl": [
+    "561-issue-scope-pr-approval-patches-to-t"
+  ],
+  "Pr": 1,
+  "Br": "563-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796245855.476748,
+  "DoneAt": null,
+  "TpBase": "d0b29dfaaae5a3f5b99e000492e84d39ddf6b1e1",
+  "PatchFiles": [
+    {
+      "file": "staging/563-issue-fix-intermittent-git-checkout/.audit_hash",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/staging_563-issue-fix-intermittent-git-checkout_.audit_hash.patch"
+    },
+    {
+      "file": "staging/563-issue-fix-intermittent-git-checkout/criteria.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/staging_563-issue-fix-intermittent-git-checkout_criteria.md.patch"
+    },
+    {
+      "file": "staging/563-issue-fix-intermittent-git-checkout/current-task.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/staging_563-issue-fix-intermittent-git-checkout_current-task.md.patch"
+    },
+    {
+      "file": "staging/563-issue-fix-intermittent-git-checkout/meta.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/staging_563-issue-fix-intermittent-git-checkout_meta.json.patch"
+    },
+    {
+      "file": "staging/563-issue-fix-intermittent-git-checkout/notes.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/staging_563-issue-fix-intermittent-git-checkout_notes.md.patch"
+    },
+    {
+      "file": "staging/563-issue-fix-intermittent-git-checkout/plan.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/staging_563-issue-fix-intermittent-git-checkout_plan.md.patch"
+    },
+    {
+      "file": "staging/563-issue-fix-intermittent-git-checkout/progress.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/staging_563-issue-fix-intermittent-git-checkout_progress.md.patch"
+    },
+    {
+      "file": "staging/563-issue-fix-intermittent-git-checkout/repro.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/staging_563-issue-fix-intermittent-git-checkout_repro.md.patch"
+    },
+    {
+      "file": "staging/563-issue-fix-intermittent-git-checkout/research.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/staging_563-issue-fix-intermittent-git-checkout_research.md.patch"
+    },
+    {
+      "file": "staging/563-issue-fix-intermittent-git-checkout/reviews.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/staging_563-issue-fix-intermittent-git-checkout_reviews.json.patch"
+    },
+    {
+      "file": "staging/563-issue-fix-intermittent-git-checkout/story.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/staging_563-issue-fix-intermittent-git-checkout_story.md.patch"
+    },
+    {
+      "file": "staging/563-issue-fix-intermittent-git-checkout/tech.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/staging_563-issue-fix-intermittent-git-checkout_tech.md.patch"
+    },
+    {
+      "file": "staging/563-issue-fix-intermittent-git-checkout/verification_proof.log",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/563/patches/staging_563-issue-fix-intermittent-git-checkout_verification_proof.log.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "e88491f068730198807a0283491efccb42569cee",
+    "base": "e88491f068730198807a0283491efccb42569cee"
+  }
+}

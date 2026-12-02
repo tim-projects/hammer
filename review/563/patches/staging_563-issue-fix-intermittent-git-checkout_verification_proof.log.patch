@@ -1,0 +1,8 @@
+diff --git a/staging/563-issue-fix-intermittent-git-checkout/verification_proof.log b/staging/563-issue-fix-intermittent-git-checkout/verification_proof.log
+new file mode 100644
+index 00000000..35cb1c2a
+--- /dev/null
++++ b/staging/563-issue-fix-intermittent-git-checkout/verification_proof.log
+@@ -0,0 +1 @@
++Refreshed against synchronized main d0b29dfa. Focused affected tests passed 5/5; full project gate and promotion pinned suite passed with 132 tests passed, 1 skipped, plus Ruff lint/format, Pyright, and debug checks.
+\ No newline at end of file

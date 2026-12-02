@@ -1,0 +1,8 @@
+diff --git a/staging/563-issue-fix-intermittent-git-checkout/.audit_hash b/staging/563-issue-fix-intermittent-git-checkout/.audit_hash
+new file mode 100644
+index 00000000..4e32818b
+--- /dev/null
++++ b/staging/563-issue-fix-intermittent-git-checkout/.audit_hash
+@@ -0,0 +1 @@
++e1a6c5ecac28fdb203b797c3dc349ee341a016c0dd50fbe9438d2a690b76b7cc
+\ No newline at end of file
