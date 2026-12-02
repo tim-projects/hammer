@@ -27,5 +27,8 @@
       "ts": 1796213214.5421388,
       "prev_hash": "b7d0367c008d643aff0e41461374878613bd60829d13961495a166c4b7b30a0c"
     }
-  ]
+  ],
+  "summary": "Re-read the refreshed three-file patch set against synchronized main d0b29dfa. Verified the fixture Git maintenance fix, actionable failure reporting, and pinned regression test remain unchanged.",
+  "summary_at": 1796213215.8231792,
+  "reviewed_at": 1796213215.8231812
 }
