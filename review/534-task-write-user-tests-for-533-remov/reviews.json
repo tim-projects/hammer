@@ -27,5 +27,8 @@
       "ts": 1796237818.670418,
       "prev_hash": "30abdc66cb0f5677d13b9142c67eca980cbcd92e02f441b3a78807b0d5b8fce9"
     }
-  ]
+  ],
+  "summary": "Re-reviewed the exact three-file task delta after the stale-audit demotion; documentation, validation wiring, and focused public-surface tests are correct with no regressions.",
+  "summary_at": 1796237821.8866506,
+  "reviewed_at": 1796237821.8866513
 }
