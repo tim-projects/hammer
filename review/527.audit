@@ -1,0 +1,16 @@
+{
+    "task_id": "527",
+    "patch_sha256": "e79014f55a91d7ba079fd94c678b51fa3ae6639d0932295056ea9f6d0d80d39c",
+    "patch_files": [
+        "data_errors.json.patch",
+        "data_hints.json.patch",
+        "tasks_ai_cli.py.patch",
+        "tasks_ai_commands_doctor.py.patch",
+        "tests_hammer_test_base.py.patch",
+        "tests_test_lazy_task_creation.py.patch",
+        "tests_test_runtime_migration_removal.py.patch",
+        "tests_test_store_writes.py.patch",
+        "tests_test_task_id_allocator.py.patch"
+    ],
+    "status": "verified"
+}
