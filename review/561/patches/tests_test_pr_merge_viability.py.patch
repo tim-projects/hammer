@@ -1,0 +1,131 @@
+diff --git a/tests/test_pr_merge_viability.py b/tests/test_pr_merge_viability.py
+index b22d0e88..5b365e4f 100644
+--- a/tests/test_pr_merge_viability.py
++++ b/tests/test_pr_merge_viability.py
+@@ -10,10 +10,19 @@ from types import SimpleNamespace
+ from tasks_ai.approval import (
+     approval_is_current,
+     approval_patch_dir,
++    approve_pr,
+     refresh_pr_patches,
+ )
++from tasks_ai.audit import (
++    generate_audit,
++    generate_file_patches,
++    get_patch_snapshot,
++    verify_audit,
++)
++from tasks_ai.file_manager import FM
+ from tasks_ai.git_service import GitService
+ from tasks_ai.pipeline import PipelineError, PipelineService
++from tasks_ai.review_paths import review_audit_path
+ 
+ 
+ def git(*args, cwd, check=True):
+@@ -205,7 +214,7 @@ class PRMergeViabilityTest(unittest.TestCase):
+             metadata["TpBase"],
+         )
+ 
+-    def test_pr_patches_match_provisioning_relative_diff(self):
++    def test_pr_patches_match_task_owned_default_branch_diff(self):
+         git("branch", "9001-PR", cwd=self.repo)
+         git("branch", "provisioning", cwd=self.repo)
+         git("checkout", "9001-PR", cwd=self.repo)
+@@ -214,16 +223,96 @@ class PRMergeViabilityTest(unittest.TestCase):
+         git("commit", "-m", "task change", cwd=self.repo)
+         git("checkout", "main", cwd=self.repo)
+         git("checkout", "provisioning", cwd=self.repo)
++        self.write("unrelated.txt", "unrelated\n")
++        git("add", "unrelated.txt", cwd=self.repo)
++        git("commit", "-m", "unrelated provisioning change", cwd=self.repo)
++        git("checkout", "main", cwd=self.repo)
+         task_path, metadata = self.make_task()
+         task = SimpleNamespace(metadata=metadata, parts={})
+ 
+         patches_dir = refresh_pr_patches(self.cli, task, task_path)
++        refresh_pr_patches(self.cli, task, task_path)
+ 
+         expected = git(
+-            "diff", "provisioning..9001-PR", "--", "change.txt", cwd=self.repo
++            "diff", "main..9001-PR", "--", "change.txt", cwd=self.repo
+         ).stdout
+         with open(os.path.join(patches_dir, "change.txt.patch"), encoding="utf-8") as f:
+             self.assertEqual(expected, f.read())
++        self.assertFalse(
++            os.path.exists(os.path.join(patches_dir, "unrelated.txt.patch"))
++        )
++
++    def test_reviewed_task_patch_set_survives_concurrent_provisioning_change(self):
++        git("branch", "9001-PROGRESSING", cwd=self.repo)
++        git("checkout", "9001-PROGRESSING", cwd=self.repo)
++        self.write("change.txt", "changed\n")
++        git("add", "change.txt", cwd=self.repo)
++        git("commit", "-m", "task change", cwd=self.repo)
++        git("checkout", "main", cwd=self.repo)
++        git("branch", "9001-PR", "9001-PROGRESSING", cwd=self.repo)
++        git("branch", "provisioning", cwd=self.repo)
++        git("checkout", "provisioning", cwd=self.repo)
++        self.write("unrelated.txt", "unrelated\n")
++        git("add", "unrelated.txt", cwd=self.repo)
++        git("commit", "-m", "unrelated provisioning change", cwd=self.repo)
++        git("checkout", "main", cwd=self.repo)
++
++        task_path, metadata = self.make_task()
++        metadata["Br"] = "9001-PROGRESSING"
++        task = SimpleNamespace(metadata=metadata, parts={})
++        patches_dir = approval_patch_dir(self.cli, task_path)
++        reviewed = generate_file_patches(
++            self.cli,
++            "9001",
++            task_path,
++            "9001-PROGRESSING",
++            patches_dir=patches_dir,
++        )
++        metadata["PatchFiles"] = [
++            {
++                "file": patch["file"],
++                "patch_path": os.path.join(
++                    patches_dir, os.path.basename(patch["patch_path"])
++                ),
++            }
++            for patch in reviewed
++        ]
++        metadata["PatchSnapshot"] = get_patch_snapshot(self.cli, "9001-PROGRESSING")
++        FM.dump(task, task_path)
++        audit_path = review_audit_path(self.cli, task_path)
++        generate_audit("9001", task_path, patches_dir, audit_path)
++
++        refresh_pr_patches(self.cli, task, task_path)
++
++        self.assertEqual(
++            ["change.txt.patch"],
++            sorted(name for name in os.listdir(patches_dir) if name.endswith(".patch")),
++        )
++        self.assertTrue(verify_audit(task_path, patches_dir, audit_path))
++
++        approve_pr(self.cli, task, task_path)
++        self.assertEqual(["change.txt.patch"], sorted(task.metadata["ApSha256"]))
++        self.assertTrue(verify_audit(task_path, patches_dir, audit_path))
++
++        metadata["Rc"] = "PASSED"
++        FM.dump(task, task_path)
++        criteria_path = os.path.join(task_path, "criteria.md")
++        proof_path = os.path.join(task_path, "verification_proof.log")
++        with open(criteria_path, "w", encoding="utf-8") as handle:
++            handle.write("- [x] reviewed\n")
++        with open(proof_path, "w", encoding="utf-8") as handle:
++            handle.write("Reviewed task-owned patches.\n")
++        integrity = hashlib.sha256()
++        for path in (criteria_path, proof_path, audit_path):
++            with open(path, "rb") as handle:
++                integrity.update(handle.read())
++        with open(
++            os.path.join(task_path, ".audit_hash"), "w", encoding="utf-8"
++        ) as handle:
++            handle.write(integrity.hexdigest())
++
++        pipeline = PipelineService(self.git, logger=self.cli)
++        self.assertTrue(pipeline.check_audit_integrity(self.cli, "9001", task_path))
+ 
+     def test_edited_patch_invalidates_approval(self):
+         task_path, metadata = self.make_task()
