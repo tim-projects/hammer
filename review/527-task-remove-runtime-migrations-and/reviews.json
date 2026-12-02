@@ -62,6 +62,15 @@
       "bytes": 6488,
       "ts": 1796209996.7994404,
       "prev_hash": "0dfcdfd8ccadcf66c81ba4491a9d509dae22202f598361142276a9324aea51b6"
+    },
+    {
+      "seq": 8,
+      "file": "tests/test_store_writes.py",
+      "patch": "tests_test_store_writes.py.patch",
+      "sha256": "03dc05601dbc90bbf3294f87c30e213faf3ae5ea9faafd809ccd4260eb795359",
+      "bytes": 2334,
+      "ts": 1796210001.4124525,
+      "prev_hash": "d99ef13beacaef10cfea2029dde8445dab14955c30146782a731ffd6ab49aead"
     }
   ]
 }
