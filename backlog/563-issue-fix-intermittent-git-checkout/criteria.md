@@ -1,0 +1,5 @@
+- [ ] The shared test fixture performs its initial clone/branch/detach setup without intermittent exit-128 failures.
+- [ ] Git stderr is surfaced in fixture failures so future setup errors are diagnosable.
+- [ ] Repeated runs of the affected pinned tests pass without relying on test ordering.
+- [ ] The fix does not weaken test isolation or skip the affected tests.
+- [ ] Focused regression tests and the pinned promotion suite pass.
