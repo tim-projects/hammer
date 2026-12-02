@@ -8,6 +8,15 @@
       "bytes": 4190,
       "ts": 1796170471.212282,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "tests/test_sha256_integrity_user.py",
+      "patch": "tests_test_sha256_integrity_user.py.patch",
+      "sha256": "c8121e8fe1e6c91db87a7edd786eadb8946b7801dbf5d0bc0614bf5afd3aad1f",
+      "bytes": 1409,
+      "ts": 1796170476.294751,
+      "prev_hash": "fc49949c4499e7cb8dac7f3e651d7136bf5a93165dd3ff6573730c1f95228cf5"
     }
   ]
 }
