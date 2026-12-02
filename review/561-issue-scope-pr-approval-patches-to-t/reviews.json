@@ -45,5 +45,8 @@
       "ts": 1796236074.7348218,
       "prev_hash": "5940bcbc4299bb5637699222a7e51c3675e38385ea8f3c8a5308c64d8e268ac0"
     }
-  ]
+  ],
+  "summary": "Read all 5 patches in full. Verified PR approval preserves the fresh reviewed task-owned patch set, fallback uses default-branch task changes, stale reviews still fail closed, audit and approval bind identical bytes, and fixture Git setup is deterministic with actionable stderr.",
+  "summary_at": 1796236108.430513,
+  "reviewed_at": 1796236108.430514
 }
