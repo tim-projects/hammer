@@ -8,6 +8,15 @@
       "bytes": 356,
       "ts": 1796211196.0142622,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "tests/hammer_test_base.py",
+      "patch": "tests_hammer_test_base.py.patch",
+      "sha256": "36fb9f94cded59a7379e3112c34563cac7a7491b0c23eddcf7c3322626a39be7",
+      "bytes": 3488,
+      "ts": 1796211197.3289847,
+      "prev_hash": "b47a81f0d7e37b1b4c4f527dfa237a5e7511a7459ede1289b65b8055970d3248"
     }
   ]
 }
