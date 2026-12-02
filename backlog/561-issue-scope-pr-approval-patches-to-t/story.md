@@ -1,0 +1,1 @@
+As a task reviewer, I need the PR approval patch set to contain only the task's intended changes, so unrelated work already in the shared provisioning funnel cannot appear as approval patches or stale review artifacts.
