@@ -1,0 +1,17 @@
+{
+    "task_id": "561",
+    "patch_sha256": "4fec26ae4f8b81036c5cd95124ecf5e8a8fc2ba53a6dba67c1bb679daceb4786",
+    "patch_files": [
+        "testing_561-issue-scope-pr-approval-patches-to-t_criteria.md.patch",
+        "testing_561-issue-scope-pr-approval-patches-to-t_current-task.md.patch",
+        "testing_561-issue-scope-pr-approval-patches-to-t_meta.json.patch",
+        "testing_561-issue-scope-pr-approval-patches-to-t_notes.md.patch",
+        "testing_561-issue-scope-pr-approval-patches-to-t_plan.md.patch",
+        "testing_561-issue-scope-pr-approval-patches-to-t_progress.md.patch",
+        "testing_561-issue-scope-pr-approval-patches-to-t_repro.md.patch",
+        "testing_561-issue-scope-pr-approval-patches-to-t_research.md.patch",
+        "testing_561-issue-scope-pr-approval-patches-to-t_story.md.patch",
+        "testing_561-issue-scope-pr-approval-patches-to-t_tech.md.patch"
+    ],
+    "status": "verified"
+}
