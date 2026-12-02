@@ -17,6 +17,15 @@
       "bytes": 356,
       "ts": 1796236062.4051018,
       "prev_hash": "23650cecad0eddb86e15f8283867b58e6e2ce8d357381178c9c9437f76f9f2bc"
+    },
+    {
+      "seq": 3,
+      "file": "tests/hammer_test_base.py",
+      "patch": "tests_hammer_test_base.py.patch",
+      "sha256": "36fb9f94cded59a7379e3112c34563cac7a7491b0c23eddcf7c3322626a39be7",
+      "bytes": 3488,
+      "ts": 1796236066.6261418,
+      "prev_hash": "725df32814fb7c7c590506914ff6ef221c3e98fe424d9962c5142308b2952abe"
     }
   ]
 }
