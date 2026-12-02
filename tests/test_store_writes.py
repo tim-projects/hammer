@@ -1144,11 +1144,10 @@ class TestStoreCommitsAreScopedPerCommand(unittest.TestCase):
 
 
 class TestWholeStoreSweepsHoldTheStoreLock(unittest.TestCase):
-    """The two documented whole-store sweeps must hold the store write lock.
+    """The remaining whole-store sweep must hold the store write lock.
 
-    They legitimately touch every record in the store (a LIVE->DONE migration
-    and the delete-mark sweep), so they cannot be scoped per task; the lock at
-    least stops another agent's commit landing inside theirs.
+    It legitimately touches every record in the store, so it cannot be scoped
+    per task; the lock at least stops another agent's commit landing inside it.
     """
 
     def setUp(self):
@@ -1326,19 +1325,21 @@ class TestWholeStoreSweepsHoldTheStoreLock(unittest.TestCase):
                 "DeleteCode", handle.read(), "the sweep must clear the delete mark"
             )
 
-    def test_live_to_done_migration_holds_the_store_lock(self):
-        """A stray live/ folder makes every command migrate it to done/."""
+    def test_live_layout_is_rejected_without_being_migrated(self):
+        """A legacy live/ folder must fail closed and remain untouched."""
         live_task = os.path.join(self.store, "live", "0-task-legacy-live-record")
         os.makedirs(live_task)
         with open(os.path.join(live_task, "meta.json"), "w") as handle:
             json.dump({"Id": 0, "St": "DONE"}, handle)
 
-        release = self.hold_lock()
-        self.run_blocking_until_released(release, ["list"])
+        payload = self.run_cmd(["list"])
 
-        self.assertTrue(
-            os.path.isdir(
+        self.assertFalse(payload["success"], payload)
+        self.assertEqual(payload["error_code"], "LEGACY_STORE_LAYOUT_UNSUPPORTED")
+        self.assertTrue(os.path.isdir(live_task), "the legacy task must not be moved")
+        self.assertFalse(
+            os.path.exists(
                 os.path.join(self.store, "done", "0-task-legacy-live-record")
             ),
-            "the migration must complete once the lock is free",
+            "the legacy task must not be copied into the current layout",
         )
