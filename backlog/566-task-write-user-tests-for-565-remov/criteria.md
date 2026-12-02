@@ -1,0 +1,5 @@
+- [ ] All 23 listed internal/dead production symbols are removed or proven to have a supported live caller.
+- [ ] Their matching `pyproject.toml` unref baseline entries are removed.
+- [ ] No supported CLI command, task operation, validation path, or test loses behavior.
+- [ ] `unref` exits zero with the reduced baseline.
+- [ ] Focused regression tests and project validation pass.
