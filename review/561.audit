@@ -1,0 +1,9 @@
+{
+    "task_id": "561",
+    "patch_sha256": "0c87bc731a4f9ff0d1e0be989f607756145624250deecbf2831fa49a280a602b",
+    "patch_files": [
+        "tasks_ai_approval.py.patch",
+        "tests_test_pr_merge_viability.py.patch"
+    ],
+    "status": "verified"
+}
