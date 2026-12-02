@@ -80,6 +80,7 @@ PINNED_PYTEST_ARGS = [
     "tests/test_cli_endpoints.py",
     "tests/test_removed_surface_user.py",
     "tests/test_canonical_resolution.py",
+    "tests/test_canonical_resolution_user.py",
     "tests/test_tasks_modular.py",
 ]
 
