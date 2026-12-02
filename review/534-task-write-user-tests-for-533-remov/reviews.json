@@ -27,5 +27,8 @@
       "ts": 1796179595.792102,
       "prev_hash": "bb2b64cf04d42d5f45efaa0d741eefffa816a1aef2c33981ba3347a3367b3cf9"
     }
-  ]
+  ],
+  "summary": "Reviewed all three patches: focused public-surface regressions are scoped, validation wiring and documentation are current, and no regressions found.",
+  "summary_at": 1796179620.8133202,
+  "reviewed_at": 1796179620.8133218
 }
