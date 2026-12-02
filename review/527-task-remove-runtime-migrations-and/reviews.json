@@ -81,5 +81,8 @@
       "ts": 1796213764.538588,
       "prev_hash": "8f479ca44f8fad25d6556fd4991b9242e65f4fdaa06d2c54c648efe99d0b2b0f"
     }
-  ]
+  ],
+  "summary": "Re-reviewed all 9 current task patches after artifact refresh: runtime migrations and automatic legacy cleanup are removed; legacy layouts, record versions, and slug branches fail closed; DeleteCode behavior remains covered; focused regressions and the full pinned gate pass.",
+  "summary_at": 1796213818.6453786,
+  "reviewed_at": 1796213818.6453793
 }
