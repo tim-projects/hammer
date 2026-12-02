@@ -47,6 +47,30 @@ def ensure_dev_repo(tasks_dir):
     return context.ProjectContext(dev=True).repo_root
 
 
+def run_fixture_git(args, cwd=None):
+    """Run fixture Git setup without background maintenance races."""
+    env = {
+        **os.environ,
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "maintenance.auto",
+        "GIT_CONFIG_VALUE_0": "false",
+    }
+    result = subprocess.run(
+        ["git", *args],
+        cwd=cwd,
+        check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    if result.returncode != 0:
+        raise AssertionError(
+            f"git {' '.join(args)} failed with exit code {result.returncode}: "
+            f"{result.stderr.strip() or result.stdout.strip() or 'unknown error'}"
+        )
+    return result
+
+
 class MockGitRemote:
     def __init__(self, repo_dir):
         self._remote = tempfile.TemporaryDirectory(prefix="hammer_remote_")
@@ -98,53 +122,13 @@ class HammerTestBase(unittest.TestCase):
         self.addCleanup(_restore_cwd)
         os.environ["HAMMER_DEV_TASKS_DIR"] = self.dev_tasks_dir
         self.repo_path = os.path.join(self.test_root, "repo")
-        subprocess.run(
-            ["git", "clone", os.getcwd(), self.repo_path],
-            check=True,
-            capture_output=True,
-            env={
-                **os.environ,
-                "GIT_CONFIG_COUNT": "1",
-                "GIT_CONFIG_KEY_0": "maintenance.auto",
-                "GIT_CONFIG_VALUE_0": "false",
-            },
-        )
-        subprocess.run(
-            ["git", "fetch", "origin", "tasks"],
-            cwd=self.repo_path,
-            check=True,
-            capture_output=True,
-        )
-        subprocess.run(
-            ["git", "branch", "tasks", "origin/tasks"],
-            cwd=self.repo_path,
-            check=True,
-            capture_output=True,
-        )
-        subprocess.run(
-            ["git", "checkout", "--detach"],
-            cwd=self.repo_path,
-            check=True,
-            capture_output=True,
-        )
-        subprocess.run(
-            ["git", "branch", "-f", "main", "origin/main"],
-            cwd=self.repo_path,
-            check=True,
-            capture_output=True,
-        )
-        subprocess.run(
-            ["git", "checkout", "main"],
-            cwd=self.repo_path,
-            check=True,
-            capture_output=True,
-        )
-        subprocess.run(
-            ["git", "remote", "set-head", "origin", "main"],
-            cwd=self.repo_path,
-            check=True,
-            capture_output=True,
-        )
+        run_fixture_git(["clone", os.getcwd(), self.repo_path])
+        run_fixture_git(["fetch", "origin", "tasks"], cwd=self.repo_path)
+        run_fixture_git(["branch", "tasks", "origin/tasks"], cwd=self.repo_path)
+        run_fixture_git(["checkout", "--detach"], cwd=self.repo_path)
+        run_fixture_git(["branch", "-f", "main", "origin/main"], cwd=self.repo_path)
+        run_fixture_git(["checkout", "main"], cwd=self.repo_path)
+        run_fixture_git(["remote", "set-head", "origin", "main"], cwd=self.repo_path)
         tasks_clone_path = os.path.join(self.repo_path, ".tasks")
         if os.path.exists(tasks_clone_path):
             shutil.rmtree(tasks_clone_path)
