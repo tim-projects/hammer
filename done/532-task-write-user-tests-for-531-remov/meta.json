@@ -11,7 +11,7 @@
   "Pt": 531,
   "Tp": false,
   "Rr": true,
-  "St": "STAGING",
+  "St": "DONE",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "",
@@ -23,7 +23,7 @@
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1796175813.501058,
-  "DoneAt": null,
+  "DoneAt": 1796176096.718165,
   "TpBase": "922c6ab08ab1056ae66e0198a34ff58ef683ebff",
   "PatchFiles": [
     {
