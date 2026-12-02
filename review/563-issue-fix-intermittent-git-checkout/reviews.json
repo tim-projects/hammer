@@ -89,6 +89,15 @@
       "bytes": 1614,
       "ts": 1796245893.728893,
       "prev_hash": "e5103cdc85f85b1389833d879d95c311aa98fee3c072ddbde7a99e86fd4444f8"
+    },
+    {
+      "seq": 11,
+      "file": "staging/563-issue-fix-intermittent-git-checkout/story.md",
+      "patch": "staging_563-issue-fix-intermittent-git-checkout_story.md.patch",
+      "sha256": "8843887fea190ea0b23ee82c85576f9f0a60336ebf3f78bbd4630b4542ccd8bd",
+      "bytes": 451,
+      "ts": 1796245894.8395572,
+      "prev_hash": "a4f5a64c3d84c6c45146a1df5dee712a87955f9c9fd7aa0b8fd681302a16d008"
     }
   ]
 }
