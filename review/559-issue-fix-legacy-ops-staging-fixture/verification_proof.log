@@ -1,1 +1,1 @@
-Focused legacy ops cleanup test passes; all 23 store-write tests pass; project lint, test, type-check, debug, and format checks pass; both review patches inspected with no regressions.
+Refreshed patches re-reviewed; focused and full store-write tests plus all project validation checks pass.
