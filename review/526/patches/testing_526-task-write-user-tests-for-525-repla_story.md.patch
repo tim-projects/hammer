@@ -1,8 +1,0 @@
-diff --git a/testing/526-task-write-user-tests-for-525-repla/story.md b/testing/526-task-write-user-tests-for-525-repla/story.md
-new file mode 100644
-index 00000000..f3f6c657
---- /dev/null
-+++ b/testing/526-task-write-user-tests-for-525-repla/story.md
-@@ -0,0 +1 @@
-+As a vNext reviewer, I need tests proving approvals, review receipts, and audit files use SHA-256 only and still detect tampering.
-\ No newline at end of file

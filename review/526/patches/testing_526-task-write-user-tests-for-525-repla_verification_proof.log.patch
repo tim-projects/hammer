@@ -1,8 +1,0 @@
-diff --git a/testing/526-task-write-user-tests-for-525-repla/verification_proof.log b/testing/526-task-write-user-tests-for-525-repla/verification_proof.log
-new file mode 100644
-index 00000000..ca506ed8
---- /dev/null
-+++ b/testing/526-task-write-user-tests-for-525-repla/verification_proof.log
-@@ -0,0 +1 @@
-+All SHA-256 user tests added; project validation passed.
-\ No newline at end of file

@@ -1,8 +1,0 @@
-diff --git a/testing/526-task-write-user-tests-for-525-repla/research.md b/testing/526-task-write-user-tests-for-525-repla/research.md
-new file mode 100644
-index 00000000..ac11833a
---- /dev/null
-+++ b/testing/526-task-write-user-tests-for-525-repla/research.md
-@@ -0,0 +1 @@
-+Reviewed task 525 implementation and current tests. Runtime SHA-256 paths are tasks_ai/approval.py (ApSha256), tasks_ai/commands/review.py (sha256/bytes receipts), and tasks_ai/audit.py (patch_sha256 artifacts). Existing user coverage checks receipt fields and one review tamper, but not CLI approval patch hashes, CLI audit artifact fields, approval tamper rejection, old MD5 record rejection through public CLI, or runtime MD5 absence. Planned change: focused black-box tests only.
-\ No newline at end of file

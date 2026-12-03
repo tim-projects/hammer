@@ -1,8 +1,0 @@
-diff --git a/testing/526-task-write-user-tests-for-525-repla/tech.md b/testing/526-task-write-user-tests-for-525-repla/tech.md
-new file mode 100644
-index 00000000..a53c0c13
---- /dev/null
-+++ b/testing/526-task-write-user-tests-for-525-repla/tech.md
-@@ -0,0 +1 @@
-+Use public approval, review, audit, and promotion flows. Inspect written metadata and artifacts for algorithm-specific fields without relying on private helper implementation.
-\ No newline at end of file
