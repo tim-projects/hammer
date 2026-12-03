@@ -1,0 +1,1 @@
+As a task author, I need demotion followed by re-promotion to preserve every task branch change so that code cannot disappear from the PR or provisioning tree while the pipeline reports a successful promotion.
