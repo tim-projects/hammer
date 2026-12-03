@@ -1,0 +1,35 @@
+{
+  "Id": 526,
+  "Ti": "Write user tests for 525: SHA-256-only integrity",
+  "Ty": "task",
+  "Cr": "261129 15:18",
+  "Bl": [
+    "525-task-replace-md5-integrity-metadata",
+    "561-issue-scope-pr-approval-patches-to-t",
+    "529-task-remove-synthetic-audit-patches"
+  ],
+  "Pr": 1,
+  "Br": "526-PROGRESSING",
+  "Pt": 525,
+  "Tp": true,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Rv": 2,
+  "ApSha256": {},
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796266099.832028,
+  "DoneAt": null,
+  "TpBase": "77f446fd3ce2ccd34c3b4fc49c8bd7771e389f2c",
+  "PatchFiles": [],
+  "PatchSnapshot": {
+    "head": "77f446fd3ce2ccd34c3b4fc49c8bd7771e389f2c",
+    "base": "77f446fd3ce2ccd34c3b4fc49c8bd7771e389f2c"
+  }
+}
