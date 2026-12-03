@@ -18,5 +18,8 @@
       "ts": 1796334518.503099,
       "prev_hash": "baddedaaba5c39d0122ad3a7817774e428c7ef3264ee084dc3cbd5c5c95ff571"
     }
-  ]
+  ],
+  "summary": "Reviewed the migration guide corrections and isolated black-box user tests, including every documented conversion and expected result.",
+  "summary_at": 1796334519.8305125,
+  "reviewed_at": 1796334519.830514
 }
