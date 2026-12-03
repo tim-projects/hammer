@@ -54,5 +54,8 @@
       "ts": 1796329878.714248,
       "prev_hash": "ca6b4a66b2f899cd5d230a95b348b9cbce7e1dee2cc89905ab845475c0b55bfb"
     }
-  ]
+  ],
+  "summary": "Reviewed all six scoped patches: stage refs refresh from the current previous tip, DONE verifies task-owned content in PR and provisioning, and regression tests cover stale refs, branch-only re-promotion, divergent history, and missing content.",
+  "summary_at": 1796329897.3202052,
+  "reviewed_at": 1796329897.3202069
 }
