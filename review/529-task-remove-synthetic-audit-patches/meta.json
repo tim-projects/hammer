@@ -1,0 +1,54 @@
+{
+  "Id": 529,
+  "Ti": "Remove synthetic audit patches and task-store diff fallbacks",
+  "Ty": "task",
+  "Cr": "261129 15:18",
+  "Bl": [
+    "525-task-replace-md5-integrity-metadata"
+  ],
+  "Pr": 1,
+  "Br": "529-PROGRESSING",
+  "Pt": 521,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Rv": 2,
+  "ApSha256": {},
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796263518.444847,
+  "DoneAt": null,
+  "TpBase": "9c0c2b34731d2a1a3a4f858600a41c6b5d8787d9",
+  "PatchFiles": [
+    {
+      "file": "tasks_ai/audit.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/529/patches/tasks_ai_audit.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/audit.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/529/patches/tasks_ai_commands_audit.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/review.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/529/patches/tasks_ai_commands_review.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/verify.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/529/patches/tasks_ai_commands_verify.py.patch"
+    },
+    {
+      "file": "tests/test_audit_patch_scope.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/529/patches/tests_test_audit_patch_scope.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "9d67eeddf8492f8acaed38f284605aab81f15c5e",
+    "base": "9c0c2b34731d2a1a3a4f858600a41c6b5d8787d9"
+  }
+}

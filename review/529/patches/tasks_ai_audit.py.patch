@@ -1,0 +1,183 @@
+diff --git a/tasks_ai/audit.py b/tasks_ai/audit.py
+index d9b1dba3..72291ea5 100644
+--- a/tasks_ai/audit.py
++++ b/tasks_ai/audit.py
+@@ -3,7 +3,6 @@ import json
+ import os
+ 
+ from .review_paths import review_patch_dir
+-from .utils import store_is_git
+ 
+ 
+ def _patch_base_ref(cli, branch):
+@@ -53,7 +52,13 @@ def patches_are_fresh(cli, branch, patches_dir, patch_files, snapshot=None) -> b
+     bind content that no longer exists on the branch, and the whole gate
+     attests to fiction.
+     """
+-    if not patch_files or not os.path.isdir(patches_dir):
++    if not patch_files:
++        if os.path.isdir(patches_dir) and any(
++            name.endswith(".patch") for name in os.listdir(patches_dir)
++        ):
++            return False
++        return snapshot == get_patch_snapshot(cli, branch)
++    if not os.path.isdir(patches_dir):
+         return False
+     if snapshot is not None and snapshot != get_patch_snapshot(cli, branch):
+         return False
+@@ -103,7 +108,6 @@ def generate_file_patches(
+             cwd=cli.context.main_repo_root,
+         )
+         changed_files = [f for f in res.stdout.splitlines() if f]
+-    task_folder_name = os.path.basename(task_path)
+     if patches_dir is None:
+         patches_dir = review_patch_dir(cli, task_path)
+     os.makedirs(patches_dir, exist_ok=True)
+@@ -114,142 +118,20 @@ def generate_file_patches(
+         if os.path.isfile(stale_path):
+             os.remove(stale_path)
+ 
+-    # If no changes found in main repo, check tasks sub-repo (dev mode)
+-    diff_cwd = cli.root
+-    diff_base = None
+-    if not changed_files and not base_ref and store_is_git(cli):
+-        tasks_git_dir = os.path.join(cli.tasks_path, ".git")
+-        cli.log(
+-            f"DEBUG: No changes in main repo. Checking tasks sub-repo at {cli.tasks_path}"
+-        )
+-        tasks_git_dir = os.path.join(cli.tasks_path, ".git")
+-        if os.path.isdir(tasks_git_dir):
+-            diff_cwd = cli.tasks_path
+-            initial_commit = cli.git.run(
+-                ["rev-list", "--max-parents=0", "HEAD"], cwd=cli.tasks_path
+-            ).stdout.strip()
+-            cli.log(f"DEBUG: initial_commit={initial_commit}")
+-            diff_base = initial_commit
+-            res = cli.git.run(
+-                ["diff", "--name-only", f"{initial_commit}..HEAD"], cwd=cli.tasks_path
+-            )
+-            all_changed = [f for f in res.stdout.splitlines() if f]
+-            cli.log(f"DEBUG: all_changed count={len(all_changed)}")
+-            changed_files = [f for f in all_changed if task_folder_name in f]
+-            cli.log(f"DEBUG: filtered changed_files={changed_files}")
+-            if not changed_files:
+-                # Try to add force in tasks repo
+-                try:
+-                    cli.log(f"DEBUG: attempting force add in {cli.tasks_path}")
+-                    add_res = cli._run_git(
+-                        ["add", "-f", "."], cwd=cli.tasks_path, check=False
+-                    )
+-                    cli.log(f"DEBUG: add result rc={add_res.returncode}")
+-                    res = cli.git.run(
+-                        ["diff", "--name-only", f"{initial_commit}..HEAD"],
+-                        cwd=cli.tasks_path,
+-                    )
+-                    all_changed = [f for f in res.stdout.splitlines() if f]
+-                    changed_files = [f for f in all_changed if task_folder_name in f]
+-                    cli.log(f"DEBUG: after force add, changed_files={changed_files}")
+-                    if not changed_files:
+-                        # Look for files in task folder directly
+-                        import glob
+-
+-                        candidates = []
+-                        for pat in [
+-                            "**/*.md",
+-                            "**/*.json",
+-                            "**/*.txt",
+-                            "progress.md",
+-                            "meta.json",
+-                            "story.md",
+-                            "tech.md",
+-                            "criteria.md",
+-                            "plan.md",
+-                        ]:
+-                            candidates.extend(
+-                                glob.glob(
+-                                    os.path.join(
+-                                        cli.tasks_path,
+-                                        task_folder_name,
+-                                        pat.split("/")[-1],
+-                                    ),
+-                                    recursive=True,
+-                                )
+-                            )
+-                        # easier: just walk
+-                        # Look in common locations
+-                        search_roots = []
+-                        search_roots.append(
+-                            os.path.join(cli.tasks_path, task_folder_name)
+-                        )
+-                        for state in [
+-                            "backlog",
+-                            "progressing",
+-                            "ready",
+-                            "testing",
+-                            "review",
+-                            "staging",
+-                            "done",
+-                            "archived",
+-                            "rejected",
+-                            "blocked",
+-                        ]:
+-                            search_roots.append(
+-                                os.path.join(cli.tasks_path, state, task_folder_name)
+-                            )
+-                        for search_root in search_roots:
+-                            if os.path.exists(search_root):
+-                                for root, dirs, files in os.walk(search_root):
+-                                    for fname in files:
+-                                        rel = os.path.relpath(
+-                                            os.path.join(root, fname), cli.tasks_path
+-                                        )
+-                                        if rel not in changed_files:
+-                                            changed_files.append(rel)
+-                        cli.log(f"DEBUG: found by walk: {changed_files}")
+-                except Exception as e:  # noqa: BLE001
+-                    cli.log(f"DEBUG: force add failed: {e}")
+-
+     generated_patches = []
+     for file_path in changed_files:
+         cli.log(f"DEBUG: generating patch for {file_path}")
+         patch_filename = f"{file_path.replace(os.sep, '_')}.patch"
+         patch_path = os.path.join(patches_dir, patch_filename)
+-        if diff_base:
+-            res = cli.git.run(
+-                ["diff", f"{diff_base}..HEAD", "--", file_path], cwd=diff_cwd
+-            )
+-        else:
+-            comparison_base = base_ref or _patch_base_ref(cli, branch)
+-            res = cli.git.run(
+-                ["diff", f"{comparison_base}..{branch}", "--", file_path],
+-                cwd=cli.context.main_repo_root,
+-            )
++        comparison_base = base_ref or _patch_base_ref(cli, branch)
++        res = cli.git.run(
++            ["diff", f"{comparison_base}..{branch}", "--", file_path],
++            cwd=cli.context.main_repo_root,
++        )
+         with open(patch_path, "w") as f:
+             f.write(res.stdout)
+         generated_patches.append({"file": file_path, "patch_path": patch_path})
+     cli.log(f"DEBUG_GEN: returning {len(generated_patches)} patches")
+-    # Ultimate fallback
+-    if not generated_patches and not base_ref:
+-        # find any files for this task
+-        for root, dirs, files in os.walk(cli.tasks_path):
+-            for fname in files:
+-                if fname.startswith("."):
+-                    continue
+-                rel = os.path.relpath(os.path.join(root, fname), cli.tasks_path)
+-                if str(task_id) in rel or task_folder_name in rel:
+-                    patch_filename = f"{rel.replace(os.sep, '_')}.patch"
+-                    patch_path = os.path.join(patches_dir, patch_filename)
+-                    try:
+-                        with open(patch_path, "w") as f:
+-                            f.write(f"diff --git a/{rel} b/{rel}\n")
+-                        generated_patches.append(
+-                            {"file": rel, "patch_path": patch_path}
+-                        )
+-                    except Exception:  # noqa: BLE001, S110
+-                        pass
+     return generated_patches
+ 
+ 

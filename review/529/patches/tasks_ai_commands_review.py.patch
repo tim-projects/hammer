@@ -1,0 +1,24 @@
+diff --git a/tasks_ai/commands/review.py b/tasks_ai/commands/review.py
+index 25239a5a..81f6f864 100644
+--- a/tasks_ai/commands/review.py
++++ b/tasks_ai/commands/review.py
+@@ -91,7 +91,18 @@ def run(cli, task_id, file=None):
+     patch_files = task.metadata.get("PatchFiles", [])
+     pdir = patches_dir(cli, task_path)
+     expected = [_patch_name(info["file"]) for info in patch_files]
+-    if not expected or not os.path.isdir(pdir):
++    if not expected:
++        cli.log(f"Task {task_id} has no patch changes to review.")
++        cli.finish(
++            {
++                "id": task_id,
++                "reviewed": 0,
++                "total": 0,
++                "remaining": [],
++            }
++        )
++        return
++    if not os.path.isdir(pdir):
+         cli.next_step(
+             "NO_PATCHES",
+             task_id=task_id,
