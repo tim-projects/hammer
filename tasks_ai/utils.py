@@ -474,18 +474,57 @@ def commit_task_paths(cli, task_filepath, message, *extra_paths):
     # Every store mutation funnels here, so this is the single place the
     # store-wide lock is taken; inner mutations pass through re-entrantly.
     with store_lock(cli):
-        specs = [
-            s for s in (_stageable(cli, p) for p in (task_filepath, *extra_paths)) if s
+        paths = [
+            (p, s)
+            for p, s in ((p, _stageable(cli, p)) for p in (task_filepath, *extra_paths))
+            if s
         ]
-        if not specs:
+        if not paths:
             return
-        add = _run_git_with_index_lock_retry(cli, ["add", "--", *specs], cli.tasks_path)
-        if add.returncode != 0:
-            cli.error(
-                "STORE_WRITE_FAIL",
-                message=message,
-                detail=(add.stderr or "").strip() or "git add failed",
+
+        tracked = [
+            spec
+            for path, spec in paths
+            if cli._run_git(
+                ["ls-files", "--error-unmatch", spec], cwd=cli.tasks_path
+            ).returncode
+            == 0
+        ]
+        existing = [spec for path, spec in paths if os.path.exists(path)]
+        ignored = {
+            spec
+            for spec in existing
+            if cli._run_git(
+                ["check-ignore", "--no-index", "--quiet", spec], cwd=cli.tasks_path
+            ).returncode
+            == 0
+        }
+        addable = [
+            spec for spec in existing if spec not in ignored or spec not in tracked
+        ]
+
+        # Tracked ignored paths must be staged with -u so their legacy deletions
+        # are recorded without force-adding unrelated ignored content.
+        if tracked:
+            add = _run_git_with_index_lock_retry(
+                cli, ["add", "-u", "--", *tracked], cli.tasks_path
             )
+            if add.returncode != 0:
+                cli.error(
+                    "STORE_WRITE_FAIL",
+                    message=message,
+                    detail=(add.stderr or "").strip() or "git add -u failed",
+                )
+        if addable:
+            add = _run_git_with_index_lock_retry(
+                cli, ["add", "--", *addable], cli.tasks_path
+            )
+            if add.returncode != 0:
+                cli.error(
+                    "STORE_WRITE_FAIL",
+                    message=message,
+                    detail=(add.stderr or "").strip() or "git add failed",
+                )
         commit = _run_git_with_index_lock_retry(
             cli,
             ["commit", "--allow-empty", "-m", message],
