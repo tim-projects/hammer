@@ -11,11 +11,11 @@
   "Pr": 1,
   "Br": "526-PROGRESSING",
   "Pt": 525,
-  "Tp": false,
+  "Tp": true,
   "Rr": true,
-  "St": "PROGRESSING",
+  "St": "TESTING",
   "Rc": "",
-  "Vp": false,
+  "Vp": true,
   "Ap": "",
   "ApMd5": {},
   "ApAt": null,
@@ -26,7 +26,7 @@
   "AuditPassed": false,
   "PatchGenTime": null,
   "DoneAt": null,
-  "TpBase": "802119f6ff4820d8bc99b5bf0e81645972a4b818",
+  "TpBase": "77f446fd3ce2ccd34c3b4fc49c8bd7771e389f2c",
   "PatchFiles": [
     {
       "file": "testing/526-task-write-user-tests-for-525-repla/.audit_hash",
