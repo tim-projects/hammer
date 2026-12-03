@@ -1,0 +1,60 @@
+diff --git a/tasks_ai/pipeline.py b/tasks_ai/pipeline.py
+index febb87cc..dadd6057 100644
+--- a/tasks_ai/pipeline.py
++++ b/tasks_ai/pipeline.py
+@@ -211,18 +211,46 @@ class PipelineService:
+                 )
+ 
+         # 7. Check the current per-task pipeline ancestry for DONE
+-        if target_state == "DONE" and branch:
++        if target_state == "DONE" and branch and current_state == "PROVISIONING":
+             task_id = str(task.metadata.get("Id", task_id))
+             pr_ref = f"{task_id}-PR"
+-            if not (
+-                self.git.branch_exists(pr_ref)
+-                and self.git.is_merged(branch, pr_ref)
+-                and self.git.branch_exists("provisioning")
+-                and self.git.is_merged(branch, "provisioning")
+-            ):
+-                self.log(
+-                    f"Warning: Worktree branch {branch} is not contained in both {pr_ref} and provisioning. Promotion might be incomplete."
++            task_paths = []
++            for patch in task.metadata.get("PatchFiles", []):
++                task_paths.append(
++                    patch["file"] if isinstance(patch, dict) else str(patch)
+                 )
++            for target_ref in (pr_ref, "provisioning"):
++                if not self.git.branch_exists(target_ref):
++                    raise PipelineError(
++                        "TASK_CONTENT_MISSING",
++                        task_id=task_id,
++                        branch=branch,
++                        target_ref=target_ref,
++                        paths="",
++                        detail="target ref is missing",
++                    )
++                if self.git.is_merged(branch, target_ref):
++                    continue
++                differing_paths = self.git.differing_paths(
++                    branch, target_ref, task_paths
++                )
++                if differing_paths:
++                    raise PipelineError(
++                        "TASK_CONTENT_MISSING",
++                        task_id=task_id,
++                        branch=branch,
++                        target_ref=target_ref,
++                        paths=", ".join(differing_paths),
++                        detail="task-owned content differs",
++                    )
++                if self.git.trees_equal(branch, target_ref):
++                    self.log(
++                        f"Warning: Worktree branch {branch} is not contained in both {pr_ref} and provisioning; {target_ref} has an identical tree but divergent history. Task content is present."
++                    )
++                else:
++                    self.log(
++                        f"Warning: Worktree branch {branch} is not contained in both {pr_ref} and provisioning; {target_ref} has a differing tree. Task-owned content is present."
++                    )
+ 
+         # 8. Mandatory Verification for DONE
+         if "mandatory_verification" in enabled_gates:

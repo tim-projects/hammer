@@ -1,0 +1,71 @@
+diff --git a/tasks_ai/git_service.py b/tasks_ai/git_service.py
+index 45b0b2b4..9973bf6d 100644
+--- a/tasks_ai/git_service.py
++++ b/tasks_ai/git_service.py
+@@ -549,6 +549,28 @@ class GitService:
+             == 0
+         )
+ 
++    def trees_equal(self, source: str, target: str) -> bool:
++        """True when two refs resolve to the same tree object."""
++        source_tree = self.run(["rev-parse", f"{source}^{{tree}}"], check=False)
++        target_tree = self.run(["rev-parse", f"{target}^{{tree}}"], check=False)
++        return (
++            source_tree.returncode == 0
++            and target_tree.returncode == 0
++            and source_tree.stdout.strip() == target_tree.stdout.strip()
++        )
++
++    def differing_paths(self, source: str, target: str, paths: list[str]) -> list[str]:
++        """Return task-owned paths whose content differs between two refs."""
++        if not paths:
++            return []
++        result = self.run(
++            ["diff", "--name-only", source, target, "--", *paths],
++            check=False,
++        )
++        if result.returncode != 0:
++            return list(paths)
++        return [path for path in result.stdout.splitlines() if path]
++
+     def resolve_merge_source(self, default_branch: str) -> str | None:
+         """Return the canonical local default branch when it exists."""
+         repo_root = self.context.main_repo_root
+@@ -782,7 +804,8 @@ class GitService:
+                 )
+ 
+         # PROMOTION: task-local stages stay inside the task worktree. Each
+-        # missing stage ref starts at the previous stage tip before it is merged.
++        # existing stage ref incorporates the current previous-stage tip before
++        # the next stage is created or merged.
+         stage_order = {
+             "TESTING": ["TESTING"],
+             "STAGING": ["TESTING", "STAGING"],
+@@ -803,17 +826,17 @@ class GitService:
+                     created = self.run(["branch", stage_ref, previous_ref], cwd=wt_path)
+                     if created.returncode != 0:
+                         raise PipelineBranchMissing(stage_ref)
++                self.log(
++                    f"Performing task-local promotion: {previous_ref} -> {stage_ref}"
++                )
++                self.merge_branches(
++                    previous_ref,
++                    stage_ref,
++                    message=f"[{task_id}] merge: {previous_ref} into {stage_ref}",
++                    yes=True,
++                    cwd=wt_path,
++                )
+                 if stage == target_state:
+-                    self.log(
+-                        f"Performing task-local promotion: {previous_ref} -> {stage_ref}"
+-                    )
+-                    self.merge_branches(
+-                        previous_ref,
+-                        stage_ref,
+-                        message=f"[{task_id}] merge: {previous_ref} into {stage_ref}",
+-                        yes=True,
+-                        cwd=wt_path,
+-                    )
+                     if target_state == "PR":
+                         self.prepare_pr_freshness(
+                             wt_path, stage_ref, f"{task_id}-STAGING"

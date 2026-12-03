@@ -1,0 +1,48 @@
+diff --git a/tests/test_worktree_local_promotion.py b/tests/test_worktree_local_promotion.py
+index 03e7335d..59ecffab 100644
+--- a/tests/test_worktree_local_promotion.py
++++ b/tests/test_worktree_local_promotion.py
+@@ -172,6 +172,43 @@ class WorktreeLocalPromotionTest(unittest.TestCase):
+                 service.promote_task(task, promotion_target)
+                 self.assertTrue(self.is_ancestor(branch, f"485-{promotion_target}"))
+ 
++    def test_repromotion_preserves_branch_only_change_in_pr_and_provisioning(self):
++        branch, worktree = self.create_task(577)
++        service = self.service_for({"577": worktree})
++        task = self.task(577, branch)
++
++        for state in ("TESTING", "STAGING", "PR"):
++            service.promote_task(task, state)
++        service.demote_task(task, "STAGING")
++        self.commit_on_branch(branch, worktree, "branch-only.txt", "keep me\n")
++        self.assertNotEqual(
++            git(
++                "show",
++                "577-TESTING:branch-only.txt",
++                cwd=self.repo,
++                check=False,
++            ).returncode,
++            0,
++        )
++
++        for state in ("TESTING", "STAGING", "PR"):
++            service.promote_task(task, state)
++            self.assertTrue(self.is_ancestor(branch, f"577-{state}"))
++            self.assertEqual(
++                git(
++                    "show",
++                    f"577-{state}:branch-only.txt",
++                    cwd=self.repo,
++                ).stdout,
++                "keep me\n",
++            )
++
++        service.merge_pr_into_provisioning("577-PR")
++        self.assertEqual(
++            git("show", "provisioning:branch-only.txt", cwd=self.repo).stdout,
++            "keep me\n",
++        )
++
+     def test_demotion_conflict_reports_paths_and_leaves_worktree_clean(self):
+         branch, worktree = self.create_task(485)
+         service = self.service_for({"485": worktree})
