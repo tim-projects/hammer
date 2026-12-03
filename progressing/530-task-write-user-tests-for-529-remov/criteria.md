@@ -1,6 +1,6 @@
-- [ ] Code-only changes generate exact file patches from the canonical branch diff
-- [ ] Task-store-only changes never generate synthetic patches
-- [ ] The audit generator never force-adds or mutates the central task store
-- [ ] Empty and missing patch cases follow the explicit current contract
-- [ ] Stale and tampered patches fail freshness and integrity checks
-- [ ] Focused audit and review tests pass
+- [x] Code-only changes generate exact file patches from the canonical branch diff
+- [x] Task-store-only changes never generate synthetic patches
+- [x] The audit generator never force-adds or mutates the central task store
+- [x] Empty and missing patch cases follow the explicit current contract
+- [x] Stale and tampered patches fail freshness and integrity checks
+- [x] Focused audit and review tests pass
