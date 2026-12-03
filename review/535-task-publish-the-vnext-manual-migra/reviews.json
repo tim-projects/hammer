@@ -8,6 +8,15 @@
       "bytes": 1062,
       "ts": 1796316848.6225915,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "docs/TROUBLESHOOTING.md",
+      "patch": "docs_TROUBLESHOOTING.md.patch",
+      "sha256": "863cc13c488a2399ca5d66df02d1b7a9f975b04b3ce3f6e4f9d4868f1b8a4c01",
+      "bytes": 9075,
+      "ts": 1796316851.3099642,
+      "prev_hash": "39fa926fd141ef02c84f9a177d28f403efa2f8c95622f3f8418d8211765b9914"
     }
   ]
 }
