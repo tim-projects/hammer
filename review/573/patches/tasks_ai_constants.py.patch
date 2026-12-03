@@ -1,0 +1,12 @@
+diff --git a/tasks_ai/constants.py b/tasks_ai/constants.py
+index 07d121fe..a742d893 100644
+--- a/tasks_ai/constants.py
++++ b/tasks_ai/constants.py
+@@ -87,6 +87,7 @@ STATE_FOLDERS = {
+     "DONE": "done",
+     "ARCHIVED": "archived",
+     "REJECTED": "rejected",
++    "BLOCKED": "blocked",
+ }
+ PIPELINE_STAGES = [
+     "BACKLOG",

@@ -1,0 +1,12 @@
+diff --git a/tasks_ai/cli.py b/tasks_ai/cli.py
+index 31413d05..33474b00 100644
+--- a/tasks_ai/cli.py
++++ b/tasks_ai/cli.py
+@@ -167,6 +167,7 @@ class TasksCLI:
+             "STAGING",
+             "DONE",
+             "REJECTED",
++            "BLOCKED",
+         ]:
+             self.hook_registry.register_enter_hook(state, SaveProgressHook())
+             self.hook_registry.register_enter_hook(state, PostMoveCommitHook())
