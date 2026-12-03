@@ -1,5 +1,5 @@
-- [ ] Moving a task to BLOCKED exits successfully without a traceback
-- [ ] The record is stored in one canonical BLOCKED location and remains discoverable
-- [ ] A failed transition restores the original record and state
-- [ ] Focused BLOCKED transition tests pass
-- [ ] Full validation passes
+- [x] Moving a task to BLOCKED exits successfully without a traceback
+- [x] The record is stored in one canonical BLOCKED location and remains discoverable
+- [x] A failed transition restores the original record and state
+- [x] Focused BLOCKED transition tests pass
+- [x] Full validation passes
