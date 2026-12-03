@@ -75,6 +75,13 @@ The release has one supported path for every resolved value:
 
 Missing or unsupported forms fail with an actionable error. Operators migrate old records and artifacts manually; the runtime does not search legacy locations or aliases.
 
+### Upgrading an existing store
+
+Existing installations must migrate manually to the vNext store and record
+formats. Follow the [vNext manual migration guide](docs/VNEXT_MIGRATION.md);
+the release does not migrate stores, records, branches, hashes, or artifacts
+automatically.
+
 ## 🔨 HAMMER PIPELINE STAGES
 
 ```
@@ -128,7 +135,7 @@ hammer tasks move 42 DONE            # 🔨 HAMMER SMASH GOOD! DONE! ⚔️🔨
 ```bash
 hammer check all                     # SMASH ALL CHECKS!
 hammer check lint --fix              # FIX WEAK CODE!
-hammer tasks run all                 # HAMMER VALIDATE EVERYTHING!
+hammer check test                    # RUN THE TEST SUITE!
 ```
 
 ## 🎯 REAL HAMMER FLOW
