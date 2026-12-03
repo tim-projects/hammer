@@ -96,6 +96,63 @@ class TestMoveStateConsistency(unittest.TestCase):
             "GUARD_STATE_DUPLICATE", {finding["code"] for finding in findings}
         )
 
+    def _relocate_task(self, state):
+        destination = os.path.join(
+            self.cli.tasks_path, STATE_FOLDERS[state], os.path.basename(self.task_path)
+        )
+        shutil.move(self.task_path, destination)
+        task = FM.load(destination)
+        task.metadata["St"] = state
+        FM.dump(task, destination)
+        self.task_path = destination
+
+    def test_move_to_blocked_is_discoverable(self):
+        from tasks_ai.commands.move import move_logic
+
+        self._relocate_task("TESTING")
+        with (
+            patch.object(self.cli.hook_registry, "run_exit_hooks"),
+            patch.object(self.cli, "_validate_pipeline_gate"),
+            patch.object(self.cli, "_git_merge_transition"),
+        ):
+            self.assertTrue(move_logic(self.cli, self.task_id, "BLOCKED"))
+
+        path, state = self.cli.find_task(self.task_id)
+        self.assertEqual(state, "BLOCKED")
+        self.assertEqual(
+            os.path.basename(os.path.dirname(path)), STATE_FOLDERS["BLOCKED"]
+        )
+
+    def test_failed_move_to_blocked_restores_source_record(self):
+        from tasks_ai.commands.move import move_logic
+
+        self._relocate_task("TESTING")
+        with (
+            patch.object(self.cli.hook_registry, "run_exit_hooks"),
+            patch.object(self.cli, "_validate_pipeline_gate"),
+            patch.object(self.cli, "_git_merge_transition"),
+            patch.object(
+                self.cli.hook_registry,
+                "run_enter_hooks",
+                side_effect=RuntimeError("enter hook failed"),
+            ),
+            self.assertRaises(RuntimeError),
+        ):
+            move_logic(self.cli, self.task_id, "BLOCKED")
+
+        self.assertTrue(os.path.isdir(self.task_path))
+        task = FM.load(self.task_path)
+        self.assertEqual(task.metadata["St"], "TESTING")
+        self.assertFalse(
+            os.path.exists(
+                os.path.join(
+                    self.cli.tasks_path,
+                    STATE_FOLDERS["BLOCKED"],
+                    os.path.basename(self.task_path),
+                )
+            )
+        )
+
     def test_locked_move_blocks_list_until_destination_is_complete(self):
         source = self.task_path
         destination = os.path.join(
