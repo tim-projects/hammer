@@ -1,6 +1,6 @@
-- [ ] Commands do not move or delete tasks from a legacy LIVE directory
-- [ ] Commands do not remove legacy counters or worktree manifests for the operator
-- [ ] Doctor rejects legacy slug branches under the current version contract
-- [ ] Legacy stores and records are not rewritten after rejected commands
-- [ ] Current delete-mark behavior remains operational
-- [ ] Focused migration-removal and doctor tests pass
+- [x] Commands do not move or delete tasks from a legacy LIVE directory
+- [x] Commands do not remove legacy counters or worktree manifests for the operator
+- [x] Doctor rejects legacy slug branches under the current version contract
+- [x] Legacy stores and records are not rewritten after rejected commands
+- [x] Current delete-mark behavior remains operational
+- [x] Focused migration-removal and doctor tests pass
