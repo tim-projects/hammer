@@ -1,0 +1,12 @@
+{
+    "task_id": "535",
+    "patch_sha256": "cc32117d01fd5a92af6821361e177b040b38252930342a9ce61a4147fccc4b40",
+    "patch_files": [
+        "README.md.patch",
+        "docs_TROUBLESHOOTING.md.patch",
+        "docs_VNEXT_MIGRATION.md.patch",
+        "docs_spec-worktrees.md.patch",
+        "tests_test_vnext_migration_guide.py.patch"
+    ],
+    "status": "verified"
+}
