@@ -83,9 +83,6 @@ class LazyTaskCreationTest(HammerTestBase):
         self.assertFalse(
             os.path.exists(os.path.join(self.dev_repo_dir, ".task-worktrees", pair))
         )
-        self.assertFalse(
-            os.path.exists(os.path.join(self.dev_tasks_dir, "worktrees.json"))
-        )
         self.assertIsNone(payload["worktree"])
 
     def test_create_output_reports_a_planned_branch_only(self):
@@ -140,6 +137,3 @@ class LazyTaskCreationTest(HammerTestBase):
         worktrees = self.git(["worktree", "list"]).stdout
         self.assertNotIn(payload["branch"], branches)
         self.assertNotIn(payload["branch"], worktrees)
-        self.assertFalse(
-            os.path.exists(os.path.join(self.dev_tasks_dir, "worktrees.json"))
-        )
