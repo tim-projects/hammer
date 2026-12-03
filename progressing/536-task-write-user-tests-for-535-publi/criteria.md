@@ -1,6 +1,6 @@
-- [ ] Every guide example produces its documented output in an isolated fixture
-- [ ] Every removed format and interface has a manual conversion step
-- [ ] Unsupported-version errors and re-approval requirements are documented accurately
-- [ ] The guide does not instruct users to rely on an automatic migration command
-- [ ] Documentation link and example checks pass
-- [ ] Focused documentation tests pass
+- [x] Every guide example produces its documented output in an isolated fixture
+- [x] Every removed format and interface has a manual conversion step
+- [x] Unsupported-version errors and re-approval requirements are documented accurately
+- [x] The guide does not instruct users to rely on an automatic migration command
+- [x] Documentation link and example checks pass
+- [x] Focused documentation tests pass
