@@ -35,6 +35,15 @@
       "bytes": 753,
       "ts": 1796263537.5206215,
       "prev_hash": "8ef578d8202e59f07257cf9d01dcb9e7399a45c2f3e975284a7a798517552d1c"
+    },
+    {
+      "seq": 5,
+      "file": "tests/test_audit_patch_scope.py",
+      "patch": "tests_test_audit_patch_scope.py.patch",
+      "sha256": "3a53402f708abc3e650d7f5127fa7078480805fb3b563fc5e9df526b80c48565",
+      "bytes": 5334,
+      "ts": 1796263538.6445758,
+      "prev_hash": "21a9870eb575c44be83c661cd41911f5a146f130d37154a69df5bdfa30aa8903"
     }
   ]
 }
