@@ -9,5 +9,8 @@
       "ts": 1796295418.9688914,
       "prev_hash": null
     }
-  ]
+  ],
+  "summary": "Read the sole patch end to end: it adds isolated public-CLI scenarios proving legacy live stores and records fail closed without rewrites, legacy identity files survive, and current delete confirmation works.",
+  "summary_at": 1796295444.6623485,
+  "reviewed_at": 1796295444.6623495
 }
