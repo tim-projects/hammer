@@ -13,7 +13,7 @@
   "Pt": 525,
   "Tp": false,
   "Rr": true,
-  "St": "STAGING",
+  "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "",
@@ -29,7 +29,7 @@
   "TpBase": "77f446fd3ce2ccd34c3b4fc49c8bd7771e389f2c",
   "PatchFiles": [],
   "PatchSnapshot": {
-    "head": "77f446fd3ce2ccd34c3b4fc49c8bd7771e389f2c",
+    "head": "df6fc40b776621548e81453a8cd3048fdaeef014",
     "base": "77f446fd3ce2ccd34c3b4fc49c8bd7771e389f2c"
   }
 }
