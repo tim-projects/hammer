@@ -35,6 +35,15 @@
       "bytes": 6378,
       "ts": 1796316856.6174543,
       "prev_hash": "4b1df54e3b6ee059550dcd36d3e5c82881e66376023db75f6ef890b2b52c3b2e"
+    },
+    {
+      "seq": 5,
+      "file": "tests/test_vnext_migration_guide.py",
+      "patch": "tests_test_vnext_migration_guide.py.patch",
+      "sha256": "546d0914583539515ddb2f4c595f760f4f2fd80c4cb81447f295c6fc99c41aec",
+      "bytes": 4065,
+      "ts": 1796316859.3311079,
+      "prev_hash": "e221815a6877d933150aa5d6f5b00a935067291e58bd2d9278b03c3f8814ac6a"
     }
   ]
 }
