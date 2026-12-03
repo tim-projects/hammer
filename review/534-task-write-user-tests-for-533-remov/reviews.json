@@ -26,6 +26,15 @@
       "bytes": 1318,
       "ts": 1796257312.372503,
       "prev_hash": "4ddb0a645793fc43784173022f30414b8ba56ccced6085c927850934424310c5"
+    },
+    {
+      "seq": 4,
+      "file": "testing/534-task-write-user-tests-for-533-remov/meta.json",
+      "patch": "testing_534-task-write-user-tests-for-533-remov_meta.json.patch",
+      "sha256": "eba9290ebd450e0349db8339a5e66eac3965652e175cb5ee18d5bb56d0386168",
+      "bytes": 3920,
+      "ts": 1796257316.968933,
+      "prev_hash": "fb89898f53f72ddd7eeda44a97ab1ffa8bcf6723db406302a6de8b5a89b7d235"
     }
   ]
 }
