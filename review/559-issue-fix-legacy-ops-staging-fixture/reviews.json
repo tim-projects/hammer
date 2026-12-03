@@ -18,5 +18,8 @@
       "ts": 1796280227.9980915,
       "prev_hash": "d0d17dca04f8d2a653b0934ea4b1e0c97f4140a7877e1d2aadba0372ec84d853"
     }
-  ]
+  ],
+  "summary": "Re-reviewed refreshed unchanged scoped staging and legacy fixture patches; no regressions found",
+  "summary_at": 1796280235.5325427,
+  "reviewed_at": 1796280235.5325434
 }
