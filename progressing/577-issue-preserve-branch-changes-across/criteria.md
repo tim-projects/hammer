@@ -1,6 +1,6 @@
-- [ ] A branch-only change created after demotion remains in the final PR and provisioning tree after re-promotion
-- [ ] Existing task-local stage refs are updated from the current previous-stage tip during promotion
-- [ ] A regression test covers an existing stage ref with stale content
-- [ ] The DONE diagnostic distinguishes identical trees with divergent history from differing trees or missing task content
-- [ ] Missing task content fails closed rather than producing only a warning
-- [ ] Existing demotion, stage-ref, promotion, approval, and full validation tests remain green
+- [x] A branch-only change created after demotion remains in the final PR and provisioning tree after re-promotion
+- [x] Existing task-local stage refs are updated from the current previous-stage tip during promotion
+- [x] A regression test covers an existing stage ref with stale content
+- [x] The DONE diagnostic distinguishes identical trees with divergent history from differing trees or missing task content
+- [x] Missing task content fails closed rather than producing only a warning
+- [x] Existing demotion, stage-ref, promotion, approval, and full validation tests remain green
