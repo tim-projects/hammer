@@ -14,12 +14,14 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
+  "Ap": "APPROVED",
   "ApMd5": {},
-  "ApAt": null,
-  "ApBase": "",
+  "ApAt": 1796297826.4414103,
+  "ApBase": "5c38f29d95167785b8d8e8c3d7136c63368c3393",
   "Rv": 2,
-  "ApSha256": {},
+  "ApSha256": {
+    "tests_test_runtime_migration_removal_user.py.patch": "23c28a0344c0ec769d6e731e63be3c2fe5384c89bd356caff8af3f2849d8a1fb"
+  },
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1796295384.907556,
