@@ -99,5 +99,8 @@
       "ts": 1796257363.4869835,
       "prev_hash": "1bcdc3a24532caef6ed909620f09d4bdfef6b53595868501a4816d3ced249d0a"
     }
-  ]
+  ],
+  "summary": "Reviewed all task-record fallback patches after the already-merged resync; implementation diff is empty because task 534 is present in main.",
+  "summary_at": 1796257367.6853302,
+  "reviewed_at": 1796257367.6853309
 }
