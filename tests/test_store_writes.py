@@ -588,7 +588,9 @@ class TestCheckpointStoreWrites(unittest.TestCase):
         shutil.copy2(
             os.path.join(self.task_dir(file_a, "backlog"), "meta.json"), staging
         )
-        self.assertTrue(self.store_git("add", "--", ".ops/staging").returncode == 0)
+        self.assertTrue(
+            self.store_git("add", "-f", "--", ".ops/staging").returncode == 0
+        )
         self.store_git("commit", "-m", "legacy staging commit")
 
         recorded = self.run_cmd(["modify", file_a, "--research", RESEARCH])
