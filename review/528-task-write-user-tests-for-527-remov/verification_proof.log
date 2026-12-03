@@ -1,0 +1,1 @@
+Focused tests: 14 passed in tests/test_runtime_migration_removal_user.py, tests/test_runtime_migration_removal.py, and tests/test_doctor_guard_anomalies.py. Full validation: ./hammer check all passed lint, test, typecheck, format, and debug. Reviewed the sole generated patch end to end.
