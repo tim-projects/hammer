@@ -8,6 +8,15 @@
       "bytes": 369,
       "ts": 1796257301.6767814,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "testing/534-task-write-user-tests-for-533-remov/criteria.md",
+      "patch": "testing_534-task-write-user-tests-for-533-remov_criteria.md.patch",
+      "sha256": "421959e0e78670ccaca72d0cd347badb3cfe38512a556bd65ee565b0b0c8f338",
+      "bytes": 705,
+      "ts": 1796257306.7934313,
+      "prev_hash": "d8171310b26078bff1ceb62d0947efa3c1651c3fe130a1447854a4c48c4457e2"
     }
   ]
 }
