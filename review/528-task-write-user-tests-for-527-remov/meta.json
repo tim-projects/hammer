@@ -1,0 +1,38 @@
+{
+  "Id": 528,
+  "Ti": "Write user tests for 527: runtime migration removal",
+  "Ty": "task",
+  "Cr": "261129 15:18",
+  "Bl": [
+    "527-task-remove-runtime-migrations-and"
+  ],
+  "Pr": 1,
+  "Br": "528-PROGRESSING",
+  "Pt": 527,
+  "Tp": true,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Rv": 2,
+  "ApSha256": {},
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796295384.907556,
+  "DoneAt": null,
+  "TpBase": "0c4b163ac8f7def461227f0a07acf6220197cec8",
+  "PatchFiles": [
+    {
+      "file": "tests/test_runtime_migration_removal_user.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/528/patches/tests_test_runtime_migration_removal_user.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "5c38f29d95167785b8d8e8c3d7136c63368c3393",
+    "base": "0c4b163ac8f7def461227f0a07acf6220197cec8"
+  }
+}
