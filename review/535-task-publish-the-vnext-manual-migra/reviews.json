@@ -17,6 +17,15 @@
       "bytes": 9075,
       "ts": 1796316851.3099642,
       "prev_hash": "39fa926fd141ef02c84f9a177d28f403efa2f8c95622f3f8418d8211765b9914"
+    },
+    {
+      "seq": 3,
+      "file": "docs/VNEXT_MIGRATION.md",
+      "patch": "docs_VNEXT_MIGRATION.md.patch",
+      "sha256": "cbc1446b4c9f2956819b47bf7305e45d25b4e5ba24f66c3affe3e66eb76e9a82",
+      "bytes": 16993,
+      "ts": 1796316853.9199626,
+      "prev_hash": "c17ecbc76fad334ffe8954e2a95c6fa027b9a11c6a19d10bba1703cb38bd7cf7"
     }
   ]
 }
