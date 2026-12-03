@@ -45,5 +45,8 @@
       "ts": 1796263538.6445758,
       "prev_hash": "21a9870eb575c44be83c661cd41911f5a146f130d37154a69df5bdfa30aa8903"
     }
-  ]
+  ],
+  "summary": "Read all five patches: synthetic task-store fallbacks are removed, exact branch diffs remain, and explicit empty-diff workflows stay fail-closed where artifacts are required.",
+  "summary_at": 1796263539.620712,
+  "reviewed_at": 1796263539.6207128
 }
