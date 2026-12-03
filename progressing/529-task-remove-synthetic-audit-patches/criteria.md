@@ -1,8 +1,8 @@
-- [ ] Patch generation never scans or force-adds the central task store to discover changed files
-- [ ] No synthetic or empty-content patch is generated as a substitute for a branch diff
-- [ ] Every patch file contains the exact canonical branch diff for its declared file
-- [ ] Empty-diff and missing-patch cases fail or pass explicitly according to the reviewed empty-change contract
-- [ ] Legacy audit and review artifact locations are rejected rather than searched as fallbacks
-- [ ] Freshness, exact-diff, byte-count, and tamper-detection checks remain effective
-- [ ] Tests cover branch-only, task-store-only, empty, stale, and tampered patch cases
-- [ ] Focused audit and review regression tests pass
+- [x] Patch generation never scans or force-adds the central task store to discover changed files
+- [x] No synthetic or empty-content patch is generated as a substitute for a branch diff
+- [x] Every patch file contains the exact canonical branch diff for its declared file
+- [x] Empty-diff and missing-patch cases fail or pass explicitly according to the reviewed empty-change contract
+- [x] Legacy audit and review artifact locations are rejected rather than searched as fallbacks
+- [x] Freshness, exact-diff, byte-count, and tamper-detection checks remain effective
+- [x] Tests cover branch-only, task-store-only, empty, stale, and tampered patch cases
+- [x] Focused audit and review regression tests pass
