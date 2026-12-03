@@ -1,7 +1,7 @@
 ---
 ---
 
-- Progress: Implementation committed on 559-PROGRESSING as e34660c5. The focused test, all 23 store-write tests, and project lint, test, type-check, debug, and format checks pass. The repository commit validation passed; its first retry stopped only on an unattended push prompt, and the auto-confirmed pipeline retry completed successfully.
+- Progress: Task 559 reached PR after passing TESTING, REVIEW, verification, regression check, and STAGING. Both current PR patches were reviewed and remain limited to the scoped store-write staging split and legacy ignored-path fixture. PR-to-PROVISIONING is blocked only by the required explicit human approval; --force cannot bypass this gate.
   - Reproduced the focused failure: `python3 -m unittest tests.test_store_writes.TestCheckpointStoreWrites.test_move_clears_legacy_ops_copy -v`.
   - Confirmed the fixture must model the documented legacy store-wide force-add by changing `git add -- .ops/staging` to `git add -f -- .ops/staging` in `tests/test_store_writes.py`.
   - The fixture now stages successfully, exposing a production failure in `tasks_ai/utils.py:commit_task_paths`: plain `git add -- .ops/staging` rejects the store's ignored `/.ops/` path with `STORE_WRITE_FAIL`.
