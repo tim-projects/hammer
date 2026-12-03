@@ -27,5 +27,8 @@
       "ts": 1796285457.7565436,
       "prev_hash": "3c69c00516728b2f47cfe098a2a4cca2efedad6d257ece4f8e378811d5715584"
     }
-  ]
+  ],
+  "summary": "Reviewed all three patches: canonical BLOCKED folder, generic hook registration, and focused success/rollback coverage.",
+  "summary_at": 1796285459.866291,
+  "reviewed_at": 1796285459.8662925
 }
