@@ -48,26 +48,6 @@ def run(cli, task_id):
                 branch,
                 patches_dir=patches_dir,
             )
-            # Double-check - sometimes patches might not be written
-            if (
-                not patches
-                or not os.path.exists(patches_dir)
-                or not os.listdir(patches_dir)
-            ):
-                # Try one more time
-                patches = generate_file_patches(
-                    cli,
-                    str(task_id),
-                    current_path,
-                    branch,
-                    patches_dir=patches_dir,
-                )
-            if (
-                not patches
-                or not os.path.exists(patches_dir)
-                or not os.listdir(patches_dir)
-            ):
-                cli.next_step("AUDIT_PATCH_MISSING", patches_dir=patches_dir)
             task.metadata["PatchFiles"] = [
                 {
                     "file": patch["file"],
