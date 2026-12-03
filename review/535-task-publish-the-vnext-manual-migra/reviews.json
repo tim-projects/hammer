@@ -45,5 +45,8 @@
       "ts": 1796316859.3311079,
       "prev_hash": "e221815a6877d933150aa5d6f5b00a935067291e58bd2d9278b03c3f8814ac6a"
     }
-  ]
+  ],
+  "summary": "Read all five patches: the vNext guide matches the runtime contract, legacy formats and cleanup are covered, current CLI references are accurate, and the focused contract test protects the documented surfaces.",
+  "summary_at": 1796316926.931984,
+  "reviewed_at": 1796316926.9319847
 }
