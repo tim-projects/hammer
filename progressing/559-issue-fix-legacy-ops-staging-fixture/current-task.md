@@ -1,7 +1,7 @@
 ---
 ---
 
-- Progress: Implemented and validated the scoped store-write staging fix. Focused test passes; all 23 store-write tests pass; project lint, test, type-check, debug, and format checks pass. Promotion to TESTING is currently waiting for the pipeline-managed repository commit command to finish its validation.
+- Progress: Implementation committed on 559-PROGRESSING as e34660c5. The focused test, all 23 store-write tests, and project lint, test, type-check, debug, and format checks pass. The repository commit validation passed; its first retry stopped only on an unattended push prompt, and the auto-confirmed pipeline retry completed successfully.
   - Reproduced the focused failure: `python3 -m unittest tests.test_store_writes.TestCheckpointStoreWrites.test_move_clears_legacy_ops_copy -v`.
   - Confirmed the fixture must model the documented legacy store-wide force-add by changing `git add -- .ops/staging` to `git add -f -- .ops/staging` in `tests/test_store_writes.py`.
   - The fixture now stages successfully, exposing a production failure in `tasks_ai/utils.py:commit_task_paths`: plain `git add -- .ops/staging` rejects the store's ignored `/.ops/` path with `STORE_WRITE_FAIL`.
