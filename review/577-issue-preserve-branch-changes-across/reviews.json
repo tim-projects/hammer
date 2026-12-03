@@ -35,6 +35,15 @@
       "bytes": 2915,
       "ts": 1796329867.590417,
       "prev_hash": "aa88211628d6b18cea568a880d9acbca016a84c242a310ce5de191e9564ca000"
+    },
+    {
+      "seq": 5,
+      "file": "tests/test_stage_ref_gates.py",
+      "patch": "tests_test_stage_ref_gates.py.patch",
+      "sha256": "4f3befad269e65969860a7342d5b0af91fb1f5c32b4e3bbfc32d52feb9dff9d2",
+      "bytes": 4344,
+      "ts": 1796329873.0170794,
+      "prev_hash": "5f2b78f048e1194379b0075fada8df0249c1f4b9723d320b6f6e4dd332e6fde6"
     }
   ]
 }
