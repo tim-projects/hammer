@@ -1,0 +1,1 @@
+Reproduced on task 534: moving PR or TESTING to BLOCKED reaches tasks_ai/commands/move.py new_filepath construction and raises KeyError 'BLOCKED' because tasks_ai/constants.py STATE_FOLDERS has no BLOCKED entry although DEFAULT_ALLOWED_TRANSITIONS permits BLOCKED. The transition fails before the atomic record move, leaving the task in its original state.
