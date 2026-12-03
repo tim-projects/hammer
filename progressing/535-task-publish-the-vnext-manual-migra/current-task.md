@@ -2,6 +2,7 @@
 Task: 535-task-publish-the-vnext-manual-migra
 ---
 
+
 - Progress:
   - Added `docs/VNEXT_MIGRATION.md` for release 1.0.0, store version 1, and record version 2.
   - Documented fail-closed behavior, manual legacy layout and record conversion, canonical branch/worktree naming, SHA-256 reapproval, canonical review artifact regeneration, legacy identity/scratch cleanup, and current command usage.

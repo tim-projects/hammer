@@ -1,8 +1,8 @@
-- [ ] The guide identifies the current release and store/record version requirements
-- [ ] Manual steps cover every removed legacy store, record, branch, hash, artifact, command, and dead-file behavior
-- [ ] The guide states that unsupported versions fail closed and are not auto-migrated
-- [ ] Each manual step includes a verifiable command and expected result
-- [ ] AI-agent instructions identify source-of-truth files and required final validation
-- [ ] No executable migration implementation or automatic migration command is included
-- [ ] Documentation examples are checked against the released CLI and protected by documentation tests
-- [ ] Documentation validation passes
+- [x] The guide identifies the current release and store/record version requirements
+- [x] Manual steps cover every removed legacy store, record, branch, hash, artifact, command, and dead-file behavior
+- [x] The guide states that unsupported versions fail closed and are not auto-migrated
+- [x] Each manual step includes a verifiable command and expected result
+- [x] AI-agent instructions identify source-of-truth files and required final validation
+- [x] No executable migration implementation or automatic migration command is included
+- [x] Documentation examples are checked against the released CLI and protected by documentation tests
+- [x] Documentation validation passes
