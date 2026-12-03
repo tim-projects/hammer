@@ -1,0 +1,13 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": "testing/534-task-write-user-tests-for-533-remov/.audit_hash",
+      "patch": "testing_534-task-write-user-tests-for-533-remov_.audit_hash.patch",
+      "sha256": "8f2e9abd1ea093ab6433b25661bd1ec1bea5467363f09bf24ac873e731b31599",
+      "bytes": 369,
+      "ts": 1796257301.6767814,
+      "prev_hash": null
+    }
+  ]
+}
