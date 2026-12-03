@@ -19,7 +19,9 @@ def run(cli, task_id, proof):
     task = FM.load(task_path)
     is_auto_passed = task.metadata.get("Rc") == "PASSED"
     if not is_auto_passed:
-        if not os.path.exists(patches_dir) or not os.listdir(patches_dir):
+        if task.metadata.get("PatchFiles") and (
+            not os.path.exists(patches_dir) or not os.listdir(patches_dir)
+        ):
             cli.next_step("AUDIT_PATCH_MISSING", patches_dir=patches_dir)
         if not os.path.exists(audit_file):
             cli.next_step("AUDIT_MISSING", audit_path=audit_file, task_id=task_id)
