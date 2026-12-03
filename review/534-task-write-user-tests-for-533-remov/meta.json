@@ -1,0 +1,78 @@
+{
+  "Id": 534,
+  "Ti": "Write user tests for 533: deprecated and dead code removal",
+  "Ty": "task",
+  "Cr": "261129 15:19",
+  "Bl": [
+    "533-task-remove-deprecated-commands-dup"
+  ],
+  "Pr": 2,
+  "Br": "534-PROGRESSING",
+  "Pt": 533,
+  "Tp": true,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Rv": 2,
+  "ApSha256": {},
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796257243.577878,
+  "DoneAt": null,
+  "TpBase": "802119f6ff4820d8bc99b5bf0e81645972a4b818",
+  "PatchFiles": [
+    {
+      "file": "testing/534-task-write-user-tests-for-533-remov/.audit_hash",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/534/patches/testing_534-task-write-user-tests-for-533-remov_.audit_hash.patch"
+    },
+    {
+      "file": "testing/534-task-write-user-tests-for-533-remov/criteria.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/534/patches/testing_534-task-write-user-tests-for-533-remov_criteria.md.patch"
+    },
+    {
+      "file": "testing/534-task-write-user-tests-for-533-remov/current-task.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/534/patches/testing_534-task-write-user-tests-for-533-remov_current-task.md.patch"
+    },
+    {
+      "file": "testing/534-task-write-user-tests-for-533-remov/meta.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/534/patches/testing_534-task-write-user-tests-for-533-remov_meta.json.patch"
+    },
+    {
+      "file": "testing/534-task-write-user-tests-for-533-remov/notes.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/534/patches/testing_534-task-write-user-tests-for-533-remov_notes.md.patch"
+    },
+    {
+      "file": "testing/534-task-write-user-tests-for-533-remov/plan.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/534/patches/testing_534-task-write-user-tests-for-533-remov_plan.md.patch"
+    },
+    {
+      "file": "testing/534-task-write-user-tests-for-533-remov/progress.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/534/patches/testing_534-task-write-user-tests-for-533-remov_progress.md.patch"
+    },
+    {
+      "file": "testing/534-task-write-user-tests-for-533-remov/research.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/534/patches/testing_534-task-write-user-tests-for-533-remov_research.md.patch"
+    },
+    {
+      "file": "testing/534-task-write-user-tests-for-533-remov/story.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/534/patches/testing_534-task-write-user-tests-for-533-remov_story.md.patch"
+    },
+    {
+      "file": "testing/534-task-write-user-tests-for-533-remov/tech.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/534/patches/testing_534-task-write-user-tests-for-533-remov_tech.md.patch"
+    },
+    {
+      "file": "testing/534-task-write-user-tests-for-533-remov/verification_proof.log",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/534/patches/testing_534-task-write-user-tests-for-533-remov_verification_proof.log.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "802119f6ff4820d8bc99b5bf0e81645972a4b818",
+    "base": "802119f6ff4820d8bc99b5bf0e81645972a4b818"
+  }
+}

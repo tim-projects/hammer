@@ -1,0 +1,8 @@
+diff --git a/testing/534-task-write-user-tests-for-533-remov/research.md b/testing/534-task-write-user-tests-for-533-remov/research.md
+new file mode 100644
+index 00000000..25f38846
+--- /dev/null
++++ b/testing/534-task-write-user-tests-for-533-remov/research.md
+@@ -0,0 +1 @@
++Black-box dead-code tests should prove removed commands are unknown and absent from help, supported commands remain complete, deleted files have no references, both hammer check and production validation work through one implementation, and documentation advertises only current surfaces.
+\ No newline at end of file

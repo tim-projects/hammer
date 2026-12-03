@@ -1,0 +1,8 @@
+diff --git a/testing/534-task-write-user-tests-for-533-remov/tech.md b/testing/534-task-write-user-tests-for-533-remov/tech.md
+new file mode 100644
+index 00000000..38116e2a
+--- /dev/null
++++ b/testing/534-task-write-user-tests-for-533-remov/tech.md
+@@ -0,0 +1 @@
++Exercise CLI help and dispatch for supported commands, invoke removed commands, verify deleted files are absent, and run both `hammer check` and production-check entrypoints.
+\ No newline at end of file

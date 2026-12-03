@@ -1,0 +1,8 @@
+diff --git a/testing/534-task-write-user-tests-for-533-remov/story.md b/testing/534-task-write-user-tests-for-533-remov/story.md
+new file mode 100644
+index 00000000..90d3c4a4
+--- /dev/null
++++ b/testing/534-task-write-user-tests-for-533-remov/story.md
+@@ -0,0 +1 @@
++As a vNext user, I need tests proving obsolete commands and entrypoints are absent while every supported command remains available.
+\ No newline at end of file
