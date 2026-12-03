@@ -1,0 +1,58 @@
+{
+  "Id": 535,
+  "Ti": "Publish the vNext manual migration guide",
+  "Ty": "task",
+  "Cr": "261129 15:19",
+  "Bl": [
+    "525-task-replace-md5-integrity-metadata",
+    "527-task-remove-runtime-migrations-and",
+    "529-task-remove-synthetic-audit-patches",
+    "531-task-remove-nonessential-resolution",
+    "533-task-remove-deprecated-commands-dup"
+  ],
+  "Pr": 2,
+  "Br": "535-PROGRESSING",
+  "Pt": 521,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Rv": 2,
+  "ApSha256": {},
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796316632.33171,
+  "DoneAt": null,
+  "TpBase": "f9b0068e0f7679b19dd920a1ea81df436584a9d2",
+  "PatchFiles": [
+    {
+      "file": "README.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/535/patches/README.md.patch"
+    },
+    {
+      "file": "docs/TROUBLESHOOTING.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/535/patches/docs_TROUBLESHOOTING.md.patch"
+    },
+    {
+      "file": "docs/VNEXT_MIGRATION.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/535/patches/docs_VNEXT_MIGRATION.md.patch"
+    },
+    {
+      "file": "docs/spec-worktrees.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/535/patches/docs_spec-worktrees.md.patch"
+    },
+    {
+      "file": "tests/test_vnext_migration_guide.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/535/patches/tests_test_vnext_migration_guide.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "e812927587cc9bede89aa03eb056255cd2be5f90",
+    "base": "f9b0068e0f7679b19dd920a1ea81df436584a9d2"
+  }
+}
