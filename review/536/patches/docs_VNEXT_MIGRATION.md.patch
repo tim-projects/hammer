@@ -1,0 +1,28 @@
+diff --git a/docs/VNEXT_MIGRATION.md b/docs/VNEXT_MIGRATION.md
+index c0597600..c08d0da4 100644
+--- a/docs/VNEXT_MIGRATION.md
++++ b/docs/VNEXT_MIGRATION.md
+@@ -110,10 +110,12 @@ converted; repeat the path argument for each converted record.
+ git -C .tasks add -- done/42-task-current-title
+ git -C .tasks diff --cached --check
+ git -C .tasks commit -m 'Convert legacy task store records to vNext format'
++rmdir .tasks/live 2>/dev/null || true
+ ```
+ 
+-**Expected result:** the commit succeeds and `git -C .tasks status --short`
+-prints nothing.
++**Expected result:** the commit succeeds, the empty legacy `live/` directory is
++absent, and `git -C .tasks status --short` prints nothing. Remove `live/` only
++after every record under it has been converted and verified.
+ 
+ ## 3. Rename old task branches and worktrees
+ 
+@@ -241,7 +243,7 @@ Repeat `hammer tasks review 42` until it reports that all patches are
+ reviewed. Then finalize and verify the review:
+ 
+ ```bash
+-./hammer tasks modify 42 --reviewed 'Reviewed every regenerated vNext patch.'
++./hammer tasks modify 42 --reviewed 'Reviewed every regenerated vNext patch against the canonical branch.'
+ ./hammer tasks verify 42 --proof 'Regenerated artifacts were reviewed against the canonical branch.'
+ ```
+ 

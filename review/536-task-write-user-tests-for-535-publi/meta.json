@@ -1,0 +1,42 @@
+{
+  "Id": 536,
+  "Ti": "Write user tests for 535: vNext manual migration guide",
+  "Ty": "task",
+  "Cr": "261129 15:19",
+  "Bl": [
+    "535-task-publish-the-vnext-manual-migra"
+  ],
+  "Pr": 2,
+  "Br": "536-PROGRESSING",
+  "Pt": 535,
+  "Tp": true,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Rv": 2,
+  "ApSha256": {},
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796334499.57267,
+  "DoneAt": null,
+  "TpBase": "4f7c1158a58cbcad2942218392a0358c5fbe973b",
+  "PatchFiles": [
+    {
+      "file": "docs/VNEXT_MIGRATION.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/536/patches/docs_VNEXT_MIGRATION.md.patch"
+    },
+    {
+      "file": "tests/test_vnext_migration_guide_user.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/536/patches/tests_test_vnext_migration_guide_user.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "a892af7d0d6798906cde2f75aba3eddf9c5d9e8e",
+    "base": "4f7c1158a58cbcad2942218392a0358c5fbe973b"
+  }
+}
