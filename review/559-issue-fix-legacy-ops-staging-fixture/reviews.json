@@ -18,5 +18,8 @@
       "ts": 1796262347.2371225,
       "prev_hash": "12d916fbdf714af0b83cfa7581e0d6502bf50c6aaa83be43986f5c741ea23073"
     }
-  ]
+  ],
+  "summary": "Reviewed scoped staging split and legacy ignored-path fixture; no regressions found",
+  "summary_at": 1796262384.717308,
+  "reviewed_at": 1796262384.7173092
 }
