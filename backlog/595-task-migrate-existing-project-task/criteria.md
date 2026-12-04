@@ -1,0 +1,8 @@
+- [ ] A verified pre-migration backup exists
+- [ ] Every retained project record with Ty task is migrated to Ty code
+- [ ] Each retained migrated record keeps its ID, content, relationships, and history
+- [ ] Folders, local branches, remote refs, stage refs, and worktrees consistently use code naming
+- [ ] No approved-for-removal record is migrated
+- [ ] The migration is idempotent or fails safely before partial mutation
+- [ ] Post-migration Doctor and task-list checks show no stale or duplicate records
+- [ ] A tested rollback procedure is documented
