@@ -1,1 +1,1 @@
-1. 1. Implement the codebase type rename. 2. Migrate existing project records and git-derived naming artifacts. 3. Rebuild and validate the guard cache against migrated state. 4. Run focused and full validation checks.
+1. 1. Implement task 591 and convert this record to type epic. 2. Implement the codebase type rename. 3. Migrate existing project records and git-derived naming artifacts. 4. Rebuild and validate the guard cache against migrated state. 5. Run focused and full validation checks.
