@@ -53,6 +53,15 @@
       "bytes": 2284,
       "ts": 1796422980.4037645,
       "prev_hash": "a9a240d18b3a0a3248f2b4f21a9b9a66d14a22d567f4533779afc7bd568cd409"
+    },
+    {
+      "seq": 7,
+      "file": "tests/test_guard.py",
+      "patch": "tests_test_guard.py.patch",
+      "sha256": "80037525b3ce57d41d0b6dc5a0bcd20e4a64dc8916a379284a6cd0660fba6d5a",
+      "bytes": 1600,
+      "ts": 1796422982.0113916,
+      "prev_hash": "f953e02c45b4be98c6ce35ea9578fb6d703fe47d01d7ba7068bdd207ccd31951"
     }
   ]
 }
