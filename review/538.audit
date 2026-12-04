@@ -1,0 +1,18 @@
+{
+    "task_id": "538",
+    "patch_sha256": "025ef8dcfe4a059d9d9dc98b8c86ad8ecba493074900b9bf9bef57636e49dd2d",
+    "patch_files": [
+        "docs_VNEXT_RELEASE_CHECKLIST.md.patch",
+        "tasks_ai_commands_doctor.py.patch",
+        "tests_release_matrix.json.patch",
+        "tests_test_check_worktree.py.patch",
+        "tests_test_dev_mode.py.patch",
+        "tests_test_doctor_review_patch_storage.py.patch",
+        "tests_test_guard.py.patch",
+        "tests_test_reject_validation.py.patch",
+        "tests_test_store_writes.py.patch",
+        "tests_test_vnext_release_matrix.py.patch",
+        "tests_test_worktree_system.py.patch"
+    ],
+    "status": "verified"
+}
