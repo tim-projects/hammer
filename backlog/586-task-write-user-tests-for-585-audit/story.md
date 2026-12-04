@@ -1,1 +1,1 @@
-As the project owner, I need to identify work made unnecessary by the breaking-version and vNext design so the board does not retain obsolete obligations.
+As the audit reviewer, I need to verify obsolete and superseded classifications so valuable historical or still-relevant work is not removed.
