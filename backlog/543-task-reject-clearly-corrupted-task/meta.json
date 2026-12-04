@@ -3,10 +3,12 @@
   "Ti": "Decide keep-or-reject for the never-actioned BACKLOG records",
   "Ty": "task",
   "Cr": "261130 15:35",
-  "Bl": [],
+  "Bl": [
+    "541-task-migrate-the-shared-task-store"
+  ],
   "Pr": 2,
   "Br": "543-PROGRESSING",
   "Pt": 541,
-  "Rv": 1,
+  "Rv": 2,
   "Tp": false
 }
