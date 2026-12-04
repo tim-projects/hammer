@@ -8,6 +8,15 @@
       "bytes": 3557,
       "ts": 1796422973.1069465,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "tasks_ai/commands/doctor.py",
+      "patch": "tasks_ai_commands_doctor.py.patch",
+      "sha256": "1cf20f94c134f14b188bb74d3c68c1cce4a461a5451a5799676b148ebb24cd8f",
+      "bytes": 886,
+      "ts": 1796422974.5225694,
+      "prev_hash": "4dfa67418b139a0a439d460c18ef97dc4d3d07223835c8541eb1f518e147df75"
     }
   ]
 }
