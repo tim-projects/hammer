@@ -1,0 +1,13 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": "docs/VNEXT_RELEASE_CHECKLIST.md",
+      "patch": "docs_VNEXT_RELEASE_CHECKLIST.md.patch",
+      "sha256": "a50c44be2139b99327fba6131bc673722968bdfea2e8e2d9ebb411d315ed9e95",
+      "bytes": 3557,
+      "ts": 1796422973.1069465,
+      "prev_hash": null
+    }
+  ]
+}
