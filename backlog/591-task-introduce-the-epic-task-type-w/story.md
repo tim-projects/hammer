@@ -1,0 +1,1 @@
+As the project owner, I want epic records to use the same task workflow as normal tasks without automatically creating redundant partner-test tasks, so epics can organize focused agent work cleanly.
