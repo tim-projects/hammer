@@ -1,1 +1,1 @@
-As the project owner, I want the disposable guard database rebuilt against migrated code records so cached state cannot retain stale task-type assumptions.
+As the audit reviewer, I need independent verification that the guard cache and all code paths agree on the final code and epic type contract.
