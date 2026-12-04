@@ -35,6 +35,15 @@
       "bytes": 490,
       "ts": 1796422977.6360135,
       "prev_hash": "afd9cdf2db7c70b8c2c21dc6233f21e958c63e065b8854bedaa8eef16a187668"
+    },
+    {
+      "seq": 5,
+      "file": "tests/test_dev_mode.py",
+      "patch": "tests_test_dev_mode.py.patch",
+      "sha256": "3151941b2fbcd679320f9eae910316c057f7ccabbbb528033361e4de35e448bc",
+      "bytes": 3853,
+      "ts": 1796422978.930157,
+      "prev_hash": "7873dbccc4b46d344f84cb0c2c65ca60c1fbcfb42a74e69b6173f95be8ea91cc"
     }
   ]
 }
