@@ -1,0 +1,1 @@
+Compare legacy records with the current codebase, git history, later tasks, vNext design decisions, and release work. Determine whether each underlying problem still exists and whether the outcome was implemented elsewhere. Removal recommendations require explicit surviving-task or epic references.
