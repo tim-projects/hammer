@@ -3,7 +3,9 @@
   "Ti": "Audit obsolete legacy and superseded task work",
   "Ty": "task",
   "Cr": "261204 14:08",
-  "Bl": [],
+  "Bl": [
+    "582-task-write-user-tests-for-581-epic"
+  ],
   "Pr": 1,
   "Br": "585-PROGRESSING",
   "Pt": 581,
