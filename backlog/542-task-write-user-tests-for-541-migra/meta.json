@@ -3,9 +3,11 @@
   "Ti": "Write user tests for 541: Migrate the shared task store to the vNext record version contract",
   "Ty": "task",
   "Cr": "261130 15:35",
-  "Bl": [],
+  "Bl": [
+    "541-task-migrate-the-shared-task-store"
+  ],
   "Pr": 2,
   "Br": "542-PROGRESSING",
   "Pt": 541,
-  "Rv": 1
+  "Rv": 2
 }
