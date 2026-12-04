@@ -1,0 +1,8 @@
+{
+    "task_id": "357",
+    "patch_sha256": "9cd7ca0fc905767a876b124f4938bb310412909cf6ccb9f5ab592af1c8a80f9d",
+    "patch_files": [
+        "tests_test_dev_isolation.py.patch"
+    ],
+    "status": "verified"
+}
