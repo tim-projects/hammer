@@ -18,5 +18,8 @@
       "ts": 1796400742.924892,
       "prev_hash": "403a630c5de4e28f2399a67937deb6582686f575ede1427012b6f16d758502c7"
     }
-  ]
+  ],
+  "summary": "Reviewed both task-owned patches. The show command exposes exact metadata keys and values, includes every stored Markdown file, keeps JSON complete, and the user test compares output with meta.json and stored files. No regressions found.",
+  "summary_at": 1796400810.1128132,
+  "reviewed_at": 1796400810.1128147
 }
