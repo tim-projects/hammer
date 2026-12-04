@@ -3,7 +3,9 @@
   "Ti": "Migrate existing project task records to the code type",
   "Ty": "task",
   "Cr": "261204 14:33",
-  "Bl": [],
+  "Bl": [
+    "594-task-write-user-tests-for-593-epic"
+  ],
   "Pr": 1,
   "Br": "595-PROGRESSING",
   "Pt": 593,
