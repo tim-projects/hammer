@@ -1,1 +1,1 @@
-1. 1. Filter inventory for structural anomalies. 2. Investigate each candidate across metadata and git evidence. 3. Classify candidates. 4. Publish the structural findings.
+1. 1. Load the structural inventory and findings. 2. Independently validate suspicious records. 3. Check completeness and classification consistency. 4. Publish corrections and validation results.

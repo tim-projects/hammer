@@ -1,4 +1,4 @@
-- [ ] Every structurally suspicious record is investigated
-- [ ] Each removal candidate includes evidence, confidence, underlying-problem status, surviving replacement, dependencies, and safety condition
-- [ ] Valid historical records are not classified as broken
+- [ ] Every structural finding is independently checked
+- [ ] Missing evidence and incorrect classifications are identified
+- [ ] The validated classification set is complete and internally consistent
 - [ ] No source record is changed
