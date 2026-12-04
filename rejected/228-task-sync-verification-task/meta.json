@@ -4,7 +4,9 @@
   "Cr": "260531 18:08",
   "Bl": [],
   "Pr": 2,
-  "Br": "228-task-sync-verification-task",
+  "Br": "228-PROGRESSING",
   "Rc": "",
-  "Vp": false
+  "Vp": false,
+  "Rv": 2,
+  "St": "REJECTED"
 }

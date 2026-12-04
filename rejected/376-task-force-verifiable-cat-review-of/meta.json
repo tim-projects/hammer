@@ -5,7 +5,7 @@
   "Cr": "261108 22:42",
   "Bl": [],
   "Pr": 1,
-  "Br": "376-task-force-verifiable-cat-review-of",
+  "Br": "376-PROGRESSING",
   "Pt": null,
   "Rc": "",
   "Vp": false,
@@ -71,5 +71,7 @@
       "file": "tests/test_worktree_system.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/376-task-force-verifiable-cat-review-of/patches/tests_test_worktree_system.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "REJECTED"
 }
