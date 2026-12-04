@@ -1,0 +1,22 @@
+diff --git a/tasks_ai/commands/doctor.py b/tasks_ai/commands/doctor.py
+index 5e6628e8..f0d8bf26 100644
+--- a/tasks_ai/commands/doctor.py
++++ b/tasks_ai/commands/doctor.py
+@@ -47,6 +47,8 @@ def run(cli, fix=False):
+             item_path = os.path.join(state_path, item)
+             if not os.path.isdir(item_path):
+                 continue
++            if state == "REVIEW" and item.isdigit():
++                continue
+             task = FM.load(item_path)
+             found_version = record_version(task.metadata)
+             if found_version != RECORD_VERSION:
+@@ -84,6 +86,8 @@ def run(cli, fix=False):
+             item_path = os.path.join(state_path, item)
+             if not os.path.isdir(item_path):
+                 continue
++            if state == "REVIEW" and item.isdigit():
++                continue
+ 
+             # Load task
+             task = FM.load(item_path)

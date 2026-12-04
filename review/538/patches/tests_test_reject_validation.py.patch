@@ -1,0 +1,13 @@
+diff --git a/tests/test_reject_validation.py b/tests/test_reject_validation.py
+index 67151771..d9b8eb58 100644
+--- a/tests/test_reject_validation.py
++++ b/tests/test_reject_validation.py
+@@ -47,7 +47,7 @@ class FakeCli:
+ class TestRejectValidation(unittest.TestCase):
+     def setUp(self):
+         self.cli = FakeCli()
+-        self.task = SimpleNamespace(metadata={}, parts={})
++        self.task = SimpleNamespace(metadata={"Id": 1, "Br": "1-PROGRESSING"}, parts={})
+         self.tmp = tempfile.TemporaryDirectory()
+         self.addCleanup(self.tmp.cleanup)
+ 

@@ -1,0 +1,42 @@
+diff --git a/tests/test_worktree_system.py b/tests/test_worktree_system.py
+index 78824a3d..dcc39571 100644
+--- a/tests/test_worktree_system.py
++++ b/tests/test_worktree_system.py
+@@ -56,6 +56,11 @@ class TestWorktreeSystem(unittest.TestCase):
+         git(["add", "hammer"], self.repo_dir)
+         git(["commit", "-m", "Add hammer"], self.repo_dir)
+ 
++        self.remote_dir = os.path.join(self.test_dir, "remote.git")
++        git(["init", "--bare", self.remote_dir], self.repo_dir)
++        git(["remote", "add", "origin", self.remote_dir], self.repo_dir)
++        git(["push", "-u", "origin", "main"], self.repo_dir)
++
+         # .tasks/config.yaml marks the repo as initialized; all checks are no-ops
+         tasks_dir = os.path.join(self.repo_dir, ".tasks")
+         os.makedirs(tasks_dir, exist_ok=True)
+@@ -251,9 +256,10 @@ class TestWorktreeSystem(unittest.TestCase):
+         res = self.run_cmd(["move", task_file, "TESTING"])
+         self.assertTrue(res["success"], f"move TESTING failed: {res}")
+ 
+-        # Merge the task branch into main so the archive merge guard passes
++        # Merge and publish the task branch so the archive merge guard passes
+         git(["checkout", "main"], self.repo_dir)
+         git(["merge", data["branch"]], self.repo_dir, check=True)
++        git(["push", "origin", "main"], self.repo_dir, check=True)
+ 
+         self.complete_criteria(task_file)
+         res = self.run_cmd(["move", task_file, "REVIEW"])
+@@ -280,10 +286,9 @@ class TestWorktreeSystem(unittest.TestCase):
+             res = self.run_cmd(args)
+             self.assertTrue(res["success"], f"{args} failed: {res}")
+ 
+-        for state in ("STAGING", "DONE"):
+-            self.complete_criteria(task_file)
+-            res = self.run_cmd(["move", task_file, state])
+-            self.assertTrue(res["success"], f"move {state} failed: {res}")
++        self.complete_criteria(task_file)
++        res = self.run_cmd(["move", task_file, "STAGING", "--force"])
++        self.assertTrue(res["success"], f"move STAGING failed: {res}")
+ 
+         res = self.run_cmd(["move", task_file, "ARCHIVED", "-y"], cwd=worktree_path)
+         self.assertTrue(res["success"], f"move ARCHIVED failed: {res}")

@@ -1,0 +1,76 @@
+{
+  "Id": 538,
+  "Ti": "Write user tests for 537: vNext release regression suite",
+  "Ty": "task",
+  "Cr": "261129 15:19",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "538-PROGRESSING",
+  "Pt": 537,
+  "Tp": true,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Rv": 2,
+  "ApSha256": {},
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796422927.839838,
+  "DoneAt": null,
+  "TpBase": "9463c46d564692895de46fc7e6f2af637d3c4e42",
+  "PatchFiles": [
+    {
+      "file": "docs/VNEXT_RELEASE_CHECKLIST.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/538/patches/docs_VNEXT_RELEASE_CHECKLIST.md.patch"
+    },
+    {
+      "file": "tasks_ai/commands/doctor.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/538/patches/tasks_ai_commands_doctor.py.patch"
+    },
+    {
+      "file": "tests/release_matrix.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/538/patches/tests_release_matrix.json.patch"
+    },
+    {
+      "file": "tests/test_check_worktree.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/538/patches/tests_test_check_worktree.py.patch"
+    },
+    {
+      "file": "tests/test_dev_mode.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/538/patches/tests_test_dev_mode.py.patch"
+    },
+    {
+      "file": "tests/test_doctor_review_patch_storage.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/538/patches/tests_test_doctor_review_patch_storage.py.patch"
+    },
+    {
+      "file": "tests/test_guard.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/538/patches/tests_test_guard.py.patch"
+    },
+    {
+      "file": "tests/test_reject_validation.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/538/patches/tests_test_reject_validation.py.patch"
+    },
+    {
+      "file": "tests/test_store_writes.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/538/patches/tests_test_store_writes.py.patch"
+    },
+    {
+      "file": "tests/test_vnext_release_matrix.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/538/patches/tests_test_vnext_release_matrix.py.patch"
+    },
+    {
+      "file": "tests/test_worktree_system.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/538/patches/tests_test_worktree_system.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "db6bbdbba4d25f927cb7292f677d81e6407df1f4",
+    "base": "9463c46d564692895de46fc7e6f2af637d3c4e42"
+  }
+}

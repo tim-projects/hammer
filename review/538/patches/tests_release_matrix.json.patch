@@ -1,0 +1,52 @@
+diff --git a/tests/release_matrix.json b/tests/release_matrix.json
+new file mode 100644
+index 00000000..0ad203b7
+--- /dev/null
++++ b/tests/release_matrix.json
+@@ -0,0 +1,46 @@
++{
++  "pipeline_states": {
++    "BACKLOG": ["tests/test_all_transitions.py"],
++    "READY": ["tests/test_all_transitions.py"],
++    "PROGRESSING": ["tests/test_store_concurrency.py"],
++    "TESTING": ["tests/test_audit_verify_integration.py"],
++    "REVIEW": ["tests/test_audit_verify_integration.py"],
++    "STAGING": ["tests/test_audit_verify_integration.py"],
++    "PR": ["tests/test_pr_provisioning_states.py"],
++    "PROVISIONING": ["tests/test_pr_provisioning_states.py"],
++    "DONE": ["tests/test_prod_ready_check.py"],
++    "ARCHIVED": ["tests/test_worktree_system.py"],
++    "BLOCKED": ["tests/test_move_state_consistency.py"],
++    "REJECTED": ["tests/test_backlog_to_rejected.py"]
++  },
++  "public_workflows": {
++    "task creation": ["tests/test_version_contract_user.py"],
++    "task listing and inspection": ["tests/test_cli_endpoints.py", "tests/test_show_all.py"],
++    "review and SHA-256 approval": ["tests/test_audit_verify_integration.py"],
++    "PR and provisioning": ["tests/test_pr_provisioning_states.py"],
++    "production completion": ["tests/test_prod_ready_check.py"],
++    "repository and validation tools": ["tests/test_removed_surface_user.py"],
++    "doctor": ["tests/test_doctor_guard_anomalies.py", "tests/test_doctor_review_patch_storage.py"],
++    "cleanup": ["tests/test_robustness.py"],
++    "help": ["tests/test_help_coverage.py"]
++  },
++  "removed_behaviors": {
++    "version": ["tests/test_version_contract_user.py"],
++    "hash": ["tests/test_sha256_integrity_user.py"],
++    "branch": ["tests/test_runtime_migration_removal_user.py"],
++    "artifact": ["tests/test_canonical_resolution_user.py"],
++    "patch": ["tests/test_synthetic_audit_patch_removal_user.py"],
++    "command": ["tests/test_removed_surface_user.py"]
++  },
++  "safety_guarantees": {
++    "concurrency": ["tests/test_store_concurrency.py"],
++    "store locking": ["tests/test_store_concurrency.py", "tests/test_task_id_allocator.py"],
++    "task ID allocation": ["tests/test_task_id_allocator.py"],
++    "worktrees": ["tests/test_worktree_system.py", "tests/test_worktree_ownership_user.py"],
++    "doctor": ["tests/test_doctor_guard_anomalies.py", "tests/test_doctor_review_patch_storage.py"],
++    "cleanup": ["tests/test_robustness.py"],
++    "help": ["tests/test_help_coverage.py"],
++    "task 515 concurrent merge": ["tests/test_prod_ready_check.py"],
++    "task 515 rejected-push rollback and retry": ["tests/test_prod_ready_check.py"]
++  }
++}

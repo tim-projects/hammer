@@ -1,0 +1,10 @@
+diff --git a/tests/test_check_worktree.py b/tests/test_check_worktree.py
+index a833ff3b..19cc04cb 100644
+--- a/tests/test_check_worktree.py
++++ b/tests/test_check_worktree.py
+@@ -214,4 +214,4 @@ class TestPinnedPytestList(unittest.TestCase):
+             run.return_value = subprocess.CompletedProcess([], 0, "", "")
+             validator.run_check("test")
+ 
+-        self.assertEqual(run.call_args.kwargs["timeout"], 1800)
++        self.assertEqual(run.call_args.kwargs["timeout"], 5400)

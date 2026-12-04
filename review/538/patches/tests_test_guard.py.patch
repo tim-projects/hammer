@@ -1,0 +1,45 @@
+diff --git a/tests/test_guard.py b/tests/test_guard.py
+index 0c6471dd..db5ef7c9 100755
+--- a/tests/test_guard.py
++++ b/tests/test_guard.py
+@@ -17,7 +17,6 @@ import json
+ import os
+ import shutil
+ import subprocess
+-import sys
+ import tempfile
+ import time
+ import unittest
+@@ -27,31 +26,9 @@ from tests.hammer_test_base import HammerTestBase, ensure_dev_repo
+ 
+ 
+ def load_guard_engine():
+-    """Import the engine from THIS repo (not a fixture clone).
+-
+-    Other test modules import `tasks_ai` from fixture clones, which can leave a
+-    stale entry in `sys.modules`. Load `tasks_ai` from this repo explicitly.
+-    """
++    """Import the guard engine without replacing the shared package modules."""
+     import importlib
+ 
+-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+-    for name in [
+-        n for n in sys.modules if n == "tasks_ai" or n.startswith("tasks_ai.")
+-    ]:
+-        paths = list(getattr(sys.modules[name], "__path__", []))
+-        if not paths or not str(paths[0]).startswith(root):
+-            del sys.modules[name]
+-    if root not in sys.path:
+-        sys.path.insert(0, root)
+-    # Load the package itself first so relative imports resolve.
+-    spec = importlib.util.spec_from_file_location(
+-        "tasks_ai",
+-        os.path.join(root, "tasks_ai", "__init__.py"),
+-        submodule_search_locations=[os.path.join(root, "tasks_ai")],
+-    )
+-    package = importlib.util.module_from_spec(spec)
+-    sys.modules["tasks_ai"] = package
+-    spec.loader.exec_module(package)
+     return importlib.import_module("tasks_ai.guard_engine")
+ 
+ 
