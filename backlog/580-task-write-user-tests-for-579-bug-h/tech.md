@@ -1,0 +1,1 @@
+The plain tasks show command currently renders only Title, Id, State, Priority, file path, type, and branch. It omits metadata such as Ap, ApAt, ApBase, ApSha256, Bl, Cr, Pr, Pt, Rc, Rr, Rv, Tp, Ty, and Vp, as well as stored task content such as research.md and notes.md. The JSON response includes metadata, but the default human-readable output does not present it.

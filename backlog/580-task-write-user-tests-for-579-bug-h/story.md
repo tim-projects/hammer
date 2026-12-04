@@ -1,0 +1,1 @@
+As a Hammer user, I want hammer show <task-id> to display the task’s complete metadata so I can inspect its full state without manually opening meta.json or the task directory.
