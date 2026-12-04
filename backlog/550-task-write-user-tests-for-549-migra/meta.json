@@ -3,9 +3,11 @@
   "Ti": "Write user tests for 549: Migrate the active pipeline records over id 400 to the record version contract",
   "Ty": "task",
   "Cr": "261130 16:16",
-  "Bl": [],
+  "Bl": [
+    "549-task-migrate-the-active-pipeline-re"
+  ],
   "Pr": 2,
   "Br": "550-PROGRESSING",
   "Pt": 549,
-  "Rv": 1
+  "Rv": 2
 }
