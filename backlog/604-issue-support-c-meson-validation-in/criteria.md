@@ -1,0 +1,13 @@
+- [ ] Task validation can invoke project-native commands for C/Meson repositories without weakening or bypassing the gate.
+- [ ] 
+- [ ] A project can configure its lint and test commands using a supported, explicit mechanism, and those commands run with the repository/worktree as the working directory.
+- [ ] 
+- [ ] The validator reports the command's diagnostics and non-zero exit status clearly when a configured check fails.
+- [ ] 
+- [ ] The validator reports a successful configured check as successful without requiring unrelated Python, JavaScript, Go, or Rust tooling.
+- [ ] 
+- [ ] The all-checks path does not fail merely because a C/Meson project has no separate type-check or formatting command when its lint command already covers those concerns, or the configuration can explicitly map checks appropriately.
+- [ ] 
+- [ ] Regression coverage demonstrates that a C/Meson-style fixture with `make lint` and `make tests` can pass the PROGRESSING-to-TESTING validation gate and that a failing configured command blocks promotion.
+- [ ] 
+- [ ] Existing Python, JavaScript, Go, Rust, and no-op behavior remains covered and unchanged.
