@@ -4,7 +4,8 @@
   "Ty": "task",
   "Cr": "261204 14:08",
   "Bl": [
-    "584-task-write-user-tests-for-583-audit"
+    "584-task-write-user-tests-for-583-audit",
+    "586-task-write-user-tests-for-585-audit"
   ],
   "Pr": 1,
   "Br": "589-PROGRESSING",
