@@ -1,8 +1,0 @@
-{
-    "task_id": "530",
-    "patch_sha256": "a7a0df9753ca5cbffa4da60db1cc60fa04487c9178f8c7bcef991f5dd75bf336",
-    "patch_files": [
-        "tests_test_synthetic_audit_patch_removal_user.py.patch"
-    ],
-    "status": "verified"
-}

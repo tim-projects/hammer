@@ -1,9 +1,0 @@
-{
-    "task_id": "536",
-    "patch_sha256": "d667b6bb865c226ec8aac8c38014bccfc5a7bdec1bcad070247a35e8a009376f",
-    "patch_files": [
-        "docs_VNEXT_MIGRATION.md.patch",
-        "tests_test_vnext_migration_guide_user.py.patch"
-    ],
-    "status": "verified"
-}

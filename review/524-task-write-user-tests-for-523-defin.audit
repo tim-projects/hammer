@@ -1,8 +1,0 @@
-{
-    "task_id": "524",
-    "patch_hash": "100a38804549c12d2b2d37405c46f717",
-    "patch_files": [
-        "tests_test_version_contract_user.py.patch"
-    ],
-    "status": "verified"
-}
