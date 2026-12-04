@@ -3,7 +3,9 @@
   "Ti": "Validate dependencies and retained-work decisions",
   "Ty": "task",
   "Cr": "261204 14:08",
-  "Bl": [],
+  "Bl": [
+    "587-task-audit-dependencies-and-determi"
+  ],
   "Pr": 1,
   "Br": "588-PROGRESSING",
   "Pt": 587,
