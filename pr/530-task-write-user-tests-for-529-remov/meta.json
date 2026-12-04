@@ -14,12 +14,14 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
+  "Ap": "APPROVED",
   "ApMd5": {},
-  "ApAt": null,
-  "ApBase": "",
+  "ApAt": 1796363232.6124136,
+  "ApBase": "42f68537bfcacb9074225d84755ca702ab573387",
   "Rv": 2,
-  "ApSha256": {},
+  "ApSha256": {
+    "tests_test_synthetic_audit_patch_removal_user.py.patch": "a7a0df9753ca5cbffa4da60db1cc60fa04487c9178f8c7bcef991f5dd75bf336"
+  },
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1796363091.839231,
