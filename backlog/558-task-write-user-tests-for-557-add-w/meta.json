@@ -3,9 +3,11 @@
   "Ti": "Write user tests for 557: Add wait and retry when the task store lock is held",
   "Ty": "task",
   "Cr": "261201 04:59",
-  "Bl": [],
+  "Bl": [
+    "557-task-add-wait-and-retry-when-the-ta"
+  ],
   "Pr": 2,
   "Br": "558-PROGRESSING",
   "Pt": 557,
-  "Rv": 1
+  "Rv": 2
 }
