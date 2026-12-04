@@ -1,0 +1,1 @@
+1. 1. Consume the verified inventory and approved removal list. 2. Create and verify the pre-migration backup. 3. Migrate retained metadata and naming artifacts atomically under the store lock. 4. Reconcile git refs and worktrees. 5. Rebuild disposable caches from migrated git state. 6. Verify the board, guard, and rollback procedure.
