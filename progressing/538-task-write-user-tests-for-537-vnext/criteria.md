@@ -1,7 +1,7 @@
-- [ ] The release matrix covers every pipeline state and current public workflow
-- [ ] Negative cases cover every removed version, hash, branch, artifact, patch, and command behavior
-- [ ] Concurrency, store locking, task ID allocation, worktrees, doctor, cleanup, and help are covered
-- [ ] Task 515 concurrent merge and rejected-push rollback/retry remain covered
-- [ ] No regression test is skipped, weakened, or commented out
-- [ ] The complete pytest suite and `./hammer check all` pass
-- [ ] The release checklist records exact commands and results
+- [x] The release matrix covers every pipeline state and current public workflow
+- [x] Negative cases cover every removed version, hash, branch, artifact, patch, and command behavior
+- [x] Concurrency, store locking, task ID allocation, worktrees, doctor, cleanup, and help are covered
+- [x] Task 515 concurrent merge and rejected-push rollback/retry remain covered
+- [x] No regression test is skipped, weakened, or commented out
+- [x] The complete pytest suite and `./hammer check all` pass
+- [x] The release checklist records exact commands and results
