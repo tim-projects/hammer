@@ -1,0 +1,38 @@
+{
+  "Id": 530,
+  "Ti": "Write user tests for 529: synthetic audit patch removal",
+  "Ty": "task",
+  "Cr": "261129 15:18",
+  "Bl": [
+    "529-task-remove-synthetic-audit-patches"
+  ],
+  "Pr": 1,
+  "Br": "530-PROGRESSING",
+  "Pt": 529,
+  "Tp": true,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApMd5": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Rv": 2,
+  "ApSha256": {},
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796363091.839231,
+  "DoneAt": null,
+  "TpBase": "32890d933b783e53bab873eb51ab2ca47e234724",
+  "PatchFiles": [
+    {
+      "file": "tests/test_synthetic_audit_patch_removal_user.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/530/patches/tests_test_synthetic_audit_patch_removal_user.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "42f68537bfcacb9074225d84755ca702ab573387",
+    "base": "32890d933b783e53bab873eb51ab2ca47e234724"
+  }
+}
