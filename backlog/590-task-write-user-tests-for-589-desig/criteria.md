@@ -1,6 +1,4 @@
-- [ ] All retained active work maps to exactly one proposed epic
-- [ ] Each epic has a measurable outcome, priority, dependencies, child tasks, exclusions, and acceptance criteria
-- [ ] The cleanup plan specifies every proposed remove, archive, supersede, retain, and dependency repair
-- [ ] Batches are ordered to minimize risk and include rollback steps
-- [ ] The plan names decisions requiring owner approval
-- [ ] No cleanup mutation is executed
+- [ ] All retained active work maps to exactly one epic
+- [ ] Every cleanup action has evidence, ordering, safety condition, and rollback
+- [ ] No required decision or unresolved contradiction is hidden
+- [ ] The proposal remains read-only and requires explicit owner approval

@@ -1,1 +1,1 @@
-Consume the backup, inventory, structural findings, legacy findings, and dependency map. Define outcome-oriented epics with children, exclusions, priorities, dependencies, acceptance criteria, and validation requirements. Produce ordered cleanup batches and a rollback plan without executing them.
+Cross-check the final proposal against all validated audit outputs. Verify retained work maps to exactly one epic, every proposed mutation has evidence and ordering, every dependency repair is safe, and rollback steps restore the pre-cleanup state.

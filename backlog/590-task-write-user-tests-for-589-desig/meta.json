@@ -1,11 +1,12 @@
 {
   "Id": 590,
-  "Ti": "Write user tests for 589: Design prioritized epics and staged cleanup plan",
+  "Ti": "Review the prioritized epic and cleanup proposal",
   "Ty": "task",
   "Cr": "261204 14:08",
   "Bl": [],
   "Pr": 1,
   "Br": "590-PROGRESSING",
   "Pt": 589,
-  "Rv": 2
+  "Rv": 2,
+  "Tp": false
 }

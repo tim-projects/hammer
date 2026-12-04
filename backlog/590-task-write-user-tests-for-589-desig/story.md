@@ -1,1 +1,1 @@
-As the project owner, I want the audit findings consolidated into a small prioritized epic structure and an explicit cleanup sequence so I can approve safe board changes.
+As the project owner's reviewer, I need a final consistency and safety review of the proposed epic structure and cleanup batches before any mutation is approved.
