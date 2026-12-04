@@ -3,9 +3,11 @@
   "Ti": "Write user tests for 545: Determine and write the correct status of every store record",
   "Ty": "task",
   "Cr": "261130 15:36",
-  "Bl": [],
+  "Bl": [
+    "545-task-determine-and-write-the-correc"
+  ],
   "Pr": 2,
   "Br": "546-PROGRESSING",
   "Pt": 545,
-  "Rv": 1
+  "Rv": 2
 }
