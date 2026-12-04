@@ -1,0 +1,1 @@
+1. 1. Inspect the SQLite schema, refresh logic, and rebuild path. 2. Define safe invalidation or schema-version handling. 3. Implement rebuild support for code and epic naming. 4. Preserve required event behavior. 5. Add cache migration and guard regression tests.
