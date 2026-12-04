@@ -3,11 +3,13 @@
   "Ti": "Migrate the shared task store to the vNext record version contract",
   "Ty": "task",
   "Cr": "261130 15:35",
-  "Bl": [],
+  "Bl": [
+    "589-task-design-prioritized-epics-and-s"
+  ],
   "Pr": 2,
   "Br": "541-PROGRESSING",
   "Pt": null,
-  "Rv": 1,
+  "Rv": 2,
   "Rr": true,
   "Tp": false,
   "St": "READY",
