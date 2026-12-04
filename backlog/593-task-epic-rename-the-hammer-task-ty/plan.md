@@ -1,0 +1,1 @@
+1. 1. Implement the codebase type rename. 2. Migrate existing project records and git-derived naming artifacts. 3. Rebuild and validate the guard cache against migrated state. 4. Run focused and full validation checks.

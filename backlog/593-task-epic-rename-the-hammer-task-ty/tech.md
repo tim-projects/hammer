@@ -1,0 +1,1 @@
+Coordinate a breaking type-name change across the CLI, persisted task metadata, branch and folder naming, workflow parsing, guard conventions, tests, documentation, existing project records, git refs, worktrees, and the disposable SQLite guard cache. The epic must account for the previously approved epic type so the final supported set is code, issue, docs, and epic.

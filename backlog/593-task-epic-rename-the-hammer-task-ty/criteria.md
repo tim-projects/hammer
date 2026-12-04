@@ -1,0 +1,6 @@
+- [ ] The executable implementation type is named code throughout the supported task-type contract
+- [ ] Epic, issue, and docs types retain their intended behavior
+- [ ] Existing project task records and associated naming artifacts are migrated safely
+- [ ] The disposable guard cache is rebuilt from migrated git state without stale type assumptions
+- [ ] Compatibility and migration behavior is explicitly tested
+- [ ] CLI help and documentation describe the final supported type set accurately
