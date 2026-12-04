@@ -1,0 +1,1 @@
+1. 1. Build the raw relationship graph. 2. Validate each relationship against evidence. 3. Classify all active records. 4. Publish the retained-work and dependency map.

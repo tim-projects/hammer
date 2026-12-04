@@ -1,0 +1,5 @@
+- [ ] Every relationship on retained work is validated
+- [ ] Stale and circular relationships are documented with safe replacement links
+- [ ] Every active record has a disposition
+- [ ] The retained-work map contains no duplicate obligations
+- [ ] No source record is changed
