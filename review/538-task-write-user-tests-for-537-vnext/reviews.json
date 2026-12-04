@@ -99,5 +99,8 @@
       "ts": 1796422988.018284,
       "prev_hash": "7e435f7963899578a2afdb8866e4234024c6806727dfd8ab7ef0c3d578a5043f"
     }
-  ]
+  ],
+  "summary": "Read all 11 release patches: matrix coverage is enforced, the checklist records exact observed commands/results, legacy patch storage is excluded from doctor records, the previously skipped dev test is restored, and order-dependent/stale regressions now match vNext behavior.",
+  "summary_at": 1796424899.719774,
+  "reviewed_at": 1796424899.719775
 }
