@@ -1,9 +1,11 @@
 {
   "Id": 51,
   "Ti": "Add activity logging for all task operations",
-  "St": "LIVE",
+  "St": "DONE",
   "Cr": "260412 21:13",
   "Bl": [],
   "Pr": 2,
-  "Tp": true
+  "Tp": true,
+  "Rv": 2,
+  "Br": "51-PROGRESSING"
 }

@@ -5,7 +5,7 @@
   "Cr": "261104 18:12",
   "Bl": [],
   "Pr": 1,
-  "Br": "312-issue-guard-refs-cache-must-not-clob",
+  "Br": "312-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -23,5 +23,7 @@
       "file": "tests/test_guard.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/312-issue-guard-refs-cache-must-not-clob/patches/tests_test_guard.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "DONE"
 }

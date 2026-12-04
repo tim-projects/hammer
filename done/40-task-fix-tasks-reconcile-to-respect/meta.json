@@ -1,8 +1,10 @@
 {
   "Id": 40,
   "Ti": "Fix tasks reconcile to respect workflow gates",
-  "St": "LIVE",
+  "St": "DONE",
   "Cr": "260412 18:55",
   "Bl": [],
-  "Pr": 2
+  "Pr": 2,
+  "Rv": 2,
+  "Br": "40-PROGRESSING"
 }

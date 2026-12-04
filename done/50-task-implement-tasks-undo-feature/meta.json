@@ -1,9 +1,11 @@
 {
   "Id": 50,
   "Ti": "Implement tasks undo feature",
-  "St": "LIVE",
+  "St": "DONE",
   "Cr": "260412 20:05",
   "Bl": [],
   "Pr": 2,
-  "Tp": true
+  "Tp": true,
+  "Rv": 2,
+  "Br": "50-PROGRESSING"
 }

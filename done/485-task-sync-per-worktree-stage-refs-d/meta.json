@@ -5,7 +5,7 @@
   "Cr": "261121 08:10",
   "Bl": [],
   "Pr": 2,
-  "Br": "485-task-sync-per-worktree-stage-refs-d",
+  "Br": "485-PROGRESSING",
   "Pt": null,
   "Rr": true,
   "Tp": false,
@@ -41,5 +41,6 @@
   "PatchSnapshot": {
     "head": "1dd2482798c5005f4c67a9c989d0134d7302ac67",
     "base": "b38bc91a70789e4f36f259e92d19c0ca994e4c6b"
-  }
+  },
+  "Rv": 2
 }

@@ -5,7 +5,7 @@
   "Cr": "261106 07:09",
   "Bl": [],
   "Pr": 1,
-  "Br": "334-issue-move-and-audit-writes-leave-re",
+  "Br": "334-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -31,5 +31,7 @@
       "file": "tests/test_store_writes.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/334-issue-move-and-audit-writes-leave-re/patches/tests_test_store_writes.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "DONE"
 }

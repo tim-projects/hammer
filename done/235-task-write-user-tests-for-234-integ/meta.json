@@ -5,7 +5,7 @@
   "Cr": "261018 09:46",
   "Bl": [],
   "Pr": 2,
-  "Br": "235-task-write-user-tests-for-234-integ",
+  "Br": "235-PROGRESSING",
   "Rc": "PASSED",
   "Vp": true,
   "Reviewed": false,
@@ -18,5 +18,7 @@
       "file": "tests/test_audit_verify_integration.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/235-task-write-user-tests-for-234-integ/patches/tests_test_audit_verify_integration.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "DONE"
 }

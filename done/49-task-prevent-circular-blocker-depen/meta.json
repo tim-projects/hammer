@@ -1,9 +1,11 @@
 {
   "Id": 49,
   "Ti": "Prevent circular blocker dependencies",
-  "St": "LIVE",
+  "St": "DONE",
   "Cr": "260412 19:24",
   "Bl": [],
   "Pr": 2,
-  "Tp": false
+  "Tp": false,
+  "Rv": 2,
+  "Br": "49-PROGRESSING"
 }

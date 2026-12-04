@@ -10,7 +10,7 @@
     "461-task-synchronize-stale-task-branche"
   ],
   "Pr": 1,
-  "Br": "453-task-implement-lazy-task-worktree-l",
+  "Br": "453-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -33,5 +33,7 @@
   "PatchSnapshot": {
     "head": "c18dd0980254146a08f243cb3971b8ac1b7d7262",
     "base": "b8b9d28803792ad5142e095d59333c8ca8319650"
-  }
+  },
+  "Rv": 2,
+  "St": "DONE"
 }

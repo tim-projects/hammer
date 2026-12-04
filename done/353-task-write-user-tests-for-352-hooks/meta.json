@@ -5,7 +5,7 @@
   "Cr": "261108 03:27",
   "Bl": [],
   "Pr": 2,
-  "Br": "353-task-write-user-tests-for-352-hooks",
+  "Br": "353-PROGRESSING",
   "Pt": 352,
   "Rc": "PASSED",
   "Vp": true,
@@ -19,5 +19,7 @@
       "file": "testing/353-task-write-user-tests-for-352-hooks/meta.json",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/353-task-write-user-tests-for-352-hooks/patches/testing_353-task-write-user-tests-for-352-hooks_meta.json.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "DONE"
 }

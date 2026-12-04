@@ -8,7 +8,7 @@
     "509-task-implement-ref-derived-task-id"
   ],
   "Pr": 2,
-  "Br": "495-task-retire-the-legacy-task-counter",
+  "Br": "495-PROGRESSING",
   "Pt": null,
   "Rr": true,
   "Tp": false,
@@ -180,5 +180,6 @@
   "PatchSnapshot": {
     "head": "8f6b8f7ea485e72661e72f40195786897b8e123c",
     "base": "e7655b9fca8cf26e610ef6733d5a859b91bb5294"
-  }
+  },
+  "Rv": 2
 }

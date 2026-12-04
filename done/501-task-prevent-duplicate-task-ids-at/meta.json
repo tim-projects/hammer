@@ -7,7 +7,7 @@
     "509-task-implement-ref-derived-task-id"
   ],
   "Pr": 2,
-  "Br": "501-task-prevent-duplicate-task-ids-at",
+  "Br": "501-PROGRESSING",
   "Pt": null,
   "Rr": true,
   "Tp": true,
@@ -49,5 +49,6 @@
   "PatchSnapshot": {
     "head": "571a06f3583068a143d43e838171ae7d6a5d760b",
     "base": "a90943075b5fed1a5bd2b8fe4afdf664b5a8702c"
-  }
+  },
+  "Rv": 2
 }

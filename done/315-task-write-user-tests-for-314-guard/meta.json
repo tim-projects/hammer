@@ -5,7 +5,7 @@
   "Cr": "261105 04:19",
   "Bl": [],
   "Pr": 1,
-  "Br": "315-task-write-user-tests-for-314-guard",
+  "Br": "315-PROGRESSING",
   "Pt": 314,
   "Rc": "PASSED",
   "Vp": true,
@@ -19,5 +19,7 @@
       "file": "testing/315-task-write-user-tests-for-314-guard/meta.json",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/315-task-write-user-tests-for-314-guard/patches/testing_315-task-write-user-tests-for-314-guard_meta.json.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "DONE"
 }

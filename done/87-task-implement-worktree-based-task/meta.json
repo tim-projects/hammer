@@ -4,7 +4,7 @@
   "Cr": "260418 12:33",
   "Bl": [],
   "Pr": 2,
-  "Br": "87-task-implement-worktree-based-task",
+  "Br": "87-PROGRESSING",
   "Rc": "PASSED",
   "Vp": true,
   "Reviewed": true,
@@ -109,5 +109,7 @@
       "file": "tests/test_worktree_system.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/87-task-implement-worktree-based-task/patches/tests_test_worktree_system.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "DONE"
 }

@@ -5,7 +5,7 @@
   "Cr": "261119 00:25",
   "Bl": [],
   "Pr": 2,
-  "Br": "471-task-move-the-research-gate-before",
+  "Br": "471-PROGRESSING",
   "Pt": null,
   "Rr": true,
   "Tp": false,
@@ -104,5 +104,7 @@
   "PatchSnapshot": {
     "head": "b3696a3be89db049da6f4e6ee9116786ebe707b1",
     "base": "cf3e989258feabb5ef02e983238a62fa50e8d84c"
-  }
+  },
+  "Rv": 2,
+  "St": "DONE"
 }

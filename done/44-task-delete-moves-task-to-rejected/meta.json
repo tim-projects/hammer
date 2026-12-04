@@ -1,8 +1,10 @@
 {
   "Id": 44,
   "Ti": "Delete moves task to REJECTED first",
-  "St": "LIVE",
+  "St": "DONE",
   "Cr": "260412 19:06",
   "Bl": [],
-  "Pr": 2
+  "Pr": 2,
+  "Rv": 2,
+  "Br": "44-PROGRESSING"
 }

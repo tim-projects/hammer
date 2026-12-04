@@ -5,7 +5,7 @@
   "Cr": "261116 08:29",
   "Bl": [],
   "Pr": 1,
-  "Br": "462-task-write-user-tests-for-461-synch",
+  "Br": "462-PROGRESSING",
   "Pt": 461,
   "Rc": "PASSED",
   "Vp": true,
@@ -24,5 +24,7 @@
   "PatchSnapshot": {
     "head": "67a968b811b0e8acee98ead3e2790c561c592e6a",
     "base": "270dbb2efd42d2deb782fa37528eba040e865551"
-  }
+  },
+  "Rv": 2,
+  "St": "DONE"
 }

@@ -5,7 +5,7 @@
   "Cr": "261111 09:23",
   "Bl": [],
   "Pr": 1,
-  "Br": "410-task-guard-the-store-against-a-work",
+  "Br": "410-PROGRESSING",
   "Pt": null,
   "Rr": true,
   "Tp": false,
@@ -44,5 +44,7 @@
       "file": "tests/test_store_writes.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/410-task-guard-the-store-against-a-work/patches/tests_test_store_writes.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "DONE"
 }

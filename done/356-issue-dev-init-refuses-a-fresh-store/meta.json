@@ -5,7 +5,7 @@
   "Cr": "261108 08:56",
   "Bl": [],
   "Pr": 1,
-  "Br": "356-issue-dev-init-refuses-a-fresh-store",
+  "Br": "356-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -24,5 +24,6 @@
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/356-issue-dev-init-refuses-a-fresh-store/patches/tests_test_dev_isolation.py.patch"
     }
   ],
-  "Rv": 2
+  "Rv": 2,
+  "St": "DONE"
 }

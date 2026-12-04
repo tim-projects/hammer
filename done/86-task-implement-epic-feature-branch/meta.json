@@ -4,7 +4,7 @@
   "Cr": "260418 10:32",
   "Bl": [],
   "Pr": 2,
-  "Br": "86-task-implement-epic-feature-branch",
+  "Br": "86-PROGRESSING",
   "Tp": false,
   "Rc": "PASSED",
   "BlockedBy": [],
@@ -29,5 +29,7 @@
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/86-task-implement-epic-feature-branch/patches/update.txt.patch"
     }
   ],
-  "DoneAt": 1792554376.905305
+  "DoneAt": 1792554376.905305,
+  "Rv": 2,
+  "St": "DONE"
 }

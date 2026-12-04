@@ -5,7 +5,7 @@
   "Cr": "261111 06:12",
   "Bl": [],
   "Pr": 1,
-  "Br": "404-task-full-pytest-run-has-11-pre-exi",
+  "Br": "404-PROGRESSING",
   "Pt": null,
   "Tp": false,
   "Rc": "PASSED",
@@ -40,5 +40,7 @@
       "file": "tests/test_worktree_system.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/404-task-full-pytest-run-has-11-pre-exi/patches/tests_test_worktree_system.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "DONE"
 }

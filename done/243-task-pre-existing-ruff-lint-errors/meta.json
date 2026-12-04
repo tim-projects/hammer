@@ -5,7 +5,7 @@
   "Cr": "261025 03:44",
   "Bl": [],
   "Pr": 3,
-  "Br": "243-task-pre-existing-ruff-lint-errors",
+  "Br": "243-PROGRESSING",
   "Pt": null,
   "Tp": false,
   "Rr": true,
@@ -292,5 +292,7 @@
       "file": "tests/test_worktree_system.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/243-task-pre-existing-ruff-lint-errors/patches/tests_test_worktree_system.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "DONE"
 }

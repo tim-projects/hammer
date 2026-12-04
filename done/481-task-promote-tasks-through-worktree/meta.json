@@ -5,7 +5,7 @@
   "Cr": "261121 08:10",
   "Bl": [],
   "Pr": 1,
-  "Br": "481-task-promote-tasks-through-worktree",
+  "Br": "481-PROGRESSING",
   "Pt": null,
   "Rr": true,
   "Tp": false,
@@ -41,5 +41,6 @@
   "PatchSnapshot": {
     "head": "8b8b53f589ccb799104fcd5369791a1f4f847871",
     "base": "8617e9bc259b5d72aa1799b2e960e082c838b1ce"
-  }
+  },
+  "Rv": 2
 }

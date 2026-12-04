@@ -5,7 +5,7 @@
   "Cr": "261102 01:21",
   "Bl": [],
   "Pr": 2,
-  "Br": "248-task-write-user-tests-for-247-imple",
+  "Br": "248-PROGRESSING",
   "Pt": 247,
   "Rc": "PASSED",
   "Vp": true,
@@ -79,5 +79,7 @@
       "file": "progressing/248-task-write-user-tests-for-247-imple/tech.md",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/248-task-write-user-tests-for-247-imple/patches/progressing_248-task-write-user-tests-for-247-imple_tech.md.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "DONE"
 }

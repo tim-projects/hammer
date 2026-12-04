@@ -5,7 +5,7 @@
   "Cr": "261114 08:14",
   "Bl": [],
   "Pr": 1,
-  "Br": "427-task-bypass-code-validation-when-re",
+  "Br": "427-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -28,5 +28,7 @@
   "PatchSnapshot": {
     "head": "80b64ae24da73dcfe7116769d92169a63e44b5a3",
     "base": "f200045f11e55de356c9c1e0d965233c8a1ac575"
-  }
+  },
+  "Rv": 2,
+  "St": "DONE"
 }

@@ -5,7 +5,7 @@
   "Cr": "261109 18:42",
   "Bl": [],
   "Pr": 2,
-  "Br": "398-task-add-regression-tests-for-long",
+  "Br": "398-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -24,5 +24,7 @@
       "file": "tests/test_tasks.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/398-task-add-regression-tests-for-long/patches/tests_test_tasks.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "DONE"
 }

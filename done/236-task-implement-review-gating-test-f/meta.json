@@ -5,7 +5,7 @@
   "Cr": "261020 11:42",
   "Bl": [],
   "Pr": 2,
-  "Br": "236-task-implement-review-gating-test-f",
+  "Br": "236-PROGRESSING",
   "Rc": "PASSED",
   "Vp": true,
   "Reviewed": false,
@@ -330,5 +330,7 @@
       "file": "review/236-task-implement-review-gating-test-f/tech.md",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/236-task-implement-review-gating-test-f/patches/review_236-task-implement-review-gating-test-f_tech.md.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "DONE"
 }
