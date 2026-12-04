@@ -1,0 +1,13 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": "tasks_ai/commands/show.py",
+      "patch": "tasks_ai_commands_show.py.patch",
+      "sha256": "04bd70f904833b0138589ea7970bcb4fba97243d022046001cfd4e88eb72d4a5",
+      "bytes": 4126,
+      "ts": 1796400645.9460533,
+      "prev_hash": null
+    }
+  ]
+}
