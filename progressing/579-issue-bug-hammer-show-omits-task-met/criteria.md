@@ -1,5 +1,5 @@
-- [ ] Running hammer tasks show <task-id> displays every key and value from that task’s meta.json, including approval, blocker, creation, priority, record-version, timestamp, type, and validation metadata.
-- [ ] Running hammer tasks show <task-id> displays every stored task content file, including research.md, notes.md, progress.md, and current-task.md, when present.
-- [ ] The output clearly labels each metadata field and each content section without omitting null or empty values.
-- [ ] The JSON output remains machine-readable and includes the same complete metadata and file data.
-- [ ] A user test compares hammer tasks show <task-id> text output against the task’s meta.json and task directory.
+- [x] Running hammer tasks show <task-id> displays every key and value from that task’s meta.json, including approval, blocker, creation, priority, record-version, timestamp, type, and validation metadata.
+- [x] Running hammer tasks show <task-id> displays every stored task content file, including research.md, notes.md, progress.md, and current-task.md, when present.
+- [x] The output clearly labels each metadata field and each content section without omitting null or empty values.
+- [x] The JSON output remains machine-readable and includes the same complete metadata and file data.
+- [x] A user test compares hammer tasks show <task-id> text output against the task’s meta.json and task directory.
