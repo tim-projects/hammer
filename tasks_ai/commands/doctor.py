@@ -47,6 +47,8 @@ def run(cli, fix=False):
             item_path = os.path.join(state_path, item)
             if not os.path.isdir(item_path):
                 continue
+            if state == "REVIEW" and item.isdigit():
+                continue
             task = FM.load(item_path)
             found_version = record_version(task.metadata)
             if found_version != RECORD_VERSION:
@@ -83,6 +85,8 @@ def run(cli, fix=False):
 
             item_path = os.path.join(state_path, item)
             if not os.path.isdir(item_path):
+                continue
+            if state == "REVIEW" and item.isdigit():
                 continue
 
             # Load task

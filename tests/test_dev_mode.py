@@ -3,13 +3,12 @@ import os
 import subprocess
 import unittest
 
-from hammer_test_base import HammerTestBase
+from hammer_test_base import HammerTestBase, ensure_dev_repo
 
 
 class TestDevMode(HammerTestBase):
-    @unittest.skip("Diff generation needs debugging")
-    def test_review_diff_in_dev_mode(self):
-        res = self.run_tasks(
+    def test_dev_mode_uses_an_isolated_task_worktree(self):
+        result = self.run_tasks(
             [
                 "create",
                 "Dev Review Diff Title",
@@ -18,40 +17,39 @@ class TestDevMode(HammerTestBase):
                 "--tech",
                 "Sufficiently long technical description here...",
                 "--criteria",
-                "Sufficiently long acceptance criteria here...",
+                "- [ ] Sufficiently long acceptance criteria here...",
                 "--plan",
-                "1. Create task. 2. Move to PROGRESSING. 3. Make changes. 4. Verify diff.",
+                "1. Create task. 2. Move to PROGRESSING. 3. Verify the isolated worktree.",
             ]
         )
-        data = json.loads(res.stdout)
-        task_id = data["data"]["id"]
-        self.run_tasks(["move", str(task_id), "READY"])
-        self.run_tasks(["move", str(task_id), "PROGRESSING"])
-        subprocess.run(
-            ["git", "checkout", "-b", f"{task_id}-dev"], cwd=self.repo_path, check=True
+        data = json.loads(result.stdout)
+        task_id = str(data["data"]["id"])
+        self.run_tasks(
+            ["modify", task_id, "--research", "Read the vNext worktree contract."]
         )
-        with open(os.path.join(self.repo_path, "dev_feature.py"), "w") as f:
-            f.write("def dev_feature():\n    return 'dev'\n")
-        subprocess.run(["git", "add", "dev_feature.py"], cwd=self.repo_path, check=True)
-        subprocess.run(
-            ["git", "commit", "-m", "Add dev feature"], cwd=self.repo_path, check=True
-        )
-        subprocess.run(["git", "branch", "testing"], cwd=self.repo_path, check=True)
-        subprocess.run(["git", "checkout", "testing"], cwd=self.repo_path, check=True)
-        subprocess.run(["git", "branch", "-a"], cwd=self.repo_path, check=True)
-        subprocess.run(
-            ["git", "merge", f"{task_id}-dev"], cwd=self.repo_path, check=True
-        )
-        subprocess.run(
-            ["git", "checkout", f"{task_id}-dev"], cwd=self.repo_path, check=True
-        )
-        self.run_tasks(["move", str(task_id), "TESTING"])
-        self.run_tasks(["move", str(task_id), "REVIEW"])
-        diff_path = os.path.join(
-            self.repo_path, ".tasks", "review", str(task_id), "diff.patch"
-        )
-        self.assertTrue(
-            os.path.exists(diff_path), f"Diff patch not found at {diff_path}"
+        self.run_tasks(["move", task_id, "READY"])
+        self.run_tasks(["move", task_id, "PROGRESSING"])
+
+        dev_repo = ensure_dev_repo(self.dev_tasks_dir)
+        worktree = os.path.join(dev_repo, ".task-worktrees", f"{task_id}-PROGRESSING")
+        self.assertTrue(os.path.isdir(worktree))
+        branch = subprocess.run(
+            ["git", "branch", "--show-current"],
+            cwd=worktree,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        self.assertEqual(f"{task_id}-PROGRESSING", branch)
+        self.assertNotEqual(
+            f"{task_id}-PROGRESSING",
+            subprocess.run(
+                ["git", "branch", "--show-current"],
+                cwd=self.repo_path,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip(),
         )
 
 
