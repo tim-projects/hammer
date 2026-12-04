@@ -1,1 +1,5 @@
-- [ ] A verified timestamped repository backup exists under /tmp and is recorded; every discoverable task and malformed record is inventoried and classified; every proposed removal has evidence, confidence, underlying-problem status, surviving replacement, dependencies, and safety condition; all retained active work is grouped into prioritized outcome-oriented epics with dependencies and acceptance criteria; a staged cleanup plan and rollback plan are delivered; no task, branch, worktree, commit, or existing repository content is altered.
+- [ ] Every discoverable task and malformed record is inventoried and classified with evidence
+- [ ] Every proposed removal identifies safety conditions, dependencies, and surviving work
+- [ ] All retained active work is assigned to prioritized outcome-oriented epics
+- [ ] A staged cleanup and rollback plan is delivered for explicit approval
+- [ ] No existing task or repository state is changed during the audit
