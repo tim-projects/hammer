@@ -3,7 +3,9 @@
   "Ti": "Audit broken, duplicate, and malformed task records",
   "Ty": "task",
   "Cr": "261204 14:08",
-  "Bl": [],
+  "Bl": [
+    "582-task-write-user-tests-for-581-epic"
+  ],
   "Pr": 1,
   "Br": "583-PROGRESSING",
   "Pt": 581,
