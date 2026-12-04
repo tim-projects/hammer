@@ -1,1 +1,1 @@
-As the project owner, I want the implementation-oriented task type named code instead of task so task records accurately describe executable engineering work.
+As a Hammer user, I want executable engineering records to use the code type instead of task so the CLI, metadata, and naming accurately describe the work.

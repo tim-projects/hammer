@@ -1,6 +1,9 @@
-- [ ] The executable implementation type is named code throughout the supported task-type contract
-- [ ] Epic, issue, and docs types retain their intended behavior
-- [ ] Existing project task records and associated naming artifacts are migrated safely
-- [ ] The disposable guard cache is rebuilt from migrated git state without stale type assumptions
-- [ ] Compatibility and migration behavior is explicitly tested
-- [ ] CLI help and documentation describe the final supported type set accurately
+- [ ] The canonical implementation type value is code and task is rejected as a newly selected type
+- [ ] The CLI accepts code, issue, docs, and epic
+- [ ] New code records persist Ty as code and use code in derived branch and folder names
+- [ ] Existing issue, docs, and epic behavior remains unchanged
+- [ ] Branch and folder parsing accepts the final supported type set
+- [ ] Pipeline and doctor code use code as the implementation-type default
+- [ ] Guard and git-hook branch validation accept code and epic and reject retired task naming for new records
+- [ ] Help text and documentation list the final supported types
+- [ ] Focused user-level tests cover creation, modification, naming, parsing, and type validation

@@ -1,1 +1,1 @@
-1. 1. Implement the codebase type rename. 2. Migrate existing project records and git-derived naming artifacts. 3. Rebuild and validate the guard cache against migrated state. 4. Run focused and full validation checks.
+1. 1. Locate every type contract, default, parser, validator, and naming convention. 2. Introduce the code type and integrate the approved epic type. 3. Update persisted metadata creation and branch or folder derivation. 4. Update guard, hooks, doctor, pipeline, help, and documentation. 5. Add and run focused regression tests.
