@@ -1,0 +1,1 @@
+- [ ] The pinned pytest timeout regression passes and agrees with the production validation budget.

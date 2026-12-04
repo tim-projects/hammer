@@ -1,0 +1,11 @@
+{
+  "Id": 608,
+  "Ti": "Fix pinned pytest timeout assertion",
+  "Ty": "issue",
+  "Cr": "261204 23:07",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "608-PROGRESSING",
+  "Pt": null,
+  "Rv": 2
+}

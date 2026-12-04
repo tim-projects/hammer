@@ -1,0 +1,1 @@
+1. 1. Run python3 -m unittest tests.test_check_worktree.TestPinnedPytestList.test_test_check_allows_the_full_pinned_suite. 2. Observe expected 1800 but actual 5400.
