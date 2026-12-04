@@ -1,0 +1,1 @@
+As a maintainer of a Python repository using Hammer, I need repository validation to ignore Hammer's own pinned test paths when those files are absent, so `hammer check` does not fail because another repository does not contain `tests/test_cli_robustness.py` or any other tasks-ai-specific test file.
