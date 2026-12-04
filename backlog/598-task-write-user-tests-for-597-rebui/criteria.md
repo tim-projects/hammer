@@ -1,0 +1,7 @@
+- [ ] The cache migration path identifies every type-dependent table, index, query, and convention
+- [ ] Existing cached rows and folder or branch values derived from task are removed or rebuilt
+- [ ] The rebuilt database contains no stale migrated branch or folder values
+- [ ] Guard rebuild and guard operations recognize code and epic records
+- [ ] Required append-only event semantics are preserved or explicitly documented
+- [ ] The cache remains disposable and reconstructible from git
+- [ ] Automated tests cover cache invalidation, rebuild, and post-migration guard behavior

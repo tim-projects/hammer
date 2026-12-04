@@ -1,0 +1,1 @@
+As the project owner, I want the disposable guard database rebuilt against migrated code records so cached state cannot retain stale task-type assumptions.
