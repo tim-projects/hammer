@@ -1,0 +1,1 @@
+Read-only inventory and classification of every task and malformed record across all states, using task metadata, artifacts, git history, branches, patches, and current codebase evidence. Produce a verified /tmp backup before auditing; make no task or repository mutations beyond report artifacts.
