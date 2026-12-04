@@ -4,7 +4,8 @@
   "Ty": "task",
   "Cr": "261204 14:08",
   "Bl": [
-    "583-task-audit-broken-duplicate-and-mal"
+    "583-task-audit-broken-duplicate-and-mal",
+    "585-task-audit-obsolete-legacy-and-supe"
   ],
   "Pr": 1,
   "Br": "589-PROGRESSING",
