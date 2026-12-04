@@ -9,5 +9,12 @@
   "Pt": 356,
   "Rv": 2,
   "Rr": true,
-  "Tp": false
+  "Tp": false,
+  "St": "READY",
+  "Rc": "",
+  "Vp": false,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": ""
 }
