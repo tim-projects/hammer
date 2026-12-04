@@ -7,7 +7,7 @@
     "590-task-write-user-tests-for-589-desig"
   ],
   "Pr": 1,
-  "Br": "431-task-repair-stale-task-worktree-man",
+  "Br": "431-PROGRESSING",
   "Pt": null,
   "Rc": "",
   "Vp": false,
@@ -31,5 +31,6 @@
     "head": "a292db55a3654541a9c18805c48471904943fd5e",
     "base": "d1f905ffa53d7cd8d7c32ae49b2a2e82d0b3ee34"
   },
-  "Rv": 2
+  "Rv": 2,
+  "St": "PROGRESSING"
 }
