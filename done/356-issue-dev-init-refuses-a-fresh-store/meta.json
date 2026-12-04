@@ -23,5 +23,6 @@
       "file": "tests/test_dev_isolation.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/356-issue-dev-init-refuses-a-fresh-store/patches/tests_test_dev_isolation.py.patch"
     }
-  ]
+  ],
+  "Rv": 2
 }
