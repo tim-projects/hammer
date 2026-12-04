@@ -62,6 +62,15 @@
       "bytes": 1600,
       "ts": 1796422982.0113916,
       "prev_hash": "f953e02c45b4be98c6ce35ea9578fb6d703fe47d01d7ba7068bdd207ccd31951"
+    },
+    {
+      "seq": 8,
+      "file": "tests/test_reject_validation.py",
+      "patch": "tests_test_reject_validation.py.patch",
+      "sha256": "efe82e4516471e6978035ec03cc29ea515d8a6f6b514372a3c9d743244091b76",
+      "bytes": 565,
+      "ts": 1796422983.6274793,
+      "prev_hash": "8029bbc26970945d47cea0e4f8c24b77e94b489a1bd640b2cea61db3c987bec8"
     }
   ]
 }
