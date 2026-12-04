@@ -9,12 +9,17 @@
   "Pt": 537,
   "Tp": false,
   "Rr": true,
-  "St": "READY",
+  "St": "PROGRESSING",
   "Rc": "",
   "Vp": false,
   "Ap": "",
   "ApMd5": {},
   "ApAt": null,
   "ApBase": "",
-  "Rv": 1
+  "Rv": 2,
+  "ApSha256": {},
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": null,
+  "DoneAt": null
 }
