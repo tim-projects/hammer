@@ -1,0 +1,1 @@
+As the project owner, I need a validated dependency graph and retained-work map so the refined board reflects only real current obligations.
