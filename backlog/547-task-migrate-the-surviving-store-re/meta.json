@@ -3,9 +3,11 @@
   "Ti": "Migrate the surviving store records to the record version contract",
   "Ty": "task",
   "Cr": "261130 15:36",
-  "Bl": [],
+  "Bl": [
+    "541-task-migrate-the-shared-task-store"
+  ],
   "Pr": 2,
   "Br": "547-PROGRESSING",
   "Pt": 541,
-  "Rv": 1
+  "Rv": 2
 }
