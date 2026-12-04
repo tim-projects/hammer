@@ -1,0 +1,1 @@
+As the board owner, I need a structural audit that distinguishes genuinely broken records from valid historical work so cleanup removes only safe candidates.

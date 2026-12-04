@@ -1,0 +1,1 @@
+Use the verified inventory plus metadata, state-folder duplication, malformed JSON, missing IDs or titles, invalid relationships, git branches, worktrees, patches, activity, and code evidence. Classify each candidate as broken removal, superseded, archive, completed evidence, or needs decision. Do not alter records.
