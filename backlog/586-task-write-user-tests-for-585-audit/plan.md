@@ -1,0 +1,1 @@
+1. 1. Select legacy and migration-era candidates. 2. Trace intended outcomes in code and history. 3. Identify superseding work. 4. Classify and publish legacy findings.
