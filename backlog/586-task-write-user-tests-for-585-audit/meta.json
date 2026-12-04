@@ -3,7 +3,9 @@
   "Ti": "Validate legacy and superseded task findings",
   "Ty": "task",
   "Cr": "261204 14:08",
-  "Bl": [],
+  "Bl": [
+    "585-task-audit-obsolete-legacy-and-supe"
+  ],
   "Pr": 1,
   "Br": "586-PROGRESSING",
   "Pt": 585,
