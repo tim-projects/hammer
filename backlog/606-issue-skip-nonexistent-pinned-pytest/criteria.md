@@ -1,5 +1,5 @@
-- [ ] - A pytest validation run includes a pinned test path only when that path exists under the target repository root.
-- [ ] - A missing pinned test path does not cause pytest to exit with a file-or-directory-not-found error.
-- [ ] - `tasks_ai/validator.py` and `check.py` construct equivalent filtered pytest arguments for the same project root.
-- [ ] - A regression test proves that validation succeeds in a temporary external Python repository without tasks-ai-specific test files.
-- [ ] - The existing tasks-ai pinned test suite continues to run in the tasks-ai repository.
+- [ ] A pytest validation run includes a pinned test path only when that path exists under the target repository root.
+- [ ] A missing pinned test path does not cause pytest to exit with a file-or-directory-not-found error.
+- [ ] `tasks_ai/validator.py` and `check.py` construct equivalent filtered pytest arguments for the same project root.
+- [ ] A regression test proves that validation succeeds in a temporary external Python repository without tasks-ai-specific test files.
+- [ ] The existing tasks-ai pinned test suite continues to run in the tasks-ai repository.
