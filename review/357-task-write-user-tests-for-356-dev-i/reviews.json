@@ -9,5 +9,8 @@
       "ts": 1796385998.424569,
       "prev_hash": null
     }
-  ]
+  ],
+  "summary": "Reviewed the sole task-owned patch in tests/test_dev_isolation.py: it verifies fresh dev init via git rev-parse and verifies a refused init leaves the existing store as a valid git repository. No production behavior or unrelated tests changed.",
+  "summary_at": 1796386011.22978,
+  "reviewed_at": 1796386011.229781
 }
