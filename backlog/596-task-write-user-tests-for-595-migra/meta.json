@@ -1,11 +1,12 @@
 {
   "Id": 596,
-  "Ti": "Write user tests for 595: Migrate existing project task records to the code type",
+  "Ti": "Validate the project record and branch migration",
   "Ty": "task",
   "Cr": "261204 14:33",
   "Bl": [],
   "Pr": 1,
   "Br": "596-PROGRESSING",
   "Pt": 595,
-  "Rv": 2
+  "Rv": 2,
+  "Tp": false
 }
