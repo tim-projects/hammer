@@ -87,6 +87,7 @@ STATE_FOLDERS = {
     "DONE": "done",
     "ARCHIVED": "archived",
     "REJECTED": "rejected",
+    "BLOCKED": "blocked",
 }
 PIPELINE_STAGES = [
     "BACKLOG",

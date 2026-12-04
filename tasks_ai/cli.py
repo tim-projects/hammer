@@ -167,6 +167,7 @@ class TasksCLI:
             "STAGING",
             "DONE",
             "REJECTED",
+            "BLOCKED",
         ]:
             self.hook_registry.register_enter_hook(state, SaveProgressHook())
             self.hook_registry.register_enter_hook(state, PostMoveCommitHook())
