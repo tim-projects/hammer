@@ -3,9 +3,11 @@
   "Ti": "Write user tests for 553: Fix store-write tests broken by the ignored .ops staging copy",
   "Ty": "task",
   "Cr": "261130 20:44",
-  "Bl": [],
+  "Bl": [
+    "553-issue-fix-store-write-tests-broken-b"
+  ],
   "Pr": 2,
   "Br": "554-PROGRESSING",
   "Pt": 553,
-  "Rv": 1
+  "Rv": 2
 }
