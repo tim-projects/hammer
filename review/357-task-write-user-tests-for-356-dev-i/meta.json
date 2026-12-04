@@ -10,7 +10,7 @@
   "Rv": 2,
   "Rr": true,
   "Tp": true,
-  "St": "TESTING",
+  "St": "REVIEW",
   "Rc": "",
   "Vp": true,
   "Ap": "",
@@ -19,7 +19,17 @@
   "ApBase": "",
   "Reviewed": false,
   "AuditPassed": false,
-  "PatchGenTime": null,
+  "PatchGenTime": 1796385978.998902,
   "DoneAt": null,
-  "TpBase": "7915cf959f0e0e0114d595ab622ec893ef206205"
+  "TpBase": "7915cf959f0e0e0114d595ab622ec893ef206205",
+  "PatchFiles": [
+    {
+      "file": "tests/test_dev_isolation.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/357/patches/tests_test_dev_isolation.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "b2b9af4608e866d09751a2991b358bc63895d0c6",
+    "base": "7915cf959f0e0e0114d595ab622ec893ef206205"
+  }
 }
