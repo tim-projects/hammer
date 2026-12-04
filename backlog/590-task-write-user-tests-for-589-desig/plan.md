@@ -1,0 +1,1 @@
+1. 1. Consolidate all audit findings. 2. Define and prioritize the epic structure. 3. Assign retained work and eliminate duplicate obligations. 4. Draft ordered cleanup batches and rollback steps. 5. Publish the final audit and refinement proposal.
