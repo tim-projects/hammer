@@ -5,8 +5,10 @@
   "Cr": "261108 23:09",
   "Bl": [],
   "Pr": 1,
-  "Br": "381-task-write-user-tests-for-380-tasks",
+  "Br": "381-PROGRESSING",
   "Pt": 380,
   "Rc": "",
-  "Vp": false
+  "Vp": false,
+  "Rv": 2,
+  "St": "BACKLOG"
 }
