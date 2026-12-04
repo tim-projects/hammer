@@ -5,7 +5,7 @@
   "Cr": "261106 16:11",
   "Bl": [],
   "Pr": 2,
-  "Br": "342-task-gates-and-sync-assume-main-whi",
+  "Br": "342-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -59,5 +59,7 @@
       "file": "tests/test_default_branch.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/342-task-gates-and-sync-assume-main-whi/patches/tests_test_default_branch.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

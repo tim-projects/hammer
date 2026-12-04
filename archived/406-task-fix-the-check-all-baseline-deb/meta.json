@@ -5,7 +5,7 @@
   "Cr": "261111 06:12",
   "Bl": [],
   "Pr": 1,
-  "Br": "406-task-fix-the-check-all-baseline-deb",
+  "Br": "406-PROGRESSING",
   "Pt": null,
   "Tp": false,
   "Rr": true,
@@ -32,5 +32,7 @@
       "file": "tests/test_check_worktree.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/406-task-fix-the-check-all-baseline-deb/patches/tests_test_check_worktree.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

@@ -4,9 +4,11 @@
   "Cr": "260422 02:16",
   "Bl": [],
   "Pr": 2,
-  "Br": "95-task-test-move-now",
+  "Br": "95-PROGRESSING",
   "Vp": true,
   "Rc": true,
   "Tp": true,
-  "Ar": "true"
+  "Ar": "true",
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

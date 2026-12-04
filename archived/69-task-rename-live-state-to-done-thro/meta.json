@@ -5,7 +5,9 @@
   "Bl": [],
   "Pr": 2,
   "Tp": true,
-  "Br": "69-task-rename-done-state-to-done",
+  "Br": "69-PROGRESSING",
   "Rc": "",
-  "Vp": true
+  "Vp": true,
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

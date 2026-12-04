@@ -5,7 +5,7 @@
   "Cr": "261107 12:08",
   "Bl": [],
   "Pr": 2,
-  "Br": "350-issue-hammer-must-own-worktree-paths",
+  "Br": "350-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -47,5 +47,7 @@
       "file": "tests/test_worktree_path_ownership.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/350-issue-hammer-must-own-worktree-paths/patches/tests_test_worktree_path_ownership.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

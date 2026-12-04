@@ -5,7 +5,7 @@
   "Cr": "261108 09:54",
   "Bl": [],
   "Pr": 2,
-  "Br": "366-task-add-all-flag-to-hammer-tasks-s",
+  "Br": "366-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -31,5 +31,7 @@
       "file": "tests/test_show_all.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/366-task-add-all-flag-to-hammer-tasks-s/patches/tests_test_show_all.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

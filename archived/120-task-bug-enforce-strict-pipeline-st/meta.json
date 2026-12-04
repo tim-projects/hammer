@@ -4,8 +4,10 @@
   "Cr": "260429 10:15",
   "Bl": [],
   "Pr": 2,
-  "Br": "120-task-bug-enforce-strict-pipeline-st",
+  "Br": "120-PROGRESSING",
   "Tp": false,
   "Rc": true,
-  "Vp": true
+  "Vp": true,
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

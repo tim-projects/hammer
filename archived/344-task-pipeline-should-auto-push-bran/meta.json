@@ -5,7 +5,7 @@
   "Cr": "261107 11:17",
   "Bl": [],
   "Pr": 1,
-  "Br": "344-task-pipeline-should-auto-push-bran",
+  "Br": "344-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -23,5 +23,7 @@
       "file": "tests/test_worktree_check_hook.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/344-task-pipeline-should-auto-push-bran/patches/tests_test_worktree_check_hook.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

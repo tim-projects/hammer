@@ -5,7 +5,7 @@
   "Cr": "261108 03:27",
   "Bl": [],
   "Pr": 2,
-  "Br": "352-task-hooks-and-repo-wrapper-hardcod",
+  "Br": "352-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -27,5 +27,7 @@
       "file": "tests/test_hooks_default_branch.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/352-task-hooks-and-repo-wrapper-hardcod/patches/tests_test_hooks_default_branch.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

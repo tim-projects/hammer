@@ -5,7 +5,7 @@
   "Cr": "261109 03:52",
   "Bl": [],
   "Pr": 2,
-  "Br": "386-task-ready-exit-gate-requires-a-rec",
+  "Br": "386-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -51,5 +51,7 @@
       "file": "tests/test_tasks.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/386-task-ready-exit-gate-requires-a-rec/patches/tests_test_tasks.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

@@ -4,8 +4,10 @@
   "Cr": "260417 16:12",
   "Bl": [],
   "Pr": 2,
-  "Br": "75-task-investigate-missing-repo-binar",
+  "Br": "75-PROGRESSING",
   "Vp": true,
   "Tp": false,
-  "Rc": true
+  "Rc": true,
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

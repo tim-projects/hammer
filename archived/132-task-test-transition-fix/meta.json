@@ -4,8 +4,10 @@
   "Cr": "260510 17:12",
   "Bl": [],
   "Pr": 5,
-  "Br": "132-task-test-transition-fix",
+  "Br": "132-PROGRESSING",
   "Rc": true,
   "Vp": true,
-  "Tp": false
+  "Tp": false,
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

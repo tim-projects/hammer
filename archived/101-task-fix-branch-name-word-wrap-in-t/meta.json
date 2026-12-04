@@ -4,8 +4,10 @@
   "Cr": "260422 15:10",
   "Bl": [],
   "Pr": 2,
-  "Br": "101-task-fix-branch-name-word-wrap-in-t",
+  "Br": "101-PROGRESSING",
   "Tp": false,
   "Rc": true,
-  "Vp": true
+  "Vp": true,
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

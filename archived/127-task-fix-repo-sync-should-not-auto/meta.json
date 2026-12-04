@@ -4,8 +4,10 @@
   "Cr": "260510 14:44",
   "Bl": [],
   "Pr": 2,
-  "Br": "127-task-fix-repo-sync-should-not-auto",
+  "Br": "127-PROGRESSING",
   "Rc": true,
   "Vp": true,
-  "Tp": false
+  "Tp": false,
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

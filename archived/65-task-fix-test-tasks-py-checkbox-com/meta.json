@@ -3,5 +3,8 @@
   "Ti": "Fix test_tasks.py checkbox completion bug",
   "Cr": "260415 14:29",
   "Bl": [],
-  "Pr": 2
+  "Pr": 2,
+  "Rv": 2,
+  "St": "ARCHIVED",
+  "Br": "65-PROGRESSING"
 }

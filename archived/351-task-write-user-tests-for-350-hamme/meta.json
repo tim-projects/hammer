@@ -5,7 +5,7 @@
   "Cr": "261107 12:08",
   "Bl": [],
   "Pr": 2,
-  "Br": "351-task-write-user-tests-for-350-hamme",
+  "Br": "351-PROGRESSING",
   "Pt": 350,
   "Rc": "PASSED",
   "Vp": true,
@@ -19,5 +19,7 @@
       "file": "tests/test_worktree_ownership_user.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/351-task-write-user-tests-for-350-hamme/patches/tests_test_worktree_ownership_user.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

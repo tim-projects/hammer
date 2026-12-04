@@ -4,8 +4,10 @@
   "Cr": "260511 08:01",
   "Bl": [],
   "Pr": 2,
-  "Br": "144-task-formatting-expand-branch-colum",
+  "Br": "144-PROGRESSING",
   "Rc": true,
   "Vp": true,
-  "Tp": false
+  "Tp": false,
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

@@ -5,7 +5,7 @@
   "Cr": "261109 00:41",
   "Bl": [],
   "Pr": 2,
-  "Br": "384-task-document-file-path-submission",
+  "Br": "384-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -31,5 +31,7 @@
       "file": "tasks_ai/help_text.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/384-task-document-file-path-submission/patches/tasks_ai_help_text.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

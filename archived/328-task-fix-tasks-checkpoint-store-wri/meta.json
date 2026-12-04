@@ -5,7 +5,7 @@
   "Cr": "261106 02:55",
   "Bl": [],
   "Pr": 1,
-  "Br": "328-task-fix-tasks-checkpoint-store-wri",
+  "Br": "328-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -51,5 +51,7 @@
       "file": "tests/test_unlink.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/328-task-fix-tasks-checkpoint-store-wri/patches/tests_test_unlink.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

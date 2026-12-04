@@ -5,7 +5,7 @@
   "Cr": "261107 12:08",
   "Bl": [],
   "Pr": 2,
-  "Br": "348-issue-task-branch-and-directory-name",
+  "Br": "348-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -31,5 +31,7 @@
       "file": "tests/test_task_naming.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/348-issue-task-branch-and-directory-name/patches/tests_test_task_naming.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

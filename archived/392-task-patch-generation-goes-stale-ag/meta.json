@@ -5,7 +5,7 @@
   "Cr": "261109 14:11",
   "Bl": [],
   "Pr": 2,
-  "Br": "392-task-patch-generation-goes-stale-ag",
+  "Br": "392-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -28,5 +28,7 @@
       "file": "tests/test_audit_verify_integration.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/392-task-patch-generation-goes-stale-ag/patches/tests_test_audit_verify_integration.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

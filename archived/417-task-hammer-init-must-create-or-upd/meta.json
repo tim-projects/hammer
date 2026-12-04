@@ -5,7 +5,7 @@
   "Cr": "261113 03:30",
   "Bl": [],
   "Pr": 1,
-  "Br": "417-task-hammer-init-must-create-or-upd",
+  "Br": "417-PROGRESSING",
   "Pt": null,
   "Tp": false,
   "Rc": "PASSED",
@@ -28,5 +28,7 @@
       "file": "tests/test_tasks_gitignore.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/417-task-hammer-init-must-create-or-upd/patches/tests_test_tasks_gitignore.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

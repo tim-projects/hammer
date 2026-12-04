@@ -4,8 +4,10 @@
   "Cr": "260428 22:26",
   "Bl": [],
   "Pr": 2,
-  "Br": "108-task-test-title-with-special-charac",
+  "Br": "108-PROGRESSING",
   "Tp": false,
   "Rc": true,
-  "Vp": true
+  "Vp": true,
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

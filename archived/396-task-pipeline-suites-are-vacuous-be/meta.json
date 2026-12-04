@@ -5,7 +5,7 @@
   "Cr": "261109 15:55",
   "Bl": [],
   "Pr": 1,
-  "Br": "396-task-pipeline-suites-are-vacuous-be",
+  "Br": "396-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -40,5 +40,7 @@
       "file": "tests/test_tasks.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/396-task-pipeline-suites-are-vacuous-be/patches/tests_test_tasks.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

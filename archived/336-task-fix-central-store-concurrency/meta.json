@@ -5,7 +5,7 @@
   "Cr": "261106 10:49",
   "Bl": [],
   "Pr": 1,
-  "Br": "336-task-fix-central-store-concurrency",
+  "Br": "336-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -47,5 +47,7 @@
       "file": "tests/test_store_concurrency.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/336-task-fix-central-store-concurrency/patches/tests_test_store_concurrency.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

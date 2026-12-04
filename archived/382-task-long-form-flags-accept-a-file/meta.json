@@ -5,7 +5,7 @@
   "Cr": "261109 00:14",
   "Bl": [],
   "Pr": 2,
-  "Br": "382-task-long-form-flags-accept-a-file",
+  "Br": "382-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -35,5 +35,7 @@
       "file": "tests/test_tasks.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/382-task-long-form-flags-accept-a-file/patches/tests_test_tasks.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

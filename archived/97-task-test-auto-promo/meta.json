@@ -4,8 +4,10 @@
   "Cr": "260422 11:07",
   "Bl": [],
   "Pr": 2,
-  "Br": "97-task-test-auto-promo",
+  "Br": "97-PROGRESSING",
   "Vp": true,
   "Rc": true,
-  "Tp": false
+  "Tp": false,
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

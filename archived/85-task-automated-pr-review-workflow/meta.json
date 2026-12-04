@@ -4,9 +4,10 @@
   "Cr": "260418 08:57",
   "Bl": [],
   "Pr": 2,
-  "Br": "85-task-automated-pr-review-workflow",
+  "Br": "85-PROGRESSING",
   "Vp": true,
   "Tp": false,
   "Rc": true,
-  "Rv": ""
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

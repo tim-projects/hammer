@@ -5,7 +5,7 @@
   "Cr": "261108 15:49",
   "Bl": [],
   "Pr": 1,
-  "Br": "372-task-commit-the-help-coverage-audit",
+  "Br": "372-PROGRESSING",
   "Pt": null,
   "Rc": "PASSED",
   "Vp": true,
@@ -19,5 +19,7 @@
       "file": "tests/test_help_coverage.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/372-task-commit-the-help-coverage-audit/patches/tests_test_help_coverage.py.patch"
     }
-  ]
+  ],
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

@@ -4,8 +4,10 @@
   "Cr": "260508 12:05",
   "Bl": [],
   "Pr": 2,
-  "Br": "124-task-allow-setting-multiple-criteri",
+  "Br": "124-PROGRESSING",
   "Tp": false,
   "Rc": true,
-  "Vp": true
+  "Vp": true,
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

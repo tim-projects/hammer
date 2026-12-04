@@ -4,9 +4,11 @@
   "Cr": "260530 21:47",
   "Bl": [],
   "Pr": 2,
-  "Br": "196-task-resolve-artifact-synchronizati",
+  "Br": "196-PROGRESSING",
   "Tp": true,
   "Rc": true,
   "Vp": true,
-  "Ar": "true"
+  "Ar": "true",
+  "Rv": 2,
+  "St": "ARCHIVED"
 }

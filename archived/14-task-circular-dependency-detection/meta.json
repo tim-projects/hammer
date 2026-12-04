@@ -2,5 +2,8 @@
   "Id": 14,
   "Ti": "Circular dependency detection",
   "Pr": 1,
-  "Cr": "260401 22:17"
+  "Cr": "260401 22:17",
+  "Rv": 2,
+  "St": "ARCHIVED",
+  "Br": "14-PROGRESSING"
 }
