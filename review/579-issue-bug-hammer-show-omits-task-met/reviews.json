@@ -8,6 +8,15 @@
       "bytes": 4126,
       "ts": 1796400645.9460533,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "tests/test_show_complete.py",
+      "patch": "tests_test_show_complete.py.patch",
+      "sha256": "743f0887cb6107e0a6b055135b6330c6220542776012a17519fcbabedd12bb5a",
+      "bytes": 3735,
+      "ts": 1796400742.924892,
+      "prev_hash": "403a630c5de4e28f2399a67937deb6582686f575ede1427012b6f16d758502c7"
     }
   ]
 }
