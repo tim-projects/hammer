@@ -214,4 +214,4 @@ class TestPinnedPytestList(unittest.TestCase):
             run.return_value = subprocess.CompletedProcess([], 0, "", "")
             validator.run_check("test")
 
-        self.assertEqual(run.call_args.kwargs["timeout"], 1800)
+        self.assertEqual(run.call_args.kwargs["timeout"], 5400)
