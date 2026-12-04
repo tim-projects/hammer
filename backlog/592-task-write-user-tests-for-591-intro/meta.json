@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 591: Introduce the epic task type without automatic partner tests",
   "Ty": "task",
   "Cr": "261204 14:16",
-  "Bl": [],
+  "Bl": [
+    "591-task-introduce-the-epic-task-type-w"
+  ],
   "Pr": 1,
   "Br": "592-PROGRESSING",
   "Pt": 591,
