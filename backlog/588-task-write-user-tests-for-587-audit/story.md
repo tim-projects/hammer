@@ -1,1 +1,1 @@
-As the project owner, I need a validated dependency graph and retained-work map so the refined board reflects only real current obligations.
+As the audit reviewer, I need to validate the dependency graph and retained-work map so the proposed epic structure starts from a truthful board.

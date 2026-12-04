@@ -1,11 +1,12 @@
 {
   "Id": 588,
-  "Ti": "Write user tests for 587: Audit dependencies and determine retained active work",
+  "Ti": "Validate dependencies and retained-work decisions",
   "Ty": "task",
   "Cr": "261204 14:08",
   "Bl": [],
   "Pr": 1,
   "Br": "588-PROGRESSING",
   "Pt": 587,
-  "Rv": 2
+  "Rv": 2,
+  "Tp": false
 }

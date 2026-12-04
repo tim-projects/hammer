@@ -1,1 +1,1 @@
-Validate parent and blocker relationships against task state and evidence, detect stale, circular, missing, and contradictory links, and classify active records as retain, archive, supersede, remove, or needs decision. Produce the authoritative retained-work map for epic planning.
+Independently validate parent and blocker relationships, detect stale, circular, missing, and contradictory links, and confirm every active record has a supported disposition and that retained obligations are not duplicated.
