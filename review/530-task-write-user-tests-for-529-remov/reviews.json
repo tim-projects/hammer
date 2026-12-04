@@ -9,5 +9,8 @@
       "ts": 1796363123.47972,
       "prev_hash": null
     }
-  ]
+  ],
+  "summary": "Read the complete generated test patch: it covers canonical patch bytes, task-store-only isolation, missing and empty behavior, stale and tampered failures, and central-store immutability without changing production code.",
+  "summary_at": 1796363125.0872586,
+  "reviewed_at": 1796363125.0872593
 }
