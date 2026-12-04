@@ -1,0 +1,1 @@
+The validator grants the pinned Python test suite 5400 seconds while the existing regression test still asserts the old 1800-second timeout, causing an unrelated validation failure.

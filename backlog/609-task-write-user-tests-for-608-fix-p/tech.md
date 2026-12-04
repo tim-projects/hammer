@@ -1,0 +1,1 @@
+Update the stale timeout assertion to match the deliberate production timeout contract, or align the implementation if the contract should remain 1800 seconds.
