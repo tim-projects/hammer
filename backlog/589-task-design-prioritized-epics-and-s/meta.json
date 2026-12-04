@@ -5,7 +5,8 @@
   "Cr": "261204 14:08",
   "Bl": [
     "583-task-audit-broken-duplicate-and-mal",
-    "585-task-audit-obsolete-legacy-and-supe"
+    "585-task-audit-obsolete-legacy-and-supe",
+    "587-task-audit-dependencies-and-determi"
   ],
   "Pr": 1,
   "Br": "589-PROGRESSING",
