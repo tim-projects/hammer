@@ -1,0 +1,1 @@
+1. 1. Filter inventory for structural anomalies. 2. Investigate each candidate across metadata and git evidence. 3. Classify candidates. 4. Publish the structural findings.
