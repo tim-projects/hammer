@@ -1,0 +1,11 @@
+{
+  "Id": 607,
+  "Ti": "Write user tests for 606: Skip nonexistent pinned pytest files during validation",
+  "Ty": "task",
+  "Cr": "261204 21:34",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "607-PROGRESSING",
+  "Pt": 606,
+  "Rv": 2
+}
