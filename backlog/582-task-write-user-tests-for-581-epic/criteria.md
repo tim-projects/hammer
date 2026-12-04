@@ -1,1 +1,5 @@
-- [ ] A verified timestamped repository backup exists under /tmp and is recorded; every discoverable task and malformed record is inventoried and classified; every proposed removal has evidence, confidence, underlying-problem status, surviving replacement, dependencies, and safety condition; all retained active work is grouped into prioritized outcome-oriented epics with dependencies and acceptance criteria; a staged cleanup plan and rollback plan are delivered; no task, branch, worktree, commit, or existing repository content is altered.
+- [ ] A timestamped complete backup exists under /tmp and its contents are verified
+- [ ] The exact backup path and verification evidence are recorded
+- [ ] Every discoverable task and malformed record appears exactly once in the inventory
+- [ ] Inventory fields include ID, title, state, location, type, priority, parent, blockers, branches, and available artifacts
+- [ ] No existing task or repository state is changed

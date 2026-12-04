@@ -1,11 +1,12 @@
 {
   "Id": 582,
-  "Ti": "Write user tests for 581: Epic: Audit and refine the legacy task board",
+  "Ti": "Back up the repository and build a complete task inventory",
   "Ty": "task",
   "Cr": "261204 13:50",
   "Bl": [],
   "Pr": 1,
   "Br": "582-PROGRESSING",
   "Pt": 581,
-  "Rv": 2
+  "Rv": 2,
+  "Tp": false
 }
