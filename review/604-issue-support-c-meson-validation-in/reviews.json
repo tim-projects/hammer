@@ -44,6 +44,15 @@
       "bytes": 4736,
       "ts": 1796444913.408547,
       "prev_hash": "5c0ffbafa12b1c4e33d5dd5f7cb65bdb14a85d05df0942780d8264247676454c"
+    },
+    {
+      "seq": 6,
+      "file": "tests/test_native_validation.py",
+      "patch": "tests_test_native_validation.py.patch",
+      "sha256": "2d192e4fed290c5637bc936411d8e654cf0f121b9b3c07cb061e13aed7a59fb0",
+      "bytes": 8038,
+      "ts": 1796444915.994679,
+      "prev_hash": "6827b2fbd11e1e253c538bbd021615f7b69fefbb115d969aeacfe1ef9079b6f8"
     }
   ]
 }
