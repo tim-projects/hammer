@@ -1,0 +1,1 @@
+1. 1. Reproduce the nine failures individually on main. 2. Group them by stale contract versus implementation regression. 3. Fix the smallest responsible fixture, assertion, or implementation. 4. Run the affected suites and then the full pytest suite.
