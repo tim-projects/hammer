@@ -8,6 +8,15 @@
       "bytes": 1526,
       "ts": 1796440486.8094463,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "audit/task-582/backup-verification.json",
+      "patch": "audit_task-582_backup-verification.json.patch",
+      "sha256": "97c71d19d324581a49272940a3cfd0210c83de0add0181ebf762e4e3ff811cf9",
+      "bytes": 691,
+      "ts": 1796440488.9418797,
+      "prev_hash": "7a2986e1de7c7d20618cf5f421be8f03d2b3a782bc1fa12e0dc136ffb90d8bda"
     }
   ]
 }
