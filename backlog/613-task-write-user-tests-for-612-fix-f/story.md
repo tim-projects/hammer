@@ -1,0 +1,1 @@
+As a maintainer, I need the full validation suite to run with the installed Ruff module and for stale review/pipeline fixtures to be repaired so unrelated task promotion is not blocked by unrelated failures.

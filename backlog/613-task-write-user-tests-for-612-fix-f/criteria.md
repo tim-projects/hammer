@@ -1,0 +1,4 @@
+- [ ] - The configured Ruff lint and format checks use the installed Ruff module and pass
+- [ ] - Every unrelated full-suite failure is reproduced and assigned to a stale fixture or implementation defect
+- [ ] - The review and pipeline test fixtures pass without weakening audit, review, validation, or merge-conflict safety checks
+- [ ] - The complete pytest suite passes
