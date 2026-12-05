@@ -63,5 +63,8 @@
       "ts": 1796440501.0348573,
       "prev_hash": "a49c7a3e7059620ffeeb5000d7714e898cd2cb91fda19d6089dde6b1488f7a85"
     }
-  ]
+  ],
+  "summary": "Reviewed all seven patches: documentation and verification JSON agree with the backup manifest; the JSONL has 671 unique locations split into 500 task and 171 anomaly rows including follow-ups 612 and 613; the generator performs read-only discovery and asserts coverage uniqueness; and the focused test verifies task fields, artifact linkage, and malformed-record coverage.",
+  "summary_at": 1796440510.7428334,
+  "reviewed_at": 1796440510.7428348
 }
