@@ -35,6 +35,15 @@
       "bytes": 792,
       "ts": 1796440493.832326,
       "prev_hash": "27c35cb1b66fc6215a10687e717b5b6e440ebdee71909d150e3b73a662e38d43"
+    },
+    {
+      "seq": 5,
+      "file": "audit/task-582/task-inventory.jsonl",
+      "patch": "audit_task-582_task-inventory.jsonl.patch",
+      "sha256": "96b9aa1173c79008311dedc80ebf0c25953831d88b79c14f87e99cad4e75848e",
+      "bytes": 996135,
+      "ts": 1796440496.1266189,
+      "prev_hash": "c1cb86e95f6b663fe85d6d856d4d93f76461d47ad68cf6da068de350888e11ac"
     }
   ]
 }
