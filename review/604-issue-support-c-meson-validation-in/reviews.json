@@ -54,5 +54,8 @@
       "ts": 1796444915.994679,
       "prev_hash": "6827b2fbd11e1e253c538bbd021615f7b69fefbb115d969aeacfe1ef9079b6f8"
     }
-  ]
+  ],
+  "summary": "Re-reviewed the refreshed six-patch snapshot: explicit shell-prefixed commands run from the task worktree, aliases reuse configured checks, no-op refusal and named tools remain intact, failures report diagnostics and exit status, and passing/failing promotion regressions plus documentation are included.",
+  "summary_at": 1796444922.6906202,
+  "reviewed_at": 1796444922.6906211
 }
