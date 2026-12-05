@@ -10,5 +10,7 @@
   "Br": "585-PROGRESSING",
   "Pt": 581,
   "Rv": 2,
-  "St": "BACKLOG"
+  "St": "BACKLOG",
+  "Rr": true,
+  "Tp": false
 }
