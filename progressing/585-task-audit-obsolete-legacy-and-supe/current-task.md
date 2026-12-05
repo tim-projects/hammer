@@ -2,5 +2,6 @@
 Task: 585-task-audit-obsolete-legacy-and-supe
 ---
 
-
-- Progress: 
+- Progress: Completed the evidence-based legacy and superseded work audit using task 582's verified inventory and backup as baseline. Published task-owned artifacts under audit/task-585/: README.md, audit-summary.json, legacy-superseded-findings.jsonl, removal-recommendations.json, and source-mutation-verification.json. Assessed all 30 vNext/migration-era records (IDs 521-550) plus 21 explicit legacy, duplicate, redundant, or superseded outcomes, for 51 total candidates.
+- Findings: The shared-store migration outcome is already implemented by task 538 and task 549 with store commits 526589de through 857c467a and 07ad2a12/3836d6fe; the current read-only store scan finds 500 unique records and all 500 carry Rv 2. Recommended 32 eventual supersession/obsolete removals, every one linked to a surviving task or epic; retained 17 completed implementation records and active tasks 521/537 pending release-epic closure. Explicit survivors include 312/313 for 249/250, 324 for 325, 316 for 317, 441 for 376/377/442, 410/411 for 402/403, 423 for 425/426, and 348/349 plus 527/531 for 230.
+- Mitigations: No source record was altered. The before/after aggregate SHA-256 over all 499 non-task-585 canonical meta.json records is identical (a68a647f2508c17af1ec70d7bea7d45c0330fee30f1da0087e53850f22f0bfd9). Title age and location were not used as removal evidence. Task 586 must independently validate all findings; task 589 owns approved cleanup and rollback. Focused validation passed: 19 vNext release/version/migration tests and 4 new task-585 artifact invariant tests; Ruff lint and format checks pass.
