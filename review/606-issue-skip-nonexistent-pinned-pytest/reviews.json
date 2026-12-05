@@ -27,5 +27,8 @@
       "ts": 1796447067.9893517,
       "prev_hash": "70c990a978aebfeac7958e7461a1f7c78c932105e95f147edc9d3431a151c1ff"
     }
-  ]
+  ],
+  "summary": "Re-read all refreshed patches after the branch changed: shared tasks-ai-only existence filtering, matching standalone and Validator commands, and external-repository discovery regression coverage remain correct.",
+  "summary_at": 1796447070.6877542,
+  "reviewed_at": 1796447070.6877556
 }
