@@ -554,12 +554,13 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
     # Run pytest with explicit test files to avoid test discovery issues
     env = os.environ.copy()
     if tool == "pytest":
-        # Same list Validator runs: appending project_root here as well once made
-        # pytest collect the whole tree on top of it and blew the 300s timeout.
+        # Same list Validator runs, restricted to files in the target repo:
+        # appending project_root here as well once made pytest collect the whole
+        # tree on top of it and blew the 300s timeout.
         # Local import keeps check.py standalone-runnable outside a checkout.
-        from tasks_ai.validator import PINNED_PYTEST_ARGS
+        from tasks_ai.validator import existing_pinned_pytest_args
 
-        cmd_to_run.extend(PINNED_PYTEST_ARGS)
+        cmd_to_run.extend(existing_pinned_pytest_args(project_root))
         # Add PYTHONPATH so tests can import tasks_ai modules
         env["PYTHONPATH"] = project_root
 
