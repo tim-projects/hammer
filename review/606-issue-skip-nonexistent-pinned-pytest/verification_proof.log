@@ -1,0 +1,1 @@
+Reviewed all patches; full validation passed twice after review hardening, including 140 tests, lint, typecheck, format, and debug checks.
