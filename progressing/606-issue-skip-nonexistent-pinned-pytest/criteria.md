@@ -2,4 +2,5 @@
 - [x] A missing pinned test path does not cause pytest to exit with a file-or-directory-not-found error.
 - [x] `tasks_ai/validator.py` and `check.py` construct equivalent filtered pytest arguments for the same project root.
 - [x] A regression test proves that validation succeeds in a temporary external Python repository without tasks-ai-specific test files.
+- [x] A generic external test filename does not cause the repository to run only the tasks-ai pinned subset.
 - [x] The existing tasks-ai pinned test suite continues to run in the tasks-ai repository.
