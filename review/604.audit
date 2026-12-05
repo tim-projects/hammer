@@ -1,0 +1,13 @@
+{
+    "task_id": "604",
+    "patch_sha256": "a6677b956de5be7d27f795289e1defaab7ac5fc02d8b7cc8c642316e7f022004",
+    "patch_files": [
+        "README.md.patch",
+        "check.py.patch",
+        "docs_TROUBLESHOOTING.md.patch",
+        "tasks_ai_validation.py.patch",
+        "tasks_ai_validator.py.patch",
+        "tests_test_native_validation.py.patch"
+    ],
+    "status": "verified"
+}
