@@ -27,5 +27,8 @@
       "ts": 1796433924.4945626,
       "prev_hash": "2cb6729df3efa2421f6bea774c4feaec6d412c01e593a55d77a383bd19042a8b"
     }
-  ]
+  ],
+  "summary": "Read all three patches: both validation entry points share one tasks-ai checkout guard and existence filter; external repositories use normal pytest discovery; regression coverage includes a generic filename collision.",
+  "summary_at": 1796433937.4651008,
+  "reviewed_at": 1796433937.4651015
 }
