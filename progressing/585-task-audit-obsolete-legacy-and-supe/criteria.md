@@ -1,5 +1,5 @@
-- [ ] All legacy-state and migration-era records are assessed
-- [ ] Superseded outcomes are linked to the surviving implementation
-- [ ] Obsolete legacy recommendations identify the vNext replacement or explain why none exists
-- [ ] Title age alone is never used as removal evidence
-- [ ] No source record is changed
+- [x] All legacy-state and migration-era records are assessed
+- [x] Superseded outcomes are linked to the surviving implementation
+- [x] Obsolete legacy recommendations identify the vNext replacement or explain why none exists
+- [x] Title age alone is never used as removal evidence
+- [x] No source record is changed
