@@ -10,23 +10,16 @@
   "Rv": 2,
   "Rr": true,
   "Tp": true,
-  "St": "STAGING",
-  "Rc": "PASSED",
+  "St": "REVIEW",
+  "Rc": "",
   "Vp": true,
-  "Ap": "APPROVED",
-  "ApSha256": {
-    "README.md.patch": "d1e4837c9329d8857ec98219d3a609d87cdb4f20ddfdbc54aafc2656ce2388e7",
-    "check.py.patch": "777bbf64a3df545550f6fda42107a607d7a347b878cf57538903253c61b819a3",
-    "docs_TROUBLESHOOTING.md.patch": "d166a67307ccbfe39d33b6a3066c2784fd60e9888495f26b21a2c476c1925330",
-    "tasks_ai_validation.py.patch": "792201f60a9e51a1b248f75e51eee7d500b6a9ed2ce174434ad52a322635a0c0",
-    "tasks_ai_validator.py.patch": "38f6b54a9e13ca6a8a2b5669f8a928c729ddc5cbef9ccc94f7a42b9b4531a8f6",
-    "tests_test_native_validation.py.patch": "2d192e4fed290c5637bc936411d8e654cf0f121b9b3c07cb061e13aed7a59fb0"
-  },
-  "ApAt": 1796447172.0010772,
-  "ApBase": "15866660da7af964a557a9874b9e1c6e8eecae0f",
-  "Reviewed": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
   "AuditPassed": false,
-  "PatchGenTime": 1796444885.914575,
+  "PatchGenTime": 1796452521.327503,
   "DoneAt": null,
   "TpBase": "756f04a85bdff5e8d22eb296da3792930cf7d0ef",
   "PatchFiles": [
@@ -56,7 +49,7 @@
     }
   ],
   "PatchSnapshot": {
-    "head": "fea6d0a8c37f51ef8309e3123057dcea5be433da",
-    "base": "756f04a85bdff5e8d22eb296da3792930cf7d0ef"
+    "head": "eed6950825ff4fd98a1908efd3ec607f46d205b4",
+    "base": "0163a0e4088598871e7ba1259d7274592e8bef11"
   }
 }

@@ -1,5 +1,5 @@
 diff --git a/check.py b/check.py
-index 760ebc54..3ae60354 100755
+index 4afa81d9..7e0fb0a6 100755
 --- a/check.py
 +++ b/check.py
 @@ -160,6 +160,13 @@ def is_noop_tool(tool):
@@ -215,8 +215,8 @@ index 760ebc54..3ae60354 100755
 -    cmd_to_run = cmd.copy()
      env = os.environ.copy()
      if tool == "pytest":
-         # Same list Validator runs: appending project_root here as well once made
-@@ -506,7 +564,7 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
+         # Same list Validator runs, restricted to files in the target repo:
+@@ -507,7 +565,7 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
          env["PYTHONPATH"] = project_root
  
      # Execute the command
@@ -225,7 +225,7 @@ index 760ebc54..3ae60354 100755
      if not as_json:
          print(f"Running {tool} ({tool_type})...")
  
-@@ -526,6 +584,7 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
+@@ -527,6 +585,7 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
                      # can exceed 30 minutes under full validation load.
                      timeout=timeout,
                      env=env,
@@ -233,7 +233,7 @@ index 760ebc54..3ae60354 100755
                      check=False,
                  )
                  stdout_file.seek(0)
-@@ -545,6 +604,7 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
+@@ -546,6 +605,7 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
                  cwd=project_root,
                  timeout=timeout,
                  env=env,

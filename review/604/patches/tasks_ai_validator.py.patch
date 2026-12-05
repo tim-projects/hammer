@@ -1,5 +1,5 @@
 diff --git a/tasks_ai/validator.py b/tasks_ai/validator.py
-index 08b61f1e..ed17e1fa 100644
+index 3a337ddb..3ef107ed 100644
 --- a/tasks_ai/validator.py
 +++ b/tasks_ai/validator.py
 @@ -51,6 +51,13 @@ def format_ruff_findings(output: str) -> str:
@@ -16,7 +16,7 @@ index 08b61f1e..ed17e1fa 100644
  class ValidationError(Exception):
      """Exception raised for validation errors."""
  
-@@ -272,8 +279,6 @@ class Validator:
+@@ -280,8 +287,6 @@ class Validator:
          auto_fix_ruff: bool = False,
      ) -> dict:
          """Run a specific validation tool."""
@@ -25,7 +25,7 @@ index 08b61f1e..ed17e1fa 100644
          commands = self._get_commands(fix, auto_fix_ruff=auto_fix_ruff)
          tool_config_key = {
              "lint": "repo.lint",
-@@ -286,6 +291,22 @@ class Validator:
+@@ -294,6 +299,22 @@ class Validator:
          tool = self.config.get(tool_config_key)
          if tool is None:
              tool = self.config.get("repo", {}).get(tool_config_key.replace("repo.", ""))
@@ -48,7 +48,7 @@ index 08b61f1e..ed17e1fa 100644
  
          if self._is_noop_tool(tool):
              raise ValidationError(
-@@ -294,32 +315,41 @@ class Validator:
+@@ -302,32 +323,41 @@ class Validator:
                  f"or set a real tool: tasks config set {tool_config_key} <tool>."
              )
  
@@ -112,7 +112,7 @@ index 08b61f1e..ed17e1fa 100644
  
          # Suppress npm/npx interactive prompts and update notifiers in CI/automated contexts
          run_env = os.environ.copy()
-@@ -333,6 +363,7 @@ class Validator:
+@@ -341,6 +371,7 @@ class Validator:
                  capture_output=True,
                  text=True,
                  env=run_env,
