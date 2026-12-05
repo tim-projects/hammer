@@ -1,5 +1,5 @@
-- [ ] A timestamped complete backup exists under /tmp and its contents are verified
-- [ ] The exact backup path and verification evidence are recorded
-- [ ] Every discoverable task and malformed record appears exactly once in the inventory
-- [ ] Inventory fields include ID, title, state, location, type, priority, parent, blockers, branches, and available artifacts
-- [ ] No existing task or repository state is changed
+- [x] A timestamped complete backup exists under /tmp and its contents are verified
+- [x] The exact backup path and verification evidence are recorded
+- [x] Every discoverable task and malformed record appears exactly once in the inventory
+- [x] Inventory fields include ID, title, state, location, type, priority, parent, blockers, branches, and available artifacts
+- [x] No existing task or repository state is changed
