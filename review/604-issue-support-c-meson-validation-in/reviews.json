@@ -54,5 +54,8 @@
       "ts": 1796434011.1930623,
       "prev_hash": "1f0754805a98925dbcf34fc30d222477718b55bdf844068b497931ce9b340826"
     }
-  ]
+  ],
+  "summary": "Reviewed all six patches: native commands are explicitly prefixed, run from the task worktree, preserve no-op refusal, report diagnostics and exit status, retain named-tool behavior, and include passing/failing promotion regressions plus documentation.",
+  "summary_at": 1796435839.267755,
+  "reviewed_at": 1796435839.2677567
 }
