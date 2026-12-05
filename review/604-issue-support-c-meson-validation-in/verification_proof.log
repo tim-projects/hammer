@@ -1,1 +1,1 @@
-All six patches reviewed; focused native tests, lint, typecheck, format, and the pinned test gate pass. Full-suite unrelated failures are tracked by tasks 608 and 610.
+Refreshed six-patch snapshot reviewed; native and compatibility tests, lint, typecheck, format, and the pinned test gate pass. Unrelated baseline failures remain tracked by tasks 608 and 610.
