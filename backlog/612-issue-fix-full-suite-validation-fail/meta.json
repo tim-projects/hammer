@@ -1,0 +1,11 @@
+{
+  "Id": 612,
+  "Ti": "Fix full-suite validation failures exposed by task 582",
+  "Ty": "issue",
+  "Cr": "261205 02:20",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "612-PROGRESSING",
+  "Pt": null,
+  "Rv": 2
+}
