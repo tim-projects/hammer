@@ -53,6 +53,15 @@
       "bytes": 13268,
       "ts": 1796440498.8082163,
       "prev_hash": "ed02e81514ebccc3500662a885a4757529082e34cf03bf4d87d851a04cec7234"
+    },
+    {
+      "seq": 7,
+      "file": "tests/test_generate_task_inventory.py",
+      "patch": "tests_test_generate_task_inventory.py.patch",
+      "sha256": "b8cddfba99ab90bab45d7c78c31751949cf81135242e2fcffc117ff00cc843cb",
+      "bytes": 3408,
+      "ts": 1796440501.0348573,
+      "prev_hash": "a49c7a3e7059620ffeeb5000d7714e898cd2cb91fda19d6089dde6b1488f7a85"
     }
   ]
 }
