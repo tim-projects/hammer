@@ -54,5 +54,8 @@
       "ts": 1796452548.4063048,
       "prev_hash": "7646e9068dd6f830e513a34bdbc113848ee92c88b66c6fc86ad11a9807fe075a"
     }
-  ]
+  ],
+  "summary": "Re-reviewed the current six-patch snapshot after main advanced: explicit native command support, task-worktree execution, explicit lint aliases, no-op refusal, diagnostic/exit reporting, compatibility coverage, and documentation remain scoped and correct.",
+  "summary_at": 1796452554.3333182,
+  "reviewed_at": 1796452554.3333197
 }
