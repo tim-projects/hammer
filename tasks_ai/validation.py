@@ -168,11 +168,11 @@ class Validation:
                         {},
                     )
                     tool = str(failed_line.get("tool") or "validation")
-                    details = (
-                        failed_line.get("error")
-                        or failed_line.get("stdout")
-                        or failed_line.get("stderr")
-                    )
+                    stdout = str(failed_line.get("stdout") or "").strip()
+                    stderr = str(failed_line.get("stderr") or "").strip()
+                    details = str(failed_line.get("error") or "").strip()
+                    if not details:
+                        details = "\n".join(part for part in (stdout, stderr) if part)
                     secondary = str(
                         failed_line.get("secondary_stdout")
                         or failed_line.get("secondary_stderr")
@@ -184,8 +184,10 @@ class Validation:
                             details = format_ruff_findings(details)
                         if secondary:
                             details = f"{details}\nunref:\n{secondary}"
+                        exit_code = failed_line.get("exit_code", "unknown")
                         error_msg = (
-                            f"NEXT STEP: Fix {tool} validation failures: {details}"
+                            f"NEXT STEP: Fix {tool} validation failures "
+                            f"(exit code {exit_code}): {details}"
                         )
                     elif secondary:
                         error_msg = f"NEXT STEP: Fix {tool} validation failures: unref:\n{secondary}"
