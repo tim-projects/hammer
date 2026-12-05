@@ -1,1 +1,1 @@
-Refreshed six-patch snapshot reviewed; native and compatibility tests, lint, typecheck, format, and the pinned test gate pass. Unrelated baseline failures remain tracked by tasks 608 and 610.
+Current six-patch snapshot reviewed; exact pinned suite passes with 140 tests and 68 subtests; native and compatibility tests, lint, typecheck, and format pass.
