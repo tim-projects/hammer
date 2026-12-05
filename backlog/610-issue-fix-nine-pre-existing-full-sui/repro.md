@@ -1,0 +1,1 @@
+1. 1. Run python3 -m pytest -q. 2. Observe failures in test_prod_ready_check.py (5), test_reject_validation.py (1), test_store_writes.py (1), test_temp_cleanup.py (1), test_worktree_local_promotion.py (1), and test_worktree_system.py (1). 3. Confirm each also fails on unmodified main.

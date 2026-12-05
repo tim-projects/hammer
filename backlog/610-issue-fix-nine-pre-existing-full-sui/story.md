@@ -1,0 +1,1 @@
+The full pytest suite currently has nine failures outside native validation, including stale prod-ready push expectations, missing task metadata in a validation-hook fixture, missing audited patch records, a temp cleanup leak, a demotion conflict assertion, and an archival fixture without an origin remote.

@@ -1,0 +1,1 @@
+Triage the nine failures identified by task 604's full-suite run. Most are stale tests or fixtures after intentional pipeline hardening; update the tests/contracts where implementation behavior is correct, and fix implementation regressions where the new behavior violates an existing contract. Do not weaken safety gates or bypass validation.

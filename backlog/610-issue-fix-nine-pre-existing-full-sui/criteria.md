@@ -1,0 +1,1 @@
+- [ ] The nine unrelated full-suite failures pass without weakening dirty-target, push rollback, validation, audit, demotion, or archival safety checks.

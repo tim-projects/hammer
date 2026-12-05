@@ -1,0 +1,11 @@
+{
+  "Id": 610,
+  "Ti": "Fix nine pre-existing full-suite pipeline failures",
+  "Ty": "issue",
+  "Cr": "261205 00:40",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "610-PROGRESSING",
+  "Pt": null,
+  "Rv": 2
+}
