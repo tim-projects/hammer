@@ -87,8 +87,10 @@ PINNED_PYTEST_ARGS = [
 
 
 def existing_pinned_pytest_args(project_root: str | Path) -> list[str]:
-    """Return pinned pytest files that exist in the target repository."""
+    """Return pinned pytest files from a tasks-ai checkout that still exist."""
     root = Path(project_root)
+    if not (root / "tasks_ai" / "validator.py").is_file():
+        return []
     return [path for path in PINNED_PYTEST_ARGS if (root / path).is_file()]
 
 
