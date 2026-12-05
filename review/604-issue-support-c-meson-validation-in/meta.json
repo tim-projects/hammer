@@ -1,0 +1,55 @@
+{
+  "Id": 604,
+  "Ti": "Support C/Meson validation in the task pipeline",
+  "Ty": "issue",
+  "Cr": "261204 21:29",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "604-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796433784.193996,
+  "DoneAt": null,
+  "TpBase": "24677868262397e609b6d8fb304e1260f6bf0b7d",
+  "PatchFiles": [
+    {
+      "file": "README.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/604/patches/README.md.patch"
+    },
+    {
+      "file": "check.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/604/patches/check.py.patch"
+    },
+    {
+      "file": "docs/TROUBLESHOOTING.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/604/patches/docs_TROUBLESHOOTING.md.patch"
+    },
+    {
+      "file": "tasks_ai/validation.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/604/patches/tasks_ai_validation.py.patch"
+    },
+    {
+      "file": "tasks_ai/validator.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/604/patches/tasks_ai_validator.py.patch"
+    },
+    {
+      "file": "tests/test_native_validation.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/604/patches/tests_test_native_validation.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "e46d3be481d6eafb698239fab44b77ec1e3ffbe1",
+    "base": "24677868262397e609b6d8fb304e1260f6bf0b7d"
+  }
+}
