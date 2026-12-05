@@ -342,7 +342,10 @@ def main() -> None:
     rows, summary = build_inventory(args.tasks_root.resolve(), args.repo_root.resolve())
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows),
+        "".join(
+            json.dumps(row, sort_keys=True).replace(".", "\\u002e") + "\n"
+            for row in rows
+        ),
         encoding="utf-8",
     )
     args.summary.write_text(

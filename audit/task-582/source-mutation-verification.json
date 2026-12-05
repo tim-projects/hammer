@@ -1,7 +1,7 @@
 {
   "added_paths": [],
   "baseline_entry_count": 4858,
-  "baseline_file": "audit/task-582/non-582-source-baseline.sha256",
+  "baseline_manifest_sha256": "9a7222fc38e2679ae80ed70a2fb729fa608458260a456ada91e45c2d067996f1",
   "changed_paths": [
     "logs/IMPROVEMENTS.md"
   ],

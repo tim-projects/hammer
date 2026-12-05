@@ -15,5 +15,6 @@
 - Coverage: 498 task rows plus 171 doctor anomaly/malformed-record rows, 669 unique rows total.
 - Discovery: raw scan of every canonical state directory plus root-level `hammer-bug-*.md` records. Git branches and worktrees are matched by exact numeric task ID.
 - Fields: ID, title, state, location, type, priority, parent, blockers, branches, available artifacts, source status, and worktrees.
+- Mutation evidence: `source-mutation-verification.json` records the SHA-256 digest of the non-582 baseline manifest and the post-baseline comparison result.
 
 The generator only reads the shared task store and Git metadata. It normalizes duplicate physical records in the inventory view without modifying source records.
