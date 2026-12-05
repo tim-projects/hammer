@@ -208,6 +208,9 @@ class TestPinnedPytestList(unittest.TestCase):
                 os.path.join(repo, "tests", "test_external_repo.py"), "w"
             ) as handle:
                 handle.write("def test_external_repo():\n    assert True\n")
+            # A generic filename must not turn this into a tasks-ai pinned run.
+            with open(os.path.join(repo, "tests", "test_repo.py"), "w") as handle:
+                handle.write("def test_external_repo_alias():\n    assert True\n")
 
             validator = Validator(repo)
             result = validator.run_check("test")
