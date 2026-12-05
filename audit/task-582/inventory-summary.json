@@ -4,9 +4,9 @@
   "duplicate_task_id_count": 0,
   "malformed_record_count": 171,
   "malformed_task_record_count": 0,
-  "physical_task_record_count": 498,
+  "physical_task_record_count": 500,
   "read_only": true,
-  "row_count": 669,
+  "row_count": 671,
   "source_states": [
     "BACKLOG",
     "READY",
@@ -21,5 +21,5 @@
     "REJECTED",
     "BLOCKED"
   ],
-  "task_count": 498
+  "task_count": 500
 }

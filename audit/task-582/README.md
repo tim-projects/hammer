@@ -12,7 +12,7 @@
 - Machine-readable inventory: `task-inventory.jsonl` (one JSON object per line)
 - Summary: `inventory-summary.json`
 - Generator: `../../scripts/generate_task_inventory.py`
-- Coverage: 498 task rows plus 171 doctor anomaly/malformed-record rows, 669 unique rows total.
+- Coverage: 500 task rows plus 171 doctor anomaly/malformed-record rows, 671 unique rows total.
 - Discovery: raw scan of every canonical state directory plus root-level `hammer-bug-*.md` records. Git branches and worktrees are matched by exact numeric task ID.
 - Fields: ID, title, state, location, type, priority, parent, blockers, branches, available artifacts, source status, and worktrees.
 - Mutation evidence: `source-mutation-verification.json` records the SHA-256 digest of the non-582 baseline manifest and the post-baseline comparison result.
