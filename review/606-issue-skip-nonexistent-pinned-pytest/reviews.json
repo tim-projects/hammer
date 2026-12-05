@@ -17,6 +17,15 @@
       "bytes": 1008,
       "ts": 1796430193.9991367,
       "prev_hash": "0f001f475507b290bdebc0fd2880e328d23d540b46df0572d0139821d38d0473"
+    },
+    {
+      "seq": 3,
+      "file": "tests/test_check_worktree.py",
+      "patch": "tests_test_check_worktree.py.patch",
+      "sha256": "72c241dae34db3ac51bb109638c3e4064dc8bb180cd8ddce99cfc60ae07f089d",
+      "bytes": 2192,
+      "ts": 1796430196.2200134,
+      "prev_hash": "27a143e4206774ca4c30fe207fccb836597e6fec50315a052edf57694abbb50a"
     }
   ]
 }
