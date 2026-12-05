@@ -1,0 +1,1 @@
+Created from task 604 validation. Four failures reproduce against base 9463c46d; five prod-ready/demotion failures appeared in the full-suite context. Timeout assertion is separately tracked by task 608.
