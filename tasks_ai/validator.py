@@ -86,6 +86,12 @@ PINNED_PYTEST_ARGS = [
 ]
 
 
+def existing_pinned_pytest_args(project_root: str | Path) -> list[str]:
+    """Return pinned pytest files that exist in the target repository."""
+    root = Path(project_root)
+    return [path for path in PINNED_PYTEST_ARGS if (root / path).is_file()]
+
+
 class Validator:
     def __init__(self, project_root: str, dev: bool = False):
         self.project_root = Path(project_root).resolve()
@@ -178,7 +184,7 @@ class Validator:
                 "noop": ["/bin/true"],
             },
             "test": {
-                "pytest": ["pytest"] + PINNED_PYTEST_ARGS,
+                "pytest": ["pytest"] + existing_pinned_pytest_args(self.project_root),
                 "go test": ["go", "test", "./..."],
                 "cargo test": ["cargo", "test"],
                 "npm test": ["npm", "test"],
