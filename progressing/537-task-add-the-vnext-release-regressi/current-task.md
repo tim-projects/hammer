@@ -2,6 +2,6 @@
 Task: 537-task-add-the-vnext-release-regressi
 ---
 
-- Progress: Added a matrix/checklist synchronization guard: tests/test_vnext_release_matrix.py now requires every release_matrix.json regression file to appear in the checklist. Guard passes (5 tests, 87 subtests); complete collection is now 549 tests. Checklist records current exact counts.
-- Findings: The prior checklist could silently omit matrix regression files; this is now a failing regression.
+- Progress: Fixed the complete-suite temp cleanup regression to use a private TMPDIR for its nested pytest process. The test previously scanned global /tmp and failed when unrelated concurrent Hammer tests created hammer_* paths; it now passes under concurrent load (8 tests, 87 subtests with the matrix guard).
+- Findings: The release suite had one order/concurrency-dependent test: tests/test_temp_cleanup.py observed global /tmp state rather than state owned by its nested test process.
 - Mitigations: No runtime fallback or automatic migration implementation was found. Final isolated check all will be rerun after concurrent repository-wide pytest runs finish.
