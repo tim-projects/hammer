@@ -1,0 +1,73 @@
+{
+  "Id": 583,
+  "Ti": "Audit broken, duplicate, and malformed task records",
+  "Ty": "task",
+  "Cr": "261204 14:08",
+  "Bl": [
+    "582-task-back-up-the-repository-and-bui"
+  ],
+  "Pr": 1,
+  "Br": "583-PROGRESSING",
+  "Pt": 581,
+  "Rv": 2,
+  "St": "REVIEW",
+  "Rr": true,
+  "Tp": true,
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796521374.739407,
+  "DoneAt": null,
+  "TpBase": "0163a0e4088598871e7ba1259d7274592e8bef11",
+  "PatchFiles": [
+    {
+      "file": "audit/task-583/README.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/583/patches/audit_task-583_README.md.patch"
+    },
+    {
+      "file": "audit/task-583/candidate-ledger.jsonl",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/583/patches/audit_task-583_candidate-ledger.jsonl.patch"
+    },
+    {
+      "file": "audit/task-583/doctor-findings.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/583/patches/audit_task-583_doctor-findings.json.patch"
+    },
+    {
+      "file": "audit/task-583/generate_audit.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/583/patches/audit_task-583_generate_audit.py.patch"
+    },
+    {
+      "file": "audit/task-583/git-evidence.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/583/patches/audit_task-583_git-evidence.json.patch"
+    },
+    {
+      "file": "audit/task-583/guard-findings.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/583/patches/audit_task-583_guard-findings.json.patch"
+    },
+    {
+      "file": "audit/task-583/reproduce.sh",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/583/patches/audit_task-583_reproduce.sh.patch"
+    },
+    {
+      "file": "audit/task-583/screened-task-records.jsonl",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/583/patches/audit_task-583_screened-task-records.jsonl.patch"
+    },
+    {
+      "file": "audit/task-583/source-mutation-verification.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/583/patches/audit_task-583_source-mutation-verification.json.patch"
+    },
+    {
+      "file": "audit/task-583/summary.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/583/patches/audit_task-583_summary.json.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "50539926bee14191779c4f002d424dd506385652",
+    "base": "0163a0e4088598871e7ba1259d7274592e8bef11"
+  }
+}
