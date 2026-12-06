@@ -54,5 +54,8 @@
       "ts": 1796522210.1330738,
       "prev_hash": "bb63039daee39d8c13e5e497670a8653eeebe2b92567740f8dee55dedd701b14"
     }
-  ]
+  ],
+  "summary": "Reviewed all six task-585 patches: report scope and safety conditions, JSON/JSONL classification evidence, source-immutability proof, and invariant tests; verified every removal points to a retained survivor and migration cohort 521-550 is complete.",
+  "summary_at": 1796522248.7423275,
+  "reviewed_at": 1796522248.7423286
 }
