@@ -1,0 +1,17 @@
+{
+    "task_id": "583",
+    "patch_sha256": "4381e6161990360ce1e349beebcc61c7c80dbf98f48e80ba8dd1ea6d8751d3ea",
+    "patch_files": [
+        "audit_task-583_README.md.patch",
+        "audit_task-583_candidate-ledger.jsonl.patch",
+        "audit_task-583_doctor-findings.json.patch",
+        "audit_task-583_generate_audit.py.patch",
+        "audit_task-583_git-evidence.json.patch",
+        "audit_task-583_guard-findings.json.patch",
+        "audit_task-583_reproduce.sh.patch",
+        "audit_task-583_screened-task-records.jsonl.patch",
+        "audit_task-583_source-mutation-verification.json.patch",
+        "audit_task-583_summary.json.patch"
+    ],
+    "status": "verified"
+}
