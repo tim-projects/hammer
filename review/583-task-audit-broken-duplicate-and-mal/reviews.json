@@ -35,6 +35,15 @@
       "bytes": 18105,
       "ts": 1796521530.840525,
       "prev_hash": "baa5b86ee99625db95c3e99164b7bab57ba4a80c56f62c78fedf6f2d86bdb42c"
+    },
+    {
+      "seq": 5,
+      "file": "audit/task-583/git-evidence.json",
+      "patch": "audit_task-583_git-evidence.json.patch",
+      "sha256": "a5c2734f23998a7c68cf24ba7390668775a0d40d24cf4c7d3a221a1aa8387d71",
+      "bytes": 64241,
+      "ts": 1796521541.1381326,
+      "prev_hash": "eeefa5e6f24fa31cfb6071068131b93d6b4119ae9621ac7790f58f1817271a46"
     }
   ]
 }
