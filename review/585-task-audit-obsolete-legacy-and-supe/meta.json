@@ -1,0 +1,57 @@
+{
+  "Id": 585,
+  "Ti": "Audit obsolete legacy and superseded task work",
+  "Ty": "task",
+  "Cr": "261204 14:08",
+  "Bl": [
+    "582-task-back-up-the-repository-and-bui"
+  ],
+  "Pr": 1,
+  "Br": "585-PROGRESSING",
+  "Pt": 581,
+  "Rv": 2,
+  "St": "REVIEW",
+  "Rr": true,
+  "Tp": true,
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796521702.833625,
+  "DoneAt": null,
+  "TpBase": "0163a0e4088598871e7ba1259d7274592e8bef11",
+  "PatchFiles": [
+    {
+      "file": "audit/task-585/README.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/585/patches/audit_task-585_README.md.patch"
+    },
+    {
+      "file": "audit/task-585/audit-summary.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/585/patches/audit_task-585_audit-summary.json.patch"
+    },
+    {
+      "file": "audit/task-585/legacy-superseded-findings.jsonl",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/585/patches/audit_task-585_legacy-superseded-findings.jsonl.patch"
+    },
+    {
+      "file": "audit/task-585/removal-recommendations.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/585/patches/audit_task-585_removal-recommendations.json.patch"
+    },
+    {
+      "file": "audit/task-585/source-mutation-verification.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/585/patches/audit_task-585_source-mutation-verification.json.patch"
+    },
+    {
+      "file": "tests/test_task_585_audit_artifacts.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/585/patches/tests_test_task_585_audit_artifacts.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "9a995ad0e90cdf802b2778a3e5e49721e1ce2fcb",
+    "base": "0163a0e4088598871e7ba1259d7274592e8bef11"
+  }
+}
