@@ -44,6 +44,15 @@
       "bytes": 64241,
       "ts": 1796521541.1381326,
       "prev_hash": "eeefa5e6f24fa31cfb6071068131b93d6b4119ae9621ac7790f58f1817271a46"
+    },
+    {
+      "seq": 6,
+      "file": "audit/task-583/guard-findings.json",
+      "patch": "audit_task-583_guard-findings.json.patch",
+      "sha256": "fd56cc179de5bd7caa3575ac5b5520856f09f8c007f1faffd29d1114101291a7",
+      "bytes": 18641,
+      "ts": 1796521548.829983,
+      "prev_hash": "1bfc70e235396acbc1bc639a63b5d86ce3dfc441ba57c7899b7addd2cc8ca385"
     }
   ]
 }
