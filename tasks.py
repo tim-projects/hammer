@@ -180,7 +180,10 @@ if __name__ == "__main__":
     mod_p.add_argument("--findings", help="Findings.")
     mod_p.add_argument("--mitigations", help="Mitigations.")
     mod_p.add_argument(
-        "--tests-passed", action="store_true", help="Mark tests as passed."
+        "--tests-passed",
+        action="store_true",
+        default=None,
+        help="Mark tests as passed.",
     )
     mod_p.add_argument(
         "--reviewed",
