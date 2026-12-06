@@ -1,0 +1,3007 @@
+{
+  "edges": [
+    {
+      "declared_target": "80-task-fix-promote-tool-workflow-gate",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 80,
+      "source_id": 84,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": "171-task-write-user-tests-for-151-secur",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "resolution": "numeric_id",
+      "resolved_target_id": 171,
+      "source_id": 151,
+      "status": "rejected_target",
+      "target_baseline_state": "REJECTED"
+    },
+    {
+      "declared_target": "175-task-write-user-tests-for-158-4-tas",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "resolution": "numeric_id",
+      "resolved_target_id": 175,
+      "source_id": 158,
+      "status": "rejected_target",
+      "target_baseline_state": "REJECTED"
+    },
+    {
+      "declared_target": "164-task-write-user-tests-for-163",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "resolution": "numeric_id",
+      "resolved_target_id": 164,
+      "source_id": 163,
+      "status": "rejected_target",
+      "target_baseline_state": "REJECTED"
+    },
+    {
+      "declared_target": "166-task-write-user-tests-for-165",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "resolution": "numeric_id",
+      "resolved_target_id": 166,
+      "source_id": 165,
+      "status": "rejected_target",
+      "target_baseline_state": "REJECTED"
+    },
+    {
+      "declared_target": "172-task-write-user-tests-for-168-imple",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "resolution": "numeric_id",
+      "resolved_target_id": 172,
+      "source_id": 168,
+      "status": "rejected_target",
+      "target_baseline_state": "REJECTED"
+    },
+    {
+      "declared_target": 239,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 239,
+      "source_id": 240,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 241,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 241,
+      "source_id": 242,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 243,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 243,
+      "source_id": 244,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 245,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 245,
+      "source_id": 246,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 247,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 247,
+      "source_id": 248,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 249,
+      "kind": "parent",
+      "recommended_action": "repair",
+      "resolution": "numeric_id",
+      "resolved_target_id": 249,
+      "source_id": 250,
+      "status": "rejected_target",
+      "target_baseline_state": "REJECTED"
+    },
+    {
+      "declared_target": 312,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 312,
+      "source_id": 313,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 314,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 314,
+      "source_id": 315,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 316,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 316,
+      "source_id": 317,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 318,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 318,
+      "source_id": 319,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 320,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 320,
+      "source_id": 321,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 322,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 322,
+      "source_id": 323,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 324,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 324,
+      "source_id": 325,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 326,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 326,
+      "source_id": 327,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 328,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 328,
+      "source_id": 329,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 330,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 330,
+      "source_id": 331,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 332,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 332,
+      "source_id": 333,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 334,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 334,
+      "source_id": 335,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 336,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 336,
+      "source_id": 337,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 338,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 338,
+      "source_id": 339,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 340,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 340,
+      "source_id": 341,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 342,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 342,
+      "source_id": 343,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 344,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 344,
+      "source_id": 345,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 346,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 346,
+      "source_id": 347,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 348,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 348,
+      "source_id": 349,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 350,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 350,
+      "source_id": 351,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 352,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 352,
+      "source_id": 353,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 354,
+      "kind": "parent",
+      "recommended_action": "repair",
+      "resolution": "numeric_id",
+      "resolved_target_id": 354,
+      "source_id": 355,
+      "status": "rejected_target",
+      "target_baseline_state": "REJECTED"
+    },
+    {
+      "declared_target": 356,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 356,
+      "source_id": 357,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 358,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 358,
+      "source_id": 359,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 360,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 360,
+      "source_id": 361,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 362,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 362,
+      "source_id": 363,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 364,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 364,
+      "source_id": 365,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 366,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 366,
+      "source_id": 367,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 368,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 368,
+      "source_id": 369,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 370,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 370,
+      "source_id": 371,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 372,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 372,
+      "source_id": 373,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 374,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 374,
+      "source_id": 375,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 376,
+      "kind": "parent",
+      "recommended_action": "repair",
+      "resolution": "numeric_id",
+      "resolved_target_id": 376,
+      "source_id": 377,
+      "status": "rejected_target",
+      "target_baseline_state": "REJECTED"
+    },
+    {
+      "declared_target": 378,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 378,
+      "source_id": 379,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 380,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 380,
+      "source_id": 381,
+      "status": "open_target",
+      "target_baseline_state": "PROGRESSING"
+    },
+    {
+      "declared_target": 382,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 382,
+      "source_id": 383,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 384,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 384,
+      "source_id": 385,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 386,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 386,
+      "source_id": 387,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 388,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 388,
+      "source_id": 389,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 390,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 390,
+      "source_id": 391,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 392,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 392,
+      "source_id": 393,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 394,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 394,
+      "source_id": 395,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 396,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 396,
+      "source_id": 397,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 398,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 398,
+      "source_id": 399,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 400,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 400,
+      "source_id": 401,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 402,
+      "kind": "parent",
+      "recommended_action": "repair",
+      "resolution": "numeric_id",
+      "resolved_target_id": 402,
+      "source_id": 403,
+      "status": "rejected_target",
+      "target_baseline_state": "REJECTED"
+    },
+    {
+      "declared_target": 410,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 410,
+      "source_id": 411,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 413,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 413,
+      "source_id": 414,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 415,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 415,
+      "source_id": 416,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 417,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 417,
+      "source_id": 418,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": "390-task-tasks-review-can-pass-against",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 390,
+      "source_id": 419,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": "392-task-patch-generation-goes-stale-ag",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 392,
+      "source_id": 419,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 419,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 419,
+      "source_id": 420,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "ARCHIVED"
+    },
+    {
+      "declared_target": 421,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 421,
+      "source_id": 422,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 423,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 423,
+      "source_id": 424,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 425,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 425,
+      "source_id": 426,
+      "status": "open_target",
+      "target_baseline_state": "PROGRESSING"
+    },
+    {
+      "declared_target": 427,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 427,
+      "source_id": 428,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 429,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 429,
+      "source_id": 430,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "590-task-write-user-tests-for-589-desig",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "recommended_repair": "Remove the unrelated blocker; task 431 has no dependency on epic review.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 590,
+      "source_id": 431,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 431,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 431,
+      "source_id": 432,
+      "status": "open_target",
+      "target_baseline_state": "PROGRESSING"
+    },
+    {
+      "declared_target": 433,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 433,
+      "source_id": 434,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 435,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 435,
+      "source_id": 436,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 437,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 437,
+      "source_id": 438,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 439,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 439,
+      "source_id": 440,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 441,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 441,
+      "source_id": 442,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 443,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 443,
+      "source_id": 444,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 445,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 445,
+      "source_id": 446,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 447,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 447,
+      "source_id": 448,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 449,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 449,
+      "source_id": 450,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 451,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 451,
+      "source_id": 452,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "455-task-create-tasks-lazily-without-br",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 455,
+      "source_id": 453,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "457-task-make-task-branch-guard-require",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 457,
+      "source_id": 453,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "459-task-unify-worktree-synchronization",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 459,
+      "source_id": 453,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "461-task-synchronize-stale-task-branche",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 461,
+      "source_id": 453,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 453,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 453,
+      "source_id": 454,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "456-task-write-user-tests-for-455-creat",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 456,
+      "source_id": 454,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "458-task-write-user-tests-for-457-make",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 458,
+      "source_id": 454,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "460-task-write-user-tests-for-459-unify",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 460,
+      "source_id": 454,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "462-task-write-user-tests-for-461-synch",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 462,
+      "source_id": 454,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 453,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 453,
+      "source_id": 455,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 455,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 455,
+      "source_id": 456,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 453,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 453,
+      "source_id": 457,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 457,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 457,
+      "source_id": 458,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 453,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 453,
+      "source_id": 459,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "455-task-create-tasks-lazily-without-br",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 455,
+      "source_id": 459,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "457-task-make-task-branch-guard-require",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 457,
+      "source_id": 459,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 459,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 459,
+      "source_id": 460,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 453,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 453,
+      "source_id": 461,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "459-task-unify-worktree-synchronization",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 459,
+      "source_id": 461,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 461,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 461,
+      "source_id": 462,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "469-issue-fix-transition-matrix-for-unif",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 469,
+      "source_id": 463,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 463,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 463,
+      "source_id": 464,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 465,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 465,
+      "source_id": 466,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 467,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 467,
+      "source_id": 468,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "563-issue-fix-intermittent-git-checkout",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 563,
+      "source_id": 468,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 469,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 469,
+      "source_id": 470,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 471,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 471,
+      "source_id": 472,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 473,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 473,
+      "source_id": 474,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 475,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 475,
+      "source_id": 476,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 477,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 477,
+      "source_id": 478,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 479,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 479,
+      "source_id": 480,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 481,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 481,
+      "source_id": 482,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 483,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 483,
+      "source_id": 484,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 485,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 485,
+      "source_id": 486,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 487,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 487,
+      "source_id": 488,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 489,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 489,
+      "source_id": 490,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 491,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 491,
+      "source_id": 492,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 493,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 493,
+      "source_id": 494,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": "507-task-design-ref-derived-task-identi",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 507,
+      "source_id": 495,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "509-task-implement-ref-derived-task-id",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 509,
+      "source_id": 495,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 495,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 495,
+      "source_id": 496,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "491-task-record-validation-freshness-wi",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 491,
+      "source_id": 497,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 497,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 497,
+      "source_id": 498,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 499,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 499,
+      "source_id": 500,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "509-task-implement-ref-derived-task-id",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 509,
+      "source_id": 501,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 501,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 501,
+      "source_id": 502,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 503,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 503,
+      "source_id": 504,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 505,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 505,
+      "source_id": 506,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 507,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 507,
+      "source_id": 508,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 509,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 509,
+      "source_id": 510,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 511,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 511,
+      "source_id": 512,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 513,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 513,
+      "source_id": 514,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 515,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 515,
+      "source_id": 516,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 517,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 517,
+      "source_id": 518,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 519,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 519,
+      "source_id": 520,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "522-task-write-user-tests-for-521-epic",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "recommended_repair": "Remove the child-as-blocker edge; parent 521 already expresses containment.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 522,
+      "source_id": 521,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": 521,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 521,
+      "source_id": 522,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": "523-task-define-and-enforce-the-vnext-s",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 523,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "525-task-replace-md5-integrity-metadata",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 525,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "527-task-remove-runtime-migrations-and",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 527,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "529-task-remove-synthetic-audit-patches",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 529,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "531-task-remove-nonessential-resolution",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 531,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "533-task-remove-deprecated-commands-dup",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 533,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "535-task-publish-the-vnext-manual-migra",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 535,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "537-task-add-the-vnext-release-regressi",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 537,
+      "source_id": 522,
+      "status": "open_target",
+      "target_baseline_state": "PROGRESSING"
+    },
+    {
+      "declared_target": "524-task-write-user-tests-for-523-defin",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 524-task-write-user-tests-for-523-vnext.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 524,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "526-task-write-user-tests-for-525-repla",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 526-task-write-user-tests-for-525-sha-2.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 526,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "528-task-write-user-tests-for-527-remov",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 528-task-write-user-tests-for-527-runti.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 528,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "530-task-write-user-tests-for-529-remov",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 530-task-write-user-tests-for-529-synth.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 530,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "532-task-write-user-tests-for-531-remov",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 532-task-write-user-tests-for-531-canon.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 532,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "534-task-write-user-tests-for-533-remov",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 534-task-write-user-tests-for-533-depre.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 534,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "536-task-write-user-tests-for-535-publi",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 536-task-write-user-tests-for-535-vnext.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 536,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "538-task-write-user-tests-for-537-add-t",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 538-task-write-user-tests-for-537-vnext.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 538,
+      "source_id": 522,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 521,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 521,
+      "source_id": 523,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": 523,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 523,
+      "source_id": 524,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "523-task-define-and-enforce-the-vnext-s",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 523,
+      "source_id": 524,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 521,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 521,
+      "source_id": 525,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": "523-task-define-and-enforce-the-vnext-s",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 523,
+      "source_id": 525,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "555-issue-fix-pinned-pytest-validation-t",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 555,
+      "source_id": 525,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 525,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 525,
+      "source_id": 526,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "525-task-replace-md5-integrity-metadata",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 525,
+      "source_id": 526,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "561-issue-scope-pr-approval-patches-to-t",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 561,
+      "source_id": 526,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "529-task-remove-synthetic-audit-patches",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 529,
+      "source_id": 526,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 521,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 521,
+      "source_id": 527,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": "523-task-define-and-enforce-the-vnext-s",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 523,
+      "source_id": 527,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "561-issue-scope-pr-approval-patches-to-t",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 561,
+      "source_id": 527,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 527,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 527,
+      "source_id": 528,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "527-task-remove-runtime-migrations-and",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 527,
+      "source_id": 528,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 521,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 521,
+      "source_id": 529,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": "525-task-replace-md5-integrity-metadata",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 525,
+      "source_id": 529,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 529,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 529,
+      "source_id": 530,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "529-task-remove-synthetic-audit-patches",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 529,
+      "source_id": 530,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 521,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 521,
+      "source_id": 531,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": "523-task-define-and-enforce-the-vnext-s",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 523,
+      "source_id": 531,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 531,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 531,
+      "source_id": 532,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "531-task-remove-nonessential-resolution",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 531,
+      "source_id": 532,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 521,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 521,
+      "source_id": 533,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": "523-task-define-and-enforce-the-vnext-s",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 523,
+      "source_id": 533,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "555-issue-fix-pinned-pytest-validation-t",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 555,
+      "source_id": 533,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 533,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 533,
+      "source_id": 534,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "533-task-remove-deprecated-commands-dup",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 533,
+      "source_id": 534,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 521,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 521,
+      "source_id": 535,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": "525-task-replace-md5-integrity-metadata",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 525,
+      "source_id": 535,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "527-task-remove-runtime-migrations-and",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 527,
+      "source_id": 535,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "529-task-remove-synthetic-audit-patches",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 529,
+      "source_id": 535,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "531-task-remove-nonessential-resolution",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 531,
+      "source_id": 535,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "533-task-remove-deprecated-commands-dup",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 533,
+      "source_id": 535,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 535,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 535,
+      "source_id": 536,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "535-task-publish-the-vnext-manual-migra",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 535,
+      "source_id": 536,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 521,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 521,
+      "source_id": 537,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": "523-task-define-and-enforce-the-vnext-s",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 523,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "525-task-replace-md5-integrity-metadata",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 525,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "527-task-remove-runtime-migrations-and",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 527,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "529-task-remove-synthetic-audit-patches",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 529,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "531-task-remove-nonessential-resolution",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 531,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "533-task-remove-deprecated-commands-dup",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 533,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "535-task-publish-the-vnext-manual-migra",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 535,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "524-task-write-user-tests-for-523-vnext",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 524,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "526-task-write-user-tests-for-525-sha-2",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 526,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "528-task-write-user-tests-for-527-runti",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 528,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "530-task-write-user-tests-for-529-synth",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 530,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "532-task-write-user-tests-for-531-canon",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 532,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "534-task-write-user-tests-for-533-depre",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 534,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "536-task-write-user-tests-for-535-vnext",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 536,
+      "source_id": 537,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 537,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 537,
+      "source_id": 538,
+      "status": "open_target",
+      "target_baseline_state": "PROGRESSING"
+    },
+    {
+      "declared_target": 539,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 539,
+      "source_id": 540,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "589-task-design-prioritized-epics-and-s",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 589,
+      "source_id": 541,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 541,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 541,
+      "source_id": 542,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": "541-task-migrate-the-shared-task-store",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 541,
+      "source_id": 542,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": 541,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 541,
+      "source_id": 543,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": "541-task-migrate-the-shared-task-store",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 541,
+      "source_id": 543,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": 543,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 543,
+      "source_id": 544,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "543-task-reject-clearly-corrupted-task",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 543-task-decide-keep-or-reject-for-the.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 543,
+      "source_id": 544,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 541,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 541,
+      "source_id": 545,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": "541-task-migrate-the-shared-task-store",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 541,
+      "source_id": 545,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": 545,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 545,
+      "source_id": 546,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "545-task-determine-and-write-the-correc",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 545,
+      "source_id": 546,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 541,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 541,
+      "source_id": 547,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": "541-task-migrate-the-shared-task-store",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 541,
+      "source_id": 547,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": 547,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 547,
+      "source_id": 548,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "547-task-migrate-the-surviving-store-re",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 547,
+      "source_id": 548,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 541,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 541,
+      "source_id": 549,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": 549,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 549,
+      "source_id": 550,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "549-task-migrate-the-active-pipeline-re",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 549,
+      "source_id": 550,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 541,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 541,
+      "source_id": 551,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": 551,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 551,
+      "source_id": 552,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "551-task-done-transition-leaves-review",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 551,
+      "source_id": 552,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 553,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 553,
+      "source_id": 554,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "553-issue-fix-store-write-tests-broken-b",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 553,
+      "source_id": 554,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 555,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 555,
+      "source_id": 556,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "555-issue-fix-pinned-pytest-validation-t",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 555,
+      "source_id": 556,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 557,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 557,
+      "source_id": 558,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "557-task-add-wait-and-retry-when-the-ta",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 557,
+      "source_id": 558,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 559,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 559,
+      "source_id": 560,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 561,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 561,
+      "source_id": 562,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "561-issue-scope-pr-approval-patches-to-t",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 561,
+      "source_id": 563,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 563,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 563,
+      "source_id": 564,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 565,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 565,
+      "source_id": 566,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 567,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 567,
+      "source_id": 568,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 569,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 569,
+      "source_id": 570,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 571,
+      "kind": "parent",
+      "recommended_action": "repair",
+      "resolution": "numeric_id",
+      "resolved_target_id": 571,
+      "source_id": 572,
+      "status": "rejected_target",
+      "target_baseline_state": "REJECTED"
+    },
+    {
+      "declared_target": 573,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 573,
+      "source_id": 574,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 575,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 575,
+      "source_id": 576,
+      "status": "open_target",
+      "target_baseline_state": "READY"
+    },
+    {
+      "declared_target": 577,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 577,
+      "source_id": 578,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": 579,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 579,
+      "source_id": 580,
+      "status": "satisfied_terminal",
+      "target_baseline_state": "DONE"
+    },
+    {
+      "declared_target": "590-task-write-user-tests-for-589-desig",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "recommended_repair": "Remove the descendant-as-blocker edge; parent hierarchy already expresses containment.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 590,
+      "source_id": 581,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "592-task-write-user-tests-for-591-intro",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "recommended_repair": "Remove the descendant-as-blocker edge; parent hierarchy already expresses containment.",
+      "resolution": "numeric_id",
+      "resolved_target_id": 592,
+      "source_id": 581,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 581,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 581,
+      "source_id": 582,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 581,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 581,
+      "source_id": 583,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "582-task-write-user-tests-for-581-epic",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 582-task-back-up-the-repository-and-bui.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 582,
+      "source_id": 583,
+      "status": "open_target",
+      "target_baseline_state": "PROGRESSING"
+    },
+    {
+      "declared_target": 583,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 583,
+      "source_id": 584,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "583-task-audit-broken-duplicate-and-mal",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "recommended_repair": "Remove the redundant blocker; parent 583 already expresses the relationship.",
+      "resolution": "numeric_id",
+      "resolved_target_id": 583,
+      "source_id": 584,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 581,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 581,
+      "source_id": 585,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "582-task-write-user-tests-for-581-epic",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 582-task-back-up-the-repository-and-bui.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 582,
+      "source_id": 585,
+      "status": "open_target",
+      "target_baseline_state": "PROGRESSING"
+    },
+    {
+      "declared_target": 585,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 585,
+      "source_id": 586,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "585-task-audit-obsolete-legacy-and-supe",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "recommended_repair": "Remove the redundant blocker; parent 585 already expresses the relationship.",
+      "resolution": "numeric_id",
+      "resolved_target_id": 585,
+      "source_id": 586,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 581,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 581,
+      "source_id": 587,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "582-task-write-user-tests-for-581-epic",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 582-task-back-up-the-repository-and-bui.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 582,
+      "source_id": 587,
+      "status": "open_target",
+      "target_baseline_state": "PROGRESSING"
+    },
+    {
+      "declared_target": 587,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 587,
+      "source_id": 588,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "587-task-audit-dependencies-and-determi",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "recommended_repair": "Remove the redundant blocker; parent 587 already expresses the relationship.",
+      "resolution": "numeric_id",
+      "resolved_target_id": 587,
+      "source_id": 588,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 581,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 581,
+      "source_id": 589,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "584-task-write-user-tests-for-583-audit",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 584-task-validate-the-broken-and-malfor.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 584,
+      "source_id": 589,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "586-task-write-user-tests-for-585-audit",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 586-task-validate-legacy-and-superseded.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 586,
+      "source_id": 589,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "588-task-write-user-tests-for-587-audit",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 588-task-validate-dependencies-and-reta.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 588,
+      "source_id": 589,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 589,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 589,
+      "source_id": 590,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "589-task-design-prioritized-epics-and-s",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "recommended_repair": "Remove the redundant blocker; parent 589 already expresses the relationship.",
+      "resolution": "numeric_id",
+      "resolved_target_id": 589,
+      "source_id": 590,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 581,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 581,
+      "source_id": 591,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 591,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 591,
+      "source_id": 592,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "591-task-introduce-the-epic-task-type-w",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "recommended_repair": "Remove the redundant blocker; parent 591 already expresses the relationship.",
+      "resolution": "numeric_id",
+      "resolved_target_id": 591,
+      "source_id": 592,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "592-task-write-user-tests-for-591-intro",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "recommended_repair": "Replace with blocker task 591 (implementation) rather than its user-test companion.",
+      "resolution": "numeric_id",
+      "resolved_target_id": 592,
+      "source_id": 593,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 593,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 593,
+      "source_id": 594,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "592-task-write-user-tests-for-591-intro",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "recommended_repair": "Replace with blocker task 591 (implementation) rather than its user-test companion.",
+      "resolution": "numeric_id",
+      "resolved_target_id": 592,
+      "source_id": 594,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 593,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 593,
+      "source_id": 595,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "594-task-write-user-tests-for-593-epic",
+      "kind": "blocker",
+      "recommended_action": "replace_filename",
+      "recommended_repair": "Replace filename with canonical 594-task-rename-the-task-type-to-code-t.",
+      "resolution": "numeric_id_stale_filename",
+      "resolved_target_id": 594,
+      "source_id": 595,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "589-task-design-prioritized-epics-and-s",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 589,
+      "source_id": 595,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 595,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 595,
+      "source_id": 596,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "595-task-migrate-existing-project-task",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "recommended_repair": "Remove the redundant blocker; parent 595 already expresses the relationship.",
+      "resolution": "numeric_id",
+      "resolved_target_id": 595,
+      "source_id": 596,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 593,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 593,
+      "source_id": 597,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "595-task-migrate-existing-project-task",
+      "kind": "blocker",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 595,
+      "source_id": 597,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 597,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 597,
+      "source_id": 598,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": "597-task-rebuild-and-migrate-the-cached",
+      "kind": "blocker",
+      "recommended_action": "repair",
+      "recommended_repair": "Remove the redundant blocker; parent 597 already expresses the relationship.",
+      "resolution": "numeric_id",
+      "resolved_target_id": 597,
+      "source_id": 598,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 604,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 604,
+      "source_id": 605,
+      "status": "open_target",
+      "target_baseline_state": "PR"
+    },
+    {
+      "declared_target": 606,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 606,
+      "source_id": 607,
+      "status": "open_target",
+      "target_baseline_state": "PR"
+    },
+    {
+      "declared_target": 608,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 608,
+      "source_id": 609,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 610,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 610,
+      "source_id": 611,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    },
+    {
+      "declared_target": 612,
+      "kind": "parent",
+      "recommended_action": "retain",
+      "resolution": "numeric_id",
+      "resolved_target_id": 612,
+      "source_id": 613,
+      "status": "open_target",
+      "target_baseline_state": "BACKLOG"
+    }
+  ],
+  "summary": {
+    "blocker_cycle_components": [],
+    "blocker_edge_count": 113,
+    "edge_count": 288,
+    "missing_target_count": 0,
+    "mixed_semantic_components": [
+      [
+        453,
+        454,
+        455,
+        456,
+        457,
+        458,
+        459,
+        460,
+        461,
+        462
+      ],
+      [
+        521,
+        522,
+        523,
+        524,
+        525,
+        526,
+        527,
+        528,
+        529,
+        530,
+        531,
+        532,
+        533,
+        534,
+        535,
+        536,
+        537,
+        538
+      ],
+      [
+        541,
+        542,
+        543,
+        544,
+        545,
+        546,
+        547,
+        548,
+        549,
+        550,
+        551,
+        552
+      ],
+      [
+        553,
+        554
+      ],
+      [
+        555,
+        556
+      ],
+      [
+        557,
+        558
+      ],
+      [
+        581,
+        582,
+        583,
+        584,
+        585,
+        586,
+        587,
+        588,
+        589,
+        590,
+        591,
+        592
+      ],
+      [
+        593,
+        594,
+        595,
+        596,
+        597,
+        598
+      ]
+    ],
+    "parent_cycle_components": [],
+    "parent_edge_count": 175,
+    "redundant_parent_blocker_count": 26,
+    "rejected_target_count": 10,
+    "semantics_note": "Parent edges express containment. Blocker edges express execution dependencies. The blocker-only and parent-only graphs are both acyclic; mixed SCCs must not be reported as blocker cycles.",
+    "stale_filename_count": 19
+  }
+}
