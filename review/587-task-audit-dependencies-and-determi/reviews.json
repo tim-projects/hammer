@@ -26,6 +26,15 @@
       "bytes": 4889,
       "ts": 1796523327.1074612,
       "prev_hash": "82a0cd6cf399d8041b8308b4432db83cd93d41a26888fde3f5e1cfbd0783fbab"
+    },
+    {
+      "seq": 4,
+      "file": "audit/task-587/retained-work-map.json",
+      "patch": "audit_task-587_retained-work-map.json.patch",
+      "sha256": "7067f78d1bfbcb68efec9c708f470e748c66cac2a2598b934764698171ddc185",
+      "bytes": 30182,
+      "ts": 1796523332.525971,
+      "prev_hash": "7751e391ea35729fa386d41367b6fbec1e4b491a5f694f8664e3c9c08c01e169"
     }
   ]
 }
