@@ -1,0 +1,1 @@
+Reviewed all six current patches against the canonical 585-PROGRESSING diff; confirmed survivor references contain no removal IDs or duplicates, artifact counts match, and source mutation proof is clean.
