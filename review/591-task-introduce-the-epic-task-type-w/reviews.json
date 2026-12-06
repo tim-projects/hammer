@@ -80,6 +80,15 @@
       "bytes": 418,
       "ts": 1796571095.995584,
       "prev_hash": "8b2dc2589d6ae6466f76774abd46b0a7257ebd6eeef6442edea1eae1fea06750"
+    },
+    {
+      "seq": 10,
+      "file": "tasks_ai/commands/modify.py",
+      "patch": "tasks_ai_commands_modify.py.patch",
+      "sha256": "dc4124cb9372ccb4318762e83929bf23aee52d6d90b563178a60fdd4fcc71800",
+      "bytes": 1431,
+      "ts": 1796571099.5176883,
+      "prev_hash": "2a901d8367f13914b42d2ef53d19dec0531e7cd28d2814bb5380042d14443a4d"
     }
   ]
 }
