@@ -53,6 +53,15 @@
       "bytes": 24594,
       "ts": 1796575650.0863004,
       "prev_hash": "8e5a4916392990c27c51a1f7e3d38632dad39bcdf0d41ef3ed69609fa2a84871"
+    },
+    {
+      "seq": 7,
+      "file": "audit/task-584/validated-classifications.jsonl",
+      "patch": "audit_task-584_validated-classifications.jsonl.patch",
+      "sha256": "2891ce16cfb5df78be96e583355454e3d969dc0bab1af3306dfd93e66397e113",
+      "bytes": 1412964,
+      "ts": 1796575778.1971762,
+      "prev_hash": "e6bb9fba6db6d9195d0969d78fd618c5b80fd830d55b75b0d4e45b43ca759ee6"
     }
   ]
 }
