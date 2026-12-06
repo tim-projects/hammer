@@ -119,10 +119,16 @@ BACKLOG → READY → PROGRESSING → TESTING → REVIEW → STAGING → PR → 
 hammer tasks init                    # HAMMER BUILD SYSTEM!
 hammer tasks list                     # SHOW ALL!
 hammer tasks create "SMASH BUG"       # NEW METAL!
+hammer tasks create "SHIP EPIC" --type epic  # ONE EPIC RECORD, NO PARTNER TEST!
 hammer tasks create "SMASH BUG" --criteria /tmp/criteria.md   # FLAGS TAKE A FILE PATH!
 hammer tasks show 42                  # METAL DETAIL!
 hammer tasks current                  # ACTIVE METAL!
 ```
+
+Task types are `task`, `issue`, `docs`, and `epic`. Normal tasks and issues
+retain the automatic paired user-test task. An epic uses the same properties,
+parent-child links, blockers, state workflow, review pipeline, and promotion
+behavior as a task, but creates exactly one record with no partner test.
 
 ### POUND THROUGH STAGES
 ```bash
