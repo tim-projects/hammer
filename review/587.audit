@@ -1,0 +1,14 @@
+{
+    "task_id": "587",
+    "patch_sha256": "9a9ffde62b4d7027be76cfddf952f97020adcb0598e26309d093ebc4ce2c4a02",
+    "patch_files": [
+        "audit_task-587_record-dispositions.jsonl.patch",
+        "audit_task-587_relationships.json.patch",
+        "audit_task-587_report.md.patch",
+        "audit_task-587_retained-work-map.json.patch",
+        "audit_task-587_verification.json.patch",
+        "scripts_generate_dependency_audit.py.patch",
+        "tests_test_generate_dependency_audit.py.patch"
+    ],
+    "status": "verified"
+}
