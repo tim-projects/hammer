@@ -94,25 +94,24 @@ class EpicTaskTypeTest(HammerTestBase):
         after = self.metadata(task["file"])
 
         self.assertEqual(payload["type"], "epic")
-        self.assertEqual(after["Id"], before["Id"])
-        self.assertEqual(after["Ti"], before["Ti"])
-        self.assertEqual(after["Pr"], before["Pr"])
-        self.assertEqual(after["Br"], before["Br"])
-        self.assertEqual(after["Pt"], before["Pt"])
-        self.assertEqual(after["Bl"], before["Bl"])
-        self.assertEqual(after["Ty"], "epic")
+        expected_metadata = {**before, "Ty": "epic"}
+        self.assertEqual(after, expected_metadata)
         self.assertIn(task["file"], self.backlog_records())
         with open(history_before, encoding="utf-8") as handle:
             self.assertIn(history_before_text, handle.read())
 
     def test_epic_parent_relationships_and_display(self):
-        epic = json.loads(self.create("Coordinate focused child work", "epic").stdout)[
-            "data"
-        ]
+        parent = json.loads(self.create("Coordinate the parent task").stdout)["data"]
+        epic = json.loads(
+            self.create(
+                "Coordinate focused child work", "epic", parent=parent["id"]
+            ).stdout
+        )["data"]
         child = json.loads(
             self.create("Implement one focused child", parent=epic["id"]).stdout
         )["data"]
 
+        self.assertEqual(self.metadata(epic["file"])["Pt"], parent["id"])
         self.assertEqual(self.metadata(child["file"])["Pt"], epic["id"])
         listing = self.run_tasks(["list"])
         self.assertEqual(listing.returncode, 0, listing.stdout + listing.stderr)
