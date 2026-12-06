@@ -17,6 +17,15 @@
       "bytes": 1086,
       "ts": 1796522189.4306228,
       "prev_hash": "f16a54f09e374726c9d72b02b98e6eca34a96bd7a85b9b594be1c4a1ca5cdba3"
+    },
+    {
+      "seq": 3,
+      "file": "audit/task-585/legacy-superseded-findings.jsonl",
+      "patch": "audit_task-585_legacy-superseded-findings.jsonl.patch",
+      "sha256": "6a3f47d2bf248c2121b815ba3a85b8a46a632f7a365af696809ecc02d1a88cab",
+      "bytes": 33779,
+      "ts": 1796522195.2411227,
+      "prev_hash": "8382dc28f47f8a0726a09efdf8248c240dbf5d8f365e28166e15ae32f4516d74"
     }
   ]
 }
