@@ -44,6 +44,15 @@
       "bytes": 1097,
       "ts": 1796523337.4179318,
       "prev_hash": "c391fee56895fb0fcfafc8f3d370210f4b2fa21446ccf4e4cb8baccc70183d87"
+    },
+    {
+      "seq": 6,
+      "file": "scripts/generate_dependency_audit.py",
+      "patch": "scripts_generate_dependency_audit.py.patch",
+      "sha256": "95d10a9e4e76060d9652984be8fbebadd2034f3c3cf5ee69c9ff0bc6155c5b87",
+      "bytes": 39885,
+      "ts": 1796523344.3153985,
+      "prev_hash": "e5e7be7565662abe0e7205909f649d267a5ff594e51c376c04b296b7d63d64e4"
     }
   ]
 }
