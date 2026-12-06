@@ -1,0 +1,13 @@
+{
+    "task_id": "586",
+    "patch_sha256": "69feffdb2befab9622c66e64d92fe83ff1bc0d172ba2d862729d48721be34d8c",
+    "patch_files": [
+        "audit_task-586_README.md.patch",
+        "audit_task-586_corrected-removal-recommendations.json.patch",
+        "audit_task-586_source-mutation-verification.json.patch",
+        "audit_task-586_validation-findings.jsonl.patch",
+        "audit_task-586_validation-summary.json.patch",
+        "tests_test_task_586_validation_artifacts.py.patch"
+    ],
+    "status": "verified"
+}
