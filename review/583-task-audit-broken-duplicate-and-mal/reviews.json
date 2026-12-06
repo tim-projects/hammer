@@ -90,5 +90,8 @@
       "ts": 1796521603.3064039,
       "prev_hash": "df5b61e50a14dc3f8108654b29c0d399d9dd56347c9a8c23798fe59bc1e16d7e"
     }
-  ]
+  ],
+  "summary": "Reviewed all ten task-owned patches: report scope and safety conditions, complete candidate/screened ledgers, live doctor/guard/git evidence, reproducible generator checks, and source-mutation verification.",
+  "summary_at": 1796521625.5262568,
+  "reviewed_at": 1796521625.5262582
 }
