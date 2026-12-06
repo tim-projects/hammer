@@ -1,3 +1,3 @@
-- Progress: Implemented first-class epic type across validation, creation, display, conversion, parenting, guards, docs, and user tests; focused and full checks pass.
-- Findings: Epic creation now allocates one ID and writes one record; normal task and issue pairing remains intact.
-- Mitigations: Metadata Ty is authoritative for converted records so identity, relationships, directory, and history remain unchanged.
+- Progress: Corrected epic conversion metadata preservation and strengthened parent assertions; focused epic-type suite passes (5 passed).
+- Findings: The CLI --tests-passed store_true default was False, so every modify call wrote Tp=false; default=None prevents unrelated metadata changes. The parent test also parsed CompletedProcess instead of stdout.
+- Mitigations: Verified with python3 -m pytest -q tests/test_epic_task_type.py: 5 passed in 149.66s.
