@@ -1,5 +1,5 @@
-- [ ] All retained-work relationships are independently validated
-- [ ] Stale and circular links are confirmed or corrected in the findings
-- [ ] Every active record has a supported disposition
-- [ ] The retained-work map contains no duplicate obligations
-- [ ] No source record is changed
+- [x] All retained-work relationships are independently validated
+- [x] Stale and circular links are confirmed or corrected in the findings
+- [x] Every active record has a supported disposition
+- [x] The retained-work map contains no duplicate obligations
+- [x] No source record is changed
