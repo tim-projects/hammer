@@ -1,0 +1,1 @@
+Validation scope is defined by the completed audit parent and its task-owned evidence. Research the linked audit artifacts, source-mutation proof, acceptance criteria, and dependency state without modifying source task records. Record findings before advancing the validation task.
