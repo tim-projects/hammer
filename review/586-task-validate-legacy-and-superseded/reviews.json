@@ -54,5 +54,8 @@
       "ts": 1796548364.3811653,
       "prev_hash": "4287e3e5099e8383680ac782307add4cb95fa291817b2e7b213ac5beb56ef187"
     }
-  ]
+  ],
+  "summary": "Reviewed all six task-586 patches: corrected 53-record validation ledger, summary counts, 33 safe removal candidates, source-metadata immutability proof, and invariant tests; verified task 76 correction, omitted migration children 551/552, survivor ownership, and no source-record mutation.",
+  "summary_at": 1796548401.6014993,
+  "reviewed_at": 1796548401.6015005
 }
