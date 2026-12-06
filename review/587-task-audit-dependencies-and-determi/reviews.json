@@ -1,0 +1,13 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": "audit/task-587/record-dispositions.jsonl",
+      "patch": "audit_task-587_record-dispositions.jsonl.patch",
+      "sha256": "ce0455378547437b504480ac8512564394f07296fef952294f5d30ae2759227a",
+      "bytes": 64079,
+      "ts": 1796523317.0455585,
+      "prev_hash": null
+    }
+  ]
+}
