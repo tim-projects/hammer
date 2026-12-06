@@ -8,6 +8,15 @@
       "bytes": 4226,
       "ts": 1796574868.2204294,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "audit/task-584/corrections.jsonl",
+      "patch": "audit_task-584_corrections.jsonl.patch",
+      "sha256": "06717a22249fac7203822f7663fd3dea47e652a380f4a4f2715f6472d0f45c1c",
+      "bytes": 797,
+      "ts": 1796575024.708864,
+      "prev_hash": "6e30fb336081f4f65cf92fb4e71cb212dfeab5b00e2cc0f6296960383083e7a6"
     }
   ]
 }
