@@ -14,8 +14,6 @@
       "state": "ARCHIVED",
       "surviving_task_or_epic_ids": [
         523,
-        545,
-        547,
         538
       ],
       "title": "Refactor task state storage: remove state from task files, use folder path only",
@@ -174,7 +172,6 @@
         525,
         526,
         441,
-        442,
         537,
         538
       ],
@@ -469,8 +466,7 @@
         538,
         535,
         536,
-        537,
-        538
+        537
       ],
       "title": "Write user tests for 541: Migrate the shared task store to the vNext record version contract",
       "underlying_problem_status": "The one-time store migration and its current failure behavior are covered by 538 and the release/manual-guide suites."
@@ -559,8 +555,7 @@
       "state": "BACKLOG",
       "surviving_task_or_epic_ids": [
         538,
-        537,
-        538
+        537
       ],
       "title": "Migrate the surviving store records to the record version contract",
       "underlying_problem_status": "All surviving records were migrated to Rv 2 and legacy loose review artifacts were removed."

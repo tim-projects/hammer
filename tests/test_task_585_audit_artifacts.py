@@ -31,9 +31,13 @@ class Task585AuditArtifactsTest(unittest.TestCase):
             if row["classification"] in {"supersede", "remove as obsolete legacy"}
         ]
         self.assertEqual(len(removals), 32)
+        removal_ids = {row["id"] for row in removals}
         for row in removals:
-            self.assertTrue(row["surviving_task_or_epic_ids"])
-            self.assertNotIn(row["id"], row["surviving_task_or_epic_ids"])
+            survivors = row["surviving_task_or_epic_ids"]
+            self.assertTrue(survivors)
+            self.assertEqual(len(survivors), len(set(survivors)))
+            self.assertNotIn(row["id"], survivors)
+            self.assertFalse(set(survivors) & removal_ids)
 
     def test_migration_era_cohort_is_complete(self):
         assessed = {row["id"] for row in self.findings()}
