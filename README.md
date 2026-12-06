@@ -179,6 +179,28 @@ hammer tasks config detect           # HAMMER FIND TOOLS!
 hammer tasks config set repo.test pytest
 ```
 
+### Native project validation commands
+
+Repositories with project-native checks can configure explicit shell commands
+with the `shell:` prefix. Commands run from the repository root (or the current
+task worktree):
+
+```bash
+hammer tasks config set repo.lint "shell: make lint"
+hammer tasks config set repo.test "shell: make tests"
+```
+
+If lint also covers type checking and formatting, map those checks explicitly
+instead of configuring unrelated language tools:
+
+```bash
+hammer tasks config set repo.type_check lint
+hammer tasks config set repo.format lint
+```
+
+A configured command must exist and exit zero. Its output and non-zero exit
+status are reported when it fails, and the promotion gate remains blocked.
+
 ### Optional Python lint companion
 
 Ruff remains the required Python lint check. To additionally run
