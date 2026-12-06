@@ -63,5 +63,8 @@
       "ts": 1796575778.1971762,
       "prev_hash": "e6bb9fba6db6d9195d0969d78fd618c5b80fd830d55b75b0d4e45b43ca759ee6"
     }
-  ]
+  ],
+  "summary": "Reviewed all seven task-owned patches: coverage is exactly 671 unique records, two stale worktree-report classifications are corrected, the four removal candidates remain 600-603, source-immutability proof is clean, and validator/tests satisfy focused invariants without source-record mutation.",
+  "summary_at": 1796575934.8853552,
+  "reviewed_at": 1796575934.8853564
 }
