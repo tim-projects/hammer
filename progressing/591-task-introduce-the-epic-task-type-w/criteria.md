@@ -1,10 +1,10 @@
-- [ ] Task type validation accepts epic
-- [ ] Creating an epic creates exactly one record and does not create a paired partner-test task
-- [ ] Creating a normal task still creates its paired user-test task
-- [ ] An epic supports the same properties and full state workflow as a task
-- [ ] An existing task can be modified to type epic without changing its ID, metadata, relationships, or history
-- [ ] An epic can be created with --parent and individual agent tasks can reference it as their parent
-- [ ] List and show output identifies epics correctly
-- [ ] Existing task and issue creation behavior remains compatible
-- [ ] User-level tests cover epic creation, no partner creation, normal-task pairing, existing-task conversion, parent relationships, and the epic state workflow
-- [ ] CLI help and task documentation describe epic behavior accurately
+- [x] Task type validation accepts epic
+- [x] Creating an epic creates exactly one record and does not create a paired partner-test task
+- [x] Creating a normal task still creates its paired user-test task
+- [x] An epic supports the same properties and full state workflow as a task
+- [x] An existing task can be modified to type epic without changing its ID, metadata, relationships, or history
+- [x] An epic can be created with --parent and individual agent tasks can reference it as their parent
+- [x] List and show output identifies epics correctly
+- [x] Existing task and issue creation behavior remains compatible
+- [x] User-level tests cover epic creation, no partner creation, normal-task pairing, existing-task conversion, parent relationships, and the epic state workflow
+- [x] CLI help and task documentation describe epic behavior accurately
