@@ -1,4 +1,4 @@
-- [ ] Every structurally suspicious record is investigated
-- [ ] Each removal candidate includes evidence, confidence, underlying-problem status, surviving replacement, dependencies, and safety condition
-- [ ] Valid historical records are not classified as broken
-- [ ] No source record is changed
+- [x] Every structurally suspicious record is investigated
+- [x] Each removal candidate includes evidence, confidence, underlying-problem status, surviving replacement, dependencies, and safety condition
+- [x] Valid historical records are not classified as broken
+- [x] No source record is changed

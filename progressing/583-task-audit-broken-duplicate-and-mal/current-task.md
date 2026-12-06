@@ -2,4 +2,6 @@
 Task: 583-task-audit-broken-duplicate-and-mal
 ---
 
-- Progress: 
+- Progress: Completed the read-only structural audit from the verified task-582 backup and 671-row baseline. Published 452 candidate classifications and separately accounted for 219 screened non-candidate task records, covering all 500 task records and all 171 persisted doctor anomaly records.
+- Findings: The baseline has zero malformed task JSON and zero task ids duplicated across state folders. Live evidence has 438 doctor findings and 69 guard findings, concentrated in duplicate branch ids, remote branch ambiguity, nonconformant branches, orphan worktrees, and path drift. Four title-less REJECTED shells (600-603) meet the high-confidence broken-removal bar; task 599 remains needs decision because DONE may be its only completion evidence. Tasks 53 and 158 are superseded, with surviving implementations identified. The full ledger records evidence, confidence, underlying-problem status, replacement, dependencies, and safety condition for every candidate.
+- Mitigations: Evidence is in audit/task-583/README.md, candidate-ledger.jsonl, screened-task-records.jsonl, summary.json, doctor-findings.json, guard-findings.json, git-evidence.json, source-mutation-verification.json, and reproduce.sh. No source task record, branch, worktree, patch, or activity file was changed. The task-582 backup remains the rollback baseline. Full lint, test, typecheck, format, and debug validation passes.
