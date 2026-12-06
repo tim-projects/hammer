@@ -63,5 +63,8 @@
       "ts": 1796523350.3273447,
       "prev_hash": "c19af29965c05d6fac36805d8f16a49f52c783ee0292604bf15718a0d6b92942"
     }
-  ]
+  ],
+  "summary": "Reviewed all seven task-owned patches: complete 157-record disposition coverage, per-edge relationship validation with semantic cycle separation, deduplicated retained-work map, source-record manifest proof, deterministic generator, and focused regression tests.",
+  "summary_at": 1796523365.9428277,
+  "reviewed_at": 1796523365.9428282
 }
