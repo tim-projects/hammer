@@ -153,5 +153,8 @@
       "ts": 1796571124.5109363,
       "prev_hash": "19574949ff481cf10cd4e3b8a418ba8d25509a7ea14ddf9e80e08d4523ec1163"
     }
-  ]
+  ],
+  "summary": "Reviewed all 17 task-owned patches: epic creation allocates one ID and writes one record without a partner; normal task and issue pairing remains; conversion preserves identity, metadata other than Ty, relationships, directory, and history; metadata drives type reporting and workflow; guards, CLI, docs, and focused tests cover epic behavior.",
+  "summary_at": 1796571645.9932532,
+  "reviewed_at": 1796571645.9932547
 }
