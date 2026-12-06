@@ -8,6 +8,15 @@
       "bytes": 6906,
       "ts": 1796521485.2421494,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "audit/task-583/candidate-ledger.jsonl",
+      "patch": "audit_task-583_candidate-ledger.jsonl.patch",
+      "sha256": "78d698676570369916110688de41f8051ad628ae66705ebf963014d47ea4c03e",
+      "bytes": 1262848,
+      "ts": 1796521508.0305805,
+      "prev_hash": "34e3889d9a97052476bd5785e0105e2add268d8ded9ca7432fc6fe16720309d4"
     }
   ]
 }
