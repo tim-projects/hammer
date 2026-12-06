@@ -19,6 +19,7 @@ def run(cli, filename=None):
     cli.require_current_record(os.path.basename(filepath_str))
     tn = os.path.basename(filepath_str)
     tt, _ = parse_filename(tn)
+    tt = task.metadata.get("Ty") or tt
     br = task.metadata["Br"]
     data = {
         "file": os.path.relpath(filepath_str, cli.root),
