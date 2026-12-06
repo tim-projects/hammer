@@ -1,0 +1,13 @@
+{
+    "task_id": "585",
+    "patch_sha256": "828cdf7d1f921839e79b5570775524f891c828228f6cb4885bb20b71e7f37f1d",
+    "patch_files": [
+        "audit_task-585_README.md.patch",
+        "audit_task-585_audit-summary.json.patch",
+        "audit_task-585_legacy-superseded-findings.jsonl.patch",
+        "audit_task-585_removal-recommendations.json.patch",
+        "audit_task-585_source-mutation-verification.json.patch",
+        "tests_test_task_585_audit_artifacts.py.patch"
+    ],
+    "status": "verified"
+}
