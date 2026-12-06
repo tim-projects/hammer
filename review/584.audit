@@ -1,0 +1,14 @@
+{
+    "task_id": "584",
+    "patch_sha256": "28e21bc81727cdb7abc68f63d7d2b6fe6319b268ef97cc3a84187a4758cb3165",
+    "patch_files": [
+        "audit_task-584_README.md.patch",
+        "audit_task-584_corrections.jsonl.patch",
+        "audit_task-584_source-mutation-verification.json.patch",
+        "audit_task-584_summary.json.patch",
+        "audit_task-584_test_validate_audit.py.patch",
+        "audit_task-584_validate_audit.py.patch",
+        "audit_task-584_validated-classifications.jsonl.patch"
+    ],
+    "status": "verified"
+}
