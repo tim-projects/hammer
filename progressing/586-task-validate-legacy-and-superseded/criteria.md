@@ -1,4 +1,4 @@
-- [ ] Every legacy and superseded classification is independently checked
-- [ ] Each obsolete outcome has verified surviving work or an explicit no-replacement rationale
-- [ ] Still-relevant legacy work is identified for retention
-- [ ] No source record is changed
+- [x] Every legacy and superseded classification is independently checked
+- [x] Each obsolete outcome has verified surviving work or an explicit no-replacement rationale
+- [x] Still-relevant legacy work is identified for retention
+- [x] No source record is changed
