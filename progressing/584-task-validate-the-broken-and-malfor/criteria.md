@@ -1,4 +1,4 @@
-- [ ] Every structural finding is independently checked
-- [ ] Missing evidence and incorrect classifications are identified
-- [ ] The validated classification set is complete and internally consistent
-- [ ] No source record is changed
+- [x] Every structural finding is independently checked
+- [x] Missing evidence and incorrect classifications are identified
+- [x] The validated classification set is complete and internally consistent
+- [x] No source record is changed
