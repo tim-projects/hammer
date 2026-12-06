@@ -53,6 +53,15 @@
       "bytes": 18641,
       "ts": 1796521548.829983,
       "prev_hash": "1bfc70e235396acbc1bc639a63b5d86ce3dfc441ba57c7899b7addd2cc8ca385"
+    },
+    {
+      "seq": 7,
+      "file": "audit/task-583/reproduce.sh",
+      "patch": "audit_task-583_reproduce.sh.patch",
+      "sha256": "0588a75c42f432e3668d7c7d348ae0eb2f85e3bb168458cc554882c2e495860b",
+      "bytes": 1564,
+      "ts": 1796521560.624397,
+      "prev_hash": "947a2aca5cfeadcaa6eefee0ddf0901b0139096756f8821e4d7595ef5c2b181f"
     }
   ]
 }
