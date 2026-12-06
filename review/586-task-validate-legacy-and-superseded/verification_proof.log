@@ -1,0 +1,1 @@
+All 53 classifications have independent source/code/test/history evidence; corrected counts and removal candidates are consistent; all four acceptance criteria are complete; focused tests, Ruff, Pyright, and ./hammer check all passed; assessed source metadata digest is unchanged.
