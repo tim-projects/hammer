@@ -1,0 +1,15 @@
+{
+  "after_aggregate_sha256": "b421bb25b2ae35a31c0071ef25ffbbe872ee61d31911122dfc899a4aee531dba",
+  "after_entry_count": 4921,
+  "before_aggregate_sha256": "b421bb25b2ae35a31c0071ef25ffbbe872ee61d31911122dfc899a4aee531dba",
+  "before_entry_count": 4921,
+  "changed_paths": [],
+  "excluded_task_ids": [
+    584,
+    586,
+    591
+  ],
+  "scope": "all shared task-store state-folder files except task 584's task-owned record and explicitly excluded concurrently active task records, root doctor anomaly reports, and worktrees.json",
+  "source_task_records_changed_by_task_584_validation": 0,
+  "unchanged": true
+}
