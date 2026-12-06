@@ -1,0 +1,99 @@
+{
+  "Id": 591,
+  "Ti": "Introduce the epic task type without automatic partner tests",
+  "Ty": "task",
+  "Cr": "261204 14:16",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "591-PROGRESSING",
+  "Pt": 581,
+  "Rv": 2,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rr": true,
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796524972.83608,
+  "DoneAt": null,
+  "TpBase": "0163a0e4088598871e7ba1259d7274592e8bef11",
+  "PatchFiles": [
+    {
+      "file": "README.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/README.md.patch"
+    },
+    {
+      "file": "tasks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks.py.patch"
+    },
+    {
+      "file": "tasks_ai/cli.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_cli.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/create.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_commands_create.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/current.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_commands_current.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/delete.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_commands_delete.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/doctor.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_commands_doctor.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/link.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_commands_link.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/list.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_commands_list.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/modify.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_commands_modify.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/move.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_commands_move.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/show.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_commands_show.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/unlink.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_commands_unlink.py.patch"
+    },
+    {
+      "file": "tasks_ai/constants.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_constants.py.patch"
+    },
+    {
+      "file": "tasks_ai/guard_engine.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_guard_engine.py.patch"
+    },
+    {
+      "file": "tasks_ai/pipeline_hooks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tasks_ai_pipeline_hooks.py.patch"
+    },
+    {
+      "file": "tests/test_epic_task_type.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/591/patches/tests_test_epic_task_type.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "e92454df3bdade1a9d3dfe8f06f501cb0f6d8500",
+    "base": "0163a0e4088598871e7ba1259d7274592e8bef11"
+  }
+}
