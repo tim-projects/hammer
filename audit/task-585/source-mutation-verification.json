@@ -1,0 +1,14 @@
+{
+  "after_aggregate_sha256": "a68a647f2508c17af1ec70d7bea7d45c0330fee30f1da0087e53850f22f0bfd9",
+  "after_count": 499,
+  "before_aggregate_sha256": "a68a647f2508c17af1ec70d7bea7d45c0330fee30f1da0087e53850f22f0bfd9",
+  "before_count": 499,
+  "excluded": [
+    "task 585 metadata, which is updated by its own workflow",
+    "non-metadata store working-tree changes made by unrelated concurrent work"
+  ],
+  "method": "sorted relative path plus SHA-256 digest of every non-task-585 meta.json; aggregate is SHA-256 of path:digest lines",
+  "scope": "all non-task-585 canonical task meta.json records in the shared task store",
+  "task_id": 585,
+  "unchanged": true
+}
