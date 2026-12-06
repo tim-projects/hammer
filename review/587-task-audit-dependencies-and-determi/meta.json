@@ -1,0 +1,61 @@
+{
+  "Id": 587,
+  "Ti": "Audit dependencies and determine retained active work",
+  "Ty": "task",
+  "Cr": "261204 14:08",
+  "Bl": [
+    "582-task-back-up-the-repository-and-bui"
+  ],
+  "Pr": 1,
+  "Br": "587-PROGRESSING",
+  "Pt": 581,
+  "Rv": 2,
+  "St": "REVIEW",
+  "Rr": true,
+  "Tp": true,
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796523294.309167,
+  "DoneAt": null,
+  "TpBase": "0163a0e4088598871e7ba1259d7274592e8bef11",
+  "PatchFiles": [
+    {
+      "file": "audit/task-587/record-dispositions.jsonl",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/587/patches/audit_task-587_record-dispositions.jsonl.patch"
+    },
+    {
+      "file": "audit/task-587/relationships.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/587/patches/audit_task-587_relationships.json.patch"
+    },
+    {
+      "file": "audit/task-587/report.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/587/patches/audit_task-587_report.md.patch"
+    },
+    {
+      "file": "audit/task-587/retained-work-map.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/587/patches/audit_task-587_retained-work-map.json.patch"
+    },
+    {
+      "file": "audit/task-587/verification.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/587/patches/audit_task-587_verification.json.patch"
+    },
+    {
+      "file": "scripts/generate_dependency_audit.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/587/patches/scripts_generate_dependency_audit.py.patch"
+    },
+    {
+      "file": "tests/test_generate_dependency_audit.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/587/patches/tests_test_generate_dependency_audit.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "d7e4f3e33f4d9cb2f5eb62c341f2bbc52b2b709d",
+    "base": "0163a0e4088598871e7ba1259d7274592e8bef11"
+  }
+}
