@@ -17,6 +17,15 @@
       "bytes": 1262848,
       "ts": 1796521508.0305805,
       "prev_hash": "34e3889d9a97052476bd5785e0105e2add268d8ded9ca7432fc6fe16720309d4"
+    },
+    {
+      "seq": 3,
+      "file": "audit/task-583/doctor-findings.json",
+      "patch": "audit_task-583_doctor-findings.json.patch",
+      "sha256": "2e351fce7bf8288e05d718829803ca2c2287b8876ab014938a77dfd097d89538",
+      "bytes": 549624,
+      "ts": 1796521519.8499758,
+      "prev_hash": "4e93554a9b07ac545e933e138e38c701ae8bc139d8b4c729f23207b588e6e21a"
     }
   ]
 }
