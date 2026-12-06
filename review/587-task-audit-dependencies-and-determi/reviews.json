@@ -8,6 +8,15 @@
       "bytes": 64079,
       "ts": 1796523317.0455585,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "audit/task-587/relationships.json",
+      "patch": "audit_task-587_relationships.json.patch",
+      "sha256": "32aace088fd7b12916bc6fb29da2eff84802c4cf4816b332d550397f9cb2e3df",
+      "bytes": 90760,
+      "ts": 1796523321.0129583,
+      "prev_hash": "ca71ae309faf73b0a2d223479cabc92c6623f611f14271d656fdf8ed9ea7c333"
     }
   ]
 }
