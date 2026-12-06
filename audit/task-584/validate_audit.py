@@ -444,7 +444,14 @@ def main() -> None:
             "rationale": rationale,
             "checks": checks,
             "evidence": {
-                "current_metadata": source_row["metadata"],
+                "current_metadata": {
+                    key: value
+                    for key, value in source_row["metadata"].items()
+                    if key not in {"ApMd5", "PatchFiles"}
+                },
+                "historical_patch_file_count": len(
+                    source_row["metadata"].get("PatchFiles") or []
+                ),
                 "current_blockers": source_row["blockers"],
                 "live_findings": live,
                 "history_checks": history if task_id in {53, 158} else {},
