@@ -1,0 +1,24 @@
+{
+    "task_id": "591",
+    "patch_sha256": "dedc8f31e24ffc3e8546c9ce92c53ce611391b9aaa11860188fdaeefc851899a",
+    "patch_files": [
+        "README.md.patch",
+        "tasks.py.patch",
+        "tasks_ai_cli.py.patch",
+        "tasks_ai_commands_create.py.patch",
+        "tasks_ai_commands_current.py.patch",
+        "tasks_ai_commands_delete.py.patch",
+        "tasks_ai_commands_doctor.py.patch",
+        "tasks_ai_commands_link.py.patch",
+        "tasks_ai_commands_list.py.patch",
+        "tasks_ai_commands_modify.py.patch",
+        "tasks_ai_commands_move.py.patch",
+        "tasks_ai_commands_show.py.patch",
+        "tasks_ai_commands_unlink.py.patch",
+        "tasks_ai_constants.py.patch",
+        "tasks_ai_guard_engine.py.patch",
+        "tasks_ai_pipeline_hooks.py.patch",
+        "tests_test_epic_task_type.py.patch"
+    ],
+    "status": "verified"
+}
