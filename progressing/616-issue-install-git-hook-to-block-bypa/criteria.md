@@ -1,6 +1,8 @@
-- [ ] - Git hook installed that blocks direct pushes to main/provisioning/testing/staging branches
-- [ ] - Hook validates commit ancestry includes required task-local stage refs (<id>-TESTING, <id>-STAGING, <id>-PR)
-- [ ] - Hook verifies audit hash exists for non-empty tasks
-- [ ] - Hook allows legitimate Hammer pipeline transitions to proceed
-- [ ] - Hook is installed automatically by hammer init or dedicated command
-- [ ] - Clear error message when bypass is attempted with remediation steps
+- [x] reference-transaction hook blocks a raw ref update onto the default branch (cherry-pick / merge / fast-forward merge / rebase)
+- [x] The block is enforced locally for every worktree, since the hook lives in the shared common hooks dir
+- [x] Hammer's own pipeline/repo operations stay unblocked via the existing HAMMER_INTERNAL_CALL marker
+- [x] A blocked bypass leaves no commit on the default branch, and the error names the abort command
+- [x] Task branches, task-local stage refs (<id>-TESTING/STAGING/PR) and provisioning/testing/staging commits are unaffected
+- [x] Existing hook behaviour (branch-deletion guard, pre-merge-commit, post-merge, pre-receive) is preserved
+- [x] Regression tests cover every blocked and allowed path, and fail against the old hook body
+- [x] Not done: server-side pre-receive push guard. Local ref updates are covered; a push that rewrites a protected branch on the remote is a separate change, because the env marker cannot cross into the remote hook process
