@@ -1,0 +1,39 @@
+{
+  "Id": 616,
+  "Ti": "Install git hook to block bypassing pipeline via direct cherry-pick/merge to main",
+  "Ty": "issue",
+  "Cr": "261207 00:46",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "616-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796662311.979287,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "af779b3fa2bdcbbf9a00082c5b0d3987e7455cc3",
+  "PatchFiles": [
+    {
+      "file": "tasks_ai/cli.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/616/patches/tasks_ai_cli.py.patch"
+    },
+    {
+      "file": "tests/test_hooks_default_branch.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/616/patches/tests_test_hooks_default_branch.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "feb18ab03a756dd32f148606dc7d901767d0b216",
+    "base": "af779b3fa2bdcbbf9a00082c5b0d3987e7455cc3"
+  }
+}
