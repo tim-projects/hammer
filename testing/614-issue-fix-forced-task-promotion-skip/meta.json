@@ -18,6 +18,16 @@
   "ApBase": "",
   "Reviewed": false,
   "AuditPassed": false,
-  "PatchGenTime": null,
-  "DoneAt": null
+  "PatchGenTime": 1796620995.866809,
+  "DoneAt": null,
+  "PatchFiles": [
+    {
+      "file": "tests/test_worktree_local_promotion.py",
+      "patch_path": ".tasks/review/614/patches/tests_test_worktree_local_promotion.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "ed0b7dcb9e18bfe9184f8d6988cb5b29d6021a25",
+    "base": "e9d5f7550a7f31a446692d136945cf194e407b9f"
+  }
 }
