@@ -124,15 +124,15 @@ class TestHookBehaviorOnCanonicalRepo(HookRepoTestCase):
     def test_commit_on_main_allowed(self):
         """The severe case: pre-commit must not reject the default branch.
 
-        reference-transaction now blocks a raw ref update onto the default
-        branch, but the refusal must come from that hook, not from pre-commit
-        deciding the branch name is illegal.
+        reference-transaction does refuse a raw ref update onto the default
+        branch, but the refusal must come from that hook and not from pre-commit
+        deciding the branch name itself is illegal.
         """
         self.install_hooks()
         res = self.commit_file()
-        if res.returncode != 0:
-            self.assertIn("pipeline bypass", res.stderr)
-            self.assertNotIn("does not conform", res.stderr)
+        self.assertNotEqual(res.returncode, 0, "commit on main was allowed")
+        self.assertIn("pipeline bypass", res.stderr)
+        self.assertNotIn("does not conform", res.stderr)
         self.assertIn(
             "default_branch=main",
             self.hook_body("pre-commit"),
