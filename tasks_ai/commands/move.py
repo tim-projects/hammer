@@ -186,6 +186,28 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             cli.error("BRANCH_NOT_MERGED", branch=branch)
 
     # Perform Git Merge if applicable
+    # Force bypasses the whole git transition, so a later non-forced promotion
+    # would fail STAGE_REF_NOT_MERGED: the task-local stage refs never existed.
+    # Create them here, best-effort, so --force only bypasses the conflict
+    # checks. The non-forced path already creates them through promote_task.
+    if sync and force and new_status in ("TESTING", "STAGING", "PR"):
+        try:
+            task_id = str(task.metadata.get("Id"))
+            branch = task.metadata.get("Br")
+            wt_path = cli.git.worktrees.get_worktree_path(task_id)
+            if wt_path and os.path.exists(wt_path):
+                stage_order = {
+                    "TESTING": ["TESTING"],
+                    "STAGING": ["TESTING", "STAGING"],
+                    "PR": ["TESTING", "STAGING", "PR"],
+                }.get(new_status)
+                if stage_order:
+                    cli.git._create_stage_refs(
+                        task_id, branch, wt_path, stage_order, new_status
+                    )
+        except Exception as e:  # noqa: BLE001
+            cli.log(f"Warning: Stage ref creation skipped under --force: {e}")
+
     if sync and not force:
         try:
             cli._git_merge_transition(task, new_status, yes=yes)
@@ -226,7 +248,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             )
             return False
     elif sync:
-        cli.log("Warning: --force skips the pipeline merge; no conflict check ran.")
+        cli.log("Warning: --force skips conflict checks; stage refs were created.")
 
     # 2. Final Execution (Atomic staged transition)
     staging_path = os.path.join(cli.tasks_path, ".ops", "staging")

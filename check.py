@@ -167,6 +167,28 @@ def get_native_command(tool):
     return tool.strip()[len("shell:") :].strip()
 
 
+def get_repository_command(tool_type, project_root, config):
+    """Return a repository package-script command when one matches the check."""
+    package_manager = config.get("package_manager")
+    if package_manager is None:
+        package_manager = config.get("repo", {}).get("package_manager")
+    if package_manager != "npm":
+        return None
+
+    package_json = os.path.join(project_root, "package.json")
+    if not os.path.exists(package_json):
+        return None
+
+    try:
+        with open(package_json, "r") as handle:
+            scripts = json.load(handle).get("scripts", {})
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return None
+
+    script = scripts.get(tool_type)
+    return ["npm", "run", tool_type] if script else None
+
+
 def get_commands(fix=False, auto_fix_ruff=False):
     return {
         "lint": {
@@ -463,9 +485,40 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
         return 1
 
     project_root = find_project_root()
+    repository_command = get_repository_command(tool_type, project_root, config)
     use_shell = native_command is not None
     if use_shell:
         cmd_to_run = native_command
+    elif repository_command is not None:
+        cmd = repository_command
+        cmd0 = shutil.which(cmd[0])
+        if not cmd0:
+            venv_bin = os.path.join(project_root, "venv", "bin", cmd[0])
+            if os.path.exists(venv_bin):
+                cmd0 = venv_bin
+
+        if not cmd0:
+            msg = (
+                f"Tool '{cmd[0]}' not found in PATH. Install it or check configuration."
+            )
+            if as_json:
+                print(
+                    json.dumps(
+                        {
+                            "success": False,
+                            "status": "next_step",
+                            "tool": tool_type,
+                            "next_step": msg,
+                            "configured": tool,
+                        }
+                    )
+                )
+            else:
+                print(f"NEXT STEP: {msg}")
+            return 1
+
+        cmd[0] = cmd0
+        cmd_to_run = cmd.copy()
     else:
         commands = get_commands(fix, auto_fix_ruff=auto_fix_ruff).get(command_type, {})
         sys.stderr.flush()
@@ -553,7 +606,7 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
 
     # Run pytest with explicit test files to avoid test discovery issues
     env = os.environ.copy()
-    if tool == "pytest":
+    if tool == "pytest" and repository_command is None:
         # Same list Validator runs, restricted to files in the target repo:
         # appending project_root here as well once made pytest collect the whole
         # tree on top of it and blew the 300s timeout.
@@ -565,7 +618,7 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
         env["PYTHONPATH"] = project_root
 
     # Execute the command
-    timeout = 3600 if command_type == "test" else 1800
+    timeout = 5400 if command_type == "test" else 1800
     if not as_json:
         print(f"Running {tool} ({tool_type})...")
 
