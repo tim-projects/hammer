@@ -161,7 +161,7 @@ class GitService:
 
     def check_main_divergence(self):
         """Check if the default branch has diverged from its remote.
-        
+
         Returns (synced, local_sha, remote_sha). True if local is ancestor of remote
         (fast-forward possible) or equal. False only if they have diverged (neither
         is ancestor of the other).
@@ -796,7 +796,7 @@ class GitService:
         target_state: str,
     ):
         """Create task-local stage refs (<id>-TESTING, <id>-STAGING, <id>-PR).
-        
+
         This must always run, even with --force, to ensure subsequent
         non-forced promotions pass STAGE_REF_NOT_MERGED validation.
         """
@@ -814,9 +814,7 @@ class GitService:
                 created = self.run(["branch", stage_ref, previous_ref], cwd=wt_path)
                 if created.returncode != 0:
                     raise PipelineBranchMissing(stage_ref)
-            self.log(
-                f"Performing task-local promotion: {previous_ref} -> {stage_ref}"
-            )
+            self.log(f"Performing task-local promotion: {previous_ref} -> {stage_ref}")
             self.merge_branches(
                 previous_ref,
                 stage_ref,
@@ -826,9 +824,7 @@ class GitService:
             )
             if stage == target_state:
                 if target_state == "PR":
-                    self.prepare_pr_freshness(
-                        wt_path, stage_ref, f"{task_id}-STAGING"
-                    )
+                    self.prepare_pr_freshness(wt_path, stage_ref, f"{task_id}-STAGING")
                 return
             previous_ref = stage_ref
 

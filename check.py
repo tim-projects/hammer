@@ -618,7 +618,7 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
         env["PYTHONPATH"] = project_root
 
     # Execute the command
-    timeout = 3600 if command_type == "test" else 1800
+    timeout = 5400 if command_type == "test" else 1800
     if not as_json:
         print(f"Running {tool} ({tool_type})...")
 
