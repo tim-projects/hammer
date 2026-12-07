@@ -1,0 +1,1 @@
+check.py fallback to install_dir implemented in validation.py; regression test test_run_tool_falls_back_to_installation_check_py_when_missing added; full pytest suite (149 tests) passed; lint, typecheck, format, debug all passed
