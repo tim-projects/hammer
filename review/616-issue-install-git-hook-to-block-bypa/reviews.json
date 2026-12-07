@@ -8,6 +8,15 @@
       "bytes": 2880,
       "ts": 1796662481.8877788,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "tests/test_hooks_default_branch.py",
+      "patch": "tests_test_hooks_default_branch.py.patch",
+      "sha256": "2e9dd7a2cfc85fd0bd5fca4ff392b8a33b47c7239aab793bce8bfdec7d490d9d",
+      "bytes": 11522,
+      "ts": 1796662568.2919092,
+      "prev_hash": "45f43569dc2d37bafbeb16d7c0294297d133f18350c35bfbcfdb50f349fe8d93"
     }
   ]
 }
