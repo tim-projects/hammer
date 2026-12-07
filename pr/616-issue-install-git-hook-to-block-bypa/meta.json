@@ -12,10 +12,13 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
-  "ApSha256": {},
-  "ApAt": null,
-  "ApBase": "",
+  "Ap": "APPROVED",
+  "ApSha256": {
+    "tasks_ai_cli.py.patch": "43b76cf5edda7e73fde2fd4e0a6eb270ed5c427ae60de6c3cb53db4f06425ddb",
+    "tests_test_hooks_default_branch.py.patch": "2e9dd7a2cfc85fd0bd5fca4ff392b8a33b47c7239aab793bce8bfdec7d490d9d"
+  },
+  "ApAt": 1796671060.4780006,
+  "ApBase": "feb18ab03a756dd32f148606dc7d901767d0b216",
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1796662311.979287,
