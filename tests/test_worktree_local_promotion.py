@@ -248,9 +248,7 @@ class WorktreeLocalPromotionTest(unittest.TestCase):
                 "STAGING": ["TESTING", "STAGING"],
                 "PR": ["TESTING", "STAGING", "PR"],
             }[stage]
-            service._create_stage_refs(
-                "491", branch, worktree, stage_order, stage
-            )
+            service._create_stage_refs("491", branch, worktree, stage_order, stage)
             self.assertIn(f"refs/heads/491-{stage}", self.local_refs())
 
         # A later non-forced promotion must not see missing stage refs.
@@ -266,9 +264,7 @@ class WorktreeLocalPromotionTest(unittest.TestCase):
         _, worktree = self.create_task(492)
         service = self.service_for({"492": worktree})
         remote_tip = git("rev-parse", "main", cwd=self.repo).stdout.strip()
-        git(
-            "update-ref", "refs/remotes/origin/main", remote_tip, cwd=self.repo
-        )
+        git("update-ref", "refs/remotes/origin/main", remote_tip, cwd=self.repo)
         # Local main moves ahead of origin/main.
         git("checkout", "main", cwd=self.repo)
         with open(
