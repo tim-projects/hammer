@@ -162,14 +162,12 @@ context the CLI ever switches the main working tree to.
 
 | Pipeline transition | Worktree side effect | Responsible code |
 |---|---|---|
-| `create` (any state) | A worktree is created for the task branch. | `PipelineService` via `create.py` → `WorktreeManager.create_task_worktree` |
+| `create` (any state) | Creates the task record only; the worktree is created lazily when the task enters `PROGRESSING` or is mounted. | `PipelineService` via `create.py` |
 | `→ PROGRESSING` | `WorktreeSyncHook`: ensure the worktree is mounted; if not, create it (restore from `origin/<branch>` when a remote exists and the branch is present remotely). | `WorktreeSyncHook` |
-| enter `TESTING`/`REVIEW`/`STAGING`/`DONE` | `WorktreeExistsHook`: verify the worktree still exists; if missing, auto-demote to `PROGRESSING` and raise `WORKTREE_MISSING_AUTO_DEMOTED`. | `WorktreeExistsHook` |
+| enter `TESTING`/`REVIEW` | `WorktreeExistsHook`: verify the worktree still exists; if missing, auto-demote to `PROGRESSING` and raise `WORKTREE_MISSING_AUTO_DEMOTED`. | `WorktreeExistsHook` |
 | enter `REVIEW`/`STAGING`/`DONE`/`ARCHIVED` | `WorktreeCheckHook`: if a remote exists and the branch is not pushed, raise `BRANCH_NOT_PUSHED`. | `WorktreeCheckHook` |
 | exit `TESTING` | `WorktreeSyncOnExitTestingHook`: if the worktree is ahead of the default branch, merge the default branch into the worktree. | `WorktreeSyncOnExitTestingHook` |
-| `→ ARCHIVED` | `ArchivedCommitHook`: after confirming the branch is merged into `main`
-(`is_merged`), run `git worktree remove <path> --force` and push `.tasks` to the
-`tasks` remote. | `ArchivedCommitHook` |
+| `→ ARCHIVED` | Operator-only immediate archival removes the worktree after confirming the branch is merged; normal archival runs automatically after `DONE` and its grace period. | `ArchivedCommitHook` |
 | `mount <id>` | Create (or re-create) the worktree for a task and print the path. | `tasks_ai/commands/mount.py` |
 | reconcile / cleanup | Prune worktrees whose branch no longer exists; optionally remove. | `WorktreeManager.prune_worktrees`; `commands/cleanup.py` |
 
@@ -178,7 +176,7 @@ context the CLI ever switches the main working tree to.
 * Base: `<main_repo>/.task-worktrees/`
   (`WorktreeManager.worktrees_base`). This path is **gitignored** (see §8).
 * A worktree path is `<base>/<branch>`, e.g.
-  `/home/vscode/git/tasks-ai/.task-worktrees/87-task-implement-worktree-based-task`.
+  `/home/vscode/git/tasks-ai/.task-worktrees/87-PROGRESSING`.
 * Git's own worktree registry is authoritative. `git worktree list --porcelain`
   reports the path and checked-out branch for every task worktree, so Hammer
   keeps no duplicate JSON registry.
@@ -198,8 +196,8 @@ worktree".
 ### 3.4 The new user workflow
 
 ```text
-$ hammer tasks create 42-task-worktree-spec ...          # a worktree is created for the branch
-$ hammer tasks mount 42 && cd $(...)                     # or: tasks mount <id>; it prints the path
+$ hammer tasks create 42-task-worktree-spec ...          # creates the task record
+$ hammer tasks mount 42 && cd $(...)                     # mounts the task worktree; it prints the path
 $ vi code.py && git add . && git commit -m work          # edits live in the ISOLATED worktree
 $ cd <main_repo>
 $ hammer tasks move 42 TESTING
@@ -210,9 +208,11 @@ $ hammer tasks audit 42 \
     && hammer tasks verify 42 --proof "..." \
     && hammer tasks modify 42 --regression-check
 $ hammer tasks move 42 STAGING
+$ hammer tasks move 42 PR
+$ hammer tasks modify 42 --approve                       # approve the current PR patch set
+$ hammer tasks move 42 PROVISIONING
 $ hammer tasks move 42 DONE
-$ hammer repo merge 42-task-worktree-spec main -y        # merge through the pipeline (DONE)
-$ hammer tasks move 42 ARCHIVED -y                       # worktree is removed here
+# Archival is automatic after the grace period; immediate archival is operator-only.
 ```
 
 The CLI may be driven from the main repo or from inside the worktree;
@@ -423,15 +423,15 @@ all accept/forward `cwd` and default to `main_repo_root`), `repo.py`
 
 | Command | Worktree effect |
 |---|---|
-| `tasks create ...` | Creates the task **and** its worktree (`create_task_worktree`). The `worktree` path is returned in the JSON result. |
-| `tasks mount <id>` | `commands/mount.py`: load the task, create its worktree if absent, print `Run: cd <path>`. |
-| `tasks move <id> <STATE>` | Driven by pipeline hooks: `WorktreeSyncHook`/`WorktreeExistsHook`/`WorktreeCheckHook` create/validate/sync the worktree; `ArchivedCommitHook` removes it on `ARCHIVED`. Runs from the main repo or inside the worktree. |
-| `tasks audit <id>` | Generates file-level patches from the worktree branch. |
-| `tasks verify / modify / reconcile / cleanup` | Operate on `.tasks/` in the main repo; `cleanup`/`reconcile` prune dead worktrees via `WorktreeManager.prune_worktrees`. |
-| `repo merge <task-branch> main` | Routes through `tasks move <id> DONE` (gated), which merges the worktree branch into `main`. |
+| `hammer tasks create ...` | Creates the task record only; the worktree is created lazily when the task enters `PROGRESSING` or is mounted. |
+| `hammer tasks mount <id>` | `commands/mount.py`: load the task, create its worktree if absent, print `Run: cd <path>`. |
+| `hammer tasks move <id> <STATE>` | Driven by pipeline hooks: `WorktreeSyncHook`/`WorktreeExistsHook`/`WorktreeCheckHook` create/validate/sync the worktree. Runs from the main repo or inside the worktree. |
+| `hammer tasks audit <id>` | Generates file-level patches from the worktree branch. |
+| `hammer tasks verify / modify / reconcile / cleanup` | Operate on `.tasks/` in the main repo; `cleanup`/`reconcile` prune dead worktrees via `WorktreeManager.prune_worktrees`. |
+| `hammer tasks move <id> DONE` | Runs the gated worktree-local promotion into the default branch. |
 
-The branch name for a task is still `<id>-<slug>` (the task file), stored in
-`meta.json` as `Br`, and the worktree is checked out on exactly that branch.
+The branch name for a task is `<id>-PROGRESSING`, stored in `meta.json` as
+`Br`, and the worktree is checked out on exactly that branch.
 
 ---
 

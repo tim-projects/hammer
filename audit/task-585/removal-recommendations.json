@@ -1,0 +1,600 @@
+{
+  "approval_required": true,
+  "no_cleanup_executed": true,
+  "recommendations": [
+    {
+      "classification": "remove as obsolete legacy",
+      "confidence": "high",
+      "evidence": "tasks_ai/cli.py:277-318; tasks_ai/commands/doctor.py:39-72; task 541/545 migration criteria",
+      "id": 64,
+      "location": ".tasks/archived/64-task-refactor-task-state-storage-re",
+      "outcome_status": "obsolete_by_design",
+      "removal_safety": "No replacement implementation is required because the proposed outcome was deliberately not adopted; 523 and 538 own the current state contract.",
+      "source_record_modified": false,
+      "state": "ARCHIVED",
+      "surviving_task_or_epic_ids": [
+        523,
+        538
+      ],
+      "title": "Refactor task state storage: remove state from task files, use folder path only",
+      "underlying_problem_status": "Removing St from records is not the current contract: St and folder state are validated, and migration deliberately preserved authoritative state metadata."
+    },
+    {
+      "classification": "remove as obsolete legacy",
+      "confidence": "high",
+      "evidence": "tasks_ai/cli.py:281-287; tests/test_runtime_migration_removal_user.py; docs/VNEXT_MIGRATION.md",
+      "id": 69,
+      "location": ".tasks/archived/69-task-rename-live-state-to-done-thro",
+      "outcome_status": "obsolete_by_design",
+      "removal_safety": "Safe after task 537 is DONE; retain 527/528/535 as surviving evidence.",
+      "source_record_modified": false,
+      "state": "ARCHIVED",
+      "surviving_task_or_epic_ids": [
+        527,
+        528,
+        535,
+        536
+      ],
+      "title": "Rename LIVE state to DONE throughout codebase",
+      "underlying_problem_status": "LIVE is now unsupported and never runtime-migrated; manual conversion is documented instead."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "tasks_ai/pipeline.py:318-325; tasks_ai/pipeline_hooks.py:198-212; tests/test_validation_sync.py",
+      "id": 76,
+      "location": ".tasks/archived/76-task-implement-codebase-hash-based",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove 76 after relinking any surviving dependency; 491 owns the current outcome.",
+      "source_record_modified": false,
+      "state": "ARCHIVED",
+      "surviving_task_or_epic_ids": [
+        491,
+        537,
+        538
+      ],
+      "title": "Implement codebase hash-based validation skipping",
+      "underlying_problem_status": "Validation freshness is now enforced by TpBase against the current base SHA rather than a generic codebase hash cache."
+    },
+    {
+      "classification": "remove as obsolete legacy",
+      "confidence": "high",
+      "evidence": "tests/test_removed_surface_user.py; tasks_ai/pipeline.py; docs/VNEXT_RELEASE_CHECKLIST.md",
+      "id": 80,
+      "location": ".tasks/archived/80-task-fix-promote-tool-workflow-gate",
+      "outcome_status": "obsolete_by_design",
+      "removal_safety": "Safe after 537 is DONE; current funnel tasks 517/519 own promotion safety.",
+      "source_record_modified": false,
+      "state": "ARCHIVED",
+      "surviving_task_or_epic_ids": [
+        533,
+        534,
+        517,
+        519,
+        537,
+        538
+      ],
+      "title": "Fix promote tool workflow gate",
+      "underlying_problem_status": "The obsolete repo promote command and its private workflow were removed; promotion now uses tasks move and the funnel."
+    },
+    {
+      "classification": "remove as obsolete legacy",
+      "confidence": "high",
+      "evidence": "tasks_ai/task_id_allocator.py; tests/test_task_id_allocator.py",
+      "id": 182,
+      "location": ".tasks/rejected/182-task-implement-task-counter-protect",
+      "outcome_status": "obsolete_by_design",
+      "removal_safety": "Remove as a rejected empty legacy record; 495/509/511 own current identity allocation.",
+      "source_record_modified": false,
+      "state": "REJECTED",
+      "surviving_task_or_epic_ids": [
+        495,
+        509,
+        511,
+        537,
+        538
+      ],
+      "title": "Implement task counter protection with hash verification and atomic backups",
+      "underlying_problem_status": "The mutable counter and its protection machinery no longer exist."
+    },
+    {
+      "classification": "remove as obsolete legacy",
+      "confidence": "high",
+      "evidence": "tasks_ai/task_id_allocator.py; tests/test_task_id_allocator.py",
+      "id": 183,
+      "location": ".tasks/rejected/183-task-test-task-counter-protection",
+      "outcome_status": "obsolete_by_design",
+      "removal_safety": "Remove as a rejected empty legacy record; 495/509/511 own current identity allocation.",
+      "source_record_modified": false,
+      "state": "REJECTED",
+      "surviving_task_or_epic_ids": [
+        495,
+        509,
+        511,
+        537,
+        538
+      ],
+      "title": "Test task counter protection",
+      "underlying_problem_status": "The counter-protection test target no longer exists."
+    },
+    {
+      "classification": "remove as obsolete legacy",
+      "confidence": "high",
+      "evidence": "tests/test_removed_surface_user.py; docs/VNEXT_RELEASE_CHECKLIST.md",
+      "id": 185,
+      "location": ".tasks/archived/185-task-fix-hammer-promote-command-by",
+      "outcome_status": "obsolete_by_design",
+      "removal_safety": "Safe after 537 is DONE; tasks move is the surviving public workflow.",
+      "source_record_modified": false,
+      "state": "ARCHIVED",
+      "surviving_task_or_epic_ids": [
+        533,
+        534,
+        537,
+        538
+      ],
+      "title": "Fix hammer promote command by aliasing to hammer tasks move",
+      "underlying_problem_status": "The alias target repo promote was intentionally removed."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "tasks_ai/utils.py:170; tasks_ai/commands/doctor.py:64-72; tests/test_task_naming.py; tests/test_runtime_migration_removal_user.py",
+      "id": 230,
+      "location": ".tasks/rejected/230-task-enforce-branch-naming-conventi",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove after dependency repair; 348/349 and 527/531 own the current outcome.",
+      "source_record_modified": false,
+      "state": "REJECTED",
+      "surviving_task_or_epic_ids": [
+        348,
+        349,
+        527,
+        531,
+        532,
+        537,
+        538
+      ],
+      "title": "Enforce branch naming conventions and commit protection",
+      "underlying_problem_status": "Canonical numeric-ID branch naming and fail-closed legacy branch rejection are implemented."
+    },
+    {
+      "classification": "remove as obsolete legacy",
+      "confidence": "high",
+      "evidence": "tasks_ai/approval.py; tasks_ai/audit.py:147-175; tasks_ai/commands/review.py:43-179; tests/test_sha256_integrity_user.py",
+      "id": 236,
+      "location": ".tasks/done/236-task-implement-review-gating-test-f",
+      "outcome_status": "obsolete_by_design",
+      "removal_safety": "Retain 525/526 and 441 as completed evidence; remove the MD5-specific historical task after 537 is DONE.",
+      "source_record_modified": false,
+      "state": "DONE",
+      "surviving_task_or_epic_ids": [
+        525,
+        526,
+        441,
+        537,
+        538
+      ],
+      "title": "Implement review gating test for MD5-based patch review",
+      "underlying_problem_status": "MD5-based patch review is obsolete; current approval and audit use SHA-256 and receipt-bound review."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "tests/test_sha256_integrity_user.py; tests/test_audit_verify_integration.py",
+      "id": 237,
+      "location": ".tasks/rejected/237-task-write-user-tests-for-236-imple",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove with parent 236 after dependency repair.",
+      "source_record_modified": false,
+      "state": "REJECTED",
+      "surviving_task_or_epic_ids": [
+        525,
+        526,
+        441,
+        537,
+        538
+      ],
+      "title": "Write user tests for 236: Implement review gating test for MD5-based patch review",
+      "underlying_problem_status": "The MD5 review-gate user-test obligation was replaced by SHA-256 and receipt-bound review coverage."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "task 249 current-task.md; task 312 current-task.md",
+      "id": 249,
+      "location": ".tasks/rejected/249-issue-guard-refs-cache-clobbers-loca",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove 249 and retain 312/313 as the surviving implementation and tests.",
+      "source_record_modified": false,
+      "state": "REJECTED",
+      "surviving_task_or_epic_ids": [
+        312,
+        313,
+        537,
+        538
+      ],
+      "title": "Guard refs cache clobbers local branches with remote twins",
+      "underlying_problem_status": "The record explicitly says it is superseded by the non-colliding task 312."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "task 312 current-task.md; tests/test_guard.py",
+      "id": 250,
+      "location": ".tasks/done/250-task-write-user-tests-for-249-guard",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove with parent 249 after dependency repair.",
+      "source_record_modified": false,
+      "state": "DONE",
+      "surviving_task_or_epic_ids": [
+        312,
+        313,
+        537,
+        538
+      ],
+      "title": "Write user tests for 249: Guard refs cache clobbers local branches with remote twins",
+      "underlying_problem_status": "The user-test obligation for 249 was completed against the surviving task 312/313 line."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "tasks_ai/commands/unlink.py; tests/test_unlink.py",
+      "id": 317,
+      "location": ".tasks/rejected/317-task-write-user-tests-for-316-imple",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove with parent 316 after dependency repair; tests/test_unlink.py is the surviving coverage.",
+      "source_record_modified": false,
+      "state": "REJECTED",
+      "surviving_task_or_epic_ids": [
+        316,
+        537,
+        538
+      ],
+      "title": "Write user tests for 316: Implement tasks unlink subcommand to remove a blocker link",
+      "underlying_problem_status": "The unlink command and its black-box tests already exist."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "task 325 current-task.md; tests/test_require_task_id.py",
+      "id": 325,
+      "location": ".tasks/rejected/325-task-write-user-tests-for-324-requi",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove 325; retain 324 and its committed test file.",
+      "source_record_modified": false,
+      "state": "REJECTED",
+      "surviving_task_or_epic_ids": [
+        324,
+        537,
+        538
+      ],
+      "title": "Write user tests for 324: Require explicit task id for checkpoint, current and undo commands",
+      "underlying_problem_status": "The record explicitly says its user tests were delivered inside task 324."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "commit 51737f1b; tasks_ai/commands/review.py; tests/test_audit_verify_integration.py:675-884",
+      "id": 376,
+      "location": ".tasks/rejected/376-task-force-verifiable-cat-review-of",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove after task 441 is the explicit surviving record; do not retain two identical implementation records.",
+      "source_record_modified": false,
+      "state": "REJECTED",
+      "surviving_task_or_epic_ids": [
+        441,
+        537,
+        538
+      ],
+      "title": "Force verifiable cat review of patches before promotion",
+      "underlying_problem_status": "The receipt-bound review outcome was completed by task 441 and exercised by current audit/review tests."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "tests/test_audit_verify_integration.py:717-884; task 441 current-task.md",
+      "id": 377,
+      "location": ".tasks/backlog/377-task-write-user-tests-for-376-force",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove with parent 376 after dependency repair.",
+      "source_record_modified": false,
+      "state": "BACKLOG",
+      "surviving_task_or_epic_ids": [
+        441,
+        537,
+        538
+      ],
+      "title": "Write user tests for 376: Force verifiable cat review of patches before promotion",
+      "underlying_problem_status": "The rejected task 376 was replaced by 441, and its requested incidental-open behavior is covered by current receipt tests."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "tasks_ai/cli.py:194-256; tasks_ai/utils.py:215; tests/test_central_store.py",
+      "id": 402,
+      "location": ".tasks/rejected/402-task-guard-the-store-against-a-work",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove with parent 410/411 repair; 410 is the surviving implementation.",
+      "source_record_modified": false,
+      "state": "REJECTED",
+      "surviving_task_or_epic_ids": [
+        410,
+        411,
+        537,
+        538
+      ],
+      "title": "Guard the store against a worktree-local .tasks",
+      "underlying_problem_status": "The central-store guard was implemented by task 410 and current canonical-store checks are executable."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "tests/test_central_store.py; tasks_ai/utils.py:215",
+      "id": 403,
+      "location": ".tasks/backlog/403-task-write-user-tests-for-402-guard",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove with parent 402 after dependency repair.",
+      "source_record_modified": false,
+      "state": "BACKLOG",
+      "surviving_task_or_epic_ids": [
+        410,
+        411,
+        537,
+        538
+      ],
+      "title": "Write user tests for 402: Guard the store against a worktree-local .tasks",
+      "underlying_problem_status": "The worktree-local store behavior is covered by task 410/current central-store tests rather than this rejected duplicate."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "task 425 current-task.md; tasks_ai/pipeline.py:193-202; tests/test_default_branch.py",
+      "id": 425,
+      "location": ".tasks/progressing/425-issue-fix-no-default-branch-patch-sn",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove 425 and reparent/replace 426 before cleanup.",
+      "source_record_modified": false,
+      "state": "PROGRESSING",
+      "surviving_task_or_epic_ids": [
+        423,
+        537,
+        538
+      ],
+      "title": "Fix no-default-branch patch snapshot crash",
+      "underlying_problem_status": "The record explicitly says the no-default-branch fix was included in task 423 and that 425 is redundant."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "tasks_ai/pipeline.py:193-202; tests/test_default_branch.py",
+      "id": 426,
+      "location": ".tasks/backlog/426-task-write-user-tests-for-425-fix-n",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove with parent 425 after dependency repair.",
+      "source_record_modified": false,
+      "state": "BACKLOG",
+      "surviving_task_or_epic_ids": [
+        423,
+        537,
+        538
+      ],
+      "title": "Write user tests for 425: Fix no-default-branch patch snapshot crash",
+      "underlying_problem_status": "The requested no-default-branch behavior is covered by task 423 and current default-branch tests."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "commit 51737f1b; tasks_ai/commands/review.py; tests/test_audit_verify_integration.py:675-884",
+      "id": 442,
+      "location": ".tasks/backlog/442-task-write-user-tests-for-441-force",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove 442; retain 441 as the surviving implementation and current audit/review suite as coverage.",
+      "source_record_modified": false,
+      "state": "BACKLOG",
+      "surviving_task_or_epic_ids": [
+        441,
+        537,
+        538
+      ],
+      "title": "Write user tests for 441: Force verifiable cat review of patches before promotion",
+      "underlying_problem_status": "Task 441 implemented receipt-bound review and current tests already cover incidental open, receipt coverage, tampering, and re-entry."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "tests/release_matrix.json; docs/VNEXT_RELEASE_CHECKLIST.md; tests/test_vnext_release_matrix.py",
+      "id": 522,
+      "location": ".tasks/ready/522-task-write-end-to-end-user-tests-fo",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove only after 537 is DONE; 522 duplicates that release-level obligation.",
+      "source_record_modified": false,
+      "state": "READY",
+      "surviving_task_or_epic_ids": [
+        537,
+        538
+      ],
+      "title": "Write end-to-end user tests for epic 521: vNext legacy removal",
+      "underlying_problem_status": "The end-to-end vNext coverage exists in task 537 and task 538 release matrix/checklist and in focused child suites 524, 526, 528, 530, 532, 534, and 536."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "commit d3a0c4b1; tests/test_tasks_gitignore.py:118-172",
+      "id": 540,
+      "location": ".tasks/backlog/540-task-write-user-tests-for-539-ignor",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove 540 and record 539 as its surviving implementation; no active user-test obligation remains.",
+      "source_record_modified": false,
+      "state": "BACKLOG",
+      "surviving_task_or_epic_ids": [
+        539
+      ],
+      "title": "Write user tests for 539: Ignore the move staging scratch in the task store",
+      "underlying_problem_status": "Task 539 already added the exact gitignore and preservation regressions listed by 540."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "task-store commits 526589de, e3bbd03f, bcb68b77, 7ccb56b9, 10539691, 62e84c7b, 4924508e, 857c467a; task 538 current-task.md",
+      "id": 541,
+      "location": ".tasks/ready/541-task-migrate-the-shared-task-store",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Conditional removal in epic 581 cleanup: first close task 537, reparent or archive children 549/551, and replace blocker 589.",
+      "source_record_modified": false,
+      "state": "READY",
+      "surviving_task_or_epic_ids": [
+        538,
+        549,
+        581,
+        589
+      ],
+      "title": "Migrate the shared task store to the vNext record version contract",
+      "underlying_problem_status": "The shared-store migration is complete: all 500 current records carry Rv 2, IDs are unique, and legacy loose review artifacts were removed."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "task 538 current-task.md; docs/VNEXT_MIGRATION.md; tests/release_matrix.json",
+      "id": 542,
+      "location": ".tasks/backlog/542-task-write-user-tests-for-541-migra",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove after 537 is DONE; 542 is a stale duplicate test obligation for a completed one-time migration.",
+      "source_record_modified": false,
+      "state": "BACKLOG",
+      "surviving_task_or_epic_ids": [
+        538,
+        535,
+        536,
+        537
+      ],
+      "title": "Write user tests for 541: Migrate the shared task store to the vNext record version contract",
+      "underlying_problem_status": "The one-time store migration and its current failure behavior are covered by 538 and the release/manual-guide suites."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "task-store commit 526589de; task 538 current-task.md",
+      "id": 543,
+      "location": ".tasks/backlog/543-task-decide-keep-or-reject-for-the",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove after cleanup dependencies are repaired; structural review remains owned by 583/584.",
+      "source_record_modified": false,
+      "state": "BACKLOG",
+      "surviving_task_or_epic_ids": [
+        538,
+        583,
+        584
+      ],
+      "title": "Decide keep-or-reject for the never-actioned BACKLOG records",
+      "underlying_problem_status": "All ten never-actioned BACKLOG records named by the migration plan were rejected or removed during the reviewed migration."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "task-store commit 526589de; task 538 current-task.md",
+      "id": 544,
+      "location": ".tasks/backlog/544-task-write-user-tests-for-543-rejec",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove after repairing 544's stale blocker filename; no dedicated replacement is needed for a one-time destructive batch.",
+      "source_record_modified": false,
+      "state": "BACKLOG",
+      "surviving_task_or_epic_ids": [
+        538,
+        583,
+        584
+      ],
+      "title": "Write user tests for 543: Reject clearly corrupted task records that have no work",
+      "underlying_problem_status": "The one-time keep-or-reject decisions were completed; reusable malformed-record analysis belongs to 583/584 rather than this stale child record."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "task-store state commits; task 538 current-task.md; task 541 checklist",
+      "id": 545,
+      "location": ".tasks/backlog/545-task-determine-and-write-the-correc",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove after relinking 546; do not use it to absorb newly-created structural debt.",
+      "source_record_modified": false,
+      "state": "BACKLOG",
+      "surviving_task_or_epic_ids": [
+        538,
+        583,
+        584
+      ],
+      "title": "Determine and write the correct status of every store record",
+      "underlying_problem_status": "Migration-era records were corrected and converted; remaining missing-St records are newly-created malformed records owned by 583/584."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "task-store state commits; task 538 current-task.md",
+      "id": 546,
+      "location": ".tasks/backlog/546-task-write-user-tests-for-545-deter",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove with parent 545 after dependency repair.",
+      "source_record_modified": false,
+      "state": "BACKLOG",
+      "surviving_task_or_epic_ids": [
+        538,
+        583,
+        584
+      ],
+      "title": "Write user tests for 545: Determine and write the correct status of every store record",
+      "underlying_problem_status": "The migration-era status work is complete and future structural review is owned by 583/584."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "task-store commits 526589de through 857c467a; task 538 current-task.md",
+      "id": 547,
+      "location": ".tasks/backlog/547-task-migrate-the-surviving-store-re",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove after 537 is DONE; 538 is the surviving implementation.",
+      "source_record_modified": false,
+      "state": "BACKLOG",
+      "surviving_task_or_epic_ids": [
+        538,
+        537
+      ],
+      "title": "Migrate the surviving store records to the record version contract",
+      "underlying_problem_status": "All surviving records were migrated to Rv 2 and legacy loose review artifacts were removed."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "tests/test_runtime_migration_removal_user.py; tests/release_matrix.json",
+      "id": 548,
+      "location": ".tasks/backlog/548-task-write-user-tests-for-547-migra",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove with parent 547 after dependency repair.",
+      "source_record_modified": false,
+      "state": "BACKLOG",
+      "surviving_task_or_epic_ids": [
+        528,
+        537,
+        538
+      ],
+      "title": "Write user tests for 547: Migrate the surviving store records to the record version contract",
+      "underlying_problem_status": "Migration-era conversion is complete and current negative behavior is covered by 528 and the release matrix."
+    },
+    {
+      "classification": "supersede",
+      "confidence": "high",
+      "evidence": "task 549 current-task.md; tests/release_matrix.json; tests/test_version_contract_user.py",
+      "id": 550,
+      "location": ".tasks/backlog/550-task-write-user-tests-for-549-migra",
+      "outcome_status": "implemented_elsewhere",
+      "removal_safety": "Remove with parent 549 after dependency repair; no separate user-test obligation remains.",
+      "source_record_modified": false,
+      "state": "BACKLOG",
+      "surviving_task_or_epic_ids": [
+        549,
+        537,
+        538
+      ],
+      "title": "Write user tests for 549: Migrate the active pipeline records over id 400 to the record version contract",
+      "underlying_problem_status": "Task 549 already proves the active migration and current release tests cover the resulting version contract."
+    }
+  ]
+}

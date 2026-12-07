@@ -4,6 +4,7 @@ import sys
 
 from tasks_ai.cli import TasksCLI
 from tasks_ai.cli_io import NextStepArgumentParser, configure_sigpipe
+from tasks_ai.constants import CLI_TASK_TYPES
 from tasks_ai.help_text import get_help_text
 from tasks_ai.version import APP_VERSION as __version__
 
@@ -118,8 +119,8 @@ if __name__ == "__main__":
         "--type",
         "-t",
         default="task",
-        choices=["task", "issue", "docs"],
-        help="Task type: task or issue or docs.",
+        choices=CLI_TASK_TYPES,
+        help="Task type: task, issue, docs, or epic.",
     )
     cr_p.add_argument("--priority", "-p", type=int, help="Priority (1=highest).")
     cr_p.add_argument(
@@ -156,8 +157,8 @@ if __name__ == "__main__":
     mod_p.add_argument(
         "--type",
         "-t",
-        choices=["task", "issue", "docs"],
-        help="Task type: task or issue or docs.",
+        choices=CLI_TASK_TYPES,
+        help="Task type: task, issue, docs, or epic.",
     )
     mod_p.add_argument("--title", help="New title.")
     mod_p.add_argument("--story", help="User story, or path to a file.")
@@ -179,7 +180,10 @@ if __name__ == "__main__":
     mod_p.add_argument("--findings", help="Findings.")
     mod_p.add_argument("--mitigations", help="Mitigations.")
     mod_p.add_argument(
-        "--tests-passed", action="store_true", help="Mark tests as passed."
+        "--tests-passed",
+        action="store_true",
+        default=None,
+        help="Mark tests as passed.",
     )
     mod_p.add_argument(
         "--reviewed",

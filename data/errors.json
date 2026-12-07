@@ -23,6 +23,7 @@
   "UNKNOWN_SECTION": "Unknown section '{section}'.",
   "BRANCH_NOT_MERGED": "Task branch '{branch}' not merged to main.",
   "STAGE_REF_NOT_MERGED": "Stage ref '{missing_ref}' is missing or does not contain '{source_ref}'.",
+  "TASK_CONTENT_MISSING": "Task content is missing from '{target_ref}': {paths} ({detail}).",
   "PR_APPROVAL_REQUIRED": "PR {task_id} requires explicit approval of its current patches.",
   "PR_MERGE_CONFLICT": "PR {task_id} conflicts with provisioning. Conflicting paths: {paths}.",
   "PR_NOT_FRESH": "PR {task_id} does not contain the current default-branch commit {base}.",
@@ -84,5 +85,7 @@
   "INTERNAL_ERROR": "{detail}",
   "STORE_VERSION_UNSUPPORTED": "Task store '{store_path}' uses format version {found}; this build speaks {current_version}.",
   "RECORD_VERSION_UNSUPPORTED": "Task record {task_id} uses format version {found}; this build speaks {current_version}.",
+  "LEGACY_RECORD_UNSUPPORTED": "Task record {task_id} uses the legacy branch '{branch}'.",
+  "LEGACY_STORE_LAYOUT_UNSUPPORTED": "Task store '{store_path}' uses the legacy '{layout}' layout.",
   "TASK_METADATA_INVALID": "Task {task_id} is missing required canonical metadata '{field}'."
 }
