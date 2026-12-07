@@ -18,5 +18,8 @@
       "ts": 1796680455.5919714,
       "prev_hash": "1fc48b9972e54ecd427dc46c8f271dc996840c3eef5a0bebbb78f8d9bdac2cee"
     }
-  ]
+  ],
+  "summary": "Added check.py fallback in validation.py so PROVISIONING->DONE gate runs validation via install_dir check.py when downstream repo lacks check.py; added regression test covering the fallback.",
+  "summary_at": 1796680509.6794713,
+  "reviewed_at": 1796680509.6794724
 }
