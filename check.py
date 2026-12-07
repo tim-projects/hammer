@@ -498,7 +498,9 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
                 cmd0 = venv_bin
 
         if not cmd0:
-            msg = f"Tool '{cmd[0]}' not found in PATH. Install it or check configuration."
+            msg = (
+                f"Tool '{cmd[0]}' not found in PATH. Install it or check configuration."
+            )
             if as_json:
                 print(
                     json.dumps(
