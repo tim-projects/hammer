@@ -1,4 +1,4 @@
-- [ ] `ProdReadyCheckHook` in `tasks_ai/pipeline_hooks.py` no longer fails when `check.py` is absent from the target worktree
-- [ ] Validation falls back to the repo's configured tools (ruff/pytest/pyright) when `check.py` is missing
-- [ ] Regression test: repo without `check.py` can complete PROVISIONING → DONE
-- [ ] `check.py` workaround remains functional in hammer-factory (or is no longer needed)
+- [x] `ProdReadyCheckHook` in `tasks_ai/pipeline_hooks.py` no longer fails when `check.py` is absent from the target worktree
+- [x] Validation falls back to the repo's configured tools (ruff/pytest/pyright) when `check.py` is missing
+- [x] Regression test: repo without `check.py` can complete PROVISIONING → DONE
+- [x] `check.py` workaround remains functional in hammer-factory (or is no longer needed)
