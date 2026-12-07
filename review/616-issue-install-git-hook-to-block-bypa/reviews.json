@@ -18,5 +18,8 @@
       "ts": 1796662568.2919092,
       "prev_hash": "45f43569dc2d37bafbeb16d7c0294297d133f18350c35bfbcfdb50f349fe8d93"
     }
-  ]
+  ],
+  "summary": "Reference-transaction hook now refuses a raw ref update onto an existing default branch unless HAMMER_INTERNAL_CALL is set, closing the cherry-pick/ff-merge/rebase bypass that pre-merge-commit could not see. Verified the guard locally: cherry-pick, ff merge, no-ff merge and rebase onto main are all rejected with main unchanged, while task branches, stage refs, provisioning/testing/staging commits and hammer's own merges still succeed. Confirmed the 7 new assertions fail against the old hook body and all 24 pass with the new one.",
+  "summary_at": 1796662647.05339,
+  "reviewed_at": 1796662647.0533912
 }
