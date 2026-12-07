@@ -1,0 +1,1 @@
+67ecd509 fix: fall back to install check.py when absent in downstream repo
