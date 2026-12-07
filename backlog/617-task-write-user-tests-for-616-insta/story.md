@@ -1,0 +1,1 @@
+As a project operator, I need a git hook that prevents bypassing Hammer pipeline gates by directly cherry-picking or merging commits to main, so that all changes must go through the validated pipeline.

@@ -1,0 +1,6 @@
+- [ ] - Git hook installed that blocks direct pushes to main/provisioning/testing/staging branches
+- [ ] - Hook validates commit ancestry includes required task-local stage refs (<id>-TESTING, <id>-STAGING, <id>-PR)
+- [ ] - Hook verifies audit hash exists for non-empty tasks
+- [ ] - Hook allows legitimate Hammer pipeline transitions to proceed
+- [ ] - Hook is installed automatically by hammer init or dedicated command
+- [ ] - Clear error message when bypass is attempted with remediation steps
