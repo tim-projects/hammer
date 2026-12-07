@@ -9,7 +9,7 @@
   "Pt": null,
   "Rv": 2,
   "Rr": true,
-  "St": "STAGING",
+  "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "",
@@ -22,7 +22,7 @@
   "DoneAt": null,
   "PatchFiles": [],
   "PatchSnapshot": {
-    "head": "30b92f98f5183dfdb945d58357a52c626888260f",
+    "head": "8dbce0d5f490acec25122fc721456ca402a3ca15",
     "base": "af779b3fa2bdcbbf9a00082c5b0d3987e7455cc3"
   },
   "Tp": true,
