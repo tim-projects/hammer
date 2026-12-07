@@ -1,0 +1,1 @@
+ed0b7dcb test: add regression tests for forced promotion stage refs and ancestry-based main divergence check
