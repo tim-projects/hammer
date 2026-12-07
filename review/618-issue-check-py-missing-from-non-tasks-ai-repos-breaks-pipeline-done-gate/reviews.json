@@ -8,6 +8,15 @@
       "bytes": 954,
       "ts": 1796680423.3657827,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "tests/test_prod_ready_check.py",
+      "patch": "tests_test_prod_ready_check.py.patch",
+      "sha256": "b079b8fb802dfcf128f3c8519ba55be7e971c8ae53161287c533a24d9648ee3a",
+      "bytes": 2089,
+      "ts": 1796680455.5919714,
+      "prev_hash": "1fc48b9972e54ecd427dc46c8f271dc996840c3eef5a0bebbb78f8d9bdac2cee"
     }
   ]
 }
