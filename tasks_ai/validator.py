@@ -91,6 +91,7 @@ PINNED_PYTEST_ARGS = [
     "tests/test_tasks_modular.py",
     "tests/test_fixture_git.py",
     "tests/test_repository_check_commands.py",
+    "tests/test_repository_check_commands_user.py",
 ]
 
 
