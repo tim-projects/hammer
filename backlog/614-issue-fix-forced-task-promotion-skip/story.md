@@ -1,0 +1,1 @@
+As a project operator, I need forced task promotions (--force/-f) to still create all required task-local Git stage refs so that subsequent non-forced promotions do not fail with STAGE_REF_NOT_MERGED.
