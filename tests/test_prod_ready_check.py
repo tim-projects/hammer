@@ -547,9 +547,7 @@ class ProdReadyCheckTest(unittest.TestCase):
         missing = os.path.join(self.root, "does_not_exist", "check.py")
         self.assertFalse(os.path.exists(missing))
 
-        with patch(
-            "tasks_ai.validation.subprocess.run"
-        ) as mock_run:
+        with patch("tasks_ai.validation.subprocess.run") as mock_run:
             mock_run.return_value = subprocess.CompletedProcess(
                 args=[sys.executable, missing, "all"],
                 returncode=0,
