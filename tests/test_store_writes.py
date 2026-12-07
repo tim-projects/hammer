@@ -588,7 +588,9 @@ class TestCheckpointStoreWrites(unittest.TestCase):
         shutil.copy2(
             os.path.join(self.task_dir(file_a, "backlog"), "meta.json"), staging
         )
-        self.assertTrue(self.store_git("add", "--", ".ops/staging").returncode == 0)
+        self.assertTrue(
+            self.store_git("add", "-f", "--", ".ops/staging").returncode == 0
+        )
         self.store_git("commit", "-m", "legacy staging commit")
 
         recorded = self.run_cmd(["modify", file_a, "--research", RESEARCH])
@@ -668,16 +670,21 @@ class TestCheckpointStoreWrites(unittest.TestCase):
             pending, [], f"the move must close out its artifacts: {pending}"
         )
 
-    def test_done_transition_commits_review_patch_deletions(self):
-        """A DONE transition must commit the review-patch deletions it causes.
+    def test_done_transition_keeps_canonical_review_patches_and_clean_store(self):
+        """DONE retains canonical review patches and leaves the store clean.
 
-        Reaching DONE rewrites review/<id>/patches (the PR entry refreshes the
-        set against provisioning; the DONE entry re-verifies it). The deletion
-        used to stay pending in the shared store - porcelain ' D review/<id>/
-        patches/...' - until another agent's commit swept it up under its own
-        message.
+        vNext keeps the numeric review patch set as release evidence. Reaching
+        DONE must not leave a synthetic replacement or an uncommitted store
+        residue behind.
         """
-        _, file_a = self.make_processing_task("Mu task for review patch residue")
+        task_id, file_a = self.make_processing_task("Mu task for review patch residue")
+        worktree = os.path.join(
+            self.repo_dir, ".task-worktrees", f"{task_id}-PROGRESSING"
+        )
+        with open(os.path.join(worktree, "feature.py"), "w") as handle:
+            handle.write("feature = True\n")
+        subprocess.run(["git", "add", "feature.py"], cwd=worktree, check=True)
+        subprocess.run(["git", "commit", "-m", "Add feature"], cwd=worktree, check=True)
         with open(os.path.join(self.task_dir(file_a), "criteria.md"), "w") as handle:
             handle.write("- [x] done\n- [x] also done\n")
         self.assertTrue(self.run_cmd(["checkpoint", file_a])["success"])
@@ -712,18 +719,17 @@ class TestCheckpointStoreWrites(unittest.TestCase):
             f"the audited patch set must be tracked in the store: {tracked_patches}",
         )
 
-        # Entering PR regenerates the patch set against provisioning, which
-        # deletes the audited set; --force only skips the PR gates, the refresh
-        # hook still runs.
         for state in ("PR", "DONE"):
             moved = self.run_cmd(["move", file_a, state, "--force"])
             self.assertTrue(moved["success"], moved)
-        committed = self.store_git(
-            "log", "-1", "--name-only", "--no-renames", "--format=", "HEAD~1"
-        ).stdout.splitlines()
-        self.assertTrue(
-            [p for p in tracked_patches if p in committed],
-            f"the review patch deletions must be committed: {committed}",
+        self.assertEqual(
+            tracked_patches,
+            [
+                line
+                for line in self.store_git("ls-files", "review").stdout.splitlines()
+                if "/patches/" in line
+            ],
+            "DONE must retain the canonical review patch set",
         )
         pending = self.store_git(
             "status", "--porcelain", "--untracked-files=all"
@@ -1144,11 +1150,10 @@ class TestStoreCommitsAreScopedPerCommand(unittest.TestCase):
 
 
 class TestWholeStoreSweepsHoldTheStoreLock(unittest.TestCase):
-    """The two documented whole-store sweeps must hold the store write lock.
+    """The remaining whole-store sweep must hold the store write lock.
 
-    They legitimately touch every record in the store (a LIVE->DONE migration
-    and the delete-mark sweep), so they cannot be scoped per task; the lock at
-    least stops another agent's commit landing inside theirs.
+    It legitimately touches every record in the store, so it cannot be scoped
+    per task; the lock at least stops another agent's commit landing inside it.
     """
 
     def setUp(self):
@@ -1326,19 +1331,21 @@ class TestWholeStoreSweepsHoldTheStoreLock(unittest.TestCase):
                 "DeleteCode", handle.read(), "the sweep must clear the delete mark"
             )
 
-    def test_live_to_done_migration_holds_the_store_lock(self):
-        """A stray live/ folder makes every command migrate it to done/."""
+    def test_live_layout_is_rejected_without_being_migrated(self):
+        """A legacy live/ folder must fail closed and remain untouched."""
         live_task = os.path.join(self.store, "live", "0-task-legacy-live-record")
         os.makedirs(live_task)
         with open(os.path.join(live_task, "meta.json"), "w") as handle:
             json.dump({"Id": 0, "St": "DONE"}, handle)
 
-        release = self.hold_lock()
-        self.run_blocking_until_released(release, ["list"])
+        payload = self.run_cmd(["list"])
 
-        self.assertTrue(
-            os.path.isdir(
+        self.assertFalse(payload["success"], payload)
+        self.assertEqual(payload["error_code"], "LEGACY_STORE_LAYOUT_UNSUPPORTED")
+        self.assertTrue(os.path.isdir(live_task), "the legacy task must not be moved")
+        self.assertFalse(
+            os.path.exists(
                 os.path.join(self.store, "done", "0-task-legacy-live-record")
             ),
-            "the migration must complete once the lock is free",
+            "the legacy task must not be copied into the current layout",
         )

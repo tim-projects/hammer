@@ -294,6 +294,8 @@ class TestDevInitOnAFreshStore(DevIsolationTestBase):
             os.path.isdir(os.path.join(store, ".git")),
             f"initialized store is not a git repo: {result.stdout}",
         )
+        git_dir = self.git(["rev-parse", "--git-dir"], cwd=store)
+        self.assertEqual(git_dir.returncode, 0, git_dir.stderr)
 
     def test_initialized_store_refuses_without_force_and_resets_with_force(self):
         store = self.fresh_store("fresh-refuse")
@@ -302,6 +304,11 @@ class TestDevInitOnAFreshStore(DevIsolationTestBase):
         again = self.run_against_store(["init"], store)
         self.assertEqual(again.returncode, 1, again.stdout)
         self.assertIn("already initialized", json.loads(again.stdout)["error"])
+        self.assertEqual(
+            self.git(["rev-parse", "--git-dir"], cwd=store).returncode,
+            0,
+            "refused init left a half-created non-git store",
+        )
 
         forced = self.run_against_store(["init", "--force"], store)
         self.assertEqual(forced.returncode, 0, forced.stdout)

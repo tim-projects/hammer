@@ -160,19 +160,40 @@ class GitService:
         return self.is_merged(source, target)
 
     def check_main_divergence(self):
-        """Check if the default branch is out of sync with its remote."""
+        """Check if the default branch has diverged from its remote.
+
+        Returns (synced, local_sha, remote_sha). True if local is ancestor of remote
+        (fast-forward possible) or equal. False only if they have diverged (neither
+        is ancestor of the other).
+        """
         default = self.get_default_branch()
         if not default:
             return True, None, None
         self.run(["fetch", "origin"])
         local_res = self.run(["rev-parse", default])
         remote_res = self.run(["rev-parse", f"origin/{default}"])
-        if local_res.returncode == 0 and remote_res.returncode == 0:
-            local = local_res.stdout.strip()
-            remote = remote_res.stdout.strip()
-            if local != remote:
-                return False, local, remote
-        return True, None, None
+        if local_res.returncode != 0 or remote_res.returncode != 0:
+            return True, None, None
+        local = local_res.stdout.strip()
+        remote = remote_res.stdout.strip()
+        if local == remote:
+            return True, local, remote
+        # Check if local is ancestor of remote (local behind, needs fast-forward)
+        local_ancestor = self.run(
+            ["merge-base", "--is-ancestor", local, remote],
+            check=False,
+        )
+        if local_ancestor.returncode == 0:
+            return True, local, remote  # local behind remote, OK
+        # Check if remote is ancestor of local (local ahead, OK - we have commits to push)
+        remote_ancestor = self.run(
+            ["merge-base", "--is-ancestor", remote, local],
+            check=False,
+        )
+        if remote_ancestor.returncode == 0:
+            return True, local, remote  # local ahead of remote, OK
+        # Neither is ancestor of the other = true divergence
+        return False, local, remote
 
     def generate_review_diff(self, task_path: str, branch: str) -> str:
         """Generate a unified diff patch for the task branch against main including unstaged changes."""
@@ -549,6 +570,28 @@ class GitService:
             == 0
         )
 
+    def trees_equal(self, source: str, target: str) -> bool:
+        """True when two refs resolve to the same tree object."""
+        source_tree = self.run(["rev-parse", f"{source}^{{tree}}"], check=False)
+        target_tree = self.run(["rev-parse", f"{target}^{{tree}}"], check=False)
+        return (
+            source_tree.returncode == 0
+            and target_tree.returncode == 0
+            and source_tree.stdout.strip() == target_tree.stdout.strip()
+        )
+
+    def differing_paths(self, source: str, target: str, paths: list[str]) -> list[str]:
+        """Return task-owned paths whose content differs between two refs."""
+        if not paths:
+            return []
+        result = self.run(
+            ["diff", "--name-only", source, target, "--", *paths],
+            check=False,
+        )
+        if result.returncode != 0:
+            return list(paths)
+        return [path for path in result.stdout.splitlines() if path]
+
     def resolve_merge_source(self, default_branch: str) -> str | None:
         """Return the canonical local default branch when it exists."""
         repo_root = self.context.main_repo_root
@@ -744,6 +787,47 @@ class GitService:
             raise PipelineMergeConflict(branch, default_branch)
         return source
 
+    def _create_stage_refs(
+        self,
+        task_id: str,
+        branch: str,
+        wt_path: str,
+        stage_order: list[str],
+        target_state: str,
+    ):
+        """Create task-local stage refs (<id>-TESTING, <id>-STAGING, <id>-PR).
+
+        This must always run, even with --force, to ensure subsequent
+        non-forced promotions pass STAGE_REF_NOT_MERGED validation.
+        """
+        from .cli_errors import PipelineBranchMissing
+
+        if not wt_path or not os.path.exists(wt_path):
+            raise PipelineBranchMissing(branch)
+        if not self.branch_exists(branch, wt_path):
+            raise PipelineBranchMissing(branch)
+
+        previous_ref = branch
+        for stage in stage_order:
+            stage_ref = f"{task_id}-{stage}"
+            if not self.branch_exists(stage_ref, wt_path):
+                created = self.run(["branch", stage_ref, previous_ref], cwd=wt_path)
+                if created.returncode != 0:
+                    raise PipelineBranchMissing(stage_ref)
+            self.log(f"Performing task-local promotion: {previous_ref} -> {stage_ref}")
+            self.merge_branches(
+                previous_ref,
+                stage_ref,
+                message=f"[{task_id}] merge: {previous_ref} into {stage_ref}",
+                yes=True,
+                cwd=wt_path,
+            )
+            if stage == target_state:
+                if target_state == "PR":
+                    self.prepare_pr_freshness(wt_path, stage_ref, f"{task_id}-STAGING")
+                return
+            previous_ref = stage_ref
+
     def promote_task(
         self,
         task,
@@ -782,44 +866,16 @@ class GitService:
                 )
 
         # PROMOTION: task-local stages stay inside the task worktree. Each
-        # missing stage ref starts at the previous stage tip before it is merged.
+        # existing stage ref incorporates the current previous-stage tip before
+        # the next stage is created or merged.
         stage_order = {
             "TESTING": ["TESTING"],
             "STAGING": ["TESTING", "STAGING"],
             "PR": ["TESTING", "STAGING", "PR"],
         }.get(target_state)
         if stage_order:
-            from .cli_errors import PipelineBranchMissing
-
-            if not wt_path or not os.path.exists(wt_path):
-                raise PipelineBranchMissing(branch)
-            if not self.branch_exists(branch, wt_path):
-                raise PipelineBranchMissing(branch)
-
-            previous_ref = branch
-            for stage in stage_order:
-                stage_ref = f"{task_id}-{stage}"
-                if not self.branch_exists(stage_ref, wt_path):
-                    created = self.run(["branch", stage_ref, previous_ref], cwd=wt_path)
-                    if created.returncode != 0:
-                        raise PipelineBranchMissing(stage_ref)
-                if stage == target_state:
-                    self.log(
-                        f"Performing task-local promotion: {previous_ref} -> {stage_ref}"
-                    )
-                    self.merge_branches(
-                        previous_ref,
-                        stage_ref,
-                        message=f"[{task_id}] merge: {previous_ref} into {stage_ref}",
-                        yes=True,
-                        cwd=wt_path,
-                    )
-                    if target_state == "PR":
-                        self.prepare_pr_freshness(
-                            wt_path, stage_ref, f"{task_id}-STAGING"
-                        )
-                    return
-                previous_ref = stage_ref
+            self._create_stage_refs(task_id, branch, wt_path, stage_order, target_state)
+            return
 
         # PROVISIONING is already the accumulated merge funnel. Its DONE
         # transition is owned by ProdReadyCheckHook, which validates that

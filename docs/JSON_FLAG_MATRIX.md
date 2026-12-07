@@ -11,10 +11,10 @@ and passes one canonical `--json` to the selected tool.
 | --- | --- |
 | `tasks` | `init`, `init-hooks`, `save`, `restore`, `list`, `current`, `show`, `review`, `checkpoint`, `link`, `unlink`, `unarchive`, `create`, `audit`, `modify`, `move`, `delete`, `mount`, `reconcile`, `cleanup`, `config`, `upgrade`, `check`, `undo`, `verify`, `doctor` |
 | `check` | `lint`, `test`, `typecheck`, `format`, `debug`, `all` |
-| `repo` | `merge`, `promote`, `demote`, `sync`, `commit`, `git`, `status`, `check-merged`, `check-merged-testing`, `branch` (`list`, `create`, `delete`, `exists`) |
+| `repo` | `merge`, `demote`, `sync`, `commit`, `git`, `status`, `check-merged`, `check-merged-testing`, `branch` (`list`, `create`, `delete`, `exists`) |
 | `guard` | `check`, `scan`, `refresh`, `rebuild`, `hooks` |
 
-The same commands are available through auto-detected aliases, for example
+Commands also have auto-detected aliases where names are unambiguous, for example
 `hammer list` and `hammer scan`, with the same JSON flag placement rules.
 
 ## Flag permutations

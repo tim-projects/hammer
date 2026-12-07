@@ -47,7 +47,7 @@ class FakeCli:
 class TestRejectValidation(unittest.TestCase):
     def setUp(self):
         self.cli = FakeCli()
-        self.task = SimpleNamespace(metadata={}, parts={})
+        self.task = SimpleNamespace(metadata={"Id": 1, "Br": "1-PROGRESSING"}, parts={})
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
 

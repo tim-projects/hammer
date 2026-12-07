@@ -139,6 +139,9 @@ class StageRefGateTest(unittest.TestCase):
         task = self.task()
         task.metadata["Rc"] = "PASSED"
 
+        pipeline.check_audit_integrity = Mock(
+            side_effect=PipelineError("AUDIT_PATCH_MISSING", task_id="487")
+        )
         with self.assertRaises(PipelineError) as raised:
             pipeline.validate_gate(
                 types.SimpleNamespace(dev=False, tasks_path="/tasks"),
@@ -160,12 +163,17 @@ class StageRefGateTest(unittest.TestCase):
         git_client.is_merged.side_effect = lambda source, target: (
             target == "487-PR" or (source == "487-PR" and target == "provisioning")
         )
+        git_client.differing_paths.return_value = []
+        git_client.trees_equal.return_value = False
         git_client.check_main_divergence.return_value = (True, "main", "main")
         logger = Mock()
         pipeline = PipelineService(git_client, logger=logger)
         task = self.task()
         task.metadata["Rc"] = "PASSED"
 
+        pipeline.check_audit_integrity = Mock(
+            side_effect=PipelineError("AUDIT_PATCH_MISSING", task_id="487")
+        )
         with self.assertRaises(PipelineError):
             pipeline.validate_gate(
                 types.SimpleNamespace(dev=False, tasks_path="/tasks"),
@@ -177,6 +185,62 @@ class StageRefGateTest(unittest.TestCase):
         warning = " ".join(call.args[0] for call in logger.log.call_args_list)
         self.assertIn("487-PR", warning)
         self.assertIn("provisioning", warning)
+
+    def test_done_diagnostic_fails_closed_when_task_content_is_missing(self):
+        git_client = Mock()
+        git_client.get_default_branch.return_value = "main"
+        git_client.branch_exists.return_value = True
+        git_client.is_merged.side_effect = lambda source, target: (
+            target == "487-PR" or (source == "487-PR" and target == "provisioning")
+        )
+        git_client.differing_paths.return_value = ["task.py"]
+        git_client.check_main_divergence.return_value = (True, "main", "main")
+        pipeline = PipelineService(git_client)
+        task = self.task()
+        task.metadata["Rc"] = "PASSED"
+        task.metadata["PatchFiles"] = [{"file": "task.py"}]
+
+        with self.assertRaises(PipelineError) as raised:
+            pipeline.validate_gate(
+                types.SimpleNamespace(dev=False, tasks_path="/tasks"),
+                task,
+                "DONE",
+                "/tasks/provisioning/487-task",
+            )
+
+        self.assertEqual("TASK_CONTENT_MISSING", raised.exception.code)
+        self.assertEqual("provisioning", raised.exception.kwargs["target_ref"])
+        self.assertEqual("task.py", raised.exception.kwargs["paths"])
+
+    def test_done_diagnostic_distinguishes_identical_trees_from_divergent_history(self):
+        git_client = Mock()
+        git_client.get_default_branch.return_value = "main"
+        git_client.branch_exists.return_value = True
+        git_client.is_merged.side_effect = lambda source, target: (
+            target == "487-PR" or (source == "487-PR" and target == "provisioning")
+        )
+        git_client.differing_paths.return_value = []
+        git_client.trees_equal.return_value = True
+        git_client.check_main_divergence.return_value = (True, "main", "main")
+        logger = Mock()
+        pipeline = PipelineService(git_client, logger=logger)
+        task = self.task()
+        task.metadata["Rc"] = "PASSED"
+
+        pipeline.check_audit_integrity = Mock(
+            side_effect=PipelineError("AUDIT_PATCH_MISSING", task_id="487")
+        )
+        with self.assertRaises(PipelineError):
+            pipeline.validate_gate(
+                types.SimpleNamespace(dev=False, tasks_path="/tasks"),
+                task,
+                "DONE",
+                "/tasks/provisioning/487-task",
+            )
+
+        warning = " ".join(call.args[0] for call in logger.log.call_args_list)
+        self.assertIn("identical tree", warning)
+        self.assertIn("divergent history", warning)
 
     def test_fast_track_still_bypasses_stage_ref_gate(self):
         git_client = Mock()
