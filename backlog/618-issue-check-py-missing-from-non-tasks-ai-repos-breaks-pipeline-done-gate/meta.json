@@ -1,0 +1,13 @@
+{
+  "Id": 618,
+  "Ti": "check.py missing from non-tasks-ai repos breaks pipeline done gate",
+  "Ty": "issue",
+  "Cr": "2026-12-07 13:53",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "618-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "St": "BACKLOG",
+  "Rr": true
+}

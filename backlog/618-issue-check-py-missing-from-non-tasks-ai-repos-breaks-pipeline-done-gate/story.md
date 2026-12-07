@@ -1,0 +1,1 @@
+As a pipeline operator using tasks-ai tooling in a non-tasks-ai repo, I need the PROVISIONING → DONE gate to run validation without requiring `check.py` to exist in my repo's root, so task completion is not blocked by a missing infrastructure file.
