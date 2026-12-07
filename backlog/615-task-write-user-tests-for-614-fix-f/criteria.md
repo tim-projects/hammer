@@ -1,0 +1,4 @@
+- [ ] - Force flag must not skip stage ref creation; it should only bypass conflict checks
+- [ ] - All task-local stage refs (<id>-TESTING, <id>-STAGING, <id>-PR) must be created even with --force
+- [ ] - check_main_divergence() must use git merge-base --is-ancestor to detect true divergence
+- [ ] - Existing STAGE_REF_NOT_MERGED validation must pass after forced promotion
