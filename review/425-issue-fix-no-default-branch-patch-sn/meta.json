@@ -1,0 +1,30 @@
+{
+  "Id": 425,
+  "Ti": "Fix no-default-branch patch snapshot crash",
+  "Ty": "issue",
+  "Cr": "261114 06:41",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "425-PROGRESSING",
+  "Pt": null,
+  "Rc": "",
+  "Vp": true,
+  "Rr": true,
+  "Tp": true,
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796711440.639977,
+  "DoneAt": null,
+  "Rv": 2,
+  "St": "REVIEW",
+  "TpBase": "e9f85c8053b477babe389765d90efa0c31221192",
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "PatchFiles": [],
+  "PatchSnapshot": {
+    "head": "1aacd091de4d212949e8eee6f33a73f0e902d7c8",
+    "base": "e9f85c8053b477babe389765d90efa0c31221192"
+  }
+}
