@@ -1,0 +1,1 @@
+The local tmux window allocator receives shell_cmd but discards it, creating an idle shell instead of running hammer-agent. This causes false-success launch responses.

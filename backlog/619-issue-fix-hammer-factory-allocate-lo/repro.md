@@ -1,0 +1,1 @@
+1. Run hammer-factory -j agent <repo> <task-id> 'test prompt'; inspect pane: cmd=bash with no hammer-agent process

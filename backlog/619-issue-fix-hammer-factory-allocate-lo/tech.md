@@ -1,0 +1,1 @@
+hammer_factory/tmux.py _allocate_local_window discards shell_cmd; new-window call omits command argument

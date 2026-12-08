@@ -1,0 +1,1 @@
+- [ ] Local task-agent creation executes cd <workdir> && hammer-agent instead of allocating idle shell
