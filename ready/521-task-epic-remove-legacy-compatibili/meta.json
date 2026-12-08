@@ -1,7 +1,7 @@
 {
   "Id": 521,
   "Ti": "Epic: Remove legacy compatibility, migrations, fallbacks, and dead code",
-  "Ty": "task",
+  "Ty": "epic",
   "Cr": "261129 15:13",
   "Bl": [
     "522-task-write-user-tests-for-521-epic"
