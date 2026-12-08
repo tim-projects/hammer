@@ -1,0 +1,1 @@
+Acceptance criteria verified: task 573 added canonical BLOCKED state discovery and generic enter hooks, merged to main in 0c4b163a; focused tests/test_move_state_consistency.py BLOCKED cases passed (2 passed, 3 deselected); task 380 has no remaining task-owned code diff.
