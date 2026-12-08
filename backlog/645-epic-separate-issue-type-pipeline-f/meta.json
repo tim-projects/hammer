@@ -3,7 +3,9 @@
   "Ti": "Separate Issue-Type Pipeline for Bug Tasks",
   "Ty": "epic",
   "Cr": "261208 16:41",
-  "Bl": [],
+  "Bl": [
+    "646-epic-templating-system-for-alternat"
+  ],
   "Pr": 5,
   "Br": "645-PROGRESSING",
   "Pt": null,
