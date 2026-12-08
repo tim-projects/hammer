@@ -1,0 +1,1 @@
+- [ ] Task agent starts in mounted task worktree when available, otherwise repository root; never in .tasks/ PM-control directory
