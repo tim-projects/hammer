@@ -1,0 +1,2 @@
+
+[2026-12-08 03:40] Validation timeout: PROGRESSING -> TESTING pytest exceeded 90 minutes while multiple full suites overlapped. Focused acceptance tests pass; retry serially after active suites finish.
