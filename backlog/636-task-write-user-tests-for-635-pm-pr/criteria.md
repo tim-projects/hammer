@@ -1,0 +1,1 @@
+- [ ] Task agents never use .tasks/ as working directory; always start in mounted task worktree or repository root

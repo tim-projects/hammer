@@ -1,0 +1,1 @@
+Task agents launched from .tasks/ inherit PM-only SOUL.md context and behave like a PM rather than a task agent. This causes TASK_NOT_FOUND errors and incorrect task management behavior.
