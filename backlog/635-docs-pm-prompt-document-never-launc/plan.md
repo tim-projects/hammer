@@ -1,0 +1,1 @@
+1. Add .tasks/ exclusion rule to PM agent prompt/instructions

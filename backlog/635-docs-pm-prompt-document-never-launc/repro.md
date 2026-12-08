@@ -1,0 +1,1 @@
+1. Launch task agent from .tasks/; observe PM behavior and TASK_NOT_FOUND errors from hammer tasks commands

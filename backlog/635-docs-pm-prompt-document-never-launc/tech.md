@@ -1,0 +1,1 @@
+.tasks/SOUL.md deliberately installs PM-only behavior; task agents need repository root or task worktree context
