@@ -1,0 +1,1 @@
+1. Start a task agent with a unique custom prompt; observe prompt printed above interactive prompt but not processed until separate input submitted

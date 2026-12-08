@@ -1,0 +1,1 @@
+Custom task-agent prompt is printed to the pane with printf before hammer-agent starts, but is never submitted as agent input. The agent waits idle until a user manually submits input.

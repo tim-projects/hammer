@@ -1,0 +1,1 @@
+- [ ] A custom task-agent prompt is submitted as actual agent input and the agent begins the requested work without manual intervention
