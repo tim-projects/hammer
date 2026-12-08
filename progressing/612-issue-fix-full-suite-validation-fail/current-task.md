@@ -2,4 +2,6 @@
 Task: 612-issue-fix-full-suite-validation-fail
 ---
 
-- Progress: 
+- Progress: Reproduced the current full suite on the task-612 base and reduced the task-582-era 31 failures to 2 current failures (577 passed, 2 failed, 536 subtests passed). Added Ruff module fallback to both root check.py and tasks_ai/validator.py, isolated the stale missing-unref fixture from the repository venv, and aligned the stale legacy timeout assertion with the implemented 5400-second pinned-suite contract. Focused regression tests pass (21 passed, 4 subtests passed); configured Ruff lint, Ruff format, Pyright, and debug checks pass.
+- Findings: The original review/pipeline/merge-conflict failures are already repaired by intervening work. The two remaining failures were stale/environment-dependent fixtures, not audit, review, validation, or merge-conflict safety defects. Ruff command resolution previously accepted only PATH or project-venv executables; it now falls back to `sys.executable -m ruff` when the Ruff module is installed, while preserving PATH/venv executable precedence.
+- Mitigations: New tests cover lint and format module fallback in both validation entry points and executable precedence. No validation gate, audit check, review receipt, or merge-conflict assertion was weakened. Full-suite verification is running on commit 952151d2.
