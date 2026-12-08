@@ -1,0 +1,1 @@
+As the board owner, I want obsolete generated diagnostics and stale runtime artifacts removed from the raw .tasks store while current logs, review evidence, task records, and unresolved defect evidence remain recoverable.

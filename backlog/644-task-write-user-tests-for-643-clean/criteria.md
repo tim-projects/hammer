@@ -1,0 +1,7 @@
+- [ ] - Every pre-cleanup non-Git .tasks file has a recorded disposition
+- [ ] - The 171 legacy Doctor report files are removed or explicitly retained with a reason; none remain unexplained
+- [ ] - Stale move scratch, legacy counters/manifest, stale status snapshot, four zero-byte scratch files, task 249 backup, and orphaned task 571 approval patches are removed or explicitly retained with evidence
+- [ ] - .tasks/logs/, SOUL.md, current-task.md, canonical task records, and surviving review/audit evidence are intact
+- [ ] - Doctor, Guard, list, show, and task-creation smoke checks pass
+- [ ] - No task ID, parent, blocker, review hash, audit hash, or allocation floor is lost
+- [ ] - A final file manifest and cleanup report are stored outside live task-record directories or in an approved task-owned artifact path
