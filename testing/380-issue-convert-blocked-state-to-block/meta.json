@@ -1,6 +1,6 @@
 {
   "Id": 380,
-  "Ti": "Convert BLOCKED state to BLOCKED_BY task relation",
+  "Ti": "Fix tasks move to BLOCKED crashes with KeyError",
   "Ty": "issue",
   "Cr": "261108 23:09",
   "Bl": [],
