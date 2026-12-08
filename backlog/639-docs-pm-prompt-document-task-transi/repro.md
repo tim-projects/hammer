@@ -1,0 +1,1 @@
+1. Run hammer tasks move from main checkout; observe Not in a task worktree warning; compare with running from mounted worktree
