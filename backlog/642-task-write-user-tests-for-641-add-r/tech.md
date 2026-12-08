@@ -1,0 +1,1 @@
+Tests should live in hammer-factory test suite; cover shell_cmd execution, prompt submission, -c behavior, health check, and .tasks/ exclusion

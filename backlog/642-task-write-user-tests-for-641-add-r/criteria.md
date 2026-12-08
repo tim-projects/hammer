@@ -1,0 +1,1 @@
+- [ ] Regression tests cover local command execution, prompt submission, new-task continuation behavior, immediate agent exit, and working-directory selection
