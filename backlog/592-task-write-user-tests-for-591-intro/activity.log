@@ -1,0 +1,2 @@
+
+[2026-12-08] PM launch incident: intended task 592 agent was sent to the PM tab because the tmux target lookup returned empty. No task source changes from the prompt itself. Cause: new-window target/name verification did not resolve; mitigation: stop PM-tab task work, verify exact window target before any further prompt submission.
