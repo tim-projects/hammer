@@ -17,6 +17,15 @@
       "bytes": 782,
       "ts": 1796708894.284008,
       "prev_hash": "693fc8e3150c25496c5a8cb8725ba62b0b350a8ffede1e956b112ccc0b4f13c2"
+    },
+    {
+      "seq": 3,
+      "file": "tests/test_ruff_module_fallback.py",
+      "patch": "tests_test_ruff_module_fallback.py.patch",
+      "sha256": "38110ded2a35e6f4358fb2b5b27fbf49859f39619044793bf09a562ba764c64e",
+      "bytes": 3703,
+      "ts": 1796708897.559579,
+      "prev_hash": "14c47cee0f6a4996bf44f119dec0eb338938b3b8f9be6978f40005c951f4a977"
     }
   ]
 }
