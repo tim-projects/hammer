@@ -1,0 +1,1 @@
+Acceptance criteria verified: focused no-default-branch lifecycle and master-only tests passed (2 passed); full task validation passed during PROGRESSING to TESTING; task 425 has an empty diff because task 423 already merged the fix to main.
