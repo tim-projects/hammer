@@ -1,0 +1,1 @@
+The PM agent needs a deterministic preflight checklist before launching task agents: confirm repository root, task exists, current state and required next step, task worktree mounted if required, dedicated task tab exists, pane command is hammer-agent, prompt accepted, and exactly one full validation suite runs at a time.

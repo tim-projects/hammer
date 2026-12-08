@@ -1,0 +1,1 @@
+PM agent instructions lack a launch preflight; incident 612 showed missing preflight caused wrong cwd, wrong state, and unverified launch

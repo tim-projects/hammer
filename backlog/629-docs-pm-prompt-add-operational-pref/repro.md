@@ -1,0 +1,1 @@
+1. PM attempts task-agent launch without preflight; observe failures from wrong cwd, missing research, or unverified pane
