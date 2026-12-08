@@ -1,0 +1,30 @@
+{
+  "Id": 380,
+  "Ti": "Fix tasks move to BLOCKED crashes with KeyError",
+  "Ty": "issue",
+  "Cr": "261108 23:09",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "380-PROGRESSING",
+  "Pt": null,
+  "Rc": "",
+  "Vp": true,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796703765.075012,
+  "DoneAt": null,
+  "Rv": 2,
+  "TpBase": "2f2017c5703c5d6f63a3232c19d5681775ad34a9",
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "PatchFiles": [],
+  "PatchSnapshot": {
+    "head": "2f2017c5703c5d6f63a3232c19d5681775ad34a9",
+    "base": "2f2017c5703c5d6f63a3232c19d5681775ad34a9"
+  }
+}
