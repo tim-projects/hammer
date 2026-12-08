@@ -1,0 +1,1 @@
+- [ ] A newly created task agent does not use hammer-agent continuation mode unless an explicit resume was requested

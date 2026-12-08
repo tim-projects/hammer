@@ -1,0 +1,11 @@
+{
+  "Id": 623,
+  "Ti": "Fix hammer-factory unconditional -c flag for new tasks",
+  "Ty": "issue",
+  "Cr": "261208 04:05",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "623-PROGRESSING",
+  "Pt": null,
+  "Rv": 2
+}

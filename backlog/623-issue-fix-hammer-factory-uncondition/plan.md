@@ -1,0 +1,1 @@
+1. Add -c only when an explicit resume is requested; omit for new task creation

@@ -1,0 +1,1 @@
+1. Start a new task agent; verify command line does not include -c unless resume requested
