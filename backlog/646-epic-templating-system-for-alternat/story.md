@@ -1,0 +1,1 @@
+As a COO, I want a templating system that allows defining custom pipeline workflows (legal work, YouTube uploads, bug triage, etc.) beyond the current code writing pipeline, so that different work types have appropriate stages and gates.

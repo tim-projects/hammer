@@ -1,0 +1,1 @@
+Requires significant architecture changes: pipeline definition schema (YAML/JSON), stage/gate templating, dynamic board rendering per pipeline type, agent prompt templates per pipeline, and migration from hardcoded code-task pipeline. Current pipeline is hardcoded in constants.py. This is foundational work enabling all future pipeline types.
