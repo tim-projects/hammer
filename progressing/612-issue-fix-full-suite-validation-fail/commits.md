@@ -1,0 +1,1 @@
+952151d2 fix: use installed Ruff module when executable is unavailable
