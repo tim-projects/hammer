@@ -1,0 +1,1 @@
+PM ran hammer tasks -j list from .tasks/ causing Task not initialized error; replacement agent launched from .tasks/ inherited PM-only SOUL.md
