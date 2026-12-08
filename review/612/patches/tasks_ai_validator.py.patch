@@ -1,0 +1,29 @@
+diff --git a/tasks_ai/validator.py b/tasks_ai/validator.py
+index 315eea6e..586521e5 100644
+--- a/tasks_ai/validator.py
++++ b/tasks_ai/validator.py
+@@ -1,7 +1,9 @@
++import importlib.util
+ import json
+ import os
+ import shutil
+ import subprocess
++import sys
+ from pathlib import Path
+ 
+ 
+@@ -377,6 +379,14 @@ class Validator:
+                 if venv_bin.exists():
+                     cmd0 = str(venv_bin)
+ 
++            if (
++                not cmd0
++                and cmd[0] == "ruff"
++                and importlib.util.find_spec("ruff") is not None
++            ):
++                cmd = [sys.executable, "-m", "ruff", *cmd[1:]]
++                cmd0 = cmd[0]
++
+             if not cmd0:
+                 raise ValidationError(f"Tool '{cmd[0]}' not found in PATH or venv.")
+ 
