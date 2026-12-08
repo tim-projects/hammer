@@ -1,0 +1,1 @@
+Running expensive full-suite validations concurrently caused 90-minute timeout failures for tasks 425 and 380. The PM must enforce one full validation suite at a time.

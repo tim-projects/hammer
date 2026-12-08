@@ -1,0 +1,1 @@
+- [ ] Exactly one full validation suite runs at a time; concurrent full suites are avoided
