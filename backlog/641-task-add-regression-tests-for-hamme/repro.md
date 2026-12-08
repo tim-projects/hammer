@@ -1,0 +1,1 @@
+1. Run hammer-factory -j agent <repo> <task-id> 'test prompt'; verify pane shows hammer-agent not bash; verify prompt is submitted as input

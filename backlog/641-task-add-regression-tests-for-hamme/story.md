@@ -1,0 +1,1 @@
+Regression tests must cover local command execution, custom prompt submission, new-task continuation behavior, immediate agent exit, and working-directory selection to prevent recurrence of launch defects.
