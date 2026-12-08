@@ -1,0 +1,4 @@
+
+[2026-12-07 22:02] Agent launch failure: hammer-factory opened tasks-ai:612, but hammer-agent exited immediately and the pane fell back to a shell. Workaround: restart in a fresh task tab with the correct .tasks working directory.
+
+[2026-12-08 00:00] Tool usage issue: the task 612 research command shell-expanded a backticked pytest fragment, delaying research recording by another full-suite run. The agent remains active and the task state was not lost.
