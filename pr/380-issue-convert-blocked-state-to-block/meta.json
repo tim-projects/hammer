@@ -11,7 +11,7 @@
   "Vp": true,
   "Rr": true,
   "Tp": true,
-  "St": "STAGING",
+  "St": "PR",
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1796703765.075012,
