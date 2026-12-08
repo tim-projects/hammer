@@ -1,0 +1,1 @@
+1. Add serialized validation rule to PM agent prompt/instructions
