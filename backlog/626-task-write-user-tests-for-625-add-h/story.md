@@ -1,0 +1,1 @@
+The factory considers tmux window creation equivalent to successful agent startup. It does not verify pane liveness, hammer-agent process, or prompt acceptance, allowing false-positive success responses.
