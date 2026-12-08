@@ -1,0 +1,1 @@
+- [ ] PM verifies pane command is hammer-agent and process is alive after every task-agent launch

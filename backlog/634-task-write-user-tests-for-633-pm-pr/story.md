@@ -1,0 +1,1 @@
+The PM must verify a launched task agent is actually running hammer-agent before treating launch as successful. The correct check is tmux list-panes showing pane_current_command=hammer-agent and a live process.

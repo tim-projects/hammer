@@ -1,0 +1,1 @@
+Factory returned success: true but pane showed cmd=bash with no hammer-agent process; PM relied on success response without runtime verification
