@@ -1,0 +1,1 @@
+The factory unconditionally adds -c (continuation/resume) to every local task-agent command. For a new task with no prior conversation, -c may be invalid.

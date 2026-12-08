@@ -1,0 +1,11 @@
+{
+  "Id": 624,
+  "Ti": "Write user tests for 623: Fix hammer-factory unconditional -c flag for new tasks",
+  "Ty": "task",
+  "Cr": "261208 04:05",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "624-PROGRESSING",
+  "Pt": 623,
+  "Rv": 2
+}
