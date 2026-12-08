@@ -18,10 +18,10 @@
   "Rv": 2,
   "St": "PR",
   "TpBase": "e9f85c8053b477babe389765d90efa0c31221192",
-  "Ap": "",
+  "Ap": "APPROVED",
   "ApSha256": {},
-  "ApAt": null,
-  "ApBase": "",
+  "ApAt": 1796711693.3482556,
+  "ApBase": "e9f85c8053b477babe389765d90efa0c31221192",
   "PatchFiles": [],
   "PatchSnapshot": {
     "head": "e9f85c8053b477babe389765d90efa0c31221192",
