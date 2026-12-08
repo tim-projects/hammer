@@ -1,0 +1,1 @@
+1. Launch task agent; run tmux list-panes -F 'cmd=#{pane_current_command} path=#{pane_current_path}'; verify cmd=hammer-agent
