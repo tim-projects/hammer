@@ -1,0 +1,1 @@
+1. Add post-start pane/process verification and propagate startup failures through start_agent_session and the JSON API

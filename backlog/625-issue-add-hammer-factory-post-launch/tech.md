@@ -1,0 +1,1 @@
+hammer_factory/tmux.py start_agent_session and json_api.py agent endpoint return success after window allocation without process verification

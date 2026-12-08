@@ -1,0 +1,1 @@
+1. Run hammer-factory -j agent for a task; verify pane shows cmd=hammer-agent and process is alive, not idle bash

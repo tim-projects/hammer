@@ -1,0 +1,1 @@
+- [ ] After window creation, verify pane is alive and pane_current_command is hammer-agent; return AGENT_START_FAILED when verification fails
