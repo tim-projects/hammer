@@ -1,0 +1,1 @@
+- [ ] PM launch workflow documents and enforces a preflight for repository root, task state, task worktree, dedicated task tab, live hammer-agent process, submitted prompt, and serialized full validation
