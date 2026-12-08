@@ -18,10 +18,10 @@
   "DoneAt": null,
   "Rv": 2,
   "TpBase": "2f2017c5703c5d6f63a3232c19d5681775ad34a9",
-  "Ap": "",
+  "Ap": "APPROVED",
   "ApSha256": {},
-  "ApAt": null,
-  "ApBase": "",
+  "ApAt": 1796704053.9625552,
+  "ApBase": "2f2017c5703c5d6f63a3232c19d5681775ad34a9",
   "PatchFiles": [],
   "PatchSnapshot": {
     "head": "2f2017c5703c5d6f63a3232c19d5681775ad34a9",
