@@ -1,0 +1,1 @@
+1. Pass shell_cmd to tmux new-window as command argument in _allocate_local_window
