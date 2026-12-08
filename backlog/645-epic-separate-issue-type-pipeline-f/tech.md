@@ -1,0 +1,1 @@
+This requires significant architecture changes to hammer tasks: new pipeline stages for issues, separate board view, different gate criteria (reproduction vs code review), and integration with bug researcher agents. Not feasible in near term. Current workaround: bug researcher agents using existing task infrastructure with BUGS.md tracking.
