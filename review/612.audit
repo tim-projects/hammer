@@ -1,0 +1,13 @@
+{
+    "task_id": "612",
+    "patch_sha256": "12602da675f29205d710a5aa59d7530382d0e1176f87963067b2f97651a259b0",
+    "patch_files": [
+        "check.py.patch",
+        "tasks_ai_validator.py.patch",
+        "tests_test_ruff_module_fallback.py.patch",
+        "tests_test_store_concurrency.py.patch",
+        "tests_test_store_writes.py.patch",
+        "tests_test_unref_lint.py.patch"
+    ],
+    "status": "verified"
+}
