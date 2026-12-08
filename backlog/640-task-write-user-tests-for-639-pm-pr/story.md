@@ -1,0 +1,1 @@
+Task transitions (move done, move testing) must run from the mounted task worktree, not the main checkout. Running from main checkout caused Not in a task worktree warnings.

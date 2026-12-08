@@ -1,0 +1,1 @@
+Transition commands initially run from main checkout produced Not in a task worktree; mounting each worktree and rerunning fixed it

@@ -1,0 +1,1 @@
+1. Add worktree requirement for task transitions to PM agent prompt/instructions

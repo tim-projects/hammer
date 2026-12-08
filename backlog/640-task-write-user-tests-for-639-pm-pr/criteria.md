@@ -1,0 +1,1 @@
+- [ ] Task transitions always execute from the mounted task worktree (.task-worktrees/<id>-<state>)
