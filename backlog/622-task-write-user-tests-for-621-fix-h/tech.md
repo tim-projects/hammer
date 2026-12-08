@@ -1,0 +1,1 @@
+hammer_factory/tmux.py _agent_line uses printf '%s\n\n' prompt before hammer-agent; prompt is displayed but not processed

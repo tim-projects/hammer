@@ -1,0 +1,1 @@
+1. Replace printf prompt delivery with a tested input-submission mechanism (e.g., tmux send-keys after agent start or positional prompt for non-interactive mode)
