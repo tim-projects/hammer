@@ -1,0 +1,1 @@
+1. Launch a task agent with cwd .tasks/; observe PM-only SOUL.md behavior and TASK_NOT_FOUND errors from hammer tasks commands

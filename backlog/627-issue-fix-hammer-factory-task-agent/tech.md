@@ -1,0 +1,1 @@
+hammer_factory/tmux.py workdir selection logic allows .tasks/ as task-agent cwd

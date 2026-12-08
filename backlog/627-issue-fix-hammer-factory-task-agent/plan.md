@@ -1,0 +1,1 @@
+1. Ensure workdir selection uses task worktree or repo root and explicitly excludes .tasks/

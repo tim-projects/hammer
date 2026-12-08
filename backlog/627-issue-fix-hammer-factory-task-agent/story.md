@@ -1,0 +1,1 @@
+Task agents can be launched with cwd .tasks/, which loads PM-only SOUL.md context and causes the agent to behave like a PM rather than a task agent. Working directory must be the mounted task worktree or repository root, never .tasks/.
