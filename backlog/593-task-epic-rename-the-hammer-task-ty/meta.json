@@ -1,7 +1,7 @@
 {
   "Id": 593,
   "Ti": "Epic: Rename the Hammer task type to code",
-  "Ty": "task",
+  "Ty": "epic",
   "Cr": "261204 14:33",
   "Bl": [
     "592-task-write-user-tests-for-591-intro"
