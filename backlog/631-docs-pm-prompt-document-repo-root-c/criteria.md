@@ -1,0 +1,1 @@
+- [ ] PM workflow always cds to repo root before any Hammer command; task agents never use .tasks/ as working directory

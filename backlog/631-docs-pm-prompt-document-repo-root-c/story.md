@@ -1,0 +1,1 @@
+Hammer task store commands expect the repository root, not .tasks/. The PM instructions must explicitly require running all Hammer commands from the repository root using ./hammer.

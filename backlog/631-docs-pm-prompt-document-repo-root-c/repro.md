@@ -1,0 +1,1 @@
+1. Run hammer tasks from .tasks/; observe Task not initialized error; compare with running from repo root
