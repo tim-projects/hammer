@@ -54,5 +54,8 @@
       "ts": 1796708907.1753805,
       "prev_hash": "809cd12698a6f32130d31f4129cabdbbfa50e4955f32de3404687a49c9961545"
     }
-  ]
+  ],
+  "summary": "Read all six patches: Ruff module fallback is scoped to missing executables, executable precedence is preserved, fixture changes only mark intended internal merges, and regression tests cover lint and format.",
+  "summary_at": 1796708929.4621913,
+  "reviewed_at": 1796708929.4621925
 }
