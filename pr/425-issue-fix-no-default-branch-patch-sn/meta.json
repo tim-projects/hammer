@@ -16,7 +16,7 @@
   "PatchGenTime": 1796711440.639977,
   "DoneAt": null,
   "Rv": 2,
-  "St": "STAGING",
+  "St": "PR",
   "TpBase": "e9f85c8053b477babe389765d90efa0c31221192",
   "Ap": "",
   "ApSha256": {},
@@ -24,7 +24,7 @@
   "ApBase": "",
   "PatchFiles": [],
   "PatchSnapshot": {
-    "head": "1aacd091de4d212949e8eee6f33a73f0e902d7c8",
+    "head": "e9f85c8053b477babe389765d90efa0c31221192",
     "base": "e9f85c8053b477babe389765d90efa0c31221192"
   }
 }
