@@ -1,0 +1,1 @@
+1. From /home/vscode/git/epic-sales-desk, run hammer tasks show 59 and git worktree list --porcelain. Observe task 59 in DONE with directory .task-worktrees/59-PROGRESSING and checked-out branch 59-PR. A repository-wide check observed the mismatch in 42 of 43 registered task worktrees.

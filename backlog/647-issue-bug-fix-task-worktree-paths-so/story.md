@@ -1,0 +1,1 @@
+As a Hammer user, I need each task worktree directory to identify its active pipeline stage so reported paths, Git state, and task metadata agree and operators cannot act on stale stage information.

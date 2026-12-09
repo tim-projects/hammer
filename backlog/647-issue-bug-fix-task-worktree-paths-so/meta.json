@@ -1,0 +1,11 @@
+{
+  "Id": 647,
+  "Ti": "Bug: Fix task worktree paths so directory, checked-out stage branch, and pipeline state stay synchronized",
+  "Ty": "issue",
+  "Cr": "261209 21:34",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "647-PROGRESSING",
+  "Pt": null,
+  "Rv": 2
+}
