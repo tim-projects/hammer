@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 649: Add fast normalized board status reporting",
   "Ty": "task",
   "Cr": "261210 08:05",
-  "Bl": [],
+  "Bl": [
+    "649-task-add-fast-normalized-board-stat"
+  ],
   "Pr": 1,
   "Br": "650-PROGRESSING",
   "Pt": 649,
