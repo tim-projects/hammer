@@ -1,1 +1,2 @@
 [2026-12-10 09:20:00] PM launch retry after dashboard reactivation still failed: pm-inject tasks-ai 651 returned INJECT_FAILED: no agent window for task 651. No agent started and no task mutation was attempted.
+[2026-12-10 12:36:45 UTC] PM incident: second supported pm-inject retry for task 651 failed with INJECT_FAILED: no agent window for task 651. pm-status also failed with STATUS_FAILED: no agent window for task 651. No agent started; no task work was performed. Escalating dashboard/factory infrastructure failure to COO.
