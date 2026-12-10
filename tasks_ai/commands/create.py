@@ -2,7 +2,7 @@ import os
 import re
 from datetime import datetime, timezone
 
-from ..constants import STATE_FOLDERS
+from ..constants import STATE_FOLDERS, TASK_TYPES
 from ..file_manager import FM
 from ..models import Task
 from ..task_id_allocator import allocate_task_id
@@ -37,7 +37,7 @@ def run(
     if len(title) < 10:
         cli.error("TITLE_TOO_VAGUE")
 
-    if task_type not in ["task", "issue", "docs", "test"]:
+    if task_type not in TASK_TYPES:
         cli.error("INVALID_TASK_TYPE", task_type=task_type)
 
     if branch:
@@ -132,7 +132,9 @@ def _create_locked(
     repro,
 ):
     """Allocate and write the parent and paired child under one store lock."""
-    numeric_id, pair_numeric_id = allocate_task_id(cli, 2)
+    allocated_ids = allocate_task_id(cli, 1 if task_type == "epic" else 2)
+    numeric_id = allocated_ids[0]
+    pair_numeric_id = allocated_ids[1] if len(allocated_ids) > 1 else None
     task_id = derive_task_id(numeric_id, task_type, title)
     task_folder = derive_task_folder(numeric_id, task_type, title)
     task_dir = os.path.join(cli.tasks_path, STATE_FOLDERS["BACKLOG"], task_folder)
@@ -235,6 +237,26 @@ def _create_locked(
             "or when 'tasks mount' is requested."
         )
 
+        response_data = {
+            "id": numeric_id,
+            "task_id": task_id,
+            "title": title,
+            "file": task_folder,
+            "type": task_type,
+            # A dev store lives outside the repo the CLI acts on, so a
+            # repo-relative path would point nowhere: absolute there.
+            "path": task_dir if cli.dev else os.path.relpath(task_dir, cli.root),
+            "branch": task_id,
+            "worktree": None,
+            "current_branch": current_branch,
+        }
+        if pair_numeric_id is None:
+            cli.log(
+                f"💡 HINT: Populate the task in full and then do 'hammer tasks move {numeric_id} READY'"
+            )
+            cli.finish(response_data)
+            return
+
         pair_title = f"Write user tests for {numeric_id}: {title}"
         pair_task_id = derive_task_id(pair_numeric_id, "task", pair_title)
         pair_task_folder = derive_task_folder(pair_numeric_id, "task", pair_title)
@@ -319,19 +341,6 @@ def _create_locked(
             f"💡 HINT: Populate the task in full and then do 'hammer tasks move {numeric_id} READY'"
         )
 
-        cli.finish(
-            {
-                "id": numeric_id,
-                "task_id": task_id,
-                "title": title,
-                "file": task_folder,
-                # A dev store lives outside the repo the CLI acts on, so a
-                # repo-relative path would point nowhere: absolute there.
-                "path": task_dir if cli.dev else os.path.relpath(task_dir, cli.root),
-                "branch": task_id,
-                "worktree": None,
-                "current_branch": current_branch,
-            }
-        )
+        cli.finish(response_data)
     except Exception as e:  # noqa: BLE001
         cli.error("INTERNAL_ERROR", detail=str(e))

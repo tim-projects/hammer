@@ -57,6 +57,7 @@ def run(cli, show_all=False):
             summary = "CORRUPTED TASK"
 
         tt, _ = parse_filename(item)
+        tt = task.metadata.get("Ty") or tt
         tb = task.metadata.get("Br")
         task_id = task.metadata.get("Id")
 
