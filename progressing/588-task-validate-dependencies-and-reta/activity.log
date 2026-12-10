@@ -1,0 +1,1 @@
+[2026-12-10 19:49:47 UTC] PM incident: parallel supported agent launches for tasks 588 and 493 both failed with AGENT_START_FAILED: could not allocate free tmux window after 3 attempts. No task agent started for either task. Existing task 651 agent remains live. PM will retry serially.
