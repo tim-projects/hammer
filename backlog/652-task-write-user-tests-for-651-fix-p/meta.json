@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 651: Fix pm-inject when the task agent window is missing",
   "Ty": "task",
   "Cr": "261210 11:26",
-  "Bl": [],
+  "Bl": [
+    "651-issue-fix-pm-inject-when-the-task-ag"
+  ],
   "Pr": 1,
   "Br": "652-PROGRESSING",
   "Pt": 651,
