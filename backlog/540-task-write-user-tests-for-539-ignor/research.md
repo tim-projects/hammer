@@ -1,0 +1,1 @@
+Task 539 is DONE and introduced the reconciled task-store gitignore behavior. Task 540 should verify the template contains /.ops/, prove git check-ignore ignores .ops/staging/<task> files, prove a hand-added /.ops/ entry survives re-init exactly once, retain existing gitignore tests, and pass the relevant checks. Scope is limited to user-level regression coverage for task 539.
