@@ -2,4 +2,4 @@
 Task: 652-task-write-user-tests-for-651-fix-p
 ---
 
-- Progress: 
+Added user-level pm-inject regression coverage in hammer-factory commit 31b6197 on branch 652-PROGRESSING, based on implementation commit e3e706d98e4afc7738c426f550d284d21a852afa. The isolated factory fixture uses a temporary Git repository with a real task record, fake Hammer JSON source, stub agent, and private tmux server. Coverage proves: a missing window is created with task ID, title, worktree cwd, and prompt; a live window is reused without a second agent; concurrent injections create one task window and one agent; JSON success, TASK_NOT_FOUND, and INJECT_FAILED errors are structured/actionable; and task-store bytes, Git status, and HEAD remain unchanged. Verification: focused new suite 4 passed; related launch/JSON suites 69 passed; full factory pytest 220 passed, 1 skipped; Ruff check and format passed; Pyright passed; python3 -m hammer_factory --smoke passed. No production code changed.
