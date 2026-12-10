@@ -3,7 +3,7 @@ import os
 import re
 import time
 
-from ..constants import CURRENT_TASK_FILENAME
+from ..constants import CURRENT_TASK_FILENAME, TASK_TYPES
 from ..file_manager import FM
 from ..review_paths import review_audit_path, review_patch_dir
 from ..utils import _patch_name, commit_task_paths, parse_filename, resolve_content
@@ -60,6 +60,7 @@ def run(
     fname = os.path.basename(filepath)
     task_id = fname.rsplit(".", 1)[0]
     tt, _ = parse_filename(fname)
+    tt = task.metadata.get("Ty") or tt
     # Bulk submission: any long-form flag may name a file instead of a string.
     story = resolve_content(cli, story)
     tech = resolve_content(cli, tech)
@@ -70,7 +71,10 @@ def run(
     research = resolve_content(cli, research)
     updated = False
     if task_type:
+        if task_type not in TASK_TYPES:
+            cli.error("INVALID_TASK_TYPE", task_type=task_type)
         task.metadata["Ty"] = task_type
+        tt = task_type
         updated = True
     if title:
         title = title.strip()
@@ -298,5 +302,6 @@ def run(
             "id": task.metadata.get("Id"),
             "task_id": task_id,
             "title": task.metadata.get("Ti", ""),
+            "type": task.metadata.get("Ty", ""),
         }
     )
