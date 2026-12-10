@@ -1,6 +1,7 @@
-1. 1. Freeze compatibility contracts with tests for `tasks show --all` and the existing state-keyed `tasks list -j` shape.
-2. Add a small read-only store inventory that identifies canonical task records, fallback identities for malformed records, duplicate IDs, declared/physical state mismatches, and artifact directories without running deep scans.
-3. Implement `hammer tasks status -j` with the versioned summary/tasks/issues schema and cheap per-task progress, blocker, gate, worktree, and next-action facts.
-4. Update `tasks list -j` to use the shared inventory while preserving its existing top-level shape and making corrupt records visible.
-5. Document the JSON contract and progressive reporting workflow; add focused corruption, artifact, blocker, and performance regression tests.
-6. Run the focused reporting suites, then `./hammer check all`; verify `show --all` remains compatible with the Kanban parser.
+1. 1. Freeze the Kanban and list contracts: add focused tests that pin the existing `tasks show --all` JSON record shape and the state-keyed top-level shape of `tasks list -j`; include a fixture where `review/<id>` contains patches but no task record.
+2. 2. Add a small read-only store inventory module under `tasks_ai/` that classifies canonical records, review artifacts, corrupt task candidates, fallback folder identities, declared/folder state mismatches, and duplicate local IDs. Reuse it from list and status so the two commands cannot disagree.
+3. 3. Add `tasks status` to `tasks.py`, `TasksCLI`, and a new `tasks_ai/commands/status.py` command module. Build the versioned `summary`/`tasks`/`issues` response from the local inventory, `meta.json`, `criteria.md`, and one local worktree listing.
+4. 4. Update `tasks_ai/commands/list.py` to consume the shared inventory while preserving its existing top-level state-key shape. Remove fake REVIEW artifact rows; retain corrupt task candidates with fallback `id`, `file`, `type`, `branch`, and an explicit `CORRUPTED TASK` summary.
+5. 5. Document the JSON contract and progressive reporting workflow in `README.md` and `tasks_ai/help_text.py`: `tasks status -j` for fast board facts, `tasks doctor -j` for record repair, and `hammer guard scan -j` for branch/ref integrity.
+6. 6. Add focused user tests for normal and empty boards, corrupted and missing metadata, state mismatches, duplicate IDs, blocked tasks, artifact-only review directories, stable ordering, the no-deep-scan boundary, and unchanged `show --all` output.
+7. 7. Run the focused reporting suites, then `./hammer check all`; verify the Kanban parser still receives the same `show --all` record fields and contents.
