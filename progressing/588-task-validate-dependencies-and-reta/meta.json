@@ -10,7 +10,7 @@
   "Br": "588-PROGRESSING",
   "Pt": 587,
   "Rv": 2,
-  "Tp": true,
+  "Tp": false,
   "St": "PROGRESSING",
   "Rr": true,
   "Rc": "",
@@ -22,5 +22,6 @@
   "Reviewed": false,
   "AuditPassed": false,
   "PatchGenTime": null,
-  "DoneAt": null
+  "DoneAt": null,
+  "TpBase": ""
 }
