@@ -2,6 +2,4 @@
 Task: 537-task-add-the-vnext-release-regressi
 ---
 
-- Progress: Fixed the complete-suite temp cleanup regression to use a private TMPDIR for its nested pytest process. The test previously scanned global /tmp and failed when unrelated concurrent Hammer tests created hammer_* paths; it now passes under concurrent load (8 tests, 87 subtests with the matrix guard).
-- Findings: The release suite had one order/concurrency-dependent test: tests/test_temp_cleanup.py observed global /tmp state rather than state owned by its nested test process.
-- Mitigations: No runtime fallback or automatic migration implementation was found. Final isolated check all will be rerun after concurrent repository-wide pytest runs finish.
+PM 2026-12-10: Completed dirty-worktree inventory. Classified 74 paths: 38 unrelated-task contamination, 32 preserved evidence paths, and no task-537-owned release-suite/checklist file among the dirty set. Task-537 release scope is already committed and clean on the task branch. Do not clean or promote until task 493 is DONE; then run the release matrix and ./hammer check all, update checklist/criteria, and continue through standard gates without force/bypass.
