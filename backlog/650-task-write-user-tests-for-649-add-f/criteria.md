@@ -1,13 +1,15 @@
 - [ ] `tasks status -j` returns valid JSON with `schema_version`, `summary`, `tasks`, and `issues` sections for a normal board.
 - [ ] An empty board returns zero counts, no task rows, and no issues without an error.
-- [ ] Every canonical task appears once with stable normalized fields and deterministic ordering.
+- [ ] Default scope returns all state counts but only READY-through-PROVISIONING or issue-bearing task rows; `--all` returns every canonical task and reports scope explicitly.
+- [ ] Every returned task appears once with stable normalized fields and deterministic ordering.
 - [ ] Corrupt and missing-metadata task records remain visible with fallback identities and corresponding issue entries.
 - [ ] Review patch/audit artifact directories are excluded from task rows and state counts.
 - [ ] Declared-state and folder-state mismatches appear in both the affected task row and `issues`.
 - [ ] Duplicate local task IDs appear as issues and remain visible task rows.
 - [ ] Blocked tasks expose blocker facts and are listed in `summary.blocked_task_ids`.
 - [ ] Criteria completion and pipeline gate flags are reported from the current task record.
-- [ ] The status path does not invoke doctor, guard scan, fetch, push, validation, or unrelated Markdown reads.
+- [ ] The status path performs one local store inventory and at most one local Git subprocess; it does not invoke doctor, guard scan, fetch, push, validation, or unrelated Markdown reads.
+- [ ] The status path performs no mutation, delete-mark cleanup, auto-archive, store write, or commit.
 - [ ] `tasks show --all` keeps its existing JSON shape, task scope, Markdown contents, and Kanban compatibility.
 - [ ] `tasks list -j` keeps its state-keyed top-level shape while excluding review artifacts and preserving corrupt task rows.
 - [ ] Focused reporting tests pass.
