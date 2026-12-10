@@ -1,0 +1,1 @@
+As a Hammer user or agent, I need a fast, normalized board-status command so I can understand active work, blockers, progress, and local record problems without running expensive integrity scans or manually interpreting heterogeneous JSON.
