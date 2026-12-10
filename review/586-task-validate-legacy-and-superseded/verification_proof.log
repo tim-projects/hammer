@@ -1,1 +1,1 @@
-All 53 classifications have independent source/code/test/history evidence; corrected counts and removal candidates are consistent; all four acceptance criteria are complete; focused tests, Ruff, Pyright, and ./hammer check all passed; assessed source metadata digest is unchanged.
+Focused validation passed 5/5; independent assertions confirmed 53 unique checked records, 33 removal recommendations, consistent classification counts, and identical source aggregate SHA-256. All six refreshed patches reviewed and scoped only to task-586 artifacts plus focused test.
