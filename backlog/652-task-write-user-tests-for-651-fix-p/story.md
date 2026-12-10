@@ -1,0 +1,1 @@
+As a Hammer operator, I need pm-inject to create or restore a task agent window when a task has no live agent tab, so finished or ready work can be started without manual tmux intervention.
