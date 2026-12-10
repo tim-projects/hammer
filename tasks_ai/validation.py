@@ -117,8 +117,14 @@ class Validation:
         check_py = Path(script_path) if script_path else install_dir / "check.py"
 
         if not check_py.exists():
-            self.cli.error("CHECK_TOOL_MISSING")
-            return
+            # Downstream repos (e.g. hammer-factory) don't ship check.py in their
+            # root, so fall back to the tasks-ai installation's check.py. This
+            # keeps the PROVISIONING -> DONE gate running validation against the
+            # repo's configured tools even when check.py is absent locally.
+            check_py = install_dir / "check.py"
+            if not check_py.exists():
+                self.cli.error("CHECK_TOOL_MISSING")
+                return
 
         cmd = [sys.executable, str(check_py), tool_name or "all"]
         if fix:
