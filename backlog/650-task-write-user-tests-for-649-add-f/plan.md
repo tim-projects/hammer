@@ -1,6 +1,5 @@
-1. 1. Freeze compatibility contracts with tests for `tasks show --all` and the existing state-keyed `tasks list -j` shape.
-2. Add a small read-only store inventory that identifies canonical task records, fallback identities for malformed records, duplicate IDs, declared/physical state mismatches, and artifact directories without running deep scans.
-3. Implement `hammer tasks status -j` with the versioned summary/tasks/issues schema and cheap per-task progress, blocker, gate, worktree, and next-action facts.
-4. Update `tasks list -j` to use the shared inventory while preserving its existing top-level shape and making corrupt records visible.
-5. Document the JSON contract and progressive reporting workflow; add focused corruption, artifact, blocker, and performance regression tests.
-6. Run the focused reporting suites, then `./hammer check all`; verify `show --all` remains compatible with the Kanban parser.
+1. 1. Build CLI fixtures for a normal board, an empty board, corrupt metadata, missing metadata, a state mismatch, duplicate IDs, a blocked task, and review-only artifacts.
+2. 2. Assert the public `tasks status -j` summary, task rows, issues, stable ordering, and fast-path boundary.
+3. 3. Assert `tasks show --all` still returns the same Kanban-facing fields and Markdown contents.
+4. 4. Assert `tasks list -j` retains its state-keyed top-level contract while correcting artifact and corrupt-record classification.
+5. 5. Run the focused reporting test file with the existing reporting suites.

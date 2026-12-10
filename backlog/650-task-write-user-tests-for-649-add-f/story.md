@@ -1,1 +1,1 @@
-As a Hammer user or agent, I need a fast, normalized board-status command so I can understand active work, blockers, progress, and local record problems without running expensive integrity scans or manually interpreting heterogeneous JSON.
+As a Hammer user and agent, I need user-level tests that prove the fast board status command returns complete, normalized facts while preserving the existing Kanban `show --all` contract.

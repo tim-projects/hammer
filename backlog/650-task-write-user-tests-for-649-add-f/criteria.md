@@ -1,10 +1,13 @@
-- [ ] `hammer tasks status -j` returns one valid versioned JSON object with explicit `summary`, `tasks`, and `issues` sections and requires no post-processing to locate active work.
-- [ ] Every canonical task appears once with stable fields: numeric ID, title, type, declared state, physical location state, priority, branch, parent, blockers, blocker states, criteria completion, gate flags, worktree path, and a concise next action.
-- [ ] Corrupt or incomplete task records remain visible as task rows with a fallback identity and a corresponding issue entry; they are never silently omitted.
-- [ ] Review patch and audit artifact directories are not reported as tasks.
-- [ ] The status command does not invoke `doctor`, `guard`, Git fetch/push, validation, or a full Markdown-file dump.
-- [ ] `tasks show --all` retains its existing JSON shape, task scope, Markdown contents, and Kanban compatibility; dedicated regression tests prove the contract is unchanged.
-- [ ] `tasks list -j` retains its state-keyed top-level shape while no longer classifying review artifacts as tasks and while preserving visible corrupt task records with fallback identity.
-- [ ] The JSON schema and example output are documented, and help text points agents to `tasks status -j`, `tasks doctor -j`, and `hammer guard scan -j` for progressively deeper reporting.
-- [ ] Focused user tests cover normal boards, empty boards, corrupted metadata, missing metadata, state mismatches, duplicate IDs, blocked tasks, artifact-only review directories, and `show --all` compatibility.
-- [ ] The focused reporting tests and `./hammer check all` pass.
+- [ ] `tasks status -j` returns valid JSON with `schema_version`, `summary`, `tasks`, and `issues` sections for a normal board.
+- [ ] An empty board returns zero counts, no task rows, and no issues without an error.
+- [ ] Every canonical task appears once with stable normalized fields and deterministic ordering.
+- [ ] Corrupt and missing-metadata task records remain visible with fallback identities and corresponding issue entries.
+- [ ] Review patch/audit artifact directories are excluded from task rows and state counts.
+- [ ] Declared-state and folder-state mismatches appear in both the affected task row and `issues`.
+- [ ] Duplicate local task IDs appear as issues and remain visible task rows.
+- [ ] Blocked tasks expose blocker facts and are listed in `summary.blocked_task_ids`.
+- [ ] Criteria completion and pipeline gate flags are reported from the current task record.
+- [ ] The status path does not invoke doctor, guard scan, fetch, push, validation, or unrelated Markdown reads.
+- [ ] `tasks show --all` keeps its existing JSON shape, task scope, Markdown contents, and Kanban compatibility.
+- [ ] `tasks list -j` keeps its state-keyed top-level shape while excluding review artifacts and preserving corrupt task rows.
+- [ ] Focused reporting tests pass.
