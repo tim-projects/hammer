@@ -1,5 +1,5 @@
-- [ ] `TASKS_GITIGNORE_TEMPLATE` contains `/.ops/` so the reconciled store gitignore ignores the move staging scratch
-- [ ] `git check-ignore --no-index` ignores a file under `.ops/staging/<task>/` in the task store
-- [ ] a hand-added `/.ops/` line survives re-init exactly once (the silent-drop bug is gone)
-- [ ] existing gitignore tests stay green (`tests/test_tasks_gitignore.py`)
-- [ ] `./hammer check lint typecheck test` passes
+- [x] `TASKS_GITIGNORE_TEMPLATE` contains `/.ops/` so the reconciled store gitignore ignores the move staging scratch
+- [x] `git check-ignore --no-index` ignores a file under `.ops/staging/<task>/` in the task store
+- [x] a hand-added `/.ops/` line survives re-init exactly once (the silent-drop bug is gone)
+- [x] existing gitignore tests stay green (`tests/test_tasks_gitignore.py`)
+- [x] `./hammer check lint typecheck test` passes
