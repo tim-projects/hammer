@@ -1,7 +1,9 @@
+import importlib.util
 import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 
@@ -90,6 +92,8 @@ PINNED_PYTEST_ARGS = [
     "tests/test_canonical_resolution_user.py",
     "tests/test_tasks_modular.py",
     "tests/test_fixture_git.py",
+    "tests/test_repository_check_commands.py",
+    "tests/test_repository_check_commands_user.py",
 ]
 
 
@@ -173,6 +177,27 @@ class Validator:
         # YAML parses a bare `true` into the boolean, so compare case-insensitively.
         text = str(tool).strip().lower()
         return text == "true" or os.path.basename(text) == "true"
+
+    def _get_repository_command(self, tool_type: str) -> list[str] | None:
+        """Return a repository package-script command when one matches the check."""
+        package_manager = self.config.get("package_manager")
+        if package_manager is None:
+            package_manager = self.config.get("repo", {}).get("package_manager")
+        if package_manager != "npm":
+            return None
+
+        package_json = self.project_root / "package.json"
+        if not package_json.exists():
+            return None
+
+        try:
+            with open(package_json, "r") as handle:
+                scripts = json.load(handle).get("scripts", {})
+        except (OSError, json.JSONDecodeError, AttributeError):
+            return None
+
+        script = scripts.get(tool_type)
+        return ["npm", "run", tool_type] if script else None
 
     def _get_commands(self, fix: bool, auto_fix_ruff: bool = False) -> dict:
         """Returns the full set of supported commands."""
@@ -344,7 +369,8 @@ class Validator:
                     f"Tool '{tool_type}' ({tool}) not configured or not supported."
                 )
 
-            cmd = cmd_list.copy()
+            repository_command = self._get_repository_command(tool_type)
+            cmd = repository_command or cmd_list.copy()
 
             # Path resolution
             cmd0 = shutil.which(cmd[0])
@@ -352,6 +378,14 @@ class Validator:
                 venv_bin = self.project_root / "venv" / "bin" / cmd[0]
                 if venv_bin.exists():
                     cmd0 = str(venv_bin)
+
+            if (
+                not cmd0
+                and cmd[0] == "ruff"
+                and importlib.util.find_spec("ruff") is not None
+            ):
+                cmd = [sys.executable, "-m", "ruff", *cmd[1:]]
+                cmd0 = cmd[0]
 
             if not cmd0:
                 raise ValidationError(f"Tool '{cmd[0]}' not found in PATH or venv.")
