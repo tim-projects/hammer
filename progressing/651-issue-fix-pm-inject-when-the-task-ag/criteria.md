@@ -1,7 +1,7 @@
-- [ ] A reproducible missing-window fixture demonstrates the pm-inject failure.
-- [ ] pm-inject creates or restores the correct task-agent window when no window exists.
-- [ ] The launched agent has the correct task ID, title, working directory, and prompt.
-- [ ] Existing live windows are reused without duplicate agents or window-index races.
-- [ ] The command returns structured JSON success or a specific actionable error.
-- [ ] No production task record or repository state changes during the launch.
-- [ ] Focused factory/dashboard tests and the relevant Hammer check suite pass.
+- [x] A reproducible missing-window fixture demonstrates the pm-inject failure.
+- [x] pm-inject creates or restores the correct task-agent window when no window exists.
+- [x] The launched agent has the correct task ID, title, working directory, and prompt.
+- [x] Existing live windows are reused without duplicate agents or window-index races.
+- [x] The command returns structured JSON success or a specific actionable error.
+- [x] No production task record or repository state changes during the launch.
+- [x] Focused factory/dashboard tests and the relevant Hammer check suite pass.
