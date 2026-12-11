@@ -4,4 +4,4 @@
 - [x] Existing live windows are reused without duplicate agents or window-index races.
 - [x] The command returns structured JSON success or a specific actionable error.
 - [x] No production task record or repository state changes during the launch.
-- [x] Focused factory/dashboard tests and the relevant Hammer check suite pass.
+- [x] Focused factory/dashboard tests and the relevant Hammer check suite pass. Cross-repository evidence: hammer-factory tests commit 31b61978590f3e69ee4df27c077d1cb64f3d72b9; implementation commit e3e706d98e4afc7738c426f550d284d21a852afa; focused 4 tests passed; full factory suite 220 passed, 1 skipped; Ruff, Pyright, and smoke passed.
