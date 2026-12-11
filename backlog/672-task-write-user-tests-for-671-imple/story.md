@@ -1,0 +1,1 @@
+As a security lead, I want cyber records to follow a dedicated security assessment workflow so threat modeling, authorized testing, evidence handling, remediation, and verification have explicit controls separate from code and generic work.
