@@ -1,0 +1,1 @@
+As an executive sponsor, I want goal records to follow a dedicated outcome workflow so objective definition, measures, initiatives, progress review, and outcome validation are distinct from code and generic work.
