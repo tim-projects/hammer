@@ -11,3 +11,4 @@
 - [x] - Global HTTP tracing is not required; any targeted trace support uses unique rotated paths and bounded retention
 - [x] - Automated tests cover JSONL parsing, undo reconstruction, call/result pairing, weekly interval selection, idempotency, and report generation
 - [x] - The workflow is piloted against the existing corpus and its findings are reviewed for usefulness before enabling it as a recurring process
+- [x] - Focused verification evidence: commit 5595382c; `python3 -m unittest tests/test_weekly_session_review.py -v` passed 10 tests in 0.465s; `ruff check .` reported `All checks passed!`; `ruff format --check .` reported `189 files already formatted`
