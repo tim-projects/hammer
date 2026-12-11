@@ -1,0 +1,7 @@
+RESEARCH (647 - task worktree path/state synchronization):
+- The mismatch is reproduced in this repository: .task-worktrees/493-PROGRESSING remained the task worktree path while the checked-out branch advanced through 493-TESTING, 493-REVIEW, 493-STAGING, 493-PR and later stages. A repository-wide audit previously found 42 of 43 registered task worktrees with mismatched directory basenames.
+- WorktreeManager currently masks this by reporting the directory basename as the logical branch instead of the actual Git checked-out branch.
+- Task 493 exposed the operational consequence: pipeline state and reported worktree path diverged, shared-target fallback selected unrelated checkouts, and a final transition consumed 55 minutes before discovering a dirty target.
+- Existing completed tasks 479 and 481 introduced per-worktree stage branches and task-local stage merges, but they did not establish stage-specific directory relocation or one consistent path/branch/state model.
+- Required direction: use git worktree move atomically when the active stage changes; update all path-resolution, cleanup, doctor, guard, current-task and demotion consumers; fail closed on dirty or conflicting worktrees; and ensure the basename, actual branch, task metadata, manifest and CLI path agree.
+- Task 653 depends on this issue and will add explicit shared provisioning/default-branch worktree ownership plus early dirty-target preflight. This issue should establish the reusable naming/lifecycle model without duplicating task 653's shared-merge scope.
