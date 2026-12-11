@@ -6,11 +6,10 @@ Focused evidence:
 - `./hammer check lint` -> PASS; `./hammer check typecheck` -> PASS; `./hammer check format` -> PASS; `./hammer check debug` -> PASS.
 - `git diff --check` -> clean before each commit.
 
-Standard-suite evidence:
-- Attempt 1: lint found the task-owned obsolete `Task.corrupted` attribute; pytest timed out after 90 minutes while tasks 589, 575, and a hammer-agent transition ran concurrent validators.
-- Attempt 2: lint/typecheck/format/debug passed; pytest timed out after 90 minutes while task 655 ran concurrently.
-- Attempt 3: completed with `148 passed` and two failures: the advertised tasks command inventory omitted `status`, and `test_init_backup` observed a shared `/tmp/.tasks.backup` path under concurrency. Both passed in isolation after the command-inventory fix; the backup test was not task-owned.
-- Attempt 4: completed with `148 passed` and one remaining task-owned failure: `docs/JSON_FLAG_MATRIX.md` omitted `tasks status`. The focused documentation and command-inventory tests then passed (`2 passed, 51 subtests passed`), and lint/typecheck/format/debug passed.
-- Final single authorized isolated retry: all competing validators were confirmed absent first, but the task-649 validator and pytest were externally killed after 8m25s when another tasks-ai validator started. No result is inferred.
+Final standard validation:
+- Before starting, no tasks-ai `check.py all`, task-worktree `check.py all`, or repository-wide pytest process remained.
+- `./hammer check all` from `.task-worktrees/649-PROGRESSING` completed in 27m05s with no competing validator.
+- Exact result: `CHECK lint: PASS`, `CHECK test: PASS`, `CHECK typecheck: PASS`, `CHECK format: PASS`, `CHECK debug: PASS`.
+- The branch remained clean and preserved commits `ed1240f7` and `0d2b6dde`.
 
-Infrastructure failures are recorded in task 649's `activity.log` and `.tasks/logs/BUGS.md` as BUG-9 (shared `packed-refs.lock` race), BUG-10 (non-atomic shared validation-slot ownership), and BUG-11 (authorized isolated validator externally killed). No force, bypass, shared validation-configuration change, or unrelated worktree mutation was used. Task 649 remains at PROGRESSING because the full-suite criterion is not yet genuinely satisfied.
+Earlier validation attempts and infrastructure failures remain recorded in task 649's criteria/progress history, `activity.log`, and `.tasks/logs/BUGS.md` as BUG-9 (shared `packed-refs.lock` race), BUG-10 (non-atomic shared validation-slot ownership), and BUG-11 (authorized isolated validator externally killed). No force, bypass, shared validation-configuration change, or unrelated worktree mutation was used. No transition was started by this final validation run.
