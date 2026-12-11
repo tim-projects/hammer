@@ -271,7 +271,11 @@ class TasksCLI:
         if command and command not in VERSION_CHECK_EXEMPT_COMMANDS:
             self._check_store_version()
 
-        if os.path.exists(self.tasks_path) and command and command != "delete":
+        if (
+            os.path.exists(self.tasks_path)
+            and command
+            and command not in {"delete", "status"}
+        ):
             self._clear_delete_marks()
 
     def _check_store_version(self):
@@ -1043,6 +1047,11 @@ class TasksCLI:
         if os.path.exists(self.tasks_path):
             self._auto_archive()
         list_cmd.run(self, show_all=show_all)
+
+    def status(self, show_all=False):
+        from .commands import status as status_cmd
+
+        status_cmd.run(self, show_all=show_all)
 
     def show(self, filename, section=None, show_all=False):
         from .commands import show as show_cmd
