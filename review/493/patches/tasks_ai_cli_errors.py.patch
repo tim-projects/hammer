@@ -1,0 +1,23 @@
+diff --git a/tasks_ai/cli_errors.py b/tasks_ai/cli_errors.py
+index ee488f9e..0d4ee9ab 100644
+--- a/tasks_ai/cli_errors.py
++++ b/tasks_ai/cli_errors.py
+@@ -17,6 +17,18 @@ class PipelineDirtyTarget(Exception):
+         super().__init__(f"Target branch '{branch}' has tracked local changes.")
+ 
+ 
++class PipelineDirtyWorktree(Exception):
++    """Raised when a task worktree has changes that a promotion would commit."""
++
++    def __init__(self, task_id, paths):
++        self.task_id = task_id
++        self.paths = paths
++        super().__init__(
++            f"Task worktree for task {task_id} has uncommitted changes: "
++            f"{', '.join(paths)}."
++        )
++
++
+ class PipelineBranchMissing(Exception):
+     """Raised when a required pipeline branch cannot be restored."""
+ 

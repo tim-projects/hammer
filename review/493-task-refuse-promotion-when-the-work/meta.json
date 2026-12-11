@@ -1,0 +1,71 @@
+{
+  "Id": 493,
+  "Ti": "Refuse promotion when the worktree is dirty",
+  "Ty": "task",
+  "Cr": "261121 08:11",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "493-PROGRESSING",
+  "Pt": null,
+  "Rr": true,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Rv": 2,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796961363.051,
+  "DoneAt": null,
+  "TpBase": "7f8aa304eb884d96a1851436e08efb6d35c8e661",
+  "PatchFiles": [
+    {
+      "file": "data/errors.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/493/patches/data_errors.json.patch"
+    },
+    {
+      "file": "data/hints.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/493/patches/data_hints.json.patch"
+    },
+    {
+      "file": "docs/spec-worktrees.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/493/patches/docs_spec-worktrees.md.patch"
+    },
+    {
+      "file": "scripts/generate_dependency_audit.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/493/patches/scripts_generate_dependency_audit.py.patch"
+    },
+    {
+      "file": "tasks_ai/cli_errors.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/493/patches/tasks_ai_cli_errors.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/move.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/493/patches/tasks_ai_commands_move.py.patch"
+    },
+    {
+      "file": "tasks_ai/constants.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/493/patches/tasks_ai_constants.py.patch"
+    },
+    {
+      "file": "tasks_ai/git_service.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/493/patches/tasks_ai_git_service.py.patch"
+    },
+    {
+      "file": "tasks_ai/help_text.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/493/patches/tasks_ai_help_text.py.patch"
+    },
+    {
+      "file": "tests/test_worktree_local_promotion.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/493/patches/tests_test_worktree_local_promotion.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "7135ecc2d8b2c3300719fd07f1db68dd29cb455c",
+    "base": "7f8aa304eb884d96a1851436e08efb6d35c8e661"
+  }
+}
