@@ -1,4 +1,3 @@
-- [ ] ## Criteria
 - [x] `hammer tasks status -j` returns one valid versioned JSON object with explicit `summary`, `tasks`, and `issues` sections and requires no post-processing to locate active work.
 - [x] Default status scope returns all state counts but only READY-through-PROVISIONING or issue-bearing task rows; `tasks status -j --all` returns every canonical task and reports its scope explicitly.
 - [x] Every returned task has stable fields: numeric ID, title, type, declared state, physical location state, priority, branch, parent, blockers, blocker states, criteria completion, gate flags, worktree path, and a concise next action.
@@ -11,5 +10,3 @@
 - [x] The JSON schema and example output are documented, and help text points agents to `tasks status -j`, `tasks doctor -j`, and `hammer guard scan -j` for progressively deeper reporting.
 - [x] Focused user tests cover normal boards, empty boards, corrupted metadata, missing metadata, state mismatches, duplicate IDs, blocked tasks, artifact-only review directories, scope behavior, and `show --all` compatibility.
 - [ ] The focused reporting tests and `./hammer check all` pass.
-- [ ] 
-- [ ] Full-suite evidence is intentionally pending: task 586 owns exclusive full-suite capacity, so `./hammer check all` was not started. The focused reporting tests pass (18 passed in 873.88s).
