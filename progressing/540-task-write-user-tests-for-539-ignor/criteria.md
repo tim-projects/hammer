@@ -5,4 +5,3 @@
 - [x] focused evidence at task commit `1e59444a` (current `main` `5e968196`): `python3 -m pytest tests/test_tasks_gitignore.py -q` -> 7 passed in 24.83s
 - [x] focused evidence at task commit `1e59444a`: `python3 -m ruff check tests/test_tasks_gitignore.py` -> All checks passed; `python3 -m ruff format --check tests/test_tasks_gitignore.py` -> 1 file already formatted; `git diff --check origin/main...HEAD` -> passed
 - [x] historical task-540 validation evidence retained: `./hammer check lint` PASS; `./hammer check typecheck` PASS; `./hammer check test` PASS (22m 13s)
-- [ ] standard full-validation gate passes at task commit `1e59444a` through the normal PROGRESSING -> TESTING transition
