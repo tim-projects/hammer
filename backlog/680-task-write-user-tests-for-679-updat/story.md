@@ -1,0 +1,1 @@
+As a Hammer user, I need help, usage text, agent guidance, and documentation to describe the eight public task types and their distinct workflows so I select the correct type and understand its stages, gates, and evidence requirements.
