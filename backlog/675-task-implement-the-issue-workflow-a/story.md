@@ -1,0 +1,1 @@
+As a bug owner, I want issue records to move through triage, investigation, remediation, and verification with issue-specific gates instead of the code workflow.
