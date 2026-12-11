@@ -1,4 +1,7 @@
-- [ ] Epic created in BACKLOG with lowest priority (5)
-Clear documentation that this is future work requiring pipeline architecture changes
-No immediate action required
-Serves as placeholder for when issue workflow becomes critical
+- [ ] Issue records select an explicit issue workflow and never alias or inherit the code workflow
+- [ ] The issue workflow supports triage, reproduction or impact analysis, remediation, focused verification, regression protection, and closure
+- [ ] Each issue stage has explicit legal transitions, required evidence, gates, and agent responsibilities
+- [ ] Issue board views and status reporting identify the active issue stage and workflow
+- [ ] Doctor and cleanup understand issue artifacts and state without applying code-only assumptions
+- [ ] Issue creation and conversion preserve identity, relationships, and history
+- [ ] Tests prove issue-only transitions are accepted, code-only transitions are rejected, and workflow routing is deterministic

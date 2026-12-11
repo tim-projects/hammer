@@ -1,1 +1,1 @@
-As a COO, I want a dedicated bug/issue pipeline (triage → reproduce → fix → verify) separate from the code task pipeline (BACKLOG → READY → PROGRESSING → TESTING → REVIEW → STAGING → PR → PROVISIONING → DONE) so that infrastructure bugs have appropriate workflow stages and don't clutter the code task board.
+As the project owner, I want issue records to use a dedicated investigation workflow so bugs are triaged, reproduced, resolved, and verified according to bug-specific gates rather than the code workflow.
