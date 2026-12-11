@@ -1,0 +1,1 @@
+bed129ea Confirm hammer-agent role selection contract
