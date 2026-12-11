@@ -11,4 +11,5 @@
 - [x] - Global HTTP tracing is not required; any targeted trace support uses unique rotated paths and bounded retention
 - [x] - Automated tests cover JSONL parsing, undo reconstruction, call/result pairing, weekly interval selection, idempotency, and report generation
 - [x] - The workflow is piloted against the existing corpus and its findings are reviewed for usefulness before enabling it as a recurring process
-- [x] - Focused verification evidence: commit 5595382c; `python3 -m unittest tests/test_weekly_session_review.py -v` passed 10 tests in 0.465s; `ruff check .` reported `All checks passed!`; `ruff format --check .` reported `189 files already formatted`
+- [x] - Focused verification evidence: commit 5595382c; `python3 -m unittest tests/test_weekly_session_review.py -v` passed 10 tests in 0.465s; `ruff check .` reported `All checks passed!`; `ruff format --check .` reported `189 files already formatted`; `git diff --check` passed
+- [x] - Final safe-pilot evidence: `python3 scripts/weekly_session_review.py --week 2026-12-07 --state-file /tmp/hammer-weekly-575-state.json --output /tmp/hammer-weekly-575-report.md` completed in 3m58s with 147 files across 36 matched buckets, 58,817 minimized records, 15,364 paired tool events, zero unmatched events, a 213-line Markdown report, and mode 0600 on both state and report
