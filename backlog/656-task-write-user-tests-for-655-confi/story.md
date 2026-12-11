@@ -1,0 +1,1 @@
+As the hammer-agent maintainer, I need a confirmed role-selection contract before implementing --agent <pm|task|bugfix>, so the PM, task-agent, and bug-fix modes have deterministic prompt sources, precedence, and compatibility rules.

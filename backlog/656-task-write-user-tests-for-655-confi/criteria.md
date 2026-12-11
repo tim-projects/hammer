@@ -1,0 +1,7 @@
+- [ ] The current hammer-agent prompt assembly and context-loading paths are documented with exact source locations
+- [ ] A precise --agent <pm|task|bugfix> CLI contract is written: accepted values, unknown-value errors, help text, and interaction with --raw, --bare, --no-system, --task-id, --title, -c, and --resume
+- [ ] The contract defines deterministic prompt discovery for each role and states precedence between role prompt, cwd SOUL.md, AGENTS.md, and configured prompt append
+- [ ] The contract defines how PM, task-agent, and bug-fix prompts receive task/repository identity without changing unrelated CLI behavior
+- [ ] A minimal parser/contract prototype or focused tests demonstrate that the proposed flag structure is technically viable
+- [ ] The implementation task can use this document without further unresolved design decisions
+- [ ] Focused tests, Ruff/format, and the mandatory repository gate pass
