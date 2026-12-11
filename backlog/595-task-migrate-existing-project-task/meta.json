@@ -1,13 +1,13 @@
 {
   "Id": 595,
-  "Ti": "Migrate existing project task records to the code type",
+  "Ti": "Migrate retained executable task records to the code type",
   "Ty": "task",
   "Cr": "261204 14:33",
   "Bl": [
     "594-task-rename-the-task-type-to-code-t",
     "589-task-design-prioritized-epics-and-s"
   ],
-  "Pr": 3,
+  "Pr": 1,
   "Br": "595-PROGRESSING",
   "Pt": 593,
   "Rv": 2,

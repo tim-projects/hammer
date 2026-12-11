@@ -1,8 +1,9 @@
 - [ ] A verified pre-migration backup exists
-- [ ] Every retained project record with Ty task is migrated to Ty code
+- [ ] Every retained project record audited as executable engineering work with Ty task is migrated to Ty code and the code workflow
+- [ ] Retained generic task records are mapped to the task workflow rather than migrated to code
+- [ ] Records belonging to issue, docs, epic, test, cyber, or goal workflows are mapped explicitly and never misclassified as code
 - [ ] Each retained migrated record keeps its ID, content, relationships, and history
 - [ ] Folders, local branches, remote refs, stage refs, and worktrees consistently use code naming
 - [ ] No approved-for-removal record is migrated
 - [ ] The migration is idempotent or fails safely before partial mutation
-- [ ] Post-migration Doctor and task-list checks show no stale or duplicate records
-- [ ] A tested rollback procedure is documented
+- [ ] Post-migration Doctor and task-list checks show no stale type or workflow assumptions
