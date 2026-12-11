@@ -1,0 +1,7 @@
+- [ ] Test records select the explicit test workflow through the shared registry
+- [ ] The test workflow covers scope/oracle design, implementation, isolated execution, result analysis, evidence review, defect handoff, and closure
+- [ ] Test records do not inherit code-only patch approval, PR, or production provisioning gates
+- [ ] Test transitions are legal only for test records and reject other types fail-closed
+- [ ] Passing, failing, blocked, and flaky results are represented explicitly and failure cannot be marked complete accidentally
+- [ ] Board, status, doctor, cleanup, and agent guidance identify test workflow stages
+- [ ] Focused tests cover routing, result states, legal and illegal transitions, evidence review, defect handoff, and cleanup

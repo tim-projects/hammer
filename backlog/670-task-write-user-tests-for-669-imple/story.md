@@ -1,0 +1,1 @@
+As a test engineer, I want test records to follow a dedicated test workflow so test design, implementation, execution, evidence review, and defect handoff are distinct from code and generic work.
