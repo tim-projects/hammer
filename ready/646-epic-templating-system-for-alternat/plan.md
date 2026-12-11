@@ -5,5 +5,6 @@
 5. Implement the docs, epic, test, cyber, and goal workflows.
 6. Integrate the code workflow from epic 593 and the issue workflow from epic 645.
 7. Migrate existing executable task records to code and map other retained records explicitly.
-8. Add cross-type end-to-end tests proving each type follows only its own workflow.
-9. Run focused tests and one exclusive standard validation gate.
+8. Update all CLI help, usage text, agent guidance, errors, examples, README, docs, templates, hooks, and operational guides for the eight types.
+9. Add cross-type end-to-end and help-coverage tests proving each type follows only its own workflow and that all public surfaces are accurate.
+10. Run focused tests and one exclusive standard validation gate.

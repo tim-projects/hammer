@@ -7,4 +7,6 @@
 - [ ] New and converted tasks record their type and selected workflow identity/version consistently
 - [ ] Create, modify, list, show, doctor, guard, cleanup, branch/worktree naming, review artifacts, and pipeline dispatch all honor type-specific workflow routing
 - [ ] Existing executable task records are migrated to code under the approved backup-first procedure; retained records of other types are mapped explicitly
-- [ ] Cross-type end-to-end tests prove each type follows only its own workflow and rejects illegal transitions
+- [ ] Every public CLI help, usage, agent-guidance, error, example, and documentation surface accurately names all eight types and explains each distinct workflow
+- [ ] No stale user-facing type list omits a final type or presents task and code as synonyms
+- [ ] Cross-type end-to-end tests prove each type follows only its own workflow, rejects illegal transitions, and exposes accurate help and documentation
