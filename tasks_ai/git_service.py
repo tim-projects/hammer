@@ -650,11 +650,6 @@ class GitService:
                 paths.append(path)
         return paths
 
-    def refuse_dirty_task_worktree(self, task_id) -> None:
-        """Refuse promotion when the task worktree contains local changes."""
-        worktree_path = self.worktrees.get_worktree_path(str(task_id))
-        self.refuse_dirty_worktree(task_id, worktree_path)
-
     def refuse_dirty_worktree(self, task_id, worktree_path: str | None) -> None:
         """Refuse promotion when the task worktree contains local changes."""
         if not worktree_path or not os.path.exists(worktree_path):
