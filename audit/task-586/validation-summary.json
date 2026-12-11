@@ -1,0 +1,31 @@
+{
+  "added_record_ids": [
+    551,
+    552
+  ],
+  "all_classifications_independently_checked": true,
+  "all_source_records_unmodified": true,
+  "assessed_record_count": 53,
+  "classification_counts": {
+    "keep active": 2,
+    "keep as completed evidence": 18,
+    "remove as obsolete legacy": 8,
+    "supersede": 25
+  },
+  "corrected_record_ids": [
+    76,
+    543,
+    545
+  ],
+  "original_assessed_record_count": 51,
+  "parent_audit_task_id": 585,
+  "removal_recommendation_count": 33,
+  "source_record_aggregate_sha256_before": "aa054f8b50000fd40f5eb41746eae5541ee189ca1a554805df9ea8e952fb254f",
+  "task_id": 586,
+  "title_age_used_as_removal_evidence": false,
+  "validation_status_counts": {
+    "added": 2,
+    "confirmed": 48,
+    "corrected": 3
+  }
+}
