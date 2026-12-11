@@ -1,6 +1,6 @@
 {
   "Id": 653,
-  "Ti": "Issue: Make shared pipeline merges use dedicated worktrees and fail before expensive validation",
+  "Ti": "Make shared pipeline merges use dedicated worktrees and fail before expensive validation",
   "Ty": "issue",
   "Cr": "261211 05:17",
   "Bl": [
