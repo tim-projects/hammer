@@ -90,5 +90,8 @@
       "ts": 1796961416.609528,
       "prev_hash": "84b9a6a658570e86059d411132ff4c51cadf04393992097a3c716955213897e8"
     }
-  ]
+  ],
+  "summary": "Reviewed all 10 patches: dirty task worktrees are refused before promotion, errors name affected paths and the commit remedy, clean promotion remains covered, and help/docs/tests match the behavior.",
+  "summary_at": 1796961429.9680107,
+  "reviewed_at": 1796961429.968012
 }
