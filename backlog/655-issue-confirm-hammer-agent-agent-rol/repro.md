@@ -1,0 +1,1 @@
+1. hammer-agent --help currently exposes no --pm, --task-agent, or --agent flag. It auto-loads project context based on cwd, but there is no explicit pm|task|bugfix role contract. Run hammer-agent --help and inspect tasks_ai/agent_cli.py plus prompt assembly to confirm the current absence and identify the required integration points.
