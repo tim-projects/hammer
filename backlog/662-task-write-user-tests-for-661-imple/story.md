@@ -1,0 +1,1 @@
+As a Hammer user, I need each task type to resolve to an explicit versioned workflow so no type silently runs another type's stages or gates.

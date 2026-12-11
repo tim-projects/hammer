@@ -1,0 +1,7 @@
+- [ ] A versioned workflow-definition schema supports stages, transitions, artifacts, gates, roles, completion semantics, and cleanup behavior
+- [ ] Exactly task, code, issue, docs, epic, test, cyber, and goal resolve to eight distinct named workflows
+- [ ] Type-to-workflow routing is deterministic and metadata-authoritative
+- [ ] New and converted tasks record workflow identity and version consistently
+- [ ] All shared CLI and lifecycle consumers use the registry and never silently fall back to code
+- [ ] Unknown types/workflows and illegal transitions fail closed without mutation
+- [ ] Focused tests cover registry loading, routing, versioning, persisted metadata, and fail-closed behavior
