@@ -1,12 +1,16 @@
 # `hammer-agent --agent` role-selection contract
 
-Status: confirmed by task 655 for implementation by task 657.
+Status: confirmed by tasks-ai task 655 and implemented by hammer-agent task 7
+(`7-PROGRESSING`, commit `0cf2be5`).
 
 This is a cross-repository contract. The implementation belongs in the C
-`hammer-agent` repository, not in `tasks-ai`. The source references below were
-inspected at `hammer-agent` commit `00f2381`.
+`hammer-agent` repository, not in `tasks-ai`. The baseline source references
+below were inspected at `hammer-agent` commit `00f2381`; the task 7
+implementation locations are recorded in section 8. Tasks-ai task 657 is a
+blocked coordination placeholder; hammer-agent task 7 is the implementation
+owner.
 
-## 1. Current implementation
+## 1. Baseline implementation before task 7
 
 ### CLI parser
 
@@ -250,22 +254,51 @@ This does not change title rendering.
 - Provider, model, effort, preset, prompt, JSON, non-interactive, no-session,
   no-code, help, and version behavior is unchanged.
 
-## 7. Minimal implementation map for task 657
+## 7. Implementation ownership
 
-The smallest C implementation touches these integration points:
+The implementation owner is hammer-agent task 7, **Replace PM flag with generic
+agent selection**, on branch `7-PROGRESSING`. Its implementation commit is
+`0cf2be5` (`Add generic agent role selector`). Tasks-ai task 657 must remain
+`BLOCKED` and must not duplicate or compete with that implementation; it is
+only a coordination placeholder for the cross-board dependency.
 
-1. `src/cli.h`: add a validated role enum/value to `struct cli_options`.
-2. `src/cli.c`: add the required long option, help text, unknown-value
-   validation, and task-role task-id validation.
-3. `src/main.c`: pass the validated role into prompt/session initialization.
-4. `src/agent_env.c` or a small adjacent role-prompt module: implement the
-   fixed discovery order, replace ordinary `SOUL.md` when a role is selected,
-   and append role identity.
-5. `tests/test_cli.c` and focused prompt tests: cover the three values,
-   missing/unknown values, discovery failures, precedence, identity, and all
-   compatibility combinations above.
+Hammer-factory task 658 remains the owner of the canonical
+`prompts/TASK_AGENT.md` content. Hammer-agent task 7 consumes that content
+through `HAMMER_AGENT_ROLE_PROMPT_DIR`; it does not copy the prompt text.
 
-Task 657 must also coordinate the `hammer-factory` launch environment so
-`HAMMER_AGENT_ROLE_PROMPT_DIR` points at the canonical prompt directory for
-role-based launches. It must not copy canonical prompt text into
-`hammer-agent`.
+## 8. Task 7 implementation mapping
+
+Hammer-agent task 7 implements this contract at the following locations:
+
+- `src/cli.c:64` documents `--agent <pm|task|bugfix>`.
+- `src/cli.c:198`, `src/cli.c:230`, and `src/cli.c:317-321` implement the
+  required argument, last-occurrence selection, and unknown-value error.
+- `src/cli.h:43` stores the parsed role.
+- `src/agent_role.h:7-19` defines the exact roles and prepared role context.
+- `src/agent_role.c:18-45` maps roles to canonical prompt filenames and parses
+  exact lowercase values.
+- `src/agent_role.c:78-124` resolves the repository and linked task worktree.
+- `src/agent_role.c:126-165` implements the explicit-directory then
+  repository-local discovery order, 64 KiB limit, and actionable missing-file
+  error.
+- `src/agent_role.c:181-252` builds role identity and enforces task-role id
+  and worktree requirements.
+- `src/main.c:227-246` validates task identity before provider/model work and
+  prepares the role context.
+- `src/agent_core.c:141-177` places the role prompt and identity last and
+  preserves raw/no-system behavior.
+- `src/agent_env.c:564-599` suppresses ordinary `SOUL.md` when a role is
+  selected while preserving `AGENTS.md` and skills behavior.
+- `tests/test_agent_role.c`, `tests/test_cli.c`,
+  `tests/test_agent_core.c`, `tests/test_agent_env.c`, and
+  `tests/e2e/test_oneshot.py` cover parsing, discovery, identity, precedence,
+  `SOUL.md` replacement, and rejection before a provider request.
+
+The task 7 branch's recorded focused `make tests` and `make lint` evidence
+states that both passed. Task 655 independently confirmed the contract-focused
+`agent_role`, `cli`, `agent_core`, and `agent_env` tests plus the
+`e2e/oneshot` scenario: 5 tests passed, 0 failed. The binary's help contains
+the exact `--agent <pm|task|bugfix>` entry, and `--agent=qa` exits 1 before a
+provider request with the confirmed error. Task 655 does not modify or
+promote that C repository implementation; task 7 owns its own validation and
+review.
