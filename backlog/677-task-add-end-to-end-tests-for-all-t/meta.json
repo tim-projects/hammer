@@ -8,7 +8,8 @@
     "593-task-epic-rename-the-hammer-task-ty",
     "645-epic-separate-issue-type-pipeline-f",
     "663-task-implement-the-generic-task-wor",
-    "665-task-implement-the-docs-type-and-do"
+    "665-task-implement-the-docs-type-and-do",
+    "667-task-implement-the-epic-type-and-ep"
   ],
   "Pr": 1,
   "Br": "677-PROGRESSING",
