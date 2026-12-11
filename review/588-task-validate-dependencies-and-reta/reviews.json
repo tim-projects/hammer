@@ -17,6 +17,15 @@
       "bytes": 77459,
       "ts": 1796983400.893457,
       "prev_hash": "8db32fd2df0013b57da6a89be245bc232139d057b7a8137233afd404bc0430e2"
+    },
+    {
+      "seq": 3,
+      "file": "audit/task-588/relationship-validation.json",
+      "patch": "audit_task-588_relationship-validation.json.patch",
+      "sha256": "bdc3a167b68584604859950a4b2279ea366fabe53be775eb0bef9f4a41024b7f",
+      "bytes": 159241,
+      "ts": 1796983408.484221,
+      "prev_hash": "e4ca065aa4153357d4656fd68732a7b612b3ae7e9d31204ad1af64e1fa34ec31"
     }
   ]
 }
