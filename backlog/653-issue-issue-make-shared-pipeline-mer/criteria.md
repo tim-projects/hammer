@@ -1,0 +1,8 @@
+- [ ] Every provisioning and default-branch merge resolves to an explicitly owned dedicated worktree and never silently falls back to an arbitrary shared checkout
+- [ ] Missing shared target worktrees are created safely and idempotently without touching unrelated working-tree changes
+- [ ] Dirty tracked target changes are detected and reported before pytest or other expensive production validation begins
+- [ ] Unrelated tracked and untracked changes in other checkouts are preserved byte-for-byte and are never auto-stashed, auto-committed, overwritten, or deleted
+- [ ] A failed or interrupted shared-target worktree creation leaves no stale lock, partial checkout, or destructive partial merge
+- [ ] Concurrent task transitions cannot claim or mutate the same shared target worktree concurrently
+- [ ] Task worktree directory name, checked-out branch, task metadata, manifest, doctor output, and CLI-reported path remain synchronized under promotion and demotion
+- [ ] Regression coverage proves an early dirty-target failure does not start the expensive validation suite and a clean target completes through the standard pipeline
