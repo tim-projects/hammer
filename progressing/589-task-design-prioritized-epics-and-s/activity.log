@@ -1,0 +1,2 @@
+[2026-12-11 11:03:53 UTC] PM incident: supported hammer-factory --json agent tasks-ai 589 returned AGENT_START_FAILED: create window failed; tmux command timed out. PM will use the user-approved session-only explicit free-window workaround.
+[2026-12-11 11:05:08 UTC] Correction to prior incident: although hammer-factory returned AGENT_START_FAILED due to tmux timeout, it did create tasks-ai:12 and the task-589 agent is running. No explicit-window workaround was used.
