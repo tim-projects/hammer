@@ -137,6 +137,14 @@ hammer tasks move 42 TESTING         # ✅ HAMMER LIKE! MOVE → TESTING ⚔️�
 hammer tasks move 42 DONE            # 🔨 HAMMER SMASH GOOD! DONE! ⚔️🔨
 ```
 
+### WEEKLY AGENT SESSION REVIEW
+```bash
+python3 scripts/weekly_session_review.py --week 2026-12-07
+```
+Generate a local, privacy-conscious Markdown review of Hammer Agent session JSONL files
+across every project bucket. See [the weekly session review guide](docs/WEEKLY_SESSION_REVIEW.md)
+for interval selection, project scope, privacy, resumable state, and targeted trace guidance.
+
 ### QUALITY SMASH
 ```bash
 hammer check all                     # SMASH ALL CHECKS!
