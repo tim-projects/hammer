@@ -1,0 +1,1 @@
+As a pipeline operator, I need shared provisioning and default-branch merges to use dedicated, clean worktrees and reject dirty merge targets before validation starts, so unrelated work is preserved without wasting a full validation run or leaving task worktrees inconsistent with their pipeline state.
