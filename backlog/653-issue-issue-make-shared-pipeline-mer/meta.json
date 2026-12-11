@@ -3,7 +3,9 @@
   "Ti": "Issue: Make shared pipeline merges use dedicated worktrees and fail before expensive validation",
   "Ty": "issue",
   "Cr": "261211 05:17",
-  "Bl": [],
+  "Bl": [
+    "647-issue-bug-fix-task-worktree-paths-so"
+  ],
   "Pr": 1,
   "Br": "653-PROGRESSING",
   "Pt": null,
