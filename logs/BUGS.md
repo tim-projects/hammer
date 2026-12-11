@@ -325,3 +325,9 @@ Workaround: Verify the resulting refs and worktree status before continuing; do 
 ### Update 2026-12-11 16:28:10 UTC
 **Task:** 575
 **Update 2026-12-11 16:28:10 UTC:** The normal task-575 `PROGRESSING -> TESTING` gate ran the repository-standard `check.py all --json` validation and failed when the configured pytest check reached its 90-minute timeout. Concurrent tasks-ai full-suite processes from tasks 589, 649, and a hammer-agent transition started immediately after task 575 observed the slot free, so the shared validation slot lacks atomic ownership. Task 575 correctly remained in PROGRESSING; no process was killed, no validation configuration or timeout was changed, and no gate was bypassed. Retry the same normal transition only after all shared validators exit.
+
+**Update 2026-12-11 16:47:23 UTC:** BUG-10 recurred during task 649 validation retry. Task 649 PID 855712 was the only tasks-ai validator when its retry started; task 655 PID 863625 started concurrently minutes later. Both were preserved. No gate was bypassed.
+
+### Update 2026-12-11 17:04:42 UTC
+**Task:** 589
+**Update 2026-12-11 17:04:42 UTC:** The task-589 standard `PROGRESSING -> TESTING` gate failed after 1h37m with the generic test-validation failure message and no assertion output. Tasks 649 and 655 concurrently ran tasks-ai `check.py all`/pytest during the run, matching the open non-atomic shared-validation-slot bug. Task 589 correctly remained PROGRESSING; no process was terminated, no validation configuration or timeout was altered, and no gate was bypassed. Retry once only after all shared validator processes exit.
