@@ -1,0 +1,1 @@
+Coordination placeholder only. The actual implementation is owned by hammer-agent repository task 7, 'Replace PM flag with generic agent selection'. This task remains BLOCKED by tasks-ai task 655 until the role-selection contract is confirmed. Do not implement a duplicate --agent selector on the tasks-ai board; reconcile or close this placeholder after task 655 completes.
