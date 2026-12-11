@@ -3,4 +3,4 @@
 - [x] Every active record has a supported disposition
 - [x] The retained-work map contains no duplicate obligations
 - [x] No source record is changed
-- [x] Focused verification passed: `python3 -m unittest tests/test_task_588_audit_artifacts.py` ran 5 tests in 0.008s (`OK`); `ruff check audit/task-588/validate_dependencies.py tests/test_task_588_audit_artifacts.py` exited 0 (`All checks passed!`); `ruff format --check audit/task-588/validate_dependencies.py tests/test_task_588_audit_artifacts.py` exited 0 (`2 files already formatted`)
+- [x] Focused verification passed: `python3 -m unittest tests/test_task_588_audit_artifacts.py` ran 5 tests in 0.013s (`OK`) in the standard validation gate; Ruff lint exited 0 (`All checks passed!`); Ruff format exited 0 (`2 files already formatted`); Pyright exited 0 (`0 errors, 0 warnings, 0 informations`); the standard gate also reported `189 files already formatted` and passed its debug gate
