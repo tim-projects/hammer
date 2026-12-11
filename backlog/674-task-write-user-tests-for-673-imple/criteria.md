@@ -1,0 +1,7 @@
+- [ ] Goal records select the explicit goal workflow through the shared registry
+- [ ] The goal workflow covers outcome definition, measurable criteria, initiative decomposition, ownership, tracking, progress review, outcome evidence, and closure/cancellation
+- [ ] Goal records do not inherit code-only patch approval, PR, or production provisioning gates
+- [ ] Goal transitions are legal only for goal records and reject other types fail-closed
+- [ ] Goal completion requires outcome evidence rather than only completed initiatives
+- [ ] Board, status, doctor, cleanup, and agent guidance identify goal workflow stages
+- [ ] Focused tests cover routing, measures, legal and illegal transitions, progress review, outcome closure, cancellation, and cleanup
