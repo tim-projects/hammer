@@ -1,0 +1,14 @@
+{
+  "after_aggregate_sha256": "21cfaea487e8b33aab9613d9425c3040056b7f34fba603cc929179fde319c746",
+  "after_entry_count": 5106,
+  "before_aggregate_sha256": "21cfaea487e8b33aab9613d9425c3040056b7f34fba603cc929179fde319c746",
+  "before_entry_count": 5106,
+  "changed_paths": [],
+  "excluded_task_ids": [
+    586,
+    588
+  ],
+  "scope": "all shared task-store record files excluding task 588's own record and concurrently active task 586",
+  "source_task_records_changed_by_task_588_validation": 0,
+  "unchanged": true
+}
