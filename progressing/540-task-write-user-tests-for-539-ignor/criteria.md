@@ -2,6 +2,7 @@
 - [x] `git check-ignore --no-index` ignores a file under `.ops/staging/<task>/` in the task store
 - [x] a hand-added `/.ops/` line survives re-init exactly once (the silent-drop bug is gone)
 - [x] existing gitignore tests stay green (`tests/test_tasks_gitignore.py`)
-- [x] prior task-540 validation evidence: `./hammer check lint` PASS; `./hammer check typecheck` PASS; `./hammer check test` PASS (22m 13s)
-- [x] reconciled with current `main` at `8ea9c85880ee9806ed1259c9bfe8a69cff59f05b` without changing task 539's production contract
-- [x] focused evidence on reconciled `main`: `python3 -m pytest tests/test_tasks_gitignore.py -q` -> 7 passed in 83.18s; `python3 -m ruff check tests/test_tasks_gitignore.py` -> All checks passed
+- [x] focused evidence at task commit `1e59444a` (current `main` `5e968196`): `python3 -m pytest tests/test_tasks_gitignore.py -q` -> 7 passed in 24.83s
+- [x] focused evidence at task commit `1e59444a`: `python3 -m ruff check tests/test_tasks_gitignore.py` -> All checks passed; `python3 -m ruff format --check tests/test_tasks_gitignore.py` -> 1 file already formatted; `git diff --check origin/main...HEAD` -> passed
+- [x] historical task-540 validation evidence retained: `./hammer check lint` PASS; `./hammer check typecheck` PASS; `./hammer check test` PASS (22m 13s)
+- [ ] standard full-validation gate passes at task commit `1e59444a` through the normal PROGRESSING -> TESTING transition
