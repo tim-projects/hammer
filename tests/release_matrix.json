@@ -35,7 +35,10 @@
   "safety_guarantees": {
     "concurrency": ["tests/test_store_concurrency.py"],
     "store locking": ["tests/test_store_concurrency.py", "tests/test_task_id_allocator.py"],
-    "task ID allocation": ["tests/test_task_id_allocator.py"],
+    "task ID allocation": [
+      "tests/test_task_id_allocator.py",
+      "tests/test_task_id_allocator_user.py"
+    ],
     "worktrees": ["tests/test_worktree_system.py", "tests/test_worktree_ownership_user.py"],
     "doctor": ["tests/test_doctor_guard_anomalies.py", "tests/test_doctor_review_patch_storage.py"],
     "cleanup": ["tests/test_robustness.py"],
