@@ -331,3 +331,13 @@ Workaround: Verify the resulting refs and worktree status before continuing; do 
 ### Update 2026-12-11 17:04:42 UTC
 **Task:** 589
 **Update 2026-12-11 17:04:42 UTC:** The task-589 standard `PROGRESSING -> TESTING` gate failed after 1h37m with the generic test-validation failure message and no assertion output. Tasks 649 and 655 concurrently ran tasks-ai `check.py all`/pytest during the run, matching the open non-atomic shared-validation-slot bug. Task 589 correctly remained PROGRESSING; no process was terminated, no validation configuration or timeout was altered, and no gate was bypassed. Retry once only after all shared validator processes exit.
+
+**Update 2026-12-11 17:04:42 UTC:** The task-647 and task-589 agents stopped at "enter to retry" after `HTTP 100: libcurl: Failed sending data to the peer`. PM resumed both existing sessions with `pm-inject`; task 647 retains its 13-file uncommitted diff and task 589 retains commit `79fc8034`. No task state, record metadata, or worktree content was discarded.
+
+**Update 2026-12-11 18:24:37 UTC:** Task-589 again started a TESTING retry while unrelated hammer-agent task-1 validator PID `894101` was already running the same `/home/vscode/git/tasks-ai/check.py all`. PM instructed task 589 to stop only its own new validator and preserve commit `79fc8034`; the retry remains pending until no tasks-ai validator process remains.
+
+**Update 2026-12-11 18:30:46 UTC:** PM stopped only task-589 validator PIDs `935706/935747/935917/936014` after it began while unrelated hammer-agent validator PID `894101` was active. Task 589 remains PROGRESSING; commit `79fc8034` and artifacts are preserved, no result is inferred, and no gate was bypassed.
+
+### Update 2026-12-11 18:40:47 UTC
+**Task:** 589
+**Update 2026-12-11 18:40:47 UTC:** The task-589 standard TESTING retry was stopped on PM instruction. PID 894101 in `/home/vscode/git/hammer-agent/.task-worktrees/1-PROGRESSING` was already running the same tasks-ai validator before this retry, so the retry was not exclusive. Only task-589-owned validation processes were stopped; no other task process was killed. Commit `79fc8034` and all audit artifacts were preserved. One final standard TESTING retry may start only after no tasks-ai `check.py all`, tasks-ai worktree `check.py all`, or repository-wide pytest process remains.
