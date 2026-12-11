@@ -1,0 +1,12 @@
+{
+  "backup_entry_count": 106065,
+  "backup_path": "/tmp/tasks-ai-backup-20261205T011430Z/repo",
+  "backup_regular_file_count": 92712,
+  "backup_total_bytes": 712086185,
+  "source_entry_count": 106065,
+  "source_path": "/home/vscode/git/tasks-ai",
+  "source_regular_file_count": 92712,
+  "source_total_bytes": 712086185,
+  "verification_method": "recursive sorted manifest comparison of path, type, file size, SHA-256, and symlink target",
+  "verified": true
+}

@@ -42,7 +42,7 @@ TASKS_REF_REMOTE = f"origin/{TASKS_BRANCH}"
 
 # <id>-<type>-<slug> task branches and <id>-<STAGE> stage branches
 BRANCH_CONVENTION_RE = re.compile(
-    r"^(?:\d+-(?:task|issue|docs)-[a-zA-Z0-9-]+|\d+-(?:PROGRESSING|TESTING|STAGING|PR))$"
+    r"^(?:\d+-(?:task|issue|docs|epic)-[a-zA-Z0-9-]+|\d+-(?:PROGRESSING|TESTING|STAGING|PR))$"
 )
 STAGE_BRANCH_RE = re.compile(r"^\d+-(?:PROGRESSING|TESTING|STAGING|PR)$")
 LEADING_ID_RE = re.compile(r"^(\d+)-")

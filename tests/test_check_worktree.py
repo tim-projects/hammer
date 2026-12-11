@@ -189,11 +189,40 @@ class TestPinnedPytestList(unittest.TestCase):
 
     def test_validator_uses_the_pinned_list(self):
         # A bare 'pytest' collects the whole tree and exceeds the standard
-        # timeout; both entry points must pin the same files.
-        from tasks_ai.validator import PINNED_PYTEST_ARGS, Validator
+        # timeout; both entry points must pin the same existing files.
+        from tasks_ai.validator import Validator, existing_pinned_pytest_args
 
         cmd = Validator(os.getcwd())._get_commands(False)["test"]["pytest"]
-        self.assertEqual(cmd, ["pytest"] + PINNED_PYTEST_ARGS)
+        self.assertEqual(cmd, ["pytest"] + existing_pinned_pytest_args(os.getcwd()))
+
+    def test_external_repo_runs_its_own_tests_without_tasks_ai_paths(self):
+        from tasks_ai.validator import Validator
+
+        with tempfile.TemporaryDirectory() as repo:
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            os.makedirs(os.path.join(repo, ".tasks"))
+            with open(os.path.join(repo, ".tasks", "config.yaml"), "w") as handle:
+                handle.write("repo:\n  test: pytest\n")
+            os.makedirs(os.path.join(repo, "tests"))
+            with open(
+                os.path.join(repo, "tests", "test_external_repo.py"), "w"
+            ) as handle:
+                handle.write("def test_external_repo():\n    assert True\n")
+            # A generic filename must not turn this into a tasks-ai pinned run.
+            with open(os.path.join(repo, "tests", "test_repo.py"), "w") as handle:
+                handle.write("def test_external_repo_alias():\n    assert True\n")
+
+            validator = Validator(repo)
+            result = validator.run_check("test")
+            self.assertTrue(result["success"], result)
+
+            check_result = subprocess.run(  # noqa: PLW1510
+                [sys.executable, os.path.join(PROJECT_ROOT, "check.py"), "test"],
+                cwd=repo,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(check_result.returncode, 0, check_result.stdout)
 
     def test_test_check_allows_the_full_pinned_suite(self):
         from tasks_ai.validator import Validator

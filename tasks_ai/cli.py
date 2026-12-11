@@ -699,7 +699,7 @@ class TasksCLI:
         # pre-commit hook
         with open(os.path.join(hook_dir, "pre-commit"), "w") as f:
             f.write(
-                f'#!/bin/bash\n\ntarget_branch=$(git rev-parse --abbrev-ref HEAD)\n{default_branch_snippet}\n\n# Allow the default branch plus the pipeline branches\nif [[ "$target_branch" == "$default_branch" || "$target_branch" == "staging" || "$target_branch" == "testing" || "$target_branch" == "provisioning" ]]; then\n    exit 0\nfi\n\n# Block non-conformant branch names\n# Convention: <id>-<type>-<title> or <id>-<STAGE>\nif [[ ! "$target_branch" =~ ^[0-9]+-(task|issue|docs)-[a-zA-Z0-9-]+$ && ! "$target_branch" =~ ^[0-9]+-(PROGRESSING|TESTING|STAGING|PR)$ ]]; then\n    echo "❌ Branch name \'$target_branch\' does not conform to convention: <id>-<type>-<title>."\n    echo "Use \'hammer tasks create\' to create a conformant feature branch."\n    exit 1\nfi'
+                f'#!/bin/bash\n\ntarget_branch=$(git rev-parse --abbrev-ref HEAD)\n{default_branch_snippet}\n\n# Allow the default branch plus the pipeline branches\nif [[ "$target_branch" == "$default_branch" || "$target_branch" == "staging" || "$target_branch" == "testing" || "$target_branch" == "provisioning" ]]; then\n    exit 0\nfi\n\n# Block non-conformant branch names\n# Convention: <id>-<type>-<title> or <id>-<STAGE>\nif [[ ! "$target_branch" =~ ^[0-9]+-(task|issue|docs|epic)-[a-zA-Z0-9-]+$ && ! "$target_branch" =~ ^[0-9]+-(PROGRESSING|TESTING|STAGING|PR)$ ]]; then\n    echo "❌ Branch name \'$target_branch\' does not conform to convention: <id>-<type>-<title>."\n    echo "Use \'hammer tasks create\' to create a conformant feature branch."\n    exit 1\nfi'
             )
         os.chmod(os.path.join(hook_dir, "pre-commit"), 0o755)
 
@@ -727,9 +727,12 @@ class TasksCLI:
 
         # reference-transaction is Git's supported local ref guard. It runs in
         # the common hooks directory, so linked task worktrees share it.
+        # Besides branch deletion, it blocks a new commit landing on the default
+        # branch outside the pipeline: pre-merge-commit only covers merges, so
+        # cherry-pick/rebase/direct commit were gate-free paths to main.
         with open(os.path.join(hook_dir, "reference-transaction"), "w") as f:
             f.write(
-                f'#!/bin/bash\n\n{default_branch_snippet}\n\nwhile read oldrev newrev refname; do\n    if [[ "$newrev" == "0000000000000000000000000000000000000000" && "$refname" == refs/heads/* ]]; then\n        branch=${{refname#refs/heads/}}\n        if [[ "$branch" == "$default_branch" || "$branch" == "provisioning" || "$branch" == "staging" || "$branch" == "testing" ]]; then\n            echo "❌ Cannot delete critical pipeline branch: $branch"\n            exit 1\n        fi\n    fi\ndone'
+                f'#!/bin/bash\n\n{default_branch_snippet}\n\n# hammer\'s own pipeline/repo ref updates set this; only raw user updates are blocked\nif [ "$HAMMER_INTERNAL_CALL" == "1" ]; then\n    exit 0\nfi\n\n# Advancing an existing default branch outside the pipeline is a gate bypass:\n# pre-merge-commit only covers a merge commit, so cherry-pick, revert, rebase\n# and a fast-forward merge all reached $default_branch with no stage ref, audit\n# or regression check. Creating the branch for the first time (all-zero old\n# value) stays allowed so a fresh repo can still be initialised.\nwhile read oldrev newrev refname; do\n    if [[ "$newrev" == "0000000000000000000000000000000000000000" && "$refname" == refs/heads/* ]]; then\n        branch=${{refname#refs/heads/}}\n        if [[ "$branch" == "$default_branch" || "$branch" == "provisioning" || "$branch" == "staging" || "$branch" == "testing" ]]; then\n            echo "❌ Cannot delete critical pipeline branch: $branch"\n            exit 1\n        fi\n    fi\n    if [[ "$1" == "prepared" && "$refname" == "refs/heads/$default_branch" && "$oldrev" != "0000000000000000000000000000000000000000" && "$newrev" != "0000000000000000000000000000000000000000" ]]; then\n        echo "❌ Direct ref update onto $default_branch blocked: pipeline bypass (cherry-pick / merge / rebase / commit)."\n        echo "   No stage ref, audit, or regression check guarded this change. Land work through the pipeline instead."\n        echo "   Clear the half-finished operation with: git cherry-pick --abort / git merge --abort / git rebase --abort."\n        exit 1\n    fi\ndone'
             )
         os.chmod(os.path.join(hook_dir, "reference-transaction"), 0o755)
 

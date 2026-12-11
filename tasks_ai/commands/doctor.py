@@ -142,11 +142,15 @@ def run(cli, fix=False):
                 else:
                     title_for_branch = "unknown"
 
-            task_type, _ = parse_filename(item)
-            task_type = task.metadata.get("Ty", task_type)
+            folder_type, _ = parse_filename(item)
+            task_type = task.metadata.get("Ty", folder_type)
 
             expected_br = derive_task_id(correct_id, task_type, title_for_branch)
             expected_dir = derive_task_folder(correct_id, task_type, title_for_branch)
+            if task_type != folder_type:
+                expected_dir = derive_task_folder(
+                    correct_id, folder_type, title_for_branch
+                )
 
             if not (
                 branch_from_metadata

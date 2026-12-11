@@ -119,10 +119,16 @@ BACKLOG → READY → PROGRESSING → TESTING → REVIEW → STAGING → PR → 
 hammer tasks init                    # HAMMER BUILD SYSTEM!
 hammer tasks list                     # SHOW ALL!
 hammer tasks create "SMASH BUG"       # NEW METAL!
+hammer tasks create "SHIP EPIC" --type epic  # ONE EPIC RECORD, NO PARTNER TEST!
 hammer tasks create "SMASH BUG" --criteria /tmp/criteria.md   # FLAGS TAKE A FILE PATH!
 hammer tasks show 42                  # METAL DETAIL!
 hammer tasks current                  # ACTIVE METAL!
 ```
+
+Task types are `task`, `issue`, `docs`, and `epic`. Normal tasks and issues
+retain the automatic paired user-test task. An epic uses the same properties,
+parent-child links, blockers, state workflow, review pipeline, and promotion
+behavior as a task, but creates exactly one record with no partner test.
 
 ### POUND THROUGH STAGES
 ```bash
@@ -172,6 +178,28 @@ User cannot login with special characters in password.
 hammer tasks config detect           # HAMMER FIND TOOLS!
 hammer tasks config set repo.test pytest
 ```
+
+### Native project validation commands
+
+Repositories with project-native checks can configure explicit shell commands
+with the `shell:` prefix. Commands run from the repository root (or the current
+task worktree):
+
+```bash
+hammer tasks config set repo.lint "shell: make lint"
+hammer tasks config set repo.test "shell: make tests"
+```
+
+If lint also covers type checking and formatting, map those checks explicitly
+instead of configuring unrelated language tools:
+
+```bash
+hammer tasks config set repo.type_check lint
+hammer tasks config set repo.format lint
+```
+
+A configured command must exist and exit zero. Its output and non-zero exit
+status are reported when it fails, and the promotion gate remains blocked.
 
 ### Optional Python lint companion
 

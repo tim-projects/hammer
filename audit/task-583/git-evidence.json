@@ -1,0 +1,1905 @@
+{
+  "branches": [
+    "1-task-allow-tasks-to-be-rejected-fro",
+    "1-task-backlog-rejected-transition-fe",
+    "1-task-backup-test-task-for-pipeline",
+    "1-task-comprehensive-test-task",
+    "1-task-dev-test-task-for-pipeline",
+    "1-task-ensure-hammer-tasks-init-force",
+    "1-task-final-test-task-for-pipeline",
+    "1-task-final-validation-test-task",
+    "1-task-fix-pre-existing-lint-errors",
+    "1-task-fix-pre-existing-lint-errors-t",
+    "1-task-format-test-task",
+    "1-task-integration-test-task",
+    "1-task-persistent-test-task-name",
+    "1-task-quick-test-task",
+    "1-task-repro-task",
+    "1-task-test-move-debug-task",
+    "1-task-test-persistence-task-118",
+    "1-task-test-review-gate-task",
+    "1-task-test-review-workflow",
+    "1-task-test-task-creation",
+    "1-task-test-task-for-validation-pipel",
+    "1-task-test-transition-long-title",
+    "1-task-test-unarchive-task-title",
+    "1-task-testtaskvalidationforhooktesti",
+    "1-task-trace-test-task",
+    "1-task-valid-task-long-title",
+    "115-PROGRESSING",
+    "115-task-bug-nested-branching-state-des",
+    "125-PROGRESSING",
+    "13-task-dev-review-diff-title",
+    "143-task-bug-repo-sync-loops-on-up-to-d",
+    "150-PROGRESSING",
+    "150-TESTING",
+    "151-PROGRESSING",
+    "163-task-automatically-create-a-pair-task-for-user-tests-upon-new-tasks",
+    "178-add-type-to-modify",
+    "178-finalization",
+    "182-PROGRESSING",
+    "183-PROGRESSING",
+    "184-PROGRESSING",
+    "185-PROGRESSING",
+    "186-PROGRESSING",
+    "187-PROGRESSING",
+    "188-PROGRESSING",
+    "189-PROGRESSING",
+    "190-PROGRESSING",
+    "191-PROGRESSING",
+    "192-PROGRESSING",
+    "193-PROGRESSING",
+    "193-task-fix-tasks-reconcile-a",
+    "193-task-test-hint-message-task",
+    "194-PROGRESSING",
+    "195-PROGRESSING",
+    "196-PROGRESSING",
+    "197-PROGRESSING",
+    "198-PROGRESSING",
+    "199-PROGRESSING",
+    "2-task-allow-tasks-to-be-rejected-fro",
+    "2-task-dev-review-diff",
+    "2-task-implement-type-aware-pipeline",
+    "2-task-integration-test-task",
+    "2-task-test-task-for-archive-safety",
+    "2-task-valid-task-long-title",
+    "2-task-write-user-tests-for-1-backlog",
+    "2-task-write-user-tests-for-1-backup",
+    "2-task-write-user-tests-for-1-dev-tes",
+    "2-task-write-user-tests-for-1-ensure",
+    "2-task-write-user-tests-for-1-final-t",
+    "2-task-write-user-tests-for-1-final-v",
+    "2-task-write-user-tests-for-1-fix-pre",
+    "2-task-write-user-tests-for-1-format",
+    "2-task-write-user-tests-for-1-integra",
+    "2-task-write-user-tests-for-1-quick-t",
+    "2-task-write-user-tests-for-1-test-ta",
+    "2-task-write-user-tests-for-1-trace-t",
+    "200-PROGRESSING",
+    "201-PROGRESSING",
+    "202-PROGRESSING",
+    "203-PROGRESSING",
+    "204-PROGRESSING",
+    "205-PROGRESSING",
+    "206-PROGRESSING",
+    "207-PROGRESSING",
+    "208-PROGRESSING",
+    "209-PROGRESSING",
+    "21-task-title-for-task-test",
+    "210-PROGRESSING",
+    "211-PROGRESSING",
+    "212-PROGRESSING",
+    "213-PROGRESSING",
+    "213-task-hammer-voice-finalization",
+    "214-PROGRESSING",
+    "215-PROGRESSING",
+    "216-PROGRESSING",
+    "216-task-fragmented-diff-review",
+    "217-PROGRESSING",
+    "218-PROGRESSING",
+    "218-task-improve-init-help",
+    "219-PROGRESSING",
+    "220-PROGRESSING",
+    "220-task-implement-branch-sync-hook",
+    "221-PROGRESSING",
+    "222-PROGRESSING",
+    "222-task-implement-integrity-auditor",
+    "223-PROGRESSING",
+    "223-task-auto-reconcile-tampering",
+    "224-PROGRESSING",
+    "224-task-reconcile-dry-run",
+    "225-task-implement-problem-tasks-list",
+    "225-task-test-dry-run",
+    "226-PROGRESSING",
+    "227-PROGRESSING",
+    "228-PROGRESSING",
+    "229-PROGRESSING",
+    "230-PROGRESSING",
+    "231-PROGRESSING",
+    "232-PROGRESSING",
+    "232-issue-handle-empty-diffs-in-review-p",
+    "232-task-allow-tasks-to-be-rejected-fro",
+    "232-task-fix-pre-existing-lint-errors-t",
+    "232-task-integration-test-task",
+    "233-PROGRESSING",
+    "233-task-audit-and-complete-error-hint",
+    "233-task-write-user-tests-for-232-fix-p",
+    "233-task-write-user-tests-for-232-integ",
+    "234-PROGRESSING",
+    "234-task-integration-test-task",
+    "234-task-valid-task-title-length",
+    "235-PROGRESSING",
+    "235-task-valid-task-title-length",
+    "236-PROGRESSING",
+    "236-task-fix-zombie-task-folder-creatio",
+    "236-task-integration-test-task",
+    "237-PROGRESSING",
+    "237-task-harden-backup-and-archive-gove",
+    "237-task-write-user-tests-for-236-integ",
+    "238-issue-fix-git-merge-governance-looph",
+    "239-PROGRESSING",
+    "239-task-238-task-test-fast-forward",
+    "240-PROGRESSING",
+    "240-task-align-repo-promote-error-handl",
+    "241-PROGRESSING",
+    "241-issue-bug-reconcile-all-fails-to-arc",
+    "241-task-list-output-consistency",
+    "242-PROGRESSING",
+    "242-issue-bug-reconcile-all-silent-archi",
+    "243-PROGRESSING",
+    "244-PROGRESSING",
+    "244-task-test-task-for-patch-bug",
+    "245-PROGRESSING",
+    "245-task-clean-task-no-changes",
+    "246-PROGRESSING",
+    "247-PROGRESSING",
+    "248-PROGRESSING",
+    "249-task-repair-pipeline-codebase-corru",
+    "250-PROGRESSING",
+    "251-task-refactor-pipeline-to-use-pipel",
+    "252-task-bug-check-py-not-found-error-w",
+    "253-task-fix-cwd-dependency-in-validati",
+    "254-task-bug-hammer-fails-to-detect-con",
+    "255-task-implement-30-day-grace-period",
+    "256-task-consolidate-forbidden-transiti",
+    "257-task-standardize-main-branch-protec",
+    "258-task-standardize-missing-parts-erro",
+    "259-issue-investigate-why-repo-promote-f",
+    "260-task-implement-pre-promotion-check",
+    "261-task-test-pre-promotion-check-title",
+    "262-issue-investigate-branch-deletion-sa",
+    "263-task-implement-tasks-unarchive-id-c",
+    "264-task-enforce-strict-local-remote-ma",
+    "265-task-add-type-stage-and-priority-fi",
+    "266-task-improve-cli-error-messaging-fo",
+    "267-task-enhance-repo-merge-resilience",
+    "268-task-enhance-doctor-to-detect-stuck",
+    "269-task-standardize-missing-parts-erro",
+    "270-issue-testing-task-create",
+    "271-task-restore-clean-branch-pre-promo",
+    "272-task-implement-pipeline-regression",
+    "273-task-simplify-staging-gate-requirem",
+    "274-task-formalize-commit-messages-to-i",
+    "275-task-disable-hammer-repo-merge-cli",
+    "276-task-disable-hammer-promote-and-rem",
+    "277-issue-pipeline-state-machine-inconsi",
+    "279-task-fix-missing-task-id-in-commit",
+    "280-issue-fix-mandatory-field-validation",
+    "281-task-enhance-reconcile-all-to-detec",
+    "282-task-test-reconcile-unmerged-detect",
+    "283-task-implement-merge-base-ancestor",
+    "284-task-implement-pipeline-robustness",
+    "285-issue-fix-audit-patch-missing-error",
+    "285-task-my-very-long-test-title",
+    "286-issue-fix-patch-migration-during-pip",
+    "286-task-another-very-long-test-title",
+    "287-task-improve-cli-error-message-fram",
+    "287-task-test-audit-task-for-reproducti",
+    "288-task-improve-pipeline-artifact-trac",
+    "289-issue-fix-syntaxwarning-in-cli-and-u",
+    "290-issue-fix-tasks-restore-argument-par",
+    "291-task-enable-multi-line-input-suppor",
+    "296-task-fix-installer-data-dir",
+    "297-task-test-task-125",
+    "298-task-merge-repo-promote-into-tasks",
+    "299-task-comprehensive-end-to-end-testi",
+    "3-task-debug-task",
+    "3-task-integration-test-task",
+    "3-task-valid-task-long-title",
+    "3-task-write-user-tests-for-2-integra",
+    "300-task-strengthen-pipeline-integrity",
+    "301-task-improve-tool-feedback-and-pipe",
+    "302-task-enhance-pipeline-reliability-a",
+    "303-task-address-residual-edge-cases-in",
+    "304-task-refactor-check-py-to-testable",
+    "305-issue-doctor-fix-does-not-resolve-gi",
+    "306-task-allow-tasks-to-be-rejected-fro",
+    "306-task-fix-pre-existing-lint-errors-t",
+    "306-task-integration-test-task",
+    "306-task-investigate-why-hammer-save-re",
+    "307-task-write-user-tests-for-306-fix-p",
+    "307-task-write-user-tests-for-306-integ",
+    "307-task-write-user-tests-for-306-inves",
+    "308-task-add-hook-to-auto-save-tasks-to",
+    "309-task-write-user-tests-for-308-add-h",
+    "310-task-investigate-failing-tests-to-restore",
+    "312-PROGRESSING",
+    "313-PROGRESSING",
+    "314-PROGRESSING",
+    "315-PROGRESSING",
+    "316-PROGRESSING",
+    "317-PROGRESSING",
+    "318-PROGRESSING",
+    "319-PROGRESSING",
+    "320-PROGRESSING",
+    "321-PROGRESSING",
+    "323-PROGRESSING",
+    "325-PROGRESSING",
+    "326-PROGRESSING",
+    "327-PROGRESSING",
+    "329-PROGRESSING",
+    "331-PROGRESSING",
+    "332-PROGRESSING",
+    "333-PROGRESSING",
+    "334-PROGRESSING",
+    "335-PROGRESSING",
+    "337-PROGRESSING",
+    "339-PROGRESSING",
+    "341-PROGRESSING",
+    "342-PROGRESSING",
+    "343-PROGRESSING",
+    "345-PROGRESSING",
+    "346-PROGRESSING",
+    "347-PROGRESSING",
+    "353-PROGRESSING",
+    "354-PROGRESSING",
+    "355-PROGRESSING",
+    "356-PROGRESSING",
+    "357-PR",
+    "357-PROGRESSING",
+    "357-STAGING",
+    "357-TESTING",
+    "358-PROGRESSING",
+    "359-PROGRESSING",
+    "36-task-test-state-transition-bug",
+    "360-PROGRESSING",
+    "361-PROGRESSING",
+    "362-PROGRESSING",
+    "363-PROGRESSING",
+    "365-PROGRESSING",
+    "367-PROGRESSING",
+    "368-PROGRESSING",
+    "369-PROGRESSING",
+    "370-PROGRESSING",
+    "371-PROGRESSING",
+    "373-PROGRESSING",
+    "375-PROGRESSING",
+    "376-PROGRESSING",
+    "377-PROGRESSING",
+    "378-PROGRESSING",
+    "379-PROGRESSING",
+    "380-PROGRESSING",
+    "381-PROGRESSING",
+    "383-PROGRESSING",
+    "385-PROGRESSING",
+    "386-PROGRESSING",
+    "387-PROGRESSING",
+    "388-PROGRESSING",
+    "389-PROGRESSING",
+    "390-PROGRESSING",
+    "391-PROGRESSING",
+    "393-PROGRESSING",
+    "395-PROGRESSING",
+    "397-PROGRESSING",
+    "398-PROGRESSING",
+    "399-PROGRESSING",
+    "4-task-valid-task-long-title",
+    "400-PROGRESSING",
+    "401-PROGRESSING",
+    "402-PROGRESSING",
+    "402-task-dev-mode-clones-the-repo-insid",
+    "403-PROGRESSING",
+    "403-task-write-user-tests-for-402-dev-m",
+    "403-task-write-user-tests-for-402-fix-h",
+    "404-PROGRESSING",
+    "407-task-write-user-tests-for-406-fix-t",
+    "408-task-tasks-init-force-silently-roll",
+    "409-task-write-user-tests-for-408-tasks",
+    "410-PROGRESSING",
+    "411-PROGRESSING",
+    "412-PROGRESSING",
+    "414-PROGRESSING",
+    "415-PROGRESSING",
+    "416-PROGRESSING",
+    "418-PROGRESSING",
+    "419-PROGRESSING",
+    "420-PROGRESSING",
+    "421-PROGRESSING",
+    "422-PROGRESSING",
+    "423-PROGRESSING",
+    "424-PROGRESSING",
+    "425-PROGRESSING",
+    "426-PROGRESSING",
+    "428-PROGRESSING",
+    "429-PROGRESSING",
+    "430-PROGRESSING",
+    "431-PROGRESSING",
+    "432-PROGRESSING",
+    "433-PROGRESSING",
+    "434-PROGRESSING",
+    "435-PROGRESSING",
+    "436-PROGRESSING",
+    "437-PROGRESSING",
+    "438-PROGRESSING",
+    "439-PROGRESSING",
+    "440-PROGRESSING",
+    "441-PROGRESSING",
+    "442-PROGRESSING",
+    "443-PROGRESSING",
+    "444-PROGRESSING",
+    "445-PROGRESSING",
+    "446-PROGRESSING",
+    "447-PROGRESSING",
+    "448-PROGRESSING",
+    "449-PROGRESSING",
+    "450-PROGRESSING",
+    "451-PROGRESSING",
+    "452-PROGRESSING",
+    "453-PROGRESSING",
+    "454-PROGRESSING",
+    "455-PROGRESSING",
+    "456-PROGRESSING",
+    "457-PROGRESSING",
+    "458-PROGRESSING",
+    "459-PROGRESSING",
+    "460-PROGRESSING",
+    "461-PROGRESSING",
+    "462-PROGRESSING",
+    "463-PROGRESSING",
+    "465-PROGRESSING",
+    "467-PROGRESSING",
+    "468-PR",
+    "468-PROGRESSING",
+    "468-STAGING",
+    "468-TESTING",
+    "469-PROGRESSING",
+    "471-PROGRESSING",
+    "473-PROGRESSING",
+    "475-PROGRESSING",
+    "477-PROGRESSING",
+    "479-PROGRESSING",
+    "481-PR",
+    "481-PROGRESSING",
+    "481-STAGING",
+    "481-TESTING",
+    "483-PROGRESSING",
+    "483-STAGING",
+    "483-TESTING",
+    "485-PR",
+    "485-PROGRESSING",
+    "485-STAGING",
+    "485-TESTING",
+    "487-PR",
+    "487-PROGRESSING",
+    "487-STAGING",
+    "487-TESTING",
+    "489-PR",
+    "489-PROGRESSING",
+    "489-STAGING",
+    "489-TESTING",
+    "491-PROGRESSING",
+    "491-STAGING",
+    "491-TESTING",
+    "495-PR",
+    "495-PROGRESSING",
+    "495-STAGING",
+    "495-TESTING",
+    "497-PR",
+    "497-PROGRESSING",
+    "497-STAGING",
+    "497-TESTING",
+    "499-PR",
+    "499-PROGRESSING",
+    "499-STAGING",
+    "499-TESTING",
+    "5-task-undo-repro-task-one",
+    "5-task-valid-task-long-title",
+    "501-PR",
+    "501-PROGRESSING",
+    "501-STAGING",
+    "501-TESTING",
+    "503-PROGRESSING",
+    "505-PROGRESSING",
+    "507-PR",
+    "507-PROGRESSING",
+    "507-STAGING",
+    "507-TESTING",
+    "509-PR",
+    "509-PROGRESSING",
+    "509-STAGING",
+    "509-TESTING",
+    "511-PROGRESSING",
+    "511-STAGING",
+    "511-TESTING",
+    "513-PR",
+    "513-PROGRESSING",
+    "513-STAGING",
+    "513-TESTING",
+    "515-PR",
+    "515-PROGRESSING",
+    "515-STAGING",
+    "515-TESTING",
+    "517-PR",
+    "517-PROGRESSING",
+    "517-STAGING",
+    "517-TESTING",
+    "519-PR",
+    "519-PROGRESSING",
+    "519-STAGING",
+    "519-TESTING",
+    "523-PR",
+    "523-PROGRESSING",
+    "523-STAGING",
+    "523-TESTING",
+    "524-PR",
+    "524-PROGRESSING",
+    "524-STAGING",
+    "524-TESTING",
+    "525-PR",
+    "525-PROGRESSING",
+    "525-STAGING",
+    "525-TESTING",
+    "526-PR",
+    "526-PROGRESSING",
+    "526-STAGING",
+    "526-TESTING",
+    "527-PR",
+    "527-PROGRESSING",
+    "527-STAGING",
+    "527-TESTING",
+    "528-PR",
+    "528-PROGRESSING",
+    "528-STAGING",
+    "528-TESTING",
+    "529-PR",
+    "529-PROGRESSING",
+    "529-STAGING",
+    "529-TESTING",
+    "530-PR",
+    "530-PROGRESSING",
+    "530-STAGING",
+    "530-TESTING",
+    "531-PR",
+    "531-PROGRESSING",
+    "531-STAGING",
+    "531-TESTING",
+    "532-PROGRESSING",
+    "532-STAGING",
+    "532-TESTING",
+    "533-PR",
+    "533-PROGRESSING",
+    "533-STAGING",
+    "533-TESTING",
+    "534-PR",
+    "534-PROGRESSING",
+    "534-STAGING",
+    "534-TESTING",
+    "535-PR",
+    "535-PROGRESSING",
+    "535-STAGING",
+    "535-TESTING",
+    "536-PR",
+    "536-PROGRESSING",
+    "536-STAGING",
+    "536-TESTING",
+    "537-PROGRESSING",
+    "538-PR",
+    "538-PROGRESSING",
+    "538-STAGING",
+    "538-TESTING",
+    "539-PR",
+    "539-PROGRESSING",
+    "539-STAGING",
+    "539-TESTING",
+    "549-PR",
+    "549-PROGRESSING",
+    "549-STAGING",
+    "549-TESTING",
+    "551-PR",
+    "551-PROGRESSING",
+    "551-STAGING",
+    "551-TESTING",
+    "555-PR",
+    "555-PROGRESSING",
+    "555-STAGING",
+    "555-TESTING",
+    "557-PR",
+    "557-PROGRESSING",
+    "557-STAGING",
+    "557-TESTING",
+    "559-PR",
+    "559-PROGRESSING",
+    "559-STAGING",
+    "559-TESTING",
+    "561-PR",
+    "561-PROGRESSING",
+    "561-STAGING",
+    "561-TESTING",
+    "563-PR",
+    "563-PROGRESSING",
+    "563-STAGING",
+    "563-TESTING",
+    "571-PR",
+    "571-PROGRESSING",
+    "571-STAGING",
+    "571-TESTING",
+    "573-PR",
+    "573-PROGRESSING",
+    "573-STAGING",
+    "573-TESTING",
+    "577-PR",
+    "577-PROGRESSING",
+    "577-STAGING",
+    "577-TESTING",
+    "579-PR",
+    "579-PROGRESSING",
+    "579-STAGING",
+    "579-TESTING",
+    "582-PR",
+    "582-PROGRESSING",
+    "582-STAGING",
+    "582-TESTING",
+    "583-PROGRESSING",
+    "585-PROGRESSING",
+    "587-PROGRESSING",
+    "591-PROGRESSING",
+    "6-task-valid-task-long-title",
+    "6-task-valid-task-title",
+    "6-task-write-user-tests-for-5-undo-re",
+    "604-PR",
+    "604-PROGRESSING",
+    "604-STAGING",
+    "604-TESTING",
+    "606-PR",
+    "606-PROGRESSING",
+    "606-STAGING",
+    "606-TESTING",
+    "7-task-task-title",
+    "86-PROGRESSING",
+    "87-PROGRESSING",
+    "9-task-allow-tasks-to-be-rejected-fro",
+    "fix-promote-attempt-2",
+    "fix/commit-protection-hook",
+    "main",
+    "origin/1-task-audit-gate-test",
+    "origin/1-task-bug-test-dev-mode-py-failure-i",
+    "origin/1-task-dev-review-diff",
+    "origin/1-task-dev-task-long-title",
+    "origin/1-task-dev-task-test",
+    "origin/1-task-ensure-hammer-tasks-init-force",
+    "origin/1-task-new-task-to-live",
+    "origin/1-task-tamper-task",
+    "origin/1-task-test-gate-task",
+    "origin/1-task-test-review-workflow",
+    "origin/1-task-test-task-for-state-refactor",
+    "origin/1-task-very-long-test-task-title",
+    "origin/10-task-comprehensive-test-task",
+    "origin/100-task-investigate-test-review-diff-i",
+    "origin/101-task-fix-branch-name-word-wrap-in-t",
+    "origin/104-task-full-audit-of-commits-last-24h",
+    "origin/108-task-test-title-with-special-charac",
+    "origin/109-task",
+    "origin/11-task-comprehensive-test-task",
+    "origin/111-task",
+    "origin/115-issue-bug-nested-branching-state-des",
+    "origin/118-task-bug-dev-mode-storage-failure",
+    "origin/119-task-bug-fix-test-dev-mode-py-failu",
+    "origin/12-task-comprehensive-test-task",
+    "origin/12-task-implement-input-validation-for",
+    "origin/12-task-input-validation-for-task-ids-and-file-paths",
+    "origin/121-task-bug-repo-py-merge-command-thro",
+    "origin/122-task-bug-repo-py-merge-command-inde",
+    "origin/123-task-fix-help-on-repo-check-and-tas",
+    "origin/124-task-allow-setting-multiple-criteri",
+    "origin/125-issue-bug-tool-fails-to-progress-alr",
+    "origin/126-task-fix-hammer-command-path-hash-i",
+    "origin/127-task-fix-repo-sync-should-not-auto",
+    "origin/128-task-fix-repo-merge-indexerror-cras",
+    "origin/129-task-improve-tasks-create-should-ac",
+    "origin/13-task-implement-validation-on-task-c",
+    "origin/13-task-validation-on-task-create",
+    "origin/13-task-validation-on-task-create-and-modify",
+    "origin/130-task-fix-allowed-transitions-preven",
+    "origin/131-task-checkpoint-should-detect-manua",
+    "origin/132-task-test-transition-fix",
+    "origin/133-task-make-hammer-sync-bidirectional",
+    "origin/134-issue-bug-hammer-init-deletes-existi",
+    "origin/135-task-enhancement-automated-tasks-wo",
+    "origin/136-task-improve-task-creation-error-me",
+    "origin/137-task-improve-regression-check-error",
+    "origin/138-task-fix-inconsistent-diff-patch-fi",
+    "origin/14-task-circular-dependency-detection",
+    "origin/14-task-implement-circular-dependency-",
+    "origin/141-task-remediate-task-state-corruptio",
+    "origin/142-task-implement-atomic-metadata-upda",
+    "origin/143-issue-bug-repo-sync-loops-on-up-to-d",
+    "origin/144-task-formatting-expand-branch-colum",
+    "origin/145-issue-fix-repo-sync-ignore-logic",
+    "origin/147-task-enable-task-unarchival-from-ar",
+    "origin/148-task-implement-mandatory-regression",
+    "origin/149-task-audit-test",
+    "origin/15-task-implement-debug-environment-va",
+    "origin/150-task-harden-regression-audit-with-c",
+    "origin/152-task-harden-audit-test",
+    "origin/153-task-implement-unified-taskpathreso",
+    "origin/154-task-automate-pipeline-reconciliati",
+    "origin/155-task-implement-30-day-cleanup-grace",
+    "origin/156-task-implement-90-day-retention-and",
+    "origin/157-task-implement-verification-dialogu",
+    "origin/159-task-add-status-column-to-tasks-lis",
+    "origin/16-task-health-check---doctor-command",
+    "origin/16-task-implement-health-check---docto",
+    "origin/160-task-automated-safety-backup-for-ha",
+    "origin/161-task-improve-logging-structure-and",
+    "origin/162-task-ensure-all-hammer-commands-sup",
+    "origin/167-task-implement-stale-branch-detecti",
+    "origin/169-task-test-auto-promotion-gate-task",
+    "origin/17-task-implement-configuration-system",
+    "origin/18-task-create-comprehensive-troublesh",
+    "origin/184-task-test-recovery-from-scratch",
+    "origin/185-task-fix-hammer-promote-command-by",
+    "origin/187-task-repair-and-modularize-cli-py",
+    "origin/189-task-cli-tasks-create-fails-with-ty",
+    "origin/19-task-atomic-file-operations",
+    "origin/19-task-implement-atomic-file-operatio",
+    "origin/192-task-implement-comprehensive-test-s",
+    "origin/2-task-auto-archive-merged-branches-o",
+    "origin/2-task-dev-review-diff",
+    "origin/2-task-test-task-for-archive-safety",
+    "origin/2-task-test-task-for-state-refactor",
+    "origin/205-task-implement-formal-pipeline-hook",
+    "origin/206-task-test-hook-2-long-enough",
+    "origin/210-task-refine-cryptographic-audit-int",
+    "origin/211-task-centralize-and-improve-cli-mes",
+    "origin/212-task-migrate-and-rewrite-cli-messag",
+    "origin/214-task-final-message-migration-sweep",
+    "origin/215-task-migrate-remaining-pipeline-err",
+    "origin/216-task-implement-fragmented-diff-revi",
+    "origin/217-issue-fix-pipeline-directory-collisi",
+    "origin/218-task-dummy-collision-test",
+    "origin/219-task-improve-hammer-tasks-init-help",
+    "origin/221-task-enforce-archive-safety",
+    "origin/227-issue-fix-missing-patch-generation-d",
+    "origin/229-issue-bug-fix-missing-branch-detecti",
+    "origin/231-task-implement-hammer-init-hooks-co",
+    "origin/232-issue-handle-empty-diffs-in-review-p",
+    "origin/232-task-integration-test-task",
+    "origin/232-task-restore-test-fixes",
+    "origin/233-task-audit-and-complete-error-hint",
+    "origin/234-task-integration-test-failure-audit",
+    "origin/235-task-write-user-tests-for-234-integ",
+    "origin/236-task-implement-review-gating-test-f",
+    "origin/239-task-verifiable-patch-review-gate-a",
+    "origin/24-task-resolve-remaining-pyright-type",
+    "origin/240-task-align-repo-promote-error-handl",
+    "origin/242-issue-bug-reconcile-all-silent-archi",
+    "origin/243-task-pre-existing-ruff-lint-errors",
+    "origin/244-task-test-task-for-patch-bug",
+    "origin/247-task-implement-hammer-guard-integri",
+    "origin/248-task-write-user-tests-for-247-imple",
+    "origin/249-task-repair-pipeline-codebase-corru",
+    "origin/25-task-test-task-a",
+    "origin/250-task-write-user-tests-for-249-guard",
+    "origin/252-task-bug-check-py-not-found-error-w",
+    "origin/253-task-fix-cwd-dependency-in-validati",
+    "origin/254-task-bug-hammer-fails-to-detect-con",
+    "origin/255-task-implement-30-day-grace-period",
+    "origin/256-task-consolidate-forbidden-transiti",
+    "origin/257-task-standardize-main-branch-protec",
+    "origin/258-task-standardize-missing-parts-erro",
+    "origin/259-issue-investigate-why-repo-promote-f",
+    "origin/26-task-test-task-b",
+    "origin/260-task-implement-pre-promotion-check",
+    "origin/262-issue-investigate-branch-deletion-sa",
+    "origin/263-task-implement-tasks-unarchive-id-c",
+    "origin/264-task-enforce-strict-local-remote-ma",
+    "origin/268-task-enhance-doctor-to-detect-stuck",
+    "origin/269-task-standardize-missing-parts-erro",
+    "origin/27-task-test-task-c",
+    "origin/271-task-restore-clean-branch-pre-promo",
+    "origin/273-task-simplify-staging-gate-requirem",
+    "origin/274-task-formalize-commit-messages-to-i",
+    "origin/275-task-disable-hammer-repo-merge-cli",
+    "origin/276-task-disable-hammer-promote-and-rem",
+    "origin/277-issue-pipeline-state-machine-inconsi",
+    "origin/278-task-integrate-repo-py-into-tasks-m",
+    "origin/279-task-fix-missing-task-id-in-commit",
+    "origin/28-task-test-task-d",
+    "origin/280-issue-fix-mandatory-field-validation",
+    "origin/281-task-enhance-reconcile-all-to-detec",
+    "origin/282-task-test-reconcile-unmerged-detect",
+    "origin/283-task-implement-merge-base-ancestor",
+    "origin/284-task-implement-pipeline-robustness",
+    "origin/285-issue-fix-audit-patch-missing-error",
+    "origin/286-issue-fix-patch-migration-during-pip",
+    "origin/287-task-improve-cli-error-message-fram",
+    "origin/288-task-improve-pipeline-artifact-trac",
+    "origin/289-issue-fix-syntaxwarning-in-cli-and-u",
+    "origin/29-task-test-circular-dependency-task",
+    "origin/290-issue-fix-tasks-restore-argument-par",
+    "origin/291-task-enable-multi-line-input-suppor",
+    "origin/296-task-fix-installer-data-dir",
+    "origin/298-task-merge-repo-promote-into-tasks",
+    "origin/299-task-comprehensive-end-to-end-testi",
+    "origin/3-task-test-task-for-state-refactor",
+    "origin/30-task-test-circular-dependency-task",
+    "origin/300-task-strengthen-pipeline-integrity",
+    "origin/304-task-refactor-check-py-to-testable",
+    "origin/305-issue-doctor-fix-does-not-resolve-gi",
+    "origin/306-task-investigate-why-hammer-save-re",
+    "origin/31-task-normal-task",
+    "origin/312-issue-guard-refs-cache-must-not-clob",
+    "origin/313-task-write-user-tests-for-312-guard",
+    "origin/314-issue-guard-must-assess-strictly-wit",
+    "origin/315-task-write-user-tests-for-314-guard",
+    "origin/316-task-implement-tasks-unlink-subcomm",
+    "origin/32-task-test-branch-flag",
+    "origin/32-task-test-link-a",
+    "origin/320-task-doctor-must-repair-the-anomali",
+    "origin/322-task-every-hammer-subcommand-must-r",
+    "origin/324-issue-require-explicit-task-id-for-c",
+    "origin/326-issue-fix-four-pre-existing-robustne",
+    "origin/328-task-fix-tasks-checkpoint-store-wri",
+    "origin/33-task-test-branch-flag",
+    "origin/33-task-test-link-b",
+    "origin/330-issue-hammer-check-all-cannot-run-in",
+    "origin/332-issue-move-path-bleeds-the-shared-st",
+    "origin/334-issue-move-and-audit-writes-leave-re",
+    "origin/336-task-fix-central-store-concurrency",
+    "origin/338-issue-dev-mode-creates-real-branches",
+    "origin/34-task-enforce-workflow-gate-testing",
+    "origin/34-task-final-test-a",
+    "origin/340-issue-tracked-tests-tasks-ai-package",
+    "origin/342-task-gates-and-sync-assume-main-whi",
+    "origin/344-task-pipeline-should-auto-push-bran",
+    "origin/347-task-write-user-tests-for-346-guard",
+    "origin/348-issue-task-branch-and-directory-name",
+    "origin/349-task-write-user-tests-for-348-task",
+    "origin/35-task-checkpoint-should-detect-manua",
+    "origin/350-issue-hammer-must-own-worktree-paths",
+    "origin/351-task-write-user-tests-for-350-hamme",
+    "origin/352-task-hooks-and-repo-wrapper-hardcod",
+    "origin/353-task-write-user-tests-for-352-hooks",
+    "origin/356-issue-dev-init-refuses-a-fresh-store",
+    "origin/357-PR",
+    "origin/357-STAGING",
+    "origin/357-TESTING",
+    "origin/357-task-write-user-tests-for-356-dev-i",
+    "origin/358-issue-unlink-delete-doctor-and-archi",
+    "origin/36-task-circular-dependency-test-one",
+    "origin/360-issue-move-leaves-the-task-in-two-st",
+    "origin/364-issue-suite-regression-harness-runs",
+    "origin/366-task-add-all-flag-to-hammer-tasks-s",
+    "origin/37-task-circular-dependency-test-two",
+    "origin/370-task-global-j-or-json-output-flag-m",
+    "origin/372-task-commit-the-help-coverage-audit",
+    "origin/374-task-make-tasks-show-all-task-speci",
+    "origin/376-task-force-verifiable-cat-review-of",
+    "origin/38-task-final-verify-a",
+    "origin/382-task-long-form-flags-accept-a-file",
+    "origin/384-task-document-file-path-submission",
+    "origin/386-task-ready-exit-gate-requires-a-rec",
+    "origin/388-task-drop-the-stale-force-workaroun",
+    "origin/39-task-final-verify-b",
+    "origin/39-task-improve-task-creation-error-me",
+    "origin/390-task-tasks-review-can-pass-against",
+    "origin/392-task-patch-generation-goes-stale-ag",
+    "origin/394-task-new-error-codes-fall-back-to-u",
+    "origin/396-task-pipeline-suites-are-vacuous-be",
+    "origin/398-task-add-regression-tests-for-long",
+    "origin/4-task-fix-task-id-management",
+    "origin/4-task-test-task-for-state-refactor",
+    "origin/40-task-fix-tasks-reconcile-to-respect",
+    "origin/404-task-full-pytest-run-has-11-pre-exi",
+    "origin/406-task-fix-the-check-all-baseline-deb",
+    "origin/410-task-guard-the-store-against-a-work",
+    "origin/412-task-fix-hammer-check-all-so-valida",
+    "origin/413-issue-promotion-merge-conflict-halts",
+    "origin/415-task-mount-should-sync-clean-worktr",
+    "origin/417-task-hammer-init-must-create-or-upd",
+    "origin/419-task-guide-agents-through-patch-rev",
+    "origin/421-task-require-blockers-done-not-arch",
+    "origin/423-issue-enforce-one-canonical-central",
+    "origin/427-task-bypass-code-validation-when-re",
+    "origin/429-issue-fix-archive-cleanup-merge-dete",
+    "origin/431-task-repair-stale-task-worktree-man",
+    "origin/433-task-report-validation-failures-as",
+    "origin/435-task-present-all-failed-validation",
+    "origin/437-task-classify-all-hammer-usage-fail",
+    "origin/439-task-handle-early-closed-output-pip",
+    "origin/44-task-delete-moves-task-to-rejected",
+    "origin/441-task-force-verifiable-cat-review-of",
+    "origin/443-issue-skip-progress-hook-when-reject",
+    "origin/445-task-report-accurate-output-for-alr",
+    "origin/447-issue-repo-commands-must-target-link",
+    "origin/449-issue-protect-and-publish-critical-p",
+    "origin/451-issue-fix-repo-merge-task-branch-wor",
+    "origin/453-task-implement-lazy-task-worktree-l",
+    "origin/454-task-write-user-tests-for-453-imple",
+    "origin/455-task-create-tasks-lazily-without-br",
+    "origin/456-task-write-user-tests-for-455-creat",
+    "origin/457-task-make-task-branch-guard-require",
+    "origin/458-task-write-user-tests-for-457-make",
+    "origin/459-task-unify-worktree-synchronization",
+    "origin/46-task-enforce-tests-passed-before-mo",
+    "origin/460-task-write-user-tests-for-459-unify",
+    "origin/461-task-synchronize-stale-task-branche",
+    "origin/462-task-write-user-tests-for-461-synch",
+    "origin/463-issue-dev-mode-leaks-per-test-throwa",
+    "origin/465-task-unify-hammer-next-step-outputs",
+    "origin/467-task-add-optional-unref-lint-checks",
+    "origin/468-PR",
+    "origin/468-STAGING",
+    "origin/468-TESTING",
+    "origin/468-task-write-user-tests-for-467-add-o",
+    "origin/469-issue-fix-transition-matrix-for-unif",
+    "origin/47-task-test-enforcement",
+    "origin/471-task-move-the-research-gate-before",
+    "origin/473-issue-full-pytest-suite-has-order-de",
+    "origin/475-task-configure-unref-checks-for-thi",
+    "origin/477-task-add-pr-and-provisioning-states",
+    "origin/479-task-name-per-worktree-stage-branch",
+    "origin/48-task-testing-tp-field",
+    "origin/481-PR",
+    "origin/481-STAGING",
+    "origin/481-task-promote-tasks-through-worktree",
+    "origin/483-STAGING",
+    "origin/483-TESTING",
+    "origin/483-task-lock-and-guard-check-the-funne",
+    "origin/485-PR",
+    "origin/485-STAGING",
+    "origin/485-TESTING",
+    "origin/485-task-sync-per-worktree-stage-refs-d",
+    "origin/487-PR",
+    "origin/487-STAGING",
+    "origin/487-TESTING",
+    "origin/487-task-gate-stage-promotions-on-per-w",
+    "origin/489-PR",
+    "origin/489-STAGING",
+    "origin/489-TESTING",
+    "origin/489-task-key-repo-merge-plumbing-to-the",
+    "origin/49-task-prevent-circular-blocker-depen",
+    "origin/491-STAGING",
+    "origin/491-TESTING",
+    "origin/491-task-record-validation-freshness-wi",
+    "origin/495-PR",
+    "origin/495-STAGING",
+    "origin/495-TESTING",
+    "origin/495-task-retire-the-legacy-task-counter",
+    "origin/497-PR",
+    "origin/497-STAGING",
+    "origin/497-TESTING",
+    "origin/497-task-gate-pr-exit-with-merge-viabil",
+    "origin/499-PR",
+    "origin/499-STAGING",
+    "origin/499-TESTING",
+    "origin/499-task-run-prod-ready-checks-before-m",
+    "origin/50-task-implement-tasks-undo-feature",
+    "origin/501-PR",
+    "origin/501-STAGING",
+    "origin/501-TESTING",
+    "origin/501-task-prevent-duplicate-task-ids-at",
+    "origin/503-task-update-pipeline-documentation",
+    "origin/505-PROGRESSING",
+    "origin/507-PR",
+    "origin/507-PROGRESSING",
+    "origin/507-STAGING",
+    "origin/507-TESTING",
+    "origin/509-PR",
+    "origin/509-PROGRESSING",
+    "origin/509-STAGING",
+    "origin/509-TESTING",
+    "origin/51-task-add-activity-logging-for-all-t",
+    "origin/511-PROGRESSING",
+    "origin/511-STAGING",
+    "origin/511-TESTING",
+    "origin/513-PR",
+    "origin/513-PROGRESSING",
+    "origin/513-STAGING",
+    "origin/513-TESTING",
+    "origin/515-PR",
+    "origin/515-PROGRESSING",
+    "origin/515-STAGING",
+    "origin/515-TESTING",
+    "origin/517-PR",
+    "origin/517-PROGRESSING",
+    "origin/517-STAGING",
+    "origin/517-TESTING",
+    "origin/519-PR",
+    "origin/519-PROGRESSING",
+    "origin/519-STAGING",
+    "origin/519-TESTING",
+    "origin/52-task-fix-pre-existing-test-failures",
+    "origin/523-PR",
+    "origin/523-PROGRESSING",
+    "origin/523-STAGING",
+    "origin/523-TESTING",
+    "origin/524-PR",
+    "origin/524-PROGRESSING",
+    "origin/524-STAGING",
+    "origin/524-TESTING",
+    "origin/525-PR",
+    "origin/525-PROGRESSING",
+    "origin/525-STAGING",
+    "origin/525-TESTING",
+    "origin/526-PR",
+    "origin/526-PROGRESSING",
+    "origin/526-STAGING",
+    "origin/526-TESTING",
+    "origin/527-PR",
+    "origin/527-PROGRESSING",
+    "origin/527-STAGING",
+    "origin/527-TESTING",
+    "origin/528-PR",
+    "origin/528-PROGRESSING",
+    "origin/528-STAGING",
+    "origin/528-TESTING",
+    "origin/529-PR",
+    "origin/529-PROGRESSING",
+    "origin/529-STAGING",
+    "origin/529-TESTING",
+    "origin/530-PR",
+    "origin/530-PROGRESSING",
+    "origin/530-STAGING",
+    "origin/530-TESTING",
+    "origin/531-PR",
+    "origin/531-PROGRESSING",
+    "origin/531-STAGING",
+    "origin/531-TESTING",
+    "origin/532-PROGRESSING",
+    "origin/532-STAGING",
+    "origin/532-TESTING",
+    "origin/533-PR",
+    "origin/533-PROGRESSING",
+    "origin/533-STAGING",
+    "origin/533-TESTING",
+    "origin/534-PR",
+    "origin/534-PROGRESSING",
+    "origin/534-STAGING",
+    "origin/534-TESTING",
+    "origin/535-PR",
+    "origin/535-PROGRESSING",
+    "origin/535-STAGING",
+    "origin/535-TESTING",
+    "origin/536-PR",
+    "origin/536-PROGRESSING",
+    "origin/536-STAGING",
+    "origin/536-TESTING",
+    "origin/538-PR",
+    "origin/538-PROGRESSING",
+    "origin/538-STAGING",
+    "origin/538-TESTING",
+    "origin/539-PR",
+    "origin/539-PROGRESSING",
+    "origin/539-STAGING",
+    "origin/539-TESTING",
+    "origin/54-task-fix-all-pyright-type-errors",
+    "origin/549-PR",
+    "origin/549-PROGRESSING",
+    "origin/549-STAGING",
+    "origin/549-TESTING",
+    "origin/55-task-fix-live-status-requires-merge",
+    "origin/551-PR",
+    "origin/551-PROGRESSING",
+    "origin/551-STAGING",
+    "origin/551-TESTING",
+    "origin/555-PR",
+    "origin/555-PROGRESSING",
+    "origin/555-STAGING",
+    "origin/555-TESTING",
+    "origin/557-PR",
+    "origin/557-PROGRESSING",
+    "origin/557-STAGING",
+    "origin/557-TESTING",
+    "origin/559-PR",
+    "origin/559-PROGRESSING",
+    "origin/559-STAGING",
+    "origin/559-TESTING",
+    "origin/56-task-fix-test-full-lifecycle-and-te",
+    "origin/561-PR",
+    "origin/561-PROGRESSING",
+    "origin/561-STAGING",
+    "origin/561-TESTING",
+    "origin/563-PR",
+    "origin/563-PROGRESSING",
+    "origin/563-STAGING",
+    "origin/563-TESTING",
+    "origin/57-task-fix-pre-existing-pyright-type",
+    "origin/571-PR",
+    "origin/571-PROGRESSING",
+    "origin/571-STAGING",
+    "origin/571-TESTING",
+    "origin/573-PR",
+    "origin/573-PROGRESSING",
+    "origin/573-STAGING",
+    "origin/573-TESTING",
+    "origin/577-PR",
+    "origin/577-PROGRESSING",
+    "origin/577-STAGING",
+    "origin/577-TESTING",
+    "origin/579-PR",
+    "origin/579-PROGRESSING",
+    "origin/579-STAGING",
+    "origin/579-TESTING",
+    "origin/58-task-robustness-test-suite-for-task",
+    "origin/582-PR",
+    "origin/582-PROGRESSING",
+    "origin/582-STAGING",
+    "origin/582-TESTING",
+    "origin/59-issue-bug-tasks-create-does-not-supp",
+    "origin/60-task-add-priority-modification-feat",
+    "origin/604-PR",
+    "origin/604-PROGRESSING",
+    "origin/604-STAGING",
+    "origin/604-TESTING",
+    "origin/606-PR",
+    "origin/606-PROGRESSING",
+    "origin/606-STAGING",
+    "origin/606-TESTING",
+    "origin/63-task-add-tasks-save-command-to-push",
+    "origin/65-task-fix-test-tasks-py-checkbox-com",
+    "origin/66-task-fix-pre-existing-pyright-type",
+    "origin/67-issue-check-py-test-hangs-when-run-f",
+    "origin/68-issue-add-gate-for-moving-tasks-to-t",
+    "origin/69-task-rename-live-state-to-done",
+    "origin/7-task-comprehensive-test-task",
+    "origin/71-task-auto-diff-and-regression-on-review",
+    "origin/72-task-add-branch-guard-to-prevent-wr",
+    "origin/73-task-add-branch-guard-to-prevent-wr",
+    "origin/73-task-update-doctor-command-to-detec",
+    "origin/79-task-bug-test-dev-mode-py-failure-i",
+    "origin/8-task-comprehensive-test-task",
+    "origin/80-task-fix-promote-tool-workflow-gate",
+    "origin/81-task-test-review-gate",
+    "origin/82-task-test-gate-regression-flag-very",
+    "origin/83-task-verify-refactored-review-gate",
+    "origin/84-task-fix-pre-existing-regression-te",
+    "origin/85-task-automated-pr-review-workflow",
+    "origin/86-task-implement-epic-feature-branch",
+    "origin/87-task-implement-worktree-based-task",
+    "origin/88-task-rename-project-to-hammer-marke",
+    "origin/89-task-fix-failing-pipeline-regressio",
+    "origin/9-task-comprehensive-test-task",
+    "origin/90-task-fix-test-environment-toolchain",
+    "origin/96-task-test-move-now",
+    "origin/97-task-test-auto-promo",
+    "origin/98-task-test-auto-promo",
+    "origin/feature-test",
+    "origin/investigate-dev-mode-test-failure",
+    "origin/main",
+    "origin/my-backup",
+    "origin/other",
+    "origin/provisioning",
+    "origin/staging",
+    "origin/tasks",
+    "origin/testing",
+    "origin/to-delete",
+    "origin/worktree",
+    "provisioning",
+    "staging",
+    "tasks",
+    "temp-tasks-sync",
+    "test-fast-forward",
+    "test-manual-merge",
+    "test-merge-block-2",
+    "testing"
+  ],
+  "captured_at": "2026-12-05",
+  "commands": [
+    "git for-each-ref refs/heads refs/remotes",
+    "git worktree list --porcelain"
+  ],
+  "read_only": true,
+  "worktrees": [
+    {
+      "branch": "main",
+      "path": "/home/vscode/git/tasks-ai"
+    },
+    {
+      "branch": "150-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/150-PROGRESSING"
+    },
+    {
+      "branch": "241-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/241-PROGRESSING"
+    },
+    {
+      "branch": "242-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/242-PROGRESSING"
+    },
+    {
+      "branch": "243-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/243-PROGRESSING"
+    },
+    {
+      "branch": "244-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/244-PROGRESSING"
+    },
+    {
+      "branch": "245-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/245-PROGRESSING"
+    },
+    {
+      "branch": "246-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/246-PROGRESSING"
+    },
+    {
+      "branch": "247-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/247-PROGRESSING"
+    },
+    {
+      "branch": "248-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/248-PROGRESSING"
+    },
+    {
+      "branch": "250-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/250-PROGRESSING"
+    },
+    {
+      "branch": "312-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/312-PROGRESSING"
+    },
+    {
+      "branch": "313-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/313-PROGRESSING"
+    },
+    {
+      "branch": "314-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/314-PROGRESSING"
+    },
+    {
+      "branch": "315-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/315-PROGRESSING"
+    },
+    {
+      "branch": "316-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/316-PROGRESSING"
+    },
+    {
+      "branch": "317-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/317-PROGRESSING"
+    },
+    {
+      "branch": "318-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/318-PROGRESSING"
+    },
+    {
+      "branch": "319-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/319-PROGRESSING"
+    },
+    {
+      "branch": "320-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/320-PROGRESSING"
+    },
+    {
+      "branch": "321-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/321-PROGRESSING"
+    },
+    {
+      "branch": "323-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/323-PROGRESSING"
+    },
+    {
+      "branch": "325-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/325-PROGRESSING"
+    },
+    {
+      "branch": "326-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/326-PROGRESSING"
+    },
+    {
+      "branch": "327-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/327-PROGRESSING"
+    },
+    {
+      "branch": "329-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/329-PROGRESSING"
+    },
+    {
+      "branch": "331-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/331-PROGRESSING"
+    },
+    {
+      "branch": "332-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/332-PROGRESSING"
+    },
+    {
+      "branch": "333-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/333-PROGRESSING"
+    },
+    {
+      "branch": "334-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/334-PROGRESSING"
+    },
+    {
+      "branch": "335-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/335-PROGRESSING"
+    },
+    {
+      "branch": "337-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/337-PROGRESSING"
+    },
+    {
+      "branch": "339-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/339-PROGRESSING"
+    },
+    {
+      "branch": "341-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/341-PROGRESSING"
+    },
+    {
+      "branch": "343-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/343-PROGRESSING"
+    },
+    {
+      "branch": "345-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/345-PROGRESSING"
+    },
+    {
+      "branch": "346-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/346-PROGRESSING"
+    },
+    {
+      "branch": "347-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/347-PROGRESSING"
+    },
+    {
+      "branch": "353-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/353-PROGRESSING"
+    },
+    {
+      "branch": "354-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/354-PROGRESSING"
+    },
+    {
+      "branch": "355-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/355-PROGRESSING"
+    },
+    {
+      "branch": "357-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/357-task-write-user-tests-for-356-dev-i"
+    },
+    {
+      "branch": "358-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/358-PROGRESSING"
+    },
+    {
+      "branch": "359-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/359-PROGRESSING"
+    },
+    {
+      "branch": "360-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/360-PROGRESSING"
+    },
+    {
+      "branch": "361-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/361-PROGRESSING"
+    },
+    {
+      "branch": "362-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/362-PROGRESSING"
+    },
+    {
+      "branch": "363-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/363-PROGRESSING"
+    },
+    {
+      "branch": "365-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/365-PROGRESSING"
+    },
+    {
+      "branch": "367-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/367-PROGRESSING"
+    },
+    {
+      "branch": "368-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/368-PROGRESSING"
+    },
+    {
+      "branch": "369-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/369-PROGRESSING"
+    },
+    {
+      "branch": "370-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/370-PROGRESSING"
+    },
+    {
+      "branch": "371-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/371-PROGRESSING"
+    },
+    {
+      "branch": "373-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/373-PROGRESSING"
+    },
+    {
+      "branch": "375-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/375-PROGRESSING"
+    },
+    {
+      "branch": "376-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/376-PROGRESSING"
+    },
+    {
+      "branch": "377-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/377-PROGRESSING"
+    },
+    {
+      "branch": "378-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/378-PROGRESSING"
+    },
+    {
+      "branch": "379-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/379-PROGRESSING"
+    },
+    {
+      "branch": "380-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/380-PROGRESSING"
+    },
+    {
+      "branch": "381-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/381-PROGRESSING"
+    },
+    {
+      "branch": "383-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/383-PROGRESSING"
+    },
+    {
+      "branch": "385-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/385-PROGRESSING"
+    },
+    {
+      "branch": "387-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/387-PROGRESSING"
+    },
+    {
+      "branch": "388-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/388-PROGRESSING"
+    },
+    {
+      "branch": "389-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/389-PROGRESSING"
+    },
+    {
+      "branch": "391-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/391-PROGRESSING"
+    },
+    {
+      "branch": "393-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/393-PROGRESSING"
+    },
+    {
+      "branch": "395-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/395-PROGRESSING"
+    },
+    {
+      "branch": "397-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/397-PROGRESSING"
+    },
+    {
+      "branch": "398-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/398-PROGRESSING"
+    },
+    {
+      "branch": "399-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/399-PROGRESSING"
+    },
+    {
+      "branch": "400-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/400-PROGRESSING"
+    },
+    {
+      "branch": "401-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/401-PROGRESSING"
+    },
+    {
+      "branch": "402-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/402-PROGRESSING"
+    },
+    {
+      "branch": "402-task-dev-mode-clones-the-repo-insid",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/402-task-dev-mode-clones-the-repo-insid"
+    },
+    {
+      "branch": "403-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/403-PROGRESSING"
+    },
+    {
+      "branch": "403-task-write-user-tests-for-402-dev-m",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/403-task-write-user-tests-for-402-dev-m"
+    },
+    {
+      "branch": "403-task-write-user-tests-for-402-fix-h",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/403-task-write-user-tests-for-402-fix-h"
+    },
+    {
+      "branch": "404-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/404-PROGRESSING"
+    },
+    {
+      "branch": "407-task-write-user-tests-for-406-fix-t",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/407-task-write-user-tests-for-406-fix-t"
+    },
+    {
+      "branch": "408-task-tasks-init-force-silently-roll",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/408-task-tasks-init-force-silently-roll"
+    },
+    {
+      "branch": "409-task-write-user-tests-for-408-tasks",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/409-task-write-user-tests-for-408-tasks"
+    },
+    {
+      "branch": "410-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/410-PROGRESSING"
+    },
+    {
+      "branch": "411-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/411-PROGRESSING"
+    },
+    {
+      "branch": "412-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/412-PROGRESSING"
+    },
+    {
+      "branch": "414-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/414-PROGRESSING"
+    },
+    {
+      "branch": "415-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/415-PROGRESSING"
+    },
+    {
+      "branch": "416-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/416-PROGRESSING"
+    },
+    {
+      "branch": "418-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/418-PROGRESSING"
+    },
+    {
+      "branch": "420-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/420-PROGRESSING"
+    },
+    {
+      "branch": "421-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/421-PROGRESSING"
+    },
+    {
+      "branch": "422-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/422-PROGRESSING"
+    },
+    {
+      "branch": "423-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/423-PROGRESSING"
+    },
+    {
+      "branch": "424-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/424-PROGRESSING"
+    },
+    {
+      "branch": "425-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/425-PROGRESSING"
+    },
+    {
+      "branch": "426-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/426-PROGRESSING"
+    },
+    {
+      "branch": "428-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/428-PROGRESSING"
+    },
+    {
+      "branch": "429-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/429-PROGRESSING"
+    },
+    {
+      "branch": "430-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/430-PROGRESSING"
+    },
+    {
+      "branch": "431-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/431-PROGRESSING"
+    },
+    {
+      "branch": "432-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/432-PROGRESSING"
+    },
+    {
+      "branch": "433-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/433-PROGRESSING"
+    },
+    {
+      "branch": "434-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/434-PROGRESSING"
+    },
+    {
+      "branch": "435-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/435-PROGRESSING"
+    },
+    {
+      "branch": "436-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/436-PROGRESSING"
+    },
+    {
+      "branch": "437-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/437-PROGRESSING"
+    },
+    {
+      "branch": "438-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/438-PROGRESSING"
+    },
+    {
+      "branch": "439-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/439-PROGRESSING"
+    },
+    {
+      "branch": "440-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/440-PROGRESSING"
+    },
+    {
+      "branch": "441-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/441-PROGRESSING"
+    },
+    {
+      "branch": "442-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/442-PROGRESSING"
+    },
+    {
+      "branch": "443-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/443-PROGRESSING"
+    },
+    {
+      "branch": "444-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/444-PROGRESSING"
+    },
+    {
+      "branch": "445-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/445-PROGRESSING"
+    },
+    {
+      "branch": "446-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/446-PROGRESSING"
+    },
+    {
+      "branch": "447-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/447-PROGRESSING"
+    },
+    {
+      "branch": "448-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/448-PROGRESSING"
+    },
+    {
+      "branch": "449-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/449-PROGRESSING"
+    },
+    {
+      "branch": "450-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/450-PROGRESSING"
+    },
+    {
+      "branch": "451-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/451-PROGRESSING"
+    },
+    {
+      "branch": "452-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/452-PROGRESSING"
+    },
+    {
+      "branch": "453-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/453-PROGRESSING"
+    },
+    {
+      "branch": "454-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/454-PROGRESSING"
+    },
+    {
+      "branch": "455-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/455-PROGRESSING"
+    },
+    {
+      "branch": "456-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/456-PROGRESSING"
+    },
+    {
+      "branch": "457-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/457-PROGRESSING"
+    },
+    {
+      "branch": "458-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/458-PROGRESSING"
+    },
+    {
+      "branch": "459-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/459-PROGRESSING"
+    },
+    {
+      "branch": "460-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/460-PROGRESSING"
+    },
+    {
+      "branch": "461-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/461-PROGRESSING"
+    },
+    {
+      "branch": "462-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/462-PROGRESSING"
+    },
+    {
+      "branch": "463-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/463-PROGRESSING"
+    },
+    {
+      "branch": "465-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/465-PROGRESSING"
+    },
+    {
+      "branch": "467-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/467-PROGRESSING"
+    },
+    {
+      "branch": "468-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/468-task-write-user-tests-for-467-add-o"
+    },
+    {
+      "branch": "469-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/469-PROGRESSING"
+    },
+    {
+      "branch": "471-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/471-PROGRESSING"
+    },
+    {
+      "branch": "473-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/473-PROGRESSING"
+    },
+    {
+      "branch": "475-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/475-PROGRESSING"
+    },
+    {
+      "branch": "477-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/477-PROGRESSING"
+    },
+    {
+      "branch": "479-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/479-PROGRESSING"
+    },
+    {
+      "branch": "481-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/481-task-promote-tasks-through-worktree"
+    },
+    {
+      "branch": "483-STAGING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/483-task-lock-and-guard-check-the-funne"
+    },
+    {
+      "branch": "485-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/485-task-sync-per-worktree-stage-refs-d"
+    },
+    {
+      "branch": "487-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/487-task-gate-stage-promotions-on-per-w"
+    },
+    {
+      "branch": "provisioning",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/489-task-key-repo-merge-plumbing-to-the"
+    },
+    {
+      "branch": "491-STAGING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/491-task-record-validation-freshness-wi"
+    },
+    {
+      "branch": "495-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/495-task-retire-the-legacy-task-counter"
+    },
+    {
+      "branch": "497-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/497-task-gate-pr-exit-with-merge-viabil"
+    },
+    {
+      "branch": "499-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/499-task-run-prod-ready-checks-before-m"
+    },
+    {
+      "branch": "5-task-undo-repro-task-one",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/5-task-undo-repro-task-one"
+    },
+    {
+      "branch": "501-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/501-task-prevent-duplicate-task-ids-at"
+    },
+    {
+      "branch": "503-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/503-PROGRESSING"
+    },
+    {
+      "branch": "505-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/505-PROGRESSING"
+    },
+    {
+      "branch": "507-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/507-PROGRESSING"
+    },
+    {
+      "branch": "509-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/509-PROGRESSING"
+    },
+    {
+      "branch": "511-STAGING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/511-PROGRESSING"
+    },
+    {
+      "branch": "513-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/513-PROGRESSING"
+    },
+    {
+      "branch": "515-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/515-PROGRESSING"
+    },
+    {
+      "branch": "517-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/517-PROGRESSING"
+    },
+    {
+      "branch": "519-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/519-PROGRESSING"
+    },
+    {
+      "branch": "523-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/523-PROGRESSING"
+    },
+    {
+      "branch": "524-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/524-PROGRESSING"
+    },
+    {
+      "branch": "525-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/525-PROGRESSING"
+    },
+    {
+      "branch": "526-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/526-PROGRESSING"
+    },
+    {
+      "branch": "527-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/527-PROGRESSING"
+    },
+    {
+      "branch": "528-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/528-PROGRESSING"
+    },
+    {
+      "branch": "529-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/529-PROGRESSING"
+    },
+    {
+      "branch": "530-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/530-PROGRESSING"
+    },
+    {
+      "branch": "531-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/531-PROGRESSING"
+    },
+    {
+      "branch": "532-STAGING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/532-PROGRESSING"
+    },
+    {
+      "branch": "533-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/533-PROGRESSING"
+    },
+    {
+      "branch": "534-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/534-PROGRESSING"
+    },
+    {
+      "branch": "535-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/535-PROGRESSING"
+    },
+    {
+      "branch": "536-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/536-PROGRESSING"
+    },
+    {
+      "branch": "537-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/537-PROGRESSING"
+    },
+    {
+      "branch": "538-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/538-PROGRESSING"
+    },
+    {
+      "branch": "539-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/539-PROGRESSING"
+    },
+    {
+      "branch": "549-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/549-PROGRESSING"
+    },
+    {
+      "branch": "551-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/551-PROGRESSING"
+    },
+    {
+      "branch": "555-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/555-PROGRESSING"
+    },
+    {
+      "branch": "557-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/557-PROGRESSING"
+    },
+    {
+      "branch": "559-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/559-PROGRESSING"
+    },
+    {
+      "branch": "561-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/561-PROGRESSING"
+    },
+    {
+      "branch": "563-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/563-PROGRESSING"
+    },
+    {
+      "branch": "571-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/571-PROGRESSING"
+    },
+    {
+      "branch": "573-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/573-PROGRESSING"
+    },
+    {
+      "branch": "577-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/577-PROGRESSING"
+    },
+    {
+      "branch": "579-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/579-PROGRESSING"
+    },
+    {
+      "branch": "582-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/582-PROGRESSING"
+    },
+    {
+      "branch": "583-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/583-PROGRESSING"
+    },
+    {
+      "branch": "585-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/585-PROGRESSING"
+    },
+    {
+      "branch": "587-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/587-PROGRESSING"
+    },
+    {
+      "branch": "591-PROGRESSING",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/591-PROGRESSING"
+    },
+    {
+      "branch": "6-task-write-user-tests-for-5-undo-re",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/6-task-write-user-tests-for-5-undo-re"
+    },
+    {
+      "branch": "604-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/604-PROGRESSING"
+    },
+    {
+      "branch": "606-PR",
+      "path": "/home/vscode/git/tasks-ai/.task-worktrees/606-PROGRESSING"
+    },
+    {
+      "branch": "tasks",
+      "path": "/home/vscode/git/tasks-ai/.tasks"
+    }
+  ]
+}

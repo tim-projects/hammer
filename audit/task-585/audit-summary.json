@@ -1,0 +1,23 @@
+{
+  "all_removal_recommendations_have_survivor": true,
+  "all_source_records_unmodified": true,
+  "assessed_record_count": 51,
+  "baseline_backup": "/tmp/tasks-ai-backup-20261205T011430Z/repo",
+  "baseline_inventory": "audit/task-582/task-inventory.jsonl",
+  "classification_counts": {
+    "keep active": 2,
+    "keep as completed evidence": 17,
+    "remove as obsolete legacy": 7,
+    "supersede": 25
+  },
+  "excluded_scope": {
+    "active_dependency_and_general_retained_work": "Owned by task 587 and validation task 588.",
+    "doctor_anomaly_and_malformed_records": "Owned by task 583 and validation task 584."
+  },
+  "explicit_legacy_or_superseded_record_count": 21,
+  "migration_era_record_count": 30,
+  "removal_recommendation_count": 32,
+  "source_record_count_excluded_from_manifest": 1,
+  "task_id": 585,
+  "title_age_used_as_removal_evidence": false
+}

@@ -1,0 +1,351 @@
+{
+  "success": true,
+  "anomalies": [
+    {
+      "code": "GUARD_BRANCH_NONCONFORMANT",
+      "task_id": 178,
+      "detail": "branch '178-add-type-to-modify' breaks <id>-<type>-<slug>"
+    },
+    {
+      "code": "GUARD_BRANCH_NONCONFORMANT",
+      "task_id": 178,
+      "detail": "branch '178-finalization' breaks <id>-<type>-<slug>"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 1,
+      "detail": "multiple local branches claim id 1: 1-task-allow-tasks-to-be-rejected-fro, 1-task-backlog-rejected-transition-fe, 1-task-backup-test-task-for-pipeline, 1-task-comprehensive-test-task, 1-task-dev-test-task-for-pipeline, 1-task-ensure-hammer-tasks-init-force, 1-task-final-test-task-for-pipeline, 1-task-final-validation-test-task, 1-task-fix-pre-existing-lint-errors, 1-task-fix-pre-existing-lint-errors-t, 1-task-format-test-task, 1-task-integration-test-task, 1-task-persistent-test-task-name, 1-task-quick-test-task, 1-task-repro-task, 1-task-test-move-debug-task, 1-task-test-persistence-task-118, 1-task-test-review-gate-task, 1-task-test-review-workflow, 1-task-test-task-creation, 1-task-test-task-for-validation-pipel, 1-task-test-transition-long-title, 1-task-test-unarchive-task-title, 1-task-testtaskvalidationforhooktesti, 1-task-trace-test-task, 1-task-valid-task-long-title, 1-task-add-piping-support-for-tasks-a"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 2,
+      "detail": "multiple local branches claim id 2: 2-task-allow-tasks-to-be-rejected-fro, 2-task-dev-review-diff, 2-task-implement-type-aware-pipeline, 2-task-integration-test-task, 2-task-test-task-for-archive-safety, 2-task-valid-task-long-title, 2-task-write-user-tests-for-1-backlog, 2-task-write-user-tests-for-1-backup, 2-task-write-user-tests-for-1-dev-tes, 2-task-write-user-tests-for-1-ensure, 2-task-write-user-tests-for-1-final-t, 2-task-write-user-tests-for-1-final-v, 2-task-write-user-tests-for-1-fix-pre, 2-task-write-user-tests-for-1-format, 2-task-write-user-tests-for-1-integra, 2-task-write-user-tests-for-1-quick-t, 2-task-write-user-tests-for-1-test-ta, 2-task-write-user-tests-for-1-trace-t"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 3,
+      "detail": "multiple local branches claim id 3: 3-task-debug-task, 3-task-integration-test-task, 3-task-valid-task-long-title, 3-task-write-user-tests-for-2-integra"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 4,
+      "detail": "multiple local branches claim id 4: 4-task-valid-task-long-title, 4-task-create-comprehensive-test-suit"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 5,
+      "detail": "multiple local branches claim id 5: 5-task-undo-repro-task-one, 5-task-valid-task-long-title, 5-task-fix-race-condition-in-task-id"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 6,
+      "detail": "multiple local branches claim id 6: 6-task-valid-task-long-title, 6-task-valid-task-title, 6-task-write-user-tests-for-5-undo-re, 6-task-phase-1-add-git-functions-to-r"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 7,
+      "detail": "multiple local branches claim id 7: 7-task-task-title, 7-task-phase-2-update-tasks-ai-to-use"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 13,
+      "detail": "multiple local branches claim id 13: 13-task-dev-review-diff-title, 13-task-validation-on-task-create"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 163,
+      "detail": "multiple local branches claim id 163: 163-task-automatically-create-a-pair-task-for-user-tests-upon-new-tasks, 163-task-automatically-create-a-pair-ta"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 178,
+      "detail": "multiple local branches claim id 178: 178-add-type-to-modify, 178-finalization, 178-task-consolidate-repo-merge-and-tas"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 193,
+      "detail": "multiple local branches claim id 193: 193-task-fix-tasks-reconcile-a, 193-task-test-hint-message-task, 193-task-fix-tasks-reconcile-all-to-avo"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 213,
+      "detail": "multiple local branches claim id 213: 213-task-hammer-voice-finalization, 213-task-finalize-hammer-voice-and-full"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 216,
+      "detail": "multiple local branches claim id 216: 216-task-fragmented-diff-review, 216-task-implement-fragmented-diff-revi"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 218,
+      "detail": "multiple local branches claim id 218: 218-task-improve-init-help, 218-task-dummy-collision-test"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 220,
+      "detail": "multiple local branches claim id 220: 220-task-implement-branch-sync-hook, 220-task-implement-branch-synchronizati"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 222,
+      "detail": "multiple local branches claim id 222: 222-task-implement-integrity-auditor, 222-task-implement-pipeline-integrity-a"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 223,
+      "detail": "multiple local branches claim id 223: 223-task-auto-reconcile-tampering, 223-task-auto-reconcile-tampered-task-l"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 224,
+      "detail": "multiple local branches claim id 224: 224-task-reconcile-dry-run, 224-task-implement-reconcile-dry-run"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 225,
+      "detail": "multiple local branches claim id 225: 225-task-implement-problem-tasks-list, 225-task-test-dry-run"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 232,
+      "detail": "multiple local branches claim id 232: 232-issue-handle-empty-diffs-in-review-p, 232-task-allow-tasks-to-be-rejected-fro, 232-task-fix-pre-existing-lint-errors-t, 232-task-integration-test-task, 232-task-restore-test-fixes"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 233,
+      "detail": "multiple local branches claim id 233: 233-task-audit-and-complete-error-hint, 233-task-write-user-tests-for-232-fix-p, 233-task-write-user-tests-for-232-integ, 233-task-write-user-tests-for-232-resto"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 234,
+      "detail": "multiple local branches claim id 234: 234-task-integration-test-task, 234-task-valid-task-title-length, 234-task-integration-test-failure-audit"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 235,
+      "detail": "multiple local branches claim id 235: 235-task-valid-task-title-length, 235-task-write-user-tests-for-234-integ"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 236,
+      "detail": "multiple local branches claim id 236: 236-task-fix-zombie-task-folder-creatio, 236-task-integration-test-task, 236-task-implement-review-gating-test-f"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 237,
+      "detail": "multiple local branches claim id 237: 237-task-harden-backup-and-archive-gove, 237-task-write-user-tests-for-236-integ, 237-task-write-user-tests-for-236-imple"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 239,
+      "detail": "multiple local branches claim id 239: 239-task-238-task-test-fast-forward, 239-task-verifiable-patch-review-gate-a"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 240,
+      "detail": "multiple local branches claim id 240: 240-task-align-repo-promote-error-handl, 240-task-write-user-tests-for-239-verif"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 241,
+      "detail": "multiple local branches claim id 241: 241-issue-bug-reconcile-all-fails-to-arc, 241-task-list-output-consistency, 241-issue-fast-track-gate-bypass-on-unco"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 242,
+      "detail": "multiple local branches claim id 242: 242-issue-bug-reconcile-all-silent-archi, 242-task-write-user-tests-for-241-fast"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 244,
+      "detail": "multiple local branches claim id 244: 244-task-test-task-for-patch-bug, 244-task-write-user-tests-for-243-pre-e"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 245,
+      "detail": "multiple local branches claim id 245: 245-task-clean-task-no-changes, 245-task-four-pre-existing-test-robustn"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 249,
+      "detail": "multiple local branches claim id 249: 249-task-repair-pipeline-codebase-corru, 249-issue-guard-refs-cache-clobbers-loca"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 285,
+      "detail": "multiple local branches claim id 285: 285-issue-fix-audit-patch-missing-error, 285-task-my-very-long-test-title"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 286,
+      "detail": "multiple local branches claim id 286: 286-issue-fix-patch-migration-during-pip, 286-task-another-very-long-test-title"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 287,
+      "detail": "multiple local branches claim id 287: 287-task-improve-cli-error-message-fram, 287-task-test-audit-task-for-reproducti"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 306,
+      "detail": "multiple local branches claim id 306: 306-task-allow-tasks-to-be-rejected-fro, 306-task-fix-pre-existing-lint-errors-t, 306-task-integration-test-task, 306-task-investigate-why-hammer-save-re"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 307,
+      "detail": "multiple local branches claim id 307: 307-task-write-user-tests-for-306-fix-p, 307-task-write-user-tests-for-306-integ, 307-task-write-user-tests-for-306-inves"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 402,
+      "detail": "multiple local branches claim id 402: 402-task-dev-mode-clones-the-repo-insid, 402-task-guard-the-store-against-a-work"
+    },
+    {
+      "code": "GUARD_DUPLICATE_ID",
+      "task_id": 403,
+      "detail": "multiple local branches claim id 403: 403-task-write-user-tests-for-402-dev-m, 403-task-write-user-tests-for-402-fix-h, 403-task-write-user-tests-for-402-guard"
+    },
+    {
+      "code": "GUARD_DUPLICATE_REMOTE_ID",
+      "task_id": 1,
+      "detail": "multiple remote branches claim id 1: origin/1-task-audit-gate-test, origin/1-task-bug-test-dev-mode-py-failure-i, origin/1-task-dev-review-diff, origin/1-task-dev-task-long-title, origin/1-task-dev-task-test, origin/1-task-ensure-hammer-tasks-init-force, origin/1-task-new-task-to-live, origin/1-task-tamper-task, origin/1-task-test-gate-task, origin/1-task-test-review-workflow, origin/1-task-test-task-for-state-refactor, origin/1-task-very-long-test-task-title"
+    },
+    {
+      "code": "GUARD_DUPLICATE_REMOTE_ID",
+      "task_id": 2,
+      "detail": "multiple remote branches claim id 2: origin/2-task-auto-archive-merged-branches-o, origin/2-task-dev-review-diff, origin/2-task-test-task-for-archive-safety, origin/2-task-test-task-for-state-refactor"
+    },
+    {
+      "code": "GUARD_DUPLICATE_REMOTE_ID",
+      "task_id": 4,
+      "detail": "multiple remote branches claim id 4: origin/4-task-fix-task-id-management, origin/4-task-test-task-for-state-refactor"
+    },
+    {
+      "code": "GUARD_DUPLICATE_REMOTE_ID",
+      "task_id": 12,
+      "detail": "multiple remote branches claim id 12: origin/12-task-comprehensive-test-task, origin/12-task-implement-input-validation-for, origin/12-task-input-validation-for-task-ids-and-file-paths"
+    },
+    {
+      "code": "GUARD_DUPLICATE_REMOTE_ID",
+      "task_id": 13,
+      "detail": "multiple remote branches claim id 13: origin/13-task-implement-validation-on-task-c, origin/13-task-validation-on-task-create, origin/13-task-validation-on-task-create-and-modify"
+    },
+    {
+      "code": "GUARD_DUPLICATE_REMOTE_ID",
+      "task_id": 14,
+      "detail": "multiple remote branches claim id 14: origin/14-task-circular-dependency-detection, origin/14-task-implement-circular-dependency-"
+    },
+    {
+      "code": "GUARD_DUPLICATE_REMOTE_ID",
+      "task_id": 16,
+      "detail": "multiple remote branches claim id 16: origin/16-task-health-check---doctor-command, origin/16-task-implement-health-check---docto"
+    },
+    {
+      "code": "GUARD_DUPLICATE_REMOTE_ID",
+      "task_id": 19,
+      "detail": "multiple remote branches claim id 19: origin/19-task-atomic-file-operations, origin/19-task-implement-atomic-file-operatio"
+    },
+    {
+      "code": "GUARD_DUPLICATE_REMOTE_ID",
+      "task_id": 73,
+      "detail": "multiple remote branches claim id 73: origin/73-task-add-branch-guard-to-prevent-wr, origin/73-task-update-doctor-command-to-detec"
+    },
+    {
+      "code": "GUARD_DUPLICATE_REMOTE_ID",
+      "task_id": 232,
+      "detail": "multiple remote branches claim id 232: origin/232-issue-handle-empty-diffs-in-review-p, origin/232-task-integration-test-task, origin/232-task-restore-test-fixes"
+    },
+    {
+      "code": "GUARD_WORKTREE_ORPHAN",
+      "task_id": 402,
+      "detail": "task 402 has 2 worktrees: /home/vscode/git/tasks-ai/.task-worktrees/402-PROGRESSING, /home/vscode/git/tasks-ai/.task-worktrees/402-task-dev-mode-clones-the-repo-insid"
+    },
+    {
+      "code": "GUARD_WORKTREE_ORPHAN",
+      "task_id": 403,
+      "detail": "task 403 has 3 worktrees: /home/vscode/git/tasks-ai/.task-worktrees/403-PROGRESSING, /home/vscode/git/tasks-ai/.task-worktrees/403-task-write-user-tests-for-402-dev-m, /home/vscode/git/tasks-ai/.task-worktrees/403-task-write-user-tests-for-402-fix-h"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 5,
+      "detail": "worktree for task 5 is at '/home/vscode/git/tasks-ai/.task-worktrees/5-task-undo-repro-task-one', expected '/home/vscode/git/tasks-ai/.task-worktrees/5-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 6,
+      "detail": "worktree for task 6 is at '/home/vscode/git/tasks-ai/.task-worktrees/6-task-write-user-tests-for-5-undo-re', expected '/home/vscode/git/tasks-ai/.task-worktrees/6-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 357,
+      "detail": "worktree for task 357 is at '/home/vscode/git/tasks-ai/.task-worktrees/357-task-write-user-tests-for-356-dev-i', expected '/home/vscode/git/tasks-ai/.task-worktrees/357-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 402,
+      "detail": "worktree for task 402 is at '/home/vscode/git/tasks-ai/.task-worktrees/402-task-dev-mode-clones-the-repo-insid', expected '/home/vscode/git/tasks-ai/.task-worktrees/402-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 403,
+      "detail": "worktree for task 403 is at '/home/vscode/git/tasks-ai/.task-worktrees/403-task-write-user-tests-for-402-dev-m', expected '/home/vscode/git/tasks-ai/.task-worktrees/403-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 403,
+      "detail": "worktree for task 403 is at '/home/vscode/git/tasks-ai/.task-worktrees/403-task-write-user-tests-for-402-fix-h', expected '/home/vscode/git/tasks-ai/.task-worktrees/403-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 468,
+      "detail": "worktree for task 468 is at '/home/vscode/git/tasks-ai/.task-worktrees/468-task-write-user-tests-for-467-add-o', expected '/home/vscode/git/tasks-ai/.task-worktrees/468-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 481,
+      "detail": "worktree for task 481 is at '/home/vscode/git/tasks-ai/.task-worktrees/481-task-promote-tasks-through-worktree', expected '/home/vscode/git/tasks-ai/.task-worktrees/481-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 483,
+      "detail": "worktree for task 483 is at '/home/vscode/git/tasks-ai/.task-worktrees/483-task-lock-and-guard-check-the-funne', expected '/home/vscode/git/tasks-ai/.task-worktrees/483-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 485,
+      "detail": "worktree for task 485 is at '/home/vscode/git/tasks-ai/.task-worktrees/485-task-sync-per-worktree-stage-refs-d', expected '/home/vscode/git/tasks-ai/.task-worktrees/485-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 487,
+      "detail": "worktree for task 487 is at '/home/vscode/git/tasks-ai/.task-worktrees/487-task-gate-stage-promotions-on-per-w', expected '/home/vscode/git/tasks-ai/.task-worktrees/487-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 491,
+      "detail": "worktree for task 491 is at '/home/vscode/git/tasks-ai/.task-worktrees/491-task-record-validation-freshness-wi', expected '/home/vscode/git/tasks-ai/.task-worktrees/491-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 495,
+      "detail": "worktree for task 495 is at '/home/vscode/git/tasks-ai/.task-worktrees/495-task-retire-the-legacy-task-counter', expected '/home/vscode/git/tasks-ai/.task-worktrees/495-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 497,
+      "detail": "worktree for task 497 is at '/home/vscode/git/tasks-ai/.task-worktrees/497-task-gate-pr-exit-with-merge-viabil', expected '/home/vscode/git/tasks-ai/.task-worktrees/497-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 499,
+      "detail": "worktree for task 499 is at '/home/vscode/git/tasks-ai/.task-worktrees/499-task-run-prod-ready-checks-before-m', expected '/home/vscode/git/tasks-ai/.task-worktrees/499-PROGRESSING'"
+    },
+    {
+      "code": "GUARD_WORKTREE_PATH_DRIFT",
+      "task_id": 501,
+      "detail": "worktree for task 501 is at '/home/vscode/git/tasks-ai/.task-worktrees/501-task-prevent-duplicate-task-ids-at', expected '/home/vscode/git/tasks-ai/.task-worktrees/501-PROGRESSING'"
+    }
+  ],
+  "events": []
+}

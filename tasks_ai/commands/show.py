@@ -11,6 +11,7 @@ def _task_record(cli, path, state):
     task = FM.load(path)
     tn = os.path.basename(path)
     tt, _ = parse_filename(tn)
+    tt = task.metadata.get("Ty") or tt
     br = task.metadata["Br"]
     files = {
         name: content

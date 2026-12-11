@@ -6,8 +6,9 @@ import types
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 
-from tasks_ai.cli_errors import PipelineMergeConflict
+from tasks_ai.cli_errors import PipelineDirtyWorktree, PipelineMergeConflict
 from tasks_ai.git_service import GitService
+from tasks_ai.pipeline import PipelineService
 
 
 def git(*args, cwd, check=True):
@@ -125,6 +126,39 @@ class WorktreeLocalPromotionTest(unittest.TestCase):
             self.assertEqual(worktree_branches[self.repo], "main")
             self.assertEqual(worktree_branches[worktree], f"481-{stage}")
 
+    def test_dirty_worktree_refuses_promotion_without_creating_commits(self):
+        branch, worktree = self.create_task(493)
+        service = self.service_for({"493": worktree})
+        task = self.task(493, branch)
+        with open(
+            os.path.join(worktree, "pending.txt"), "w", encoding="utf-8"
+        ) as handle:
+            handle.write("uncommitted\n")
+        before = git("rev-list", "--count", "HEAD", cwd=self.repo).stdout.strip()
+
+        for target in ("TESTING", "STAGING", "PR", "PROVISIONING", "DONE"):
+            with self.subTest(target=target):
+                with self.assertRaises(PipelineDirtyWorktree) as raised:
+                    service.promote_task(task, target)
+                self.assertEqual(raised.exception.task_id, 493)
+                self.assertEqual(raised.exception.paths, ["pending.txt"])
+
+        after = git("rev-list", "--count", "HEAD", cwd=self.repo).stdout.strip()
+        self.assertEqual(before, after)
+        self.assertEqual(
+            git("status", "--porcelain", cwd=worktree).stdout.strip(), "?? pending.txt"
+        )
+
+    def test_clean_worktree_still_promotes(self):
+        branch, worktree = self.create_task(493)
+        service = self.service_for({"493": worktree})
+        task = self.task(493, branch)
+
+        service.promote_task(task, "TESTING")
+
+        self.assertTrue(self.is_ancestor(branch, "493-TESTING"))
+        self.assertEqual(git("status", "--porcelain", cwd=worktree).stdout.strip(), "")
+
     def test_missing_stage_ref_starts_at_previous_tip(self):
         branch, worktree = self.create_task(481)
         service = self.service_for({"481": worktree})
@@ -230,6 +264,77 @@ class WorktreeLocalPromotionTest(unittest.TestCase):
         self.assertNotEqual(0, merge_head.returncode)
         unmerged = git("ls-files", "--unmerged", cwd=worktree)
         self.assertEqual(unmerged.stdout.strip(), "")
+
+    def test_create_stage_refs_survives_forced_promotion(self):
+        """Stage refs must be created even when --force bypasses conflict checks.
+
+        Regression test: forced promotion used to skip the whole git transition,
+        so a later non-forced promotion failed with STAGE_REF_NOT_MERGED.
+        """
+        branch, worktree = self.create_task(491)
+        service = self.service_for({"491": worktree})
+
+        # Simulate move.py's forced path: create refs first, then skip checks.
+        for stage in ("TESTING", "STAGING", "PR"):
+            stage_order = {
+                "TESTING": ["TESTING"],
+                "STAGING": ["TESTING", "STAGING"],
+                "PR": ["TESTING", "STAGING", "PR"],
+            }[stage]
+            service._create_stage_refs("491", branch, worktree, stage_order, stage)
+            self.assertIn(f"refs/heads/491-{stage}", self.local_refs())
+
+        # A later non-forced promotion must not see missing stage refs.
+        pipeline = PipelineService(service)
+        for source, target in (
+            ("491-TESTING", "491-STAGING"),
+            ("491-STAGING", "491-PR"),
+        ):
+            self.assertTrue(pipeline.git.is_merged(source, target))
+
+    def test_check_main_divergence_tolerates_strictly_ahead_local(self):
+        """A local main strictly ahead of origin/main is not divergence."""
+        _, worktree = self.create_task(492)
+        service = self.service_for({"492": worktree})
+        remote_tip = git("rev-parse", "main", cwd=self.repo).stdout.strip()
+        git("update-ref", "refs/remotes/origin/main", remote_tip, cwd=self.repo)
+        # Local main moves ahead of origin/main.
+        git("checkout", "main", cwd=self.repo)
+        with open(
+            os.path.join(self.repo, "ahead.txt"), "w", encoding="utf-8"
+        ) as handle:
+            handle.write("ahead\n")
+        git("add", "ahead.txt", cwd=self.repo)
+        git("commit", "-m", "ahead", cwd=self.repo)
+
+        synced, local, remote = service.check_main_divergence()
+        self.assertTrue(synced)
+        self.assertNotEqual(local, remote)
+
+    def test_check_main_divergence_reports_real_divergence(self):
+        _, worktree = self.create_task(493)
+        service = self.service_for({"493": worktree})
+        # Remote advances on its own.
+        git("checkout", "-b", "upstream", cwd=self.repo)
+        with open(
+            os.path.join(self.repo, "remote.txt"), "w", encoding="utf-8"
+        ) as handle:
+            handle.write("remote\n")
+        git("add", "remote.txt", cwd=self.repo)
+        git("commit", "-m", "remote", cwd=self.repo)
+        remote_commit = git("rev-parse", "HEAD", cwd=self.repo).stdout.strip()
+        git("update-ref", "refs/remotes/origin/main", remote_commit, cwd=self.repo)
+        git("checkout", "main", cwd=self.repo)
+        # Local makes an unrelated commit.
+        with open(
+            os.path.join(self.repo, "local.txt"), "w", encoding="utf-8"
+        ) as handle:
+            handle.write("local\n")
+        git("add", "local.txt", cwd=self.repo)
+        git("commit", "-m", "local", cwd=self.repo)
+
+        synced, _, _ = service.check_main_divergence()
+        self.assertFalse(synced)
 
     def test_two_concurrent_promotions_both_succeed(self):
         branch_a, worktree_a = self.create_task(481)

@@ -2,6 +2,7 @@ import importlib.util
 import json
 import os
 import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -104,16 +105,18 @@ class TestOptionalUnrefLint(unittest.TestCase):
 
     def test_enabled_unref_missing_is_an_actionable_failure(self):
         validator = self.validator("unref")
-        ruff = completed(["ruff"], stdout="[]")
+        with tempfile.TemporaryDirectory() as project_root:
+            validator.project_root = project_root
+            ruff = completed(["ruff"], stdout="[]")
 
-        with (
-            patch(
-                "tasks_ai.validator.shutil.which",
-                side_effect=["/usr/bin/ruff", None],
-            ),
-            patch("tasks_ai.validator.subprocess.run", return_value=ruff),
-        ):
-            result = validator.run_check("lint")
+            with (
+                patch(
+                    "tasks_ai.validator.shutil.which",
+                    side_effect=["/usr/bin/ruff", None],
+                ),
+                patch("tasks_ai.validator.subprocess.run", return_value=ruff),
+            ):
+                result = validator.run_check("lint")
 
         self.assertFalse(result["success"])
         self.assertEqual(result["exit_code"], 127)
@@ -199,7 +202,7 @@ class TestOptionalUnrefLint(unittest.TestCase):
             result = root_check.run_check("test", as_json=True)
 
         self.assertEqual(result, 0)
-        self.assertEqual(run.call_args.kwargs["timeout"], 3600)
+        self.assertEqual(run.call_args.kwargs["timeout"], 5400)
 
     def test_legacy_gate_supports_the_same_opt_in_contract(self):
         config = {"repo": {"lint": "ruff", "lint_secondary": "unref"}}

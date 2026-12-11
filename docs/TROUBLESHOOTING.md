@@ -261,6 +261,19 @@ hammer tasks config set repo.lint ruff
 hammer tasks config set repo.type_check pyright
 ```
 
+For a C/Meson or other native project, configure the project's own commands:
+
+```bash
+hammer tasks config set repo.lint "shell: make lint"
+hammer tasks config set repo.test "shell: make tests"
+hammer tasks config set repo.type_check lint
+hammer tasks config set repo.format lint
+```
+
+The `shell:` prefix is explicit and the commands run from the task worktree.
+When a check fails, Hammer reports its output and non-zero exit status and
+blocks promotion.
+
 #### Optional Python lint companion
 
 Ruff remains the required lint tool. `unref` can be enabled as an additional

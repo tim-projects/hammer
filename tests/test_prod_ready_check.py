@@ -15,6 +15,7 @@ from tasks_ai.file_manager import FM
 from tasks_ai.git_service import GitService
 from tasks_ai.hooks import HookRegistry, PipelineHook
 from tasks_ai.pipeline_hooks import ProdReadyCheckHook
+from tasks_ai.validation import Validation
 
 
 def git(*args, cwd, check=True):
@@ -33,6 +34,7 @@ def git(*args, cwd, check=True):
 class FakeCLI:
     def __init__(self, git_service, fail_checks=False, during_validation=None):
         self.dev = False
+        self.as_json = False
         self.git = git_service
         self.context = git_service.context
         self.tasks_path = git_service.context.tasks_path
@@ -539,6 +541,28 @@ class ProdReadyCheckTest(unittest.TestCase):
         self.assertFalse(
             any("hammer-prod-check-" in path for path in self.temp_worktrees())
         )
+
+    def test_run_tool_falls_back_to_installation_check_py_when_missing(self):
+        cli = FakeCLI(self.git)
+        missing = os.path.join(self.root, "does_not_exist", "check.py")
+        self.assertFalse(os.path.exists(missing))
+
+        with patch("tasks_ai.validation.subprocess.run") as mock_run:
+            mock_run.return_value = subprocess.CompletedProcess(
+                args=[sys.executable, missing, "all"],
+                returncode=0,
+                stdout="",
+                stderr="",
+            )
+            Validation(cli).run_tool("all", script_path=missing)
+
+        # subprocess must have been invoked with the installation check.py,
+        # not the missing path passed in script_path.
+        called_cmd = mock_run.call_args[0][0]
+        called_script = called_cmd[1]
+        self.assertTrue(os.path.basename(called_script) == "check.py")
+        self.assertNotEqual(called_script, missing)
+        self.assertTrue(os.path.exists(called_script))
 
 
 class FailingEnterHook(PipelineHook):

@@ -222,6 +222,7 @@ class ContentSufficiencyHook(PipelineHook):
                 if not t.parts.get(part) or len(str(t.parts.get(part)).strip()) < 10:
                     return False
             tt, _ = parse_filename(fn)
+            tt = t.metadata.get("Ty") or tt
             return not (
                 tt == "issue"
                 and (

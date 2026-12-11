@@ -1,0 +1,13 @@
+{
+  "added_paths": [],
+  "baseline_entry_count": 4858,
+  "baseline_manifest_sha256": "9a7222fc38e2679ae80ed70a2fb729fa608458260a456ada91e45c2d067996f1",
+  "changed_paths": [
+    "logs/IMPROVEMENTS.md"
+  ],
+  "current_entry_count": 4858,
+  "note": "Concurrent task 604/606 activity occurred before this baseline; only the unrelated logs/IMPROVEMENTS.md changed afterward.",
+  "removed_paths": [],
+  "scope": "all non-582 files in the shared .tasks store, excluding its internal .git directory",
+  "task_record_files_unchanged": true
+}

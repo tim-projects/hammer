@@ -5,6 +5,7 @@ from datetime import datetime
 from ..cli_errors import (
     PipelineBranchMissing,
     PipelineDirtyTarget,
+    PipelineDirtyWorktree,
     PipelineGuardRejected,
     PipelineMergeConflict,
     PipelinePushError,
@@ -67,6 +68,7 @@ def run(cli, filename, new_status=None, yes=False, force=False):
         task_id_num = task.metadata.get("Id", "")
         title = task.metadata.get("Ti", "")
         tt, _ = parse_filename(fname)
+        tt = task.metadata.get("Ty") or tt
         cli.log(f"Moved: [{task_id_num}] {tt} | {title} -> {final_state}")
         cli.finish(
             {
@@ -86,6 +88,7 @@ def run(cli, filename, new_status=None, yes=False, force=False):
         task_id_num = task.metadata.get("Id", "")
         title = task.metadata.get("Ti", "")
         tt, _ = parse_filename(fname)
+        tt = task.metadata.get("Ty") or tt
 
         cli.log(f"Moved: [{task_id_num}] {tt} | {title} -> {new_status}")
         cli.finish(
@@ -110,6 +113,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
     filepath_str = str(filepath)
     task = FM.load(filepath_str)
     task_type, _ = parse_filename(os.path.basename(filepath_str))
+    task_type = task.metadata.get("Ty") or task_type
     allowed_transitions = cli.pipeline.get_allowed_transitions(task_type)
 
     if force and current_state == "PR" and new_status == "PROVISIONING":
@@ -129,7 +133,16 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
     if current_state == "PR" and new_status == "PROVISIONING":
         pr_ref = f"{task.metadata.get('Id')}-PR"
         if not cli.git.provision_merge_is_current(pr_ref):
-            cli.git.merge_pr_into_provisioning(pr_ref)
+            try:
+                cli.git.merge_pr_into_provisioning(pr_ref)
+            except PipelineDirtyWorktree as e:
+                cli.error(
+                    "DIRTY_WORKTREE",
+                    task_id=e.task_id,
+                    paths=", ".join(e.paths),
+                    hint="Commit the changes with './hammer repo commit \"<message>\"', then retry.",
+                )
+                return False
 
     if not force:
         if new_status in ("DONE", "ARCHIVED") and not cli.git.get_default_branch():
@@ -183,6 +196,28 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             cli.error("BRANCH_NOT_MERGED", branch=branch)
 
     # Perform Git Merge if applicable
+    # Force bypasses the whole git transition, so a later non-forced promotion
+    # would fail STAGE_REF_NOT_MERGED: the task-local stage refs never existed.
+    # Create them here, best-effort, so --force only bypasses the conflict
+    # checks. The non-forced path already creates them through promote_task.
+    if sync and force and new_status in ("TESTING", "STAGING", "PR"):
+        try:
+            task_id = str(task.metadata.get("Id"))
+            branch = task.metadata.get("Br")
+            wt_path = cli.git.worktrees.get_worktree_path(task_id)
+            if wt_path and os.path.exists(wt_path):
+                stage_order = {
+                    "TESTING": ["TESTING"],
+                    "STAGING": ["TESTING", "STAGING"],
+                    "PR": ["TESTING", "STAGING", "PR"],
+                }.get(new_status)
+                if stage_order:
+                    cli.git._create_stage_refs(
+                        task_id, branch, wt_path, stage_order, new_status
+                    )
+        except Exception as e:  # noqa: BLE001
+            cli.log(f"Warning: Stage ref creation skipped under --force: {e}")
+
     if sync and not force:
         try:
             cli._git_merge_transition(task, new_status, yes=yes)
@@ -204,6 +239,14 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
                 hint="Commit or stash the tracked changes, then retry.",
             )
             return False
+        except PipelineDirtyWorktree as e:
+            cli.error(
+                "DIRTY_WORKTREE",
+                task_id=e.task_id,
+                paths=", ".join(e.paths),
+                hint="Commit the changes with './hammer repo commit \"<message>\"', then retry.",
+            )
+            return False
         except PipelineBranchMissing as e:
             cli.error(
                 "PIPELINE_BRANCH_MISSING",
@@ -223,7 +266,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             )
             return False
     elif sync:
-        cli.log("Warning: --force skips the pipeline merge; no conflict check ran.")
+        cli.log("Warning: --force skips conflict checks; stage refs were created.")
 
     # 2. Final Execution (Atomic staged transition)
     staging_path = os.path.join(cli.tasks_path, ".ops", "staging")

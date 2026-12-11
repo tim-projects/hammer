@@ -1,7 +1,9 @@
+import importlib.util
 import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 
@@ -51,6 +53,13 @@ def format_ruff_findings(output: str) -> str:
     return "\n".join(lines)
 
 
+def get_native_command(tool) -> str | None:
+    """Return an explicitly configured shell command, if any."""
+    if not isinstance(tool, str) or not tool.strip().startswith("shell:"):
+        return None
+    return tool.strip()[len("shell:") :].strip()
+
+
 class ValidationError(Exception):
     """Exception raised for validation errors."""
 
@@ -83,7 +92,17 @@ PINNED_PYTEST_ARGS = [
     "tests/test_canonical_resolution_user.py",
     "tests/test_tasks_modular.py",
     "tests/test_fixture_git.py",
+    "tests/test_repository_check_commands.py",
+    "tests/test_repository_check_commands_user.py",
 ]
+
+
+def existing_pinned_pytest_args(project_root: str | Path) -> list[str]:
+    """Return pinned pytest files from a tasks-ai checkout that still exist."""
+    root = Path(project_root)
+    if not (root / "tasks_ai" / "validator.py").is_file():
+        return []
+    return [path for path in PINNED_PYTEST_ARGS if (root / path).is_file()]
 
 
 class Validator:
@@ -159,6 +178,27 @@ class Validator:
         text = str(tool).strip().lower()
         return text == "true" or os.path.basename(text) == "true"
 
+    def _get_repository_command(self, tool_type: str) -> list[str] | None:
+        """Return a repository package-script command when one matches the check."""
+        package_manager = self.config.get("package_manager")
+        if package_manager is None:
+            package_manager = self.config.get("repo", {}).get("package_manager")
+        if package_manager != "npm":
+            return None
+
+        package_json = self.project_root / "package.json"
+        if not package_json.exists():
+            return None
+
+        try:
+            with open(package_json, "r") as handle:
+                scripts = json.load(handle).get("scripts", {})
+        except (OSError, json.JSONDecodeError, AttributeError):
+            return None
+
+        script = scripts.get(tool_type)
+        return ["npm", "run", tool_type] if script else None
+
     def _get_commands(self, fix: bool, auto_fix_ruff: bool = False) -> dict:
         """Returns the full set of supported commands."""
         return {
@@ -178,7 +218,7 @@ class Validator:
                 "noop": ["/bin/true"],
             },
             "test": {
-                "pytest": ["pytest"] + PINNED_PYTEST_ARGS,
+                "pytest": ["pytest"] + existing_pinned_pytest_args(self.project_root),
                 "go test": ["go", "test", "./..."],
                 "cargo test": ["cargo", "test"],
                 "npm test": ["npm", "test"],
@@ -272,8 +312,6 @@ class Validator:
         auto_fix_ruff: bool = False,
     ) -> dict:
         """Run a specific validation tool."""
-        if tool_type == "test":
-            timeout = max(timeout, 5400)
         commands = self._get_commands(fix, auto_fix_ruff=auto_fix_ruff)
         tool_config_key = {
             "lint": "repo.lint",
@@ -286,6 +324,22 @@ class Validator:
         tool = self.config.get(tool_config_key)
         if tool is None:
             tool = self.config.get("repo", {}).get(tool_config_key.replace("repo.", ""))
+        command_type = tool_type
+        if tool in ("lint", "test"):
+            command_type = tool
+            alias = tool
+            tool = self.config.get(f"repo.{alias}")
+            if tool is None:
+                tool = self.config.get("repo", {}).get(alias)
+        if command_type == "test":
+            timeout = max(timeout, 5400)
+
+        native_command = get_native_command(tool)
+        if native_command is not None and self._is_noop_tool(native_command):
+            raise ValidationError(
+                f"Native command for {tool_config_key} is a no-op and would skip "
+                "the check."
+            )
 
         if self._is_noop_tool(tool):
             raise ValidationError(
@@ -294,32 +348,50 @@ class Validator:
                 f"or set a real tool: tasks config set {tool_config_key} <tool>."
             )
 
-        # A configured tool may be a command path (e.g. /path/to/ruff), not just a name
-        if tool and tool not in commands.get(tool_type, {}):
-            basename = os.path.basename(str(tool))
-            if basename in commands.get(tool_type, {}):
-                tool = basename
+        if native_command is not None:
+            if not native_command:
+                raise ValidationError(
+                    f"Native command for {tool_config_key} cannot be empty."
+                )
+            cmd = native_command
+            use_shell = True
+        else:
+            # A configured tool may be a command path (e.g. /path/to/ruff), not just a name
+            if tool and tool not in commands.get(command_type, {}):
+                basename = os.path.basename(str(tool))
+                if basename in commands.get(command_type, {}):
+                    tool = basename
 
-        # Look up the actual command list for this tool
-        cmd_list = commands.get(tool_type, {}).get(tool)
-        if not cmd_list:
-            raise ValidationError(
-                f"Tool '{tool_type}' ({tool}) not configured or not supported."
-            )
+            # Look up the actual command list for this tool
+            cmd_list = commands.get(command_type, {}).get(tool)
+            if not cmd_list:
+                raise ValidationError(
+                    f"Tool '{tool_type}' ({tool}) not configured or not supported."
+                )
 
-        cmd = cmd_list.copy()
+            repository_command = self._get_repository_command(tool_type)
+            cmd = repository_command or cmd_list.copy()
 
-        # Path resolution
-        cmd0 = shutil.which(cmd[0])
-        if not cmd0:
-            venv_bin = self.project_root / "venv" / "bin" / cmd[0]
-            if venv_bin.exists():
-                cmd0 = str(venv_bin)
+            # Path resolution
+            cmd0 = shutil.which(cmd[0])
+            if not cmd0:
+                venv_bin = self.project_root / "venv" / "bin" / cmd[0]
+                if venv_bin.exists():
+                    cmd0 = str(venv_bin)
 
-        if not cmd0:
-            raise ValidationError(f"Tool '{cmd[0]}' not found in PATH or venv.")
+            if (
+                not cmd0
+                and cmd[0] == "ruff"
+                and importlib.util.find_spec("ruff") is not None
+            ):
+                cmd = [sys.executable, "-m", "ruff", *cmd[1:]]
+                cmd0 = cmd[0]
 
-        cmd[0] = cmd0
+            if not cmd0:
+                raise ValidationError(f"Tool '{cmd[0]}' not found in PATH or venv.")
+
+            cmd[0] = cmd0
+            use_shell = False
 
         # Suppress npm/npx interactive prompts and update notifiers in CI/automated contexts
         run_env = os.environ.copy()
@@ -333,6 +405,7 @@ class Validator:
                 capture_output=True,
                 text=True,
                 env=run_env,
+                shell=use_shell,
                 timeout=timeout,
             )
         except subprocess.TimeoutExpired:

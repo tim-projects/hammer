@@ -21,6 +21,7 @@ def run(cli, filename, confirm=None):
     fname = os.path.basename(filepath_str)
     task_id = fname.rsplit(".", 1)[0]
     tt, _ = parse_filename(fname)
+    tt = task.metadata.get("Ty") or tt
 
     # Move to REJECTED if no confirm code
     if not confirm:
