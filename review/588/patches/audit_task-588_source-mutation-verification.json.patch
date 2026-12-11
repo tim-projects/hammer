@@ -1,0 +1,20 @@
+diff --git a/audit/task-588/source-mutation-verification.json b/audit/task-588/source-mutation-verification.json
+new file mode 100644
+index 00000000..19e3b162
+--- /dev/null
++++ b/audit/task-588/source-mutation-verification.json
+@@ -0,0 +1,14 @@
++{
++  "after_aggregate_sha256": "7b4efa13c79164e7f9086120a40018894171960bf07e8a89fa734efd8cf8ed06",
++  "after_entry_count": 5140,
++  "before_aggregate_sha256": "7b4efa13c79164e7f9086120a40018894171960bf07e8a89fa734efd8cf8ed06",
++  "before_entry_count": 5140,
++  "changed_paths": [],
++  "excluded_task_ids": [
++    586,
++    588
++  ],
++  "scope": "all shared task-store record files excluding task 588's own record and concurrently active task 586",
++  "source_task_records_changed_by_task_588_validation": 0,
++  "unchanged": true
++}

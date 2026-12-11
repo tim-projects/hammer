@@ -1,0 +1,65 @@
+{
+  "Id": 588,
+  "Ti": "Validate dependencies and retained-work decisions",
+  "Ty": "task",
+  "Cr": "261204 14:08",
+  "Bl": [
+    "587-task-audit-dependencies-and-determi"
+  ],
+  "Pr": 1,
+  "Br": "588-PROGRESSING",
+  "Pt": 587,
+  "Rv": 2,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rr": true,
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1796983348.083127,
+  "DoneAt": null,
+  "TpBase": "1e067e013737f0f783cc032d337684448d2c247c",
+  "PatchFiles": [
+    {
+      "file": "audit/task-588/corrected-retained-work-map.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/588/patches/audit_task-588_corrected-retained-work-map.json.patch"
+    },
+    {
+      "file": "audit/task-588/disposition-validation.jsonl",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/588/patches/audit_task-588_disposition-validation.jsonl.patch"
+    },
+    {
+      "file": "audit/task-588/relationship-validation.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/588/patches/audit_task-588_relationship-validation.json.patch"
+    },
+    {
+      "file": "audit/task-588/report.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/588/patches/audit_task-588_report.md.patch"
+    },
+    {
+      "file": "audit/task-588/source-mutation-verification.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/588/patches/audit_task-588_source-mutation-verification.json.patch"
+    },
+    {
+      "file": "audit/task-588/validate_dependencies.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/588/patches/audit_task-588_validate_dependencies.py.patch"
+    },
+    {
+      "file": "audit/task-588/verification.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/588/patches/audit_task-588_verification.json.patch"
+    },
+    {
+      "file": "tests/test_task_588_audit_artifacts.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/588/patches/tests_test_task_588_audit_artifacts.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "da5313375b7ee1ad43654abf2b8b2bdb1345900e",
+    "base": "1e067e013737f0f783cc032d337684448d2c247c"
+  }
+}

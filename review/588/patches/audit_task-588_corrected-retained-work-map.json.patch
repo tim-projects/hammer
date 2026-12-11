@@ -1,0 +1,207 @@
+diff --git a/audit/task-588/corrected-retained-work-map.json b/audit/task-588/corrected-retained-work-map.json
+new file mode 100644
+index 00000000..cea5e87c
+--- /dev/null
++++ b/audit/task-588/corrected-retained-work-map.json
+@@ -0,0 +1,201 @@
++{
++  "exclusions": [
++    {
++      "current_state": "DONE",
++      "decision": "exclude_from_active_retained_work",
++      "group_id": "dirty-worktree-refusal",
++      "id": 493,
++      "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
++    },
++    {
++      "current_state": "DONE",
++      "decision": "exclude_from_active_retained_work",
++      "group_id": "board-audit",
++      "id": 583,
++      "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
++    },
++    {
++      "current_state": "DONE",
++      "decision": "exclude_from_active_retained_work",
++      "group_id": "board-audit",
++      "id": 584,
++      "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
++    },
++    {
++      "current_state": "DONE",
++      "decision": "exclude_from_active_retained_work",
++      "group_id": "board-audit",
++      "id": 585,
++      "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
++    },
++    {
++      "current_state": "DONE",
++      "decision": "exclude_from_active_retained_work",
++      "group_id": "epic-task-type",
++      "id": 591,
++      "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
++    },
++    {
++      "current_state": "DONE",
++      "decision": "exclude_from_active_retained_work",
++      "group_id": "epic-task-type",
++      "id": 592,
++      "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
++    },
++    {
++      "current_state": "DONE",
++      "decision": "exclude_from_active_retained_work",
++      "group_id": "native-validation",
++      "id": 604,
++      "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
++    },
++    {
++      "current_state": "DONE",
++      "decision": "exclude_from_active_retained_work",
++      "group_id": "pinned-test-filtering",
++      "id": 606,
++      "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
++    },
++    {
++      "current_state": "REJECTED",
++      "decision": "exclude_from_active_retained_work",
++      "group_id": "pinned-test-filtering",
++      "id": 607,
++      "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
++    },
++    {
++      "current_state": "DONE",
++      "decision": "exclude_from_active_retained_work",
++      "group_id": "full-suite-green",
++      "id": 612,
++      "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
++    }
++  ],
++  "groups": [
++    {
++      "id": "hammer-wrapper-lint",
++      "outcome": "Restore lint-clean hammer wrapper",
++      "record_ids": [
++        318,
++        319
++      ]
++    },
++    {
++      "id": "store-read-consistency",
++      "outcome": "Make shared-store reads observe committed state",
++      "record_ids": [
++        362,
++        363
++      ]
++    },
++    {
++      "id": "scratch-cleanup",
++      "outcome": "Remove approved scratch and stale test artifacts",
++      "record_ids": [
++        368,
++        369
++      ]
++    },
++    {
++      "id": "automation-only-cleanup",
++      "outcome": "Make archive and permanent deletion automation-only",
++      "record_ids": [
++        378,
++        379
++      ]
++    },
++    {
++      "id": "doctor-worktree-repair",
++      "outcome": "Complete targeted doctor worktree repair",
++      "record_ids": [
++        431,
++        432
++      ]
++    },
++    {
++      "id": "dirty-worktree-refusal",
++      "outcome": "Refuse promotion of dirty worktrees",
++      "record_ids": [
++        494
++      ]
++    },
++    {
++      "id": "vnext-release",
++      "outcome": "Close the vNext legacy-removal release contract",
++      "record_ids": [
++        521,
++        522,
++        537
++      ]
++    },
++    {
++      "id": "dead-internal-code",
++      "outcome": "Remove unreferenced internal production code",
++      "record_ids": [
++        565,
++        566
++      ]
++    },
++    {
++      "id": "dead-test-code",
++      "outcome": "Remove unreferenced test helpers",
++      "record_ids": [
++        569,
++        570
++      ]
++    },
++    {
++      "id": "weekly-session-review",
++      "outcome": "Build privacy-conscious weekly session review",
++      "record_ids": [
++        575,
++        576
++      ]
++    },
++    {
++      "id": "board-audit",
++      "outcome": "Audit and refine the legacy task board",
++      "record_ids": [
++        581,
++        586,
++        588,
++        589,
++        590
++      ]
++    },
++    {
++      "id": "code-type-contract",
++      "outcome": "Rename the implementation type to code and migrate safely",
++      "record_ids": [
++        593,
++        594,
++        595,
++        596,
++        597,
++        598
++      ]
++    },
++    {
++      "id": "native-validation",
++      "outcome": "Support native C/Meson validation",
++      "record_ids": [
++        605
++      ]
++    },
++    {
++      "id": "pytest-timeout-contract",
++      "outcome": "Align the pinned pytest timeout contract",
++      "record_ids": [
++        608,
++        609
++      ]
++    },
++    {
++      "id": "full-suite-green",
++      "outcome": "Restore the full validation suite",
++      "record_ids": [
++        613
++      ]
++    }
++  ]
++}

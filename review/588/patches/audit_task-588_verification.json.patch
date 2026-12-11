@@ -1,0 +1,128 @@
+diff --git a/audit/task-588/verification.json b/audit/task-588/verification.json
+new file mode 100644
+index 00000000..5a7feb9c
+--- /dev/null
++++ b/audit/task-588/verification.json
+@@ -0,0 +1,122 @@
++{
++  "disposition_summary": {
++    "all_dispositions_supported": true,
++    "baseline_active_record_count": 157,
++    "current_active_baseline_disposition_coverage_ok": true,
++    "current_active_baseline_record_count": 143,
++    "current_active_outside_baseline_count": 25,
++    "current_active_outside_baseline_ids": [
++      615,
++      617,
++      620,
++      622,
++      624,
++      626,
++      628,
++      630,
++      632,
++      634,
++      636,
++      638,
++      640,
++      642,
++      643,
++      644,
++      645,
++      646,
++      647,
++      648,
++      649,
++      650,
++      652,
++      653,
++      654
++    ],
++    "current_active_record_count": 168,
++    "disposition_counts": {
++      "archive": 76,
++      "needs_decision": 2,
++      "retain": 45,
++      "supersede": 34
++    },
++    "disposition_coverage_ok": true,
++    "valid_dispositions": true
++  },
++  "relationship_summary": {
++    "all_edges_match": true,
++    "blocker_cycle_components": [],
++    "combined_directed_cycle_components": [
++      [
++        453,
++        455,
++        457,
++        459,
++        461
++      ],
++      [
++        521,
++        522,
++        523,
++        524,
++        525,
++        526,
++        527,
++        528,
++        529,
++        530,
++        531,
++        532,
++        533,
++        534,
++        535,
++        536,
++        537,
++        538
++      ],
++      [
++        581,
++        582,
++        583,
++        584,
++        585,
++        586,
++        587,
++        588,
++        589,
++        590,
++        591,
++        592
++      ]
++    ],
++    "cycle_components_after_published_repairs": [
++      [
++        453,
++        455,
++        457,
++        459,
++        461
++      ]
++    ],
++    "inventory_task_count": 500,
++    "matched_edge_count": 288,
++    "missing_target_count": 0,
++    "parent_cycle_components": [],
++    "published_edge_count": 288,
++    "published_only_edge_count": 0,
++    "published_repair_edge_count": 23,
++    "rebuilt_edge_count": 288,
++    "rebuilt_only_edge_count": 0,
++    "stale_filename_count": 19
++  },
++  "retained_summary": {
++    "corrected_active_group_count": 15,
++    "corrected_active_retained_record_count": 35,
++    "excluded_terminal_record_count": 10,
++    "no_duplicate_obligations": true,
++    "published_group_count": 17,
++    "published_retained_record_count": 45,
++    "retained_obligations_unique": true,
++    "retained_record_ids_unique": true
++  },
++  "source_unchanged": true
++}
