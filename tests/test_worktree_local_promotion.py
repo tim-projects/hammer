@@ -6,7 +6,7 @@ import types
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 
-from tasks_ai.cli_errors import PipelineMergeConflict
+from tasks_ai.cli_errors import PipelineDirtyWorktree, PipelineMergeConflict
 from tasks_ai.git_service import GitService
 from tasks_ai.pipeline import PipelineService
 
@@ -125,6 +125,39 @@ class WorktreeLocalPromotionTest(unittest.TestCase):
             worktree_branches = self.worktree_branches()
             self.assertEqual(worktree_branches[self.repo], "main")
             self.assertEqual(worktree_branches[worktree], f"481-{stage}")
+
+    def test_dirty_worktree_refuses_promotion_without_creating_commits(self):
+        branch, worktree = self.create_task(493)
+        service = self.service_for({"493": worktree})
+        task = self.task(493, branch)
+        with open(
+            os.path.join(worktree, "pending.txt"), "w", encoding="utf-8"
+        ) as handle:
+            handle.write("uncommitted\n")
+        before = git("rev-list", "--count", "HEAD", cwd=self.repo).stdout.strip()
+
+        for target in ("TESTING", "STAGING", "PR", "PROVISIONING", "DONE"):
+            with self.subTest(target=target):
+                with self.assertRaises(PipelineDirtyWorktree) as raised:
+                    service.promote_task(task, target)
+                self.assertEqual(raised.exception.task_id, 493)
+                self.assertEqual(raised.exception.paths, ["pending.txt"])
+
+        after = git("rev-list", "--count", "HEAD", cwd=self.repo).stdout.strip()
+        self.assertEqual(before, after)
+        self.assertEqual(
+            git("status", "--porcelain", cwd=worktree).stdout.strip(), "?? pending.txt"
+        )
+
+    def test_clean_worktree_still_promotes(self):
+        branch, worktree = self.create_task(493)
+        service = self.service_for({"493": worktree})
+        task = self.task(493, branch)
+
+        service.promote_task(task, "TESTING")
+
+        self.assertTrue(self.is_ancestor(branch, "493-TESTING"))
+        self.assertEqual(git("status", "--porcelain", cwd=worktree).stdout.strip(), "")
 
     def test_missing_stage_ref_starts_at_previous_tip(self):
         branch, worktree = self.create_task(481)
