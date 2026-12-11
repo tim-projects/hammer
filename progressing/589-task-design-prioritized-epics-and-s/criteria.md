@@ -1,6 +1,7 @@
-- [ ] All retained active work maps to exactly one proposed epic
-- [ ] Each epic has a measurable outcome, priority, dependencies, child tasks, exclusions, and acceptance criteria
-- [ ] The cleanup plan specifies every proposed remove, archive, supersede, retain, and dependency repair
-- [ ] Batches are ordered to minimize risk and include rollback steps
-- [ ] The plan names decisions requiring owner approval
-- [ ] No cleanup mutation is executed
+- [x] All retained active work maps to exactly one proposed epic: `audit/task-589/epic-plan.json` maps the task-588 validated active set of 35 unique records exactly once across 7 outcome-oriented epics; focused test coverage proves exact set equality and no duplicates.
+- [x] Each epic has a measurable outcome, priority, dependencies, child tasks, exclusions, and acceptance criteria: all seven records include those fields plus validation requirements and rationale in `audit/task-589/epic-plan.json`.
+- [x] The cleanup plan specifies every proposed remove, archive, supersede, retain, and dependency repair: `audit/task-589/cleanup-plan.json` enumerates 12 remove, 83 archive, 44 supersede, 208 retain/completed-evidence decisions, and all 23 validated repair edges with evidence, rationale, safety conditions, and rollback.
+- [x] Batches are ordered to minimize risk and include rollback steps: `audit/task-589/cleanup-plan.json` defines batches 0–4 (freeze/approve, relationship repairs, archive/supersede, removals, final reconciliation), preconditions, and per-batch rollback.
+- [x] The plan names decisions requiring owner approval: exact action IDs, each relationship repair, archive-versus-supersede conflicts, task-522 post-task-537 supersession, structural needs-decision rows, and post-baseline records require explicit owner decisions.
+- [x] No cleanup mutation is executed: both task-589 JSON artifacts state `mutation_executed: false`; no task, relationship, branch, worktree, or source record was mutated.
+- [x] Focused validation passed: `python3 -m unittest tests/test_task_589_audit_artifacts.py -v` passed 8/8 in 0.996s; Ruff lint exited 0 (`All checks passed!`); Ruff format exited 0 (`1 file already formatted`); JSON parsing and `git diff --check` passed.
