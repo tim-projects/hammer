@@ -1,5 +1,5 @@
 {
-    "task_id": "586-task-validate-legacy-and-superseded",
+    "task_id": "586",
     "patch_sha256": "69feffdb2befab9622c66e64d92fe83ff1bc0d172ba2d862729d48721be34d8c",
     "patch_files": [
         "audit_task-586_README.md.patch",
