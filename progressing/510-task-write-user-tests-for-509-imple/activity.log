@@ -1,0 +1,1 @@
+[2026-12-11 01:22:03 UTC] PM incident: task 510 park command failed before stopping its agent, leaving an orphan full-suite tree and worsening one-CPU contention. PM is terminating only task 510 validation processes and its agent window; task changes remain in .task-worktrees/510-PROGRESSING. No gate was bypassed.
