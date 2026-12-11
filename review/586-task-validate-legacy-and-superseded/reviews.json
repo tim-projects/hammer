@@ -54,5 +54,8 @@
       "ts": 1796967111.0856187,
       "prev_hash": "81015b06cfdb830c668473588c489b395595253eff096ad4d0e8cf9ef352f7f5"
     }
-  ]
+  ],
+  "summary": "Reviewed all six refreshed task-586 patches: five task-owned audit artifacts and the focused unittest. Scope remains audit/task-586 plus tests/test_task_586_validation_artifacts.py; artifacts preserve the independently verified 53-record classification set, 33 removal recommendations, survivor rationales, and unchanged source aggregate. Focused validation previously passed 5/5.",
+  "summary_at": 1796967112.4859736,
+  "reviewed_at": 1796967112.485974
 }
