@@ -82,6 +82,7 @@
   "PROGRESS_FILE_MISSING": "No progress tracking file found (checked {progress_path} and {current_path}).",
   "PROD_CHECK_FAILED": "Production check failed for task {task_id}: {detail}.",
   "LOCAL_CHANGES_PRESENT": "Target branch '{branch}' has tracked local changes: {paths}.",
+  "DIRTY_WORKTREE": "Task worktree for task {task_id} has uncommitted changes: {paths}.",
   "INTERNAL_ERROR": "{detail}",
   "STORE_VERSION_UNSUPPORTED": "Task store '{store_path}' uses format version {found}; this build speaks {current_version}.",
   "RECORD_VERSION_UNSUPPORTED": "Task record {task_id} uses format version {found}; this build speaks {current_version}.",
