@@ -3,7 +3,9 @@
   "Ti": "Implement hammer-agent --agent role selection",
   "Ty": "task",
   "Cr": "261211 11:17",
-  "Bl": [],
+  "Bl": [
+    "655-issue-confirm-hammer-agent-agent-rol"
+  ],
   "Pr": 1,
   "Br": "657-PROGRESSING",
   "Pt": null,
