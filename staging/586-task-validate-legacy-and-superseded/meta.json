@@ -10,8 +10,8 @@
   "Br": "586-PROGRESSING",
   "Pt": 585,
   "Rv": 2,
-  "Tp": false,
-  "St": "PR",
+  "Tp": true,
+  "St": "STAGING",
   "Rr": true,
   "Rc": "PASSED",
   "Vp": true,
@@ -23,7 +23,7 @@
   "AuditPassed": false,
   "PatchGenTime": 1796938027.074866,
   "DoneAt": null,
-  "TpBase": "aec306d390f6672c8d0d74792af7153f430ddbe8",
+  "TpBase": "7f8aa304eb884d96a1851436e08efb6d35c8e661",
   "PatchFiles": [
     {
       "file": "audit/task-586/README.md",
