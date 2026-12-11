@@ -9,4 +9,4 @@
 - [x] `tasks list -j` retains its state-keyed top-level shape while no longer classifying review artifacts as tasks and while preserving visible corrupt task records with fallback identity.
 - [x] The JSON schema and example output are documented, and help text points agents to `tasks status -j`, `tasks doctor -j`, and `hammer guard scan -j` for progressively deeper reporting.
 - [x] Focused user tests cover normal boards, empty boards, corrupted metadata, missing metadata, state mismatches, duplicate IDs, blocked tasks, artifact-only review directories, scope behavior, and `show --all` compatibility.
-- [ ] The focused reporting tests and `./hammer check all` pass.
+- [ ] The focused reporting tests and `./hammer check all` pass. Focused evidence: `python3 -m pytest -q tests/test_status_reporting.py tests/test_show_all.py tests/test_show_complete.py` -> `18 passed in 873.88s (0:14:33)`; Ruff check -> `All checks passed!`; Ruff format check -> `6 files already formatted`. Full suite pending because task 586 owns exclusive full-suite capacity.
