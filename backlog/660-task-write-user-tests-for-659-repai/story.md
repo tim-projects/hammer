@@ -1,0 +1,1 @@
+As a Hammer user, I need task listing, reconciliation, cleanup, and doctor diagnostics to reflect real task records and Git ancestry, so that healthy boards are not corrupted by phantom cards, false branch findings, or cleanup timeouts.
