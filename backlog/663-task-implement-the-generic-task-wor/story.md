@@ -1,0 +1,1 @@
+As a Hammer user, I want generic tasks to have their own work lifecycle so they are not forced through code-only review, PR, and provisioning gates.
