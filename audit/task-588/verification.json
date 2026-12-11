@@ -3,8 +3,8 @@
     "all_dispositions_supported": true,
     "baseline_active_record_count": 157,
     "current_active_baseline_disposition_coverage_ok": true,
-    "current_active_baseline_record_count": 144,
-    "current_active_outside_baseline_count": 23,
+    "current_active_baseline_record_count": 143,
+    "current_active_outside_baseline_count": 25,
     "current_active_outside_baseline_ids": [
       615,
       617,
@@ -28,9 +28,11 @@
       648,
       649,
       650,
-      652
+      652,
+      653,
+      654
     ],
-    "current_active_record_count": 167,
+    "current_active_record_count": 168,
     "disposition_counts": {
       "archive": 76,
       "needs_decision": 2,
@@ -108,8 +110,8 @@
   },
   "retained_summary": {
     "corrected_active_group_count": 15,
-    "corrected_active_retained_record_count": 36,
-    "excluded_terminal_record_count": 9,
+    "corrected_active_retained_record_count": 35,
+    "excluded_terminal_record_count": 10,
     "no_duplicate_obligations": true,
     "published_group_count": 17,
     "published_retained_record_count": 45,

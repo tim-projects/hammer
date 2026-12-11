@@ -1797,7 +1797,7 @@
       "source_id": 494,
       "stale_filename": false,
       "target_baseline_state": "READY",
-      "target_current_state": "PROGRESSING",
+      "target_current_state": "DONE",
       "target_exists": true
     },
     {
@@ -3972,7 +3972,7 @@
       "source_id": 589,
       "stale_filename": true,
       "target_baseline_state": "BACKLOG",
-      "target_current_state": "STAGING",
+      "target_current_state": "PR",
       "target_exists": true
     },
     {

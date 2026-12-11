@@ -31,13 +31,13 @@ historical evidence and must not be reported as acyclic.
 - Baseline-active records covered exactly once: True.
 - Every disposition has a valid value and supporting rationale: True.
 - Current active baseline records retain their baseline disposition: True.
-- Current active records created after the task-582 baseline: 23; they are explicitly outside this validation baseline.
+- Current active records created after the task-582 baseline: 25; they are explicitly outside this validation baseline.
 
 ## Retained-work decisions
 
 - Task 587 published 45 retained records.
-- The corrected current-state map contains 36 active retained records in 15 obligation groups.
-- Terminal records excluded from active retained work: 9.
+- The corrected current-state map contains 35 active retained records in 15 obligation groups.
+- Terminal records excluded from active retained work: 10.
 - Every retained record appears once: True.
 - No duplicate retained obligations: True.
 
@@ -48,8 +48,8 @@ historical evidence but are not active retained work.
 ## Source immutability
 
 - Source task records unchanged: True.
-- Before/after aggregate SHA-256: `21cfaea487e8b33aab9613d9425c3040056b7f34fba603cc929179fde319c746` /
-  `21cfaea487e8b33aab9613d9425c3040056b7f34fba603cc929179fde319c746`.
+- Before/after aggregate SHA-256: `7b4efa13c79164e7f9086120a40018894171960bf07e8a89fa734efd8cf8ed06` /
+  `7b4efa13c79164e7f9086120a40018894171960bf07e8a89fa734efd8cf8ed06`.
 - Changed source paths: [].
 
 ## Artifacts

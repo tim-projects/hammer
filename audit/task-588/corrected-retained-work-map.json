@@ -3,6 +3,13 @@
     {
       "current_state": "DONE",
       "decision": "exclude_from_active_retained_work",
+      "group_id": "dirty-worktree-refusal",
+      "id": 493,
+      "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
+    },
+    {
+      "current_state": "DONE",
+      "decision": "exclude_from_active_retained_work",
       "group_id": "board-audit",
       "id": 583,
       "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
@@ -109,7 +116,6 @@
       "id": "dirty-worktree-refusal",
       "outcome": "Refuse promotion of dirty worktrees",
       "record_ids": [
-        493,
         494
       ]
     },
