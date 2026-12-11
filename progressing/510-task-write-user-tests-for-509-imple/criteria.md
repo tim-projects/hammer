@@ -7,10 +7,7 @@
 - [x] Acceptance test proves a fresh clone agrees with the original store allocation high-water
 - [x] Acceptance test rejects a task, creates another task, and proves the rejected task ID is never reused
 - [x] Public black-box coverage proves task-store Git integration keeps allocator records tracked and visible through the store gitignore rules
-- [ ] 
-- [ ] ## Focused evidence
-- [ ] 
-- [ ] - `python3 -m pytest -q tests/test_task_id_allocator.py tests/test_task_id_allocator_user.py` — `17 passed in 1631.88s (0:27:11)` (final post-`main` run)
-- [ ] - `ruff check .` — `All checks passed!`
-- [ ] - `ruff format --check .` — `187 files already formatted`
-- [ ] - `git diff --check` — passed
+- [x] Focused evidence: `python3 -m pytest -q tests/test_task_id_allocator.py tests/test_task_id_allocator_user.py` — `17 passed in 1631.88s (0:27:11)` (final post-`main` run)
+- [x] Focused evidence: `ruff check .` — `All checks passed!`
+- [x] Focused evidence: `ruff format --check .` — `187 files already formatted`
+- [x] Focused evidence: `git diff --check` — passed
