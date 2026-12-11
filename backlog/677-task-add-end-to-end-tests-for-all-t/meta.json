@@ -9,7 +9,8 @@
     "645-epic-separate-issue-type-pipeline-f",
     "663-task-implement-the-generic-task-wor",
     "665-task-implement-the-docs-type-and-do",
-    "667-task-implement-the-epic-type-and-ep"
+    "667-task-implement-the-epic-type-and-ep",
+    "669-task-implement-the-test-type-and-te"
   ],
   "Pr": 1,
   "Br": "677-PROGRESSING",
