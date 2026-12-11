@@ -8,5 +8,12 @@
   "Br": "647-PROGRESSING",
   "Pt": null,
   "Rv": 2,
-  "Rr": true
+  "Rr": true,
+  "St": "READY",
+  "Rc": "",
+  "Vp": false,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": ""
 }
