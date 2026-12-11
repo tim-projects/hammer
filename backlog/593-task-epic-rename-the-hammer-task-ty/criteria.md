@@ -1,7 +1,8 @@
 - [ ] The executable implementation type is named code throughout the supported task-type contract
-- [ ] Epic, issue, and docs types retain their intended behavior
-- [ ] This epic record is converted to type epic after task 591 without changing its identity or history
-- [ ] Existing project task records and associated naming artifacts are migrated safely
+- [ ] Code records explicitly select the code workflow and generic task records explicitly select the separate task workflow
+- [ ] The final supported type set is task, code, issue, docs, epic, test, cyber, and goal
+- [ ] Epic, issue, docs, test, cyber, and goal types retain their intended distinct workflow routing
+- [ ] This epic record is converted to type epic without changing its identity or history
+- [ ] Existing executable project task records and associated naming artifacts are migrated safely to code
 - [ ] The disposable guard cache is rebuilt from migrated git state without stale type assumptions
-- [ ] Compatibility and migration behavior is explicitly tested
-- [ ] CLI help and documentation describe the final supported type set accurately
+- [ ] Compatibility behavior is explicitly rejected or documented rather than silently retained

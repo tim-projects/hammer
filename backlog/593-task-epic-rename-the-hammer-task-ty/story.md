@@ -1,1 +1,1 @@
-As the project owner, I want the implementation-oriented task type named code instead of task so task records accurately describe executable engineering work.
+As the project owner, I want executable engineering records to use the code type and the explicit code workflow, while the generic task type receives its own separate workflow.

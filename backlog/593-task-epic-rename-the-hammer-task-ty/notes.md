@@ -1,1 +1,1 @@
-Deferred by owner decision: the breaking task-to-code migration is out of scope for the current board organization and cleanup effort. Keep this epic and children 594-598 visible on the board, but do not start or use them as prerequisites for this scope.
+Owner scope update: code is now one of eight public types and has its own explicit implementation workflow. Generic task is retained as a separate type with a separate workflow. This epic remains a child of the umbrella workflow epic 646.

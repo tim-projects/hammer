@@ -1,12 +1,12 @@
 {
   "Id": 593,
-  "Ti": "Epic: Rename the Hammer task type to code",
+  "Ti": "Epic: Add the code type and its implementation workflow",
   "Ty": "epic",
   "Cr": "261204 14:33",
   "Bl": [
     "592-task-write-user-tests-for-591-intro"
   ],
-  "Pr": 3,
+  "Pr": 1,
   "Br": "593-PROGRESSING",
   "Pt": null,
   "Rv": 2,
