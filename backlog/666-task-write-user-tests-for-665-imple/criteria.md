@@ -1,0 +1,7 @@
+- [ ] Docs records select the explicit docs workflow through the shared registry
+- [ ] The docs workflow covers outline, draft, editorial review, documentation validation, publication approval, and publication verification
+- [ ] Docs records do not inherit code-only patch approval, PR, or production provisioning gates
+- [ ] Docs transitions are legal only for docs records and reject other types fail-closed
+- [ ] Required docs artifacts and validation evidence are recorded and reviewed
+- [ ] Board, status, doctor, cleanup, and agent guidance identify docs workflow stages
+- [ ] Focused tests cover routing, legal and illegal transitions, validation gates, publication, and cleanup
