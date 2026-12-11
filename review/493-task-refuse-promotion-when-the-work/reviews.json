@@ -80,6 +80,15 @@
       "bytes": 5961,
       "ts": 1796961413.674454,
       "prev_hash": "7a2477485e77ee1bd210a85afb6bc5ece085055e91f354fc05373b9d2e013d58"
+    },
+    {
+      "seq": 10,
+      "file": "tests/test_worktree_local_promotion.py",
+      "patch": "tests_test_worktree_local_promotion.py.patch",
+      "sha256": "715a22b1791f38992acba77de53b31e4fcd9bfee18c76fe572d0087ed619e4fc",
+      "bytes": 2445,
+      "ts": 1796961416.609528,
+      "prev_hash": "84b9a6a658570e86059d411132ff4c51cadf04393992097a3c716955213897e8"
     }
   ]
 }
