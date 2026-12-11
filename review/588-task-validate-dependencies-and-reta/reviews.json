@@ -1,0 +1,13 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": "audit/task-588/corrected-retained-work-map.json",
+      "patch": "audit_task-588_corrected-retained-work-map.json.patch",
+      "sha256": "d81409846293baa58517c3e6a15fcf7f4b0dcda63eb81e1fa25fc4d208694887",
+      "bytes": 5936,
+      "ts": 1796983392.0837622,
+      "prev_hash": null
+    }
+  ]
+}
