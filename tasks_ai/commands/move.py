@@ -5,6 +5,7 @@ from datetime import datetime
 from ..cli_errors import (
     PipelineBranchMissing,
     PipelineDirtyTarget,
+    PipelineDirtyWorktree,
     PipelineGuardRejected,
     PipelineMergeConflict,
     PipelinePushError,
@@ -132,7 +133,16 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
     if current_state == "PR" and new_status == "PROVISIONING":
         pr_ref = f"{task.metadata.get('Id')}-PR"
         if not cli.git.provision_merge_is_current(pr_ref):
-            cli.git.merge_pr_into_provisioning(pr_ref)
+            try:
+                cli.git.merge_pr_into_provisioning(pr_ref)
+            except PipelineDirtyWorktree as e:
+                cli.error(
+                    "DIRTY_WORKTREE",
+                    task_id=e.task_id,
+                    paths=", ".join(e.paths),
+                    hint="Commit the changes with './hammer repo commit \"<message>\"', then retry.",
+                )
+                return False
 
     if not force:
         if new_status in ("DONE", "ARCHIVED") and not cli.git.get_default_branch():
@@ -227,6 +237,14 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
                 branch=e.branch,
                 paths=", ".join(e.paths),
                 hint="Commit or stash the tracked changes, then retry.",
+            )
+            return False
+        except PipelineDirtyWorktree as e:
+            cli.error(
+                "DIRTY_WORKTREE",
+                task_id=e.task_id,
+                paths=", ".join(e.paths),
+                hint="Commit the changes with './hammer repo commit \"<message>\"', then retry.",
             )
             return False
         except PipelineBranchMissing as e:
