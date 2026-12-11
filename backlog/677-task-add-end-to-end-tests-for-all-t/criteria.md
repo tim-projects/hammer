@@ -1,0 +1,8 @@
+- [ ] One public CLI scenario exists for each of task, code, issue, docs, epic, test, cyber, and goal
+- [ ] Each scenario proves its distinct workflow identity/version and representative successful lifecycle
+- [ ] Cross-type illegal transitions are rejected without mutation
+- [ ] Task creation pairing and type-conversion behavior are explicit for all types
+- [ ] List, show, status, doctor, cleanup, branch/worktree, and review artifacts report the correct workflow
+- [ ] The code workflow proves it preserves the current implementation lifecycle
+- [ ] The issue workflow proves it differs from code
+- [ ] The suite uses public behavior rather than internal implementation details

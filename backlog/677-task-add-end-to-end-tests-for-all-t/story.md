@@ -1,0 +1,1 @@
+As the project owner, I need end-to-end tests proving each public task type follows only its own workflow so future changes cannot silently collapse distinct workflows into code.
