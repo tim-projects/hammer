@@ -611,6 +611,7 @@ class ArchivedCommitHook(PipelineHook):
 
             if cli.git.worktrees.has_worktree(task_id):
                 cli.git.worktrees.remove_task_worktree(task_id, force=True)
+                cli.git.worktrees.remove_task_branches(task_id, force=True)
                 cli.console("worktree", "remove", f"task {task_id}")
             else:
                 cli.console("worktree", "skip", f"no worktree for task {task_id}")

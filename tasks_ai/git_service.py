@@ -5,8 +5,9 @@ from .cli_errors import (
     PipelineBranchMissing,
     PipelineDirtyWorktree,
     PipelineMergeConflict,
+    PipelineWorktreeConflict,
 )
-from .constants import DEFAULT_BRANCH
+from .constants import DEFAULT_BRANCH, WORKTREE_STAGES
 from .utils import merge_lock, require_task_metadata
 
 
@@ -106,7 +107,10 @@ class GitService:
 
     def get_default_branch(self) -> str | None:
         """Return the canonical local ``main`` branch when it exists."""
-        result = self.run(["rev-parse", "--verify", DEFAULT_BRANCH])
+        result = self.run(
+            ["rev-parse", "--verify", DEFAULT_BRANCH],
+            cwd=self.context.main_repo_root,
+        )
         return DEFAULT_BRANCH if result.returncode == 0 else None
 
     def is_ancestor(self, source: str, target: str, cwd: str | None = None) -> bool:
@@ -802,6 +806,56 @@ class GitService:
             raise PipelineMergeConflict(branch, default_branch)
         return source
 
+    def _ensure_active_stage(
+        self,
+        task_id: str,
+        target_state: str,
+        source_branch: str,
+        wt_path: str,
+        force: bool = False,
+    ) -> str:
+        """Create or update the task-local branch for the active stage."""
+        target_branch = self.worktrees.stage_branch(task_id, target_state)
+        if target_branch == source_branch:
+            return target_branch
+        if not self.branch_exists(target_branch, wt_path):
+            created = self.run(["branch", target_branch, source_branch], cwd=wt_path)
+            if created.returncode != 0:
+                from .cli_errors import PipelineBranchMissing
+
+                raise PipelineBranchMissing(target_branch)
+            return target_branch
+        if force:
+            return target_branch
+        conflicts = self.merge_tree_conflicts(target_branch, source_branch, cwd=wt_path)
+        if conflicts:
+            from .cli_errors import PipelineMergeConflict
+
+            raise PipelineMergeConflict(source_branch, target_branch, conflicts)
+        old_branch = self._active_source_branch(task_id, wt_path)
+        checkout = self.run(["checkout", target_branch], cwd=wt_path)
+        if checkout.returncode != 0:
+            from .cli_errors import PipelineBranchMissing
+
+            raise PipelineBranchMissing(target_branch)
+        merge = self.run(
+            ["merge", "--no-ff", source_branch, "-m", f"[{task_id}] stage merge"],
+            cwd=wt_path,
+            log_success=False,
+        )
+        if merge.returncode != 0:
+            self.run(["merge", "--abort"], cwd=wt_path, check=False)
+            self.run(["checkout", old_branch], cwd=wt_path, check=False)
+            from .cli_errors import PipelineMergeConflict
+
+            raise PipelineMergeConflict(source_branch, target_branch)
+        restore = self.run(["checkout", old_branch], cwd=wt_path)
+        if restore.returncode != 0:
+            raise PipelineWorktreeConflict(
+                task_id, restore.stderr.strip() or "could not restore source branch"
+            )
+        return target_branch
+
     def _create_stage_refs(
         self,
         task_id: str,
@@ -843,12 +897,45 @@ class GitService:
                 return
             previous_ref = stage_ref
 
+    def _active_source_branch(self, task_id, wt_path: str) -> str:
+        """Return the task branch currently checked out in the worktree."""
+        current = self.run(
+            ["rev-parse", "--abbrev-ref", "HEAD"], cwd=wt_path, check=False
+        ).stdout.strip()
+        return current or self.worktrees.stage_branch(task_id, "PROGRESSING")
+
+    def _relocate_active_stage(
+        self,
+        task,
+        target_state: str,
+        wt_path: str,
+        force: bool = False,
+    ) -> str:
+        """Prepare the target stage branch and atomically relocate the worktree."""
+        task_id = str(task.metadata.get("Id"))
+        source_branch = self._active_source_branch(task_id, wt_path)
+        self._ensure_active_stage(
+            task_id, target_state, source_branch, wt_path, force=force
+        )
+        target_path = self.worktrees.transition_stage(task_id, target_state)
+        task.metadata["Wb"] = self.worktrees.stage_branch(task_id, target_state)
+        task.metadata["Wp"] = target_path
+        return target_path
+
+    def _sync_worktree_metadata(self, task) -> None:
+        """Keep task metadata aligned with Git's registered worktree."""
+        task_id = str(task.metadata.get("Id"))
+        metadata = self.worktrees.task_metadata(task_id)
+        if metadata:
+            task.metadata.update(metadata)
+
     def promote_task(
         self,
         task,
         target_state: str,
         current_state: str | None = None,
         yes: bool = False,
+        force: bool = False,
     ):
         """Perform the git merges associated with a pipeline promotion.
 
@@ -859,20 +946,38 @@ class GitService:
         branch = require_task_metadata(task, "Br")
         repo_root = self.context.main_repo_root
 
-        # Refuse dirty task worktrees before creating refs or merging anything.
+        # Refuse dirty or conflicting worktrees before creating refs or merging.
         wt_path = self.worktrees.get_worktree_path(str(task_id))
         self.refuse_dirty_worktree(task_id, wt_path)
+        if target_state in WORKTREE_STAGES:
+            self.worktrees.validate_stage_transition(str(task_id), target_state)
 
         # PROMOTION: task-local stages stay inside the task worktree. Each
         # existing stage ref incorporates the current previous-stage tip before
         # the next stage is created or merged.
         stage_order = {
             "TESTING": ["TESTING"],
-            "STAGING": ["TESTING", "STAGING"],
-            "PR": ["TESTING", "STAGING", "PR"],
+            "REVIEW": ["REVIEW"],
+            "STAGING": ["STAGING"],
+            "PR": ["PR"],
         }.get(target_state)
         if stage_order:
-            self._create_stage_refs(task_id, branch, wt_path, stage_order, target_state)
+            source_branch = self._active_source_branch(task_id, wt_path)
+            self._create_stage_refs(
+                task_id, source_branch, wt_path, stage_order, target_state
+            )
+            wt_path = self.worktrees.get_worktree_path(str(task_id))
+            self._relocate_active_stage(task, target_state, wt_path, force=force)
+            self._sync_worktree_metadata(task)
+            return
+        if target_state in (
+            "REVIEW",
+            "PROVISIONING",
+            "DONE",
+            "ARCHIVED",
+        ):
+            self._relocate_active_stage(task, target_state, wt_path, force=force)
+            self._sync_worktree_metadata(task)
             return
 
         # PROVISIONING is already the accumulated merge funnel. Its DONE
@@ -942,6 +1047,33 @@ class GitService:
         # Worktree is NOT removed on DONE - it persists for potential demotion
         # back to earlier states. Removal happens on ARCHIVED (see ArchivedCommitHook).
 
+    def _restore_refs(self, refs: dict[str, str | None]) -> None:
+        """Restore task-local refs to their pre-transition values."""
+        for name, old_sha in refs.items():
+            if old_sha:
+                self.run(
+                    ["update-ref", f"refs/heads/{name}", old_sha],
+                    cwd=self.context.main_repo_root,
+                    check=False,
+                )
+            else:
+                self.run(
+                    ["update-ref", "-d", f"refs/heads/{name}"],
+                    cwd=self.context.main_repo_root,
+                    check=False,
+                )
+
+    def _ref_shas(self, names: list[str]) -> dict[str, str | None]:
+        result = {}
+        for name in names:
+            sha = self.run(
+                ["rev-parse", "--verify", name],
+                cwd=self.context.main_repo_root,
+                check=False,
+            ).stdout.strip()
+            result[name] = sha or None
+        return result
+
     def demote_task(
         self,
         task,
@@ -967,52 +1099,81 @@ class GitService:
             raise RuntimeError(f"Branch {branch} does not exist locally.")
 
         testing_ref = f"{task_id}-TESTING"
+        review_ref = f"{task_id}-REVIEW"
         staging_ref = f"{task_id}-STAGING"
         pr_ref = f"{task_id}-PR"
+        stage_refs = [pr_ref, staging_ref, review_ref, testing_ref, branch]
         if target_state in ("PROGRESSING", "PR"):
-            sync_chain = [
-                ("origin/main", pr_ref),
-                (pr_ref, staging_ref),
-                (staging_ref, testing_ref),
-                (testing_ref, branch),
-            ]
+            sync_sources = stage_refs[:-1]
         elif target_state in ("STAGING", "REVIEW"):
-            sync_chain = [
-                (staging_ref, testing_ref),
-                (testing_ref, branch),
-            ]
+            sync_sources = stage_refs[1:-1]
         elif target_state == "TESTING":
-            sync_chain = [(testing_ref, branch)]
+            sync_sources = stage_refs[3:-1]
         else:
-            sync_chain = []
+            sync_sources = []
+        sync_chain = []
+        for source in sync_sources:
+            source_index = stage_refs.index(source)
+            target = next(
+                (
+                    candidate
+                    for candidate in stage_refs[source_index + 1 :]
+                    if self.branch_exists(candidate, repo_root)
+                ),
+                None,
+            )
+            if target:
+                sync_chain.append((source, target))
 
         wt_path = self.worktrees.get_worktree_path(str(task_id))
         cwd = wt_path if wt_path and os.path.exists(wt_path) else repo_root
-        for source, target in sync_chain:
-            if not self.branch_exists(source, cwd) or not self.branch_exists(
-                target, cwd
-            ):
-                continue
-            checkout = self.run(["checkout", target], cwd=cwd)
+        self.refuse_dirty_worktree(task_id, wt_path)
+        if target_state in WORKTREE_STAGES:
+            self.worktrees.validate_stage_transition(str(task_id), target_state)
+        original_branch = self._active_source_branch(task_id, cwd)
+        protected_refs = [branch, testing_ref, review_ref, staging_ref, pr_ref]
+        original_refs = self._ref_shas(protected_refs)
+        try:
+            for source, target in sync_chain:
+                if not self.branch_exists(source, cwd) or not self.branch_exists(
+                    target, cwd
+                ):
+                    continue
+                conflicts = self.merge_tree_conflicts(target, source, cwd=cwd)
+                if conflicts:
+                    from .cli_errors import PipelineMergeConflict
+
+                    raise PipelineMergeConflict(source, target, conflicts)
+                checkout = self.run(["checkout", target], cwd=cwd)
+                if checkout.returncode != 0:
+                    from .cli_errors import PipelineBranchMissing
+
+                    raise PipelineBranchMissing(target)
+                self.log(f"Git: Syncing {source} -> {target} (demotion)")
+                merge = self.run(
+                    ["merge", source, "-m", f"Sync: {source} -> {target} (demotion)"],
+                    cwd=cwd,
+                    log_success=False,
+                )
+                if merge.returncode != 0:
+                    self.run(["merge", "--abort"], cwd=cwd, check=False)
+                    from .cli_errors import PipelineMergeConflict
+
+                    raise PipelineMergeConflict(source, target, conflicts)
+
+            target_branch = self.worktrees.stage_branch(task_id, target_state)
+            self._ensure_active_stage(task_id, target_state, branch, cwd, force=force)
+            checkout = self.run(["checkout", target_branch], cwd=cwd)
             if checkout.returncode != 0:
                 from .cli_errors import PipelineBranchMissing
 
-                raise PipelineBranchMissing(target)
-            conflicts = self.conflicting_files(cwd, source)
-            self.log(f"Git: Syncing {source} -> {target} (demotion)")
-            merge = self.run(
-                ["merge", source, "-m", f"Sync: {source} -> {target} (demotion)"],
-                cwd=cwd,
-                log_success=False,
-            )
-            if merge.returncode != 0:
-                self.run(["merge", "--abort"], cwd=cwd, check=False)
-                from .cli_errors import PipelineMergeConflict
-
-                raise PipelineMergeConflict(source, target, conflicts)
-
-        checkout = self.run(["checkout", branch], cwd=cwd)
-        if checkout.returncode != 0:
-            from .cli_errors import PipelineBranchMissing
-
-            raise PipelineBranchMissing(branch)
+                raise PipelineBranchMissing(target_branch)
+            self.worktrees.transition_stage(task_id, target_state)
+            task.metadata["Wb"] = target_branch
+            task.metadata["Wp"] = self.worktrees.get_worktree_path(str(task_id))
+            self._sync_worktree_metadata(task)
+        except Exception:
+            self.run(["merge", "--abort"], cwd=cwd, check=False)
+            self._restore_refs(original_refs)
+            self.run(["checkout", original_branch], cwd=cwd, check=False)
+            raise

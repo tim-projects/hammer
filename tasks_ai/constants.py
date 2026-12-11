@@ -91,6 +91,16 @@ STATE_FOLDERS = {
     "REJECTED": "rejected",
     "BLOCKED": "blocked",
 }
+WORKTREE_STAGES = (
+    "PROGRESSING",
+    "TESTING",
+    "REVIEW",
+    "STAGING",
+    "PR",
+    "PROVISIONING",
+    "DONE",
+    "ARCHIVED",
+)
 PIPELINE_STAGES = [
     "BACKLOG",
     "READY",
@@ -149,6 +159,9 @@ KEY_MAP = {
     "Id": "Id",
     "Ti": "Title",
     "St": "State",
+    "Br": "BaseBranch",
+    "Wb": "WorktreeBranch",
+    "Wp": "WorktreePath",
     "Cr": "Created",
     "Bl": "BlockedBy",
     "Pr": "Priority",

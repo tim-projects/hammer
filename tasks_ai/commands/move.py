@@ -9,6 +9,7 @@ from ..cli_errors import (
     PipelineGuardRejected,
     PipelineMergeConflict,
     PipelinePushError,
+    PipelineWorktreeConflict,
 )
 from ..constants import STATE_FOLDERS
 from ..file_manager import FM
@@ -219,8 +220,19 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             cli.log(f"Warning: Stage ref creation skipped under --force: {e}")
 
     if sync and not force:
+        task_id = str(task.metadata.get("Id"))
+        old_worktree_path = cli.git.worktrees.get_worktree_path(task_id)
         try:
             cli._git_merge_transition(task, new_status, yes=yes)
+            cli._atomic_write(filepath_str, task)
+            new_worktree_path = cli.git.worktrees.get_worktree_path(task_id)
+            if (
+                old_worktree_path
+                and new_worktree_path
+                and cli._is_within(cli.root, old_worktree_path)
+            ):
+                cli.root = new_worktree_path
+                cli.context.repo_root = new_worktree_path
         except PipelineMergeConflict as e:
             task_id = str(task.metadata.get("Id", "unknown"))
             cli.error(
@@ -245,6 +257,14 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
                 task_id=e.task_id,
                 paths=", ".join(e.paths),
                 hint="Commit the changes with './hammer repo commit \"<message>\"', then retry.",
+            )
+            return False
+        except PipelineWorktreeConflict as e:
+            cli.error(
+                "WORKTREE_CONFLICT",
+                task_id=e.task_id,
+                detail=e.detail,
+                hint="Resolve the conflicting worktree path or branch, then retry.",
             )
             return False
         except PipelineBranchMissing as e:

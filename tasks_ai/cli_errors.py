@@ -29,6 +29,15 @@ class PipelineDirtyWorktree(Exception):
         )
 
 
+class PipelineWorktreeConflict(Exception):
+    """Raised when a stage worktree cannot be relocated safely."""
+
+    def __init__(self, task_id, detail):
+        self.task_id = task_id
+        self.detail = detail
+        super().__init__(f"Task {task_id} worktree conflict: {detail}")
+
+
 class PipelineBranchMissing(Exception):
     """Raised when a required pipeline branch cannot be restored."""
 

@@ -37,53 +37,35 @@ def run(cli, dry_run=False, yes=False):
             cli.console("worktree", "pruned", f"task {task_id}")
         cleaned.append(f"worktree:{task_id}")
 
-    # 2. Clean up merged branches (backed by worktrees)
-    branches = (
-        cli.git.run(
-            ["branch", "--format", "%(refname:short)"], cwd=cli.context.main_repo_root
-        )
-        .stdout.strip()
-        .splitlines()
-    )
-
-    for branch in branches:
-        if branch in (default_branch, "staging", "testing"):
-            continue
-        res = cli.git.run(
-            ["merge-base", "--is-ancestor", branch, default_branch],
-            cwd=cli.context.main_repo_root,
-        )
-        if res.returncode == 0:
-            status_res = cli.git.run(
-                ["status", "--porcelain", branch], cwd=cli.context.main_repo_root
-            )
-            if status_res.stdout.strip():
-                if dry_run:
-                    cleaned.append(branch)
-                else:
-                    print(
-                        f"⚠️ Skipping {branch}: Uncommitted/untracked changes detected. Clean up work first."
-                    )
-                continue
-            if dry_run:
-                cleaned.append(branch)
-            else:
-                cli.git.run(["branch", "-d", branch], cwd=cli.context.main_repo_root)
-                cleaned.append(branch)
-
-    # 3. Remove worktrees for merged task branches
+    # 2. Remove worktrees for merged task branches. Active task worktrees are
+    # preserved even when their current branch is already in main.
     for wt in cli.git.worktrees.list_worktrees():
         branch = wt.get("branch")
-        if not branch:
+        task_id = wt.get("task_id")
+        if not branch or not task_id:
             continue
-        if branch in (default_branch, "staging", "testing"):
+        if branch in (default_branch, "staging", "testing", "provisioning"):
+            continue
+        _, task_state = cli.find_task(str(task_id))
+        if task_state in (
+            "PROGRESSING",
+            "TESTING",
+            "REVIEW",
+            "STAGING",
+            "PR",
+            "PROVISIONING",
+        ):
             continue
         if cli.git.is_merged(branch, default_branch, cwd=cli.context.main_repo_root):
             if dry_run:
                 cli.console("worktree", "would_remove", branch)
             else:
-                cli.git.worktrees.remove_task_worktree(wt["task_id"], force=False)
-                cli.console("worktree", "removed", branch)
+                removed = cli.git.worktrees.remove_task_worktree(
+                    wt["task_id"], force=False
+                )
+                if removed:
+                    cli.git.worktrees.remove_task_branches(wt["task_id"], force=False)
+                    cli.console("worktree", "removed", branch)
 
     if not dry_run:
         cli.log(f"Cleaned: {', '.join(cleaned) if cleaned else 'nothing'}")

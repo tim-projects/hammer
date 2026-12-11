@@ -32,7 +32,6 @@ import subprocess
 from datetime import datetime, timezone
 
 from .constants import STATE_FOLDERS, TASKS_BRANCH
-from .file_manager import FM
 from .utils import audit_worktrees, duplicate_metadata_consistent
 
 SCHEMA_VERSION = "1"
@@ -42,9 +41,11 @@ TASKS_REF_REMOTE = f"origin/{TASKS_BRANCH}"
 
 # <id>-<type>-<slug> task branches and <id>-<STAGE> stage branches
 BRANCH_CONVENTION_RE = re.compile(
-    r"^(?:\d+-(?:task|issue|docs|epic)-[a-zA-Z0-9-]+|\d+-(?:PROGRESSING|TESTING|STAGING|PR))$"
+    r"^(?:\d+-(?:task|issue|docs|epic)-[a-zA-Z0-9-]+|\d+-(?:PROGRESSING|TESTING|REVIEW|STAGING|PR|PROVISIONING|DONE|ARCHIVED))$"
 )
-STAGE_BRANCH_RE = re.compile(r"^\d+-(?:PROGRESSING|TESTING|STAGING|PR)$")
+STAGE_BRANCH_RE = re.compile(
+    r"^\d+-(?:PROGRESSING|TESTING|REVIEW|STAGING|PR|PROVISIONING|DONE|ARCHIVED)$"
+)
 LEADING_ID_RE = re.compile(r"^(\d+)-")
 
 PROMOTED_STATES = ("TESTING", "REVIEW", "STAGING", "DONE", "ARCHIVED")
@@ -532,16 +533,16 @@ class GuardEngine:
         worktrees_base = self._worktrees_base()
         if worktrees_base:
             expected_branches = {}
+            state_by_folder = {folder: state for state, folder in STATE_FOLDERS.items()}
             for tid, folders in local.items():
                 for folder, name in folders:
-                    try:
-                        task = FM.load(os.path.join(self.tasks_path, folder, name))
-                    except Exception:  # noqa: BLE001, S112
+                    state = state_by_folder.get(folder)
+                    if not state:
                         continue
-                    branch = task.metadata.get("Br")
-                    if isinstance(branch, str) and branch:
-                        expected_branches[str(tid)] = branch
+                    if state in ("BACKLOG", "READY", "BLOCKED", "REJECTED"):
                         break
+                    expected_branches[str(tid)] = f"{tid}-{state}"
+                    break
             managed_worktrees = [
                 worktree
                 for worktree in worktrees

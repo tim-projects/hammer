@@ -2,6 +2,8 @@ import os
 import re
 import shutil
 
+from tasks_ai.cli_errors import PipelineWorktreeConflict
+from tasks_ai.constants import WORKTREE_STAGES
 from tasks_ai.utils import audit_worktrees, store_lock
 
 _TASK_ID = re.compile(r"^(\d+)-")
@@ -62,41 +64,153 @@ class WorktreeManager:
             if task_id is None:
                 continue
             path = entry.get("path")
-            base = os.path.abspath(self.worktrees_base)
-            managed_path = bool(
-                path and os.path.abspath(path).startswith(base + os.sep)
-            )
             entries.append(
                 {
                     "task_id": task_id,
-                    # Stage transitions switch the checked-out branch in place;
-                    # a managed worktree directory keeps the original task branch.
-                    "branch": (
-                        os.path.basename(path) if managed_path else entry.get("branch")
-                    ),
+                    "branch": entry.get("branch"),
                     "path": path,
                     "exists": os.path.exists(path or ""),
                 }
             )
         return entries
 
+    def _task_entries(self, task_id) -> list[dict]:
+        return [
+            item for item in self._task_worktrees() if item["task_id"] == str(task_id)
+        ]
+
     def get_worktree_path(self, task_id) -> str | None:
-        task_id = str(task_id)
-        for entry in self._task_worktrees():
-            if entry["task_id"] == task_id:
-                return entry["path"]
-        return None
+        entries = self._task_entries(task_id)
+        return entries[0]["path"] if len(entries) == 1 else None
 
     def get_worktree_branch(self, task_id) -> str | None:
-        task_id = str(task_id)
-        for entry in self._task_worktrees():
-            if entry["task_id"] == task_id:
-                return entry["branch"]
-        return None
+        entries = self._task_entries(task_id)
+        return entries[0]["branch"] if len(entries) == 1 else None
 
     def has_worktree(self, task_id) -> bool:
         path = self.get_worktree_path(task_id)
         return bool(path and os.path.exists(path))
+
+    @staticmethod
+    def stage_branch(task_id, stage: str) -> str:
+        """Return the task-local branch name for a pipeline stage."""
+        if stage not in WORKTREE_STAGES:
+            raise ValueError(f"Unsupported task worktree stage: {stage}")
+        return f"{task_id}-{stage}"
+
+    @staticmethod
+    def stage_from_branch(branch: str | None) -> str | None:
+        """Return the pipeline stage encoded by a task-local branch."""
+        if not branch:
+            return None
+        match = re.match(
+            r"^\d+-(PROGRESSING|TESTING|REVIEW|STAGING|PR|PROVISIONING|DONE|ARCHIVED)$",
+            branch,
+        )
+        return match.group(1) if match else None
+
+    def validate_stage_transition(self, task_id, target_stage: str) -> None:
+        """Fail before any branch or path mutation if relocation is unsafe."""
+        task_id = str(task_id)
+        target_branch = self.stage_branch(task_id, target_stage)
+        entries = self._task_entries(task_id)
+        if not entries:
+            raise PipelineWorktreeConflict(task_id, "worktree is not registered")
+        if len(entries) > 1:
+            paths = ", ".join(item.get("path") or "" for item in entries)
+            raise PipelineWorktreeConflict(
+                task_id, f"task has multiple registered worktrees: {paths}"
+            )
+        entry = entries[0]
+        old_path = entry.get("path")
+        if not old_path or not os.path.isdir(old_path):
+            raise PipelineWorktreeConflict(task_id, "worktree path is missing")
+        status = self.git.run(["status", "--porcelain"], cwd=old_path, check=False)
+        if status.returncode != 0:
+            raise PipelineWorktreeConflict(task_id, "could not inspect worktree status")
+        if status.stdout.strip():
+            from .cli_errors import PipelineDirtyWorktree
+
+            paths = []
+            for line in status.stdout.splitlines():
+                path = line[3:].strip()
+                if " -> " in path:
+                    path = path.split(" -> ", 1)[1]
+                if path:
+                    paths.append(path)
+            raise PipelineDirtyWorktree(task_id, paths)
+        target_path = os.path.join(self.worktrees_base, target_branch)
+        if target_path != old_path and os.path.exists(target_path):
+            raise PipelineWorktreeConflict(
+                task_id, f"target path already exists: {target_path}"
+            )
+        for item in self._worktree_entries():
+            if item.get("branch") == target_branch and item.get("path") != old_path:
+                raise PipelineWorktreeConflict(
+                    task_id,
+                    f"stage branch is already checked out at {item.get('path')}",
+                )
+
+    def transition_stage(self, task_id, target_stage: str) -> str:
+        """Check out ``target_stage`` and atomically relocate the worktree.
+
+        The branch is switched first so a checked-out branch is never moved to a
+        second path. If the move fails, the original branch is restored.
+        """
+        task_id = str(task_id)
+        target_branch = self.stage_branch(task_id, target_stage)
+        with store_lock(self.context):
+            self.validate_stage_transition(task_id, target_stage)
+            entry = next(iter(self._task_entries(task_id)), None)
+            if not entry:
+                raise PipelineWorktreeConflict(task_id, "worktree is not registered")
+            old_path = entry.get("path")
+            old_branch = entry.get("branch")
+            if not old_path or not os.path.isdir(old_path):
+                raise PipelineWorktreeConflict(task_id, "worktree path is missing")
+            if (
+                old_branch == target_branch
+                and os.path.basename(old_path) == target_branch
+            ):
+                return old_path
+
+            target_path = os.path.join(self.worktrees_base, target_branch)
+            if (
+                self.git.run(
+                    ["rev-parse", "--verify", target_branch],
+                    cwd=self.context.main_repo_root,
+                    check=False,
+                ).returncode
+                != 0
+            ):
+                raise PipelineWorktreeConflict(
+                    task_id, f"required stage branch '{target_branch}' is missing"
+                )
+
+            checkout = self.git.run(["checkout", target_branch], cwd=old_path)
+            if checkout.returncode != 0:
+                raise PipelineWorktreeConflict(
+                    task_id,
+                    checkout.stderr.strip()
+                    or f"could not check out stage branch '{target_branch}'",
+                )
+            moved = self.git.run(
+                ["worktree", "move", old_path, target_path],
+                cwd=self.context.main_repo_root,
+                check=False,
+            )
+            if moved.returncode != 0:
+                self.git.run(["checkout", old_branch], cwd=old_path, check=False)
+                raise PipelineWorktreeConflict(
+                    task_id,
+                    moved.stderr.strip()
+                    or f"could not relocate worktree to '{target_path}'",
+                )
+        self.log(
+            f"Git: Relocated task {task_id} worktree to '{target_path}' "
+            f"on '{target_branch}'"
+        )
+        return target_path
 
     def detect_task_in_cwd(self, cwd=None) -> str | None:
         abs_cwd = os.path.abspath(cwd or os.getcwd())
@@ -127,7 +241,7 @@ class WorktreeManager:
             raise RuntimeError(result.stderr.strip() or "could not scan task refs")
 
         prefix = f"{task_id}-"
-        stage_names = {"PROGRESSING", "TESTING", "STAGING", "PR"}
+        stage_names = set(WORKTREE_STAGES)
         conflicts = []
         for refname in result.stdout.splitlines():
             short = refname.rsplit("/", 1)[-1]
@@ -213,6 +327,10 @@ class WorktreeManager:
         """Findings for every worktree path that disagrees with Git."""
         return audit_worktrees(self._worktree_entries(), self.worktrees_base)
 
+    def expected_path(self, task_id, state: str) -> str:
+        """Return the canonical worktree path for a task's active state."""
+        return os.path.join(self.worktrees_base, self.stage_branch(task_id, state))
+
     def remove_unregistered_dir(self, path: str) -> bool:
         """Delete a directory under .task-worktrees/ Git does not own.
 
@@ -231,18 +349,29 @@ class WorktreeManager:
     def list_worktrees(self) -> list[dict]:
         return self._task_worktrees()
 
+    def task_metadata(self, task_id) -> dict:
+        """Return metadata synchronized with the registered task worktree."""
+        entries = self._task_entries(task_id)
+        if len(entries) != 1:
+            return {}
+        entry = entries[0]
+        return {
+            "Wb": entry.get("branch"),
+            "Wp": entry.get("path"),
+        }
+
     def remove_task_worktree(self, task_id, force: bool = False) -> bool:
         with store_lock(self.context):
-            entry = next(
-                (
-                    item
-                    for item in self._task_worktrees()
-                    if item["task_id"] == str(task_id)
-                ),
-                None,
-            )
-            if not entry:
+            entries = self._task_entries(task_id)
+            if not entries:
                 return False
+            if len(entries) > 1:
+                self.log(
+                    f"Warning: Refusing to remove task {task_id}: "
+                    "multiple registered worktrees"
+                )
+                return False
+            entry = entries[0]
             path = entry.get("path")
             branch = entry.get("branch")
             branch_exists = False
@@ -264,16 +393,53 @@ class WorktreeManager:
                     self.log(
                         f"Warning: Failed to remove worktree at '{path}': {result.stderr}"
                     )
+                    return False
             if branch_exists:
                 if merged:
-                    self.git.run(
+                    deleted = self.git.run(
                         ["branch", "-d", branch], cwd=self.context.main_repo_root
                     )
+                    if deleted.returncode != 0:
+                        return False
                 elif force:
-                    self.git.run(
+                    deleted = self.git.run(
                         ["branch", "-D", branch], cwd=self.context.main_repo_root
                     )
+                    if deleted.returncode != 0:
+                        return False
         self.log(f"Git: Removed worktree for task {task_id}")
+        return True
+
+    def remove_task_branches(self, task_id, force: bool = False) -> bool:
+        """Remove a task's verified merged stage branches after its worktree."""
+        task_id = str(task_id)
+        with store_lock(self.context):
+            if self._task_entries(task_id):
+                return False
+            branches = [f"{task_id}-{stage}" for stage in WORKTREE_STAGES]
+            for branch in branches:
+                verify = self.git.run(
+                    ["rev-parse", "--verify", branch],
+                    cwd=self.context.main_repo_root,
+                    check=False,
+                )
+                if verify.returncode != 0:
+                    continue
+                if not self.git.is_merged(
+                    branch,
+                    cwd=self.context.main_repo_root,
+                ):
+                    if not force:
+                        return False
+                    deleted = self.git.run(
+                        ["branch", "-D", branch], cwd=self.context.main_repo_root
+                    )
+                else:
+                    deleted = self.git.run(
+                        ["branch", "-d", branch], cwd=self.context.main_repo_root
+                    )
+                if deleted.returncode != 0:
+                    return False
         return True
 
     def prune_worktrees(self) -> list[str]:

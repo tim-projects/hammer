@@ -290,8 +290,11 @@ class TestWorktreeSystem(unittest.TestCase):
         res = self.run_cmd(["move", task_file, "STAGING", "--force"])
         self.assertTrue(res["success"], f"move STAGING failed: {res}")
 
-        res = self.run_cmd(["move", task_file, "ARCHIVED", "-y"], cwd=worktree_path)
-        self.assertTrue(res["success"], f"move ARCHIVED failed: {res}")
+        current_worktree = self.git_worktrees()[task_id]["path"]
+        res = self.run_cmd(["move", task_file, "ARCHIVED", "-y"], cwd=current_worktree)
+        self.assertTrue(
+            res["success"], f"move ARCHIVED failed: {res.get('error', res)}"
+        )
 
         # Worktree, its git registration, merged branch and git worktree are all gone
         self.assertFalse(

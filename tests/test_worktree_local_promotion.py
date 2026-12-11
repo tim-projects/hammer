@@ -59,7 +59,12 @@ class WorktreeLocalPromotionTest(unittest.TestCase):
         )
         service = GitService(context)
         service._worktree_manager = types.SimpleNamespace(
-            get_worktree_path=lambda task_id: worktrees.get(str(task_id))
+            get_worktree_path=lambda task_id: worktrees.get(str(task_id)),
+            get_worktree_branch=lambda task_id: None,
+            stage_branch=lambda task_id, stage: f"{task_id}-{stage}",
+            validate_stage_transition=lambda task_id, stage: None,
+            transition_stage=lambda task_id, stage: worktrees.get(str(task_id)),
+            task_metadata=lambda task_id: {},
         )
         return service
 
@@ -166,9 +171,8 @@ class WorktreeLocalPromotionTest(unittest.TestCase):
         service.promote_task(self.task(481, branch), "STAGING")
 
         source_tip = git("rev-parse", branch, cwd=self.repo).stdout.strip()
-        for stage in ("TESTING", "STAGING"):
-            stage_tip = git("rev-parse", f"481-{stage}", cwd=self.repo).stdout.strip()
-            self.assertEqual(stage_tip, source_tip)
+        stage_tip = git("rev-parse", "481-STAGING", cwd=self.repo).stdout.strip()
+        self.assertEqual(stage_tip, source_tip)
 
     def test_demotion_syncs_task_local_refs_for_each_target(self):
         branch, worktree = self.create_task(485)
@@ -200,7 +204,7 @@ class WorktreeLocalPromotionTest(unittest.TestCase):
                 self.assertTrue(self.is_ancestor(included, branch))
                 if excluded:
                     self.assertFalse(self.is_ancestor(excluded, branch))
-                self.assertEqual(self.current_branch(worktree), branch)
+                self.assertEqual(self.current_branch(worktree), f"485-{target}")
 
                 promotion_target = target if target != "PROGRESSING" else "TESTING"
                 service.promote_task(task, promotion_target)

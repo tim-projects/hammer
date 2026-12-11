@@ -176,10 +176,16 @@ def run(cli, fix=False):
             if item != expected_dir:
                 inconsistencies.append(("directory name", item, expected_dir))
 
-            # The worktree directory must be the branch name, so no agent has to
-            # guess which spelling resolves the task's path.
+            # The worktree directory, checked-out branch, metadata and task
+            # state must all name the same active stage.
             wt_path = cli.git.worktrees.get_worktree_path(str(correct_id))
-            expected_worktree_branch = expected_br
+            wt_branch = cli.git.worktrees.get_worktree_branch(str(correct_id))
+            if state in ("BACKLOG", "READY", "BLOCKED", "REJECTED"):
+                expected_worktree_branch = wt_branch
+            else:
+                expected_worktree_branch = cli.git.worktrees.stage_branch(
+                    correct_id, state
+                )
             if wt_path and not worktree_path_matches(
                 wt_path, cli.git.worktrees.worktrees_base, expected_worktree_branch
             ):
@@ -191,6 +197,18 @@ def run(cli, fix=False):
                             cli.git.worktrees.worktrees_base, expected_worktree_branch
                         ),
                     )
+                )
+            if wt_branch and wt_branch != expected_worktree_branch:
+                inconsistencies.append(
+                    ("worktree branch", wt_branch, expected_worktree_branch)
+                )
+            if wt_path and task.metadata.get("Wp") != wt_path:
+                inconsistencies.append(
+                    ("worktree metadata path", task.metadata.get("Wp"), wt_path)
+                )
+            if wt_branch and task.metadata.get("Wb") != wt_branch:
+                inconsistencies.append(
+                    ("worktree metadata branch", task.metadata.get("Wb"), wt_branch)
                 )
 
             # If there are inconsistencies and fix is enabled, repair them
@@ -260,6 +278,16 @@ def run(cli, fix=False):
                     cli.log(
                         f"Fixed metadata for task {item_path}: Id={correct_id}, Br={expected_br}, St={target_state}"
                     )
+                else:
+                    metadata_changed = False
+                    if wt_path and task.metadata.get("Wp") != wt_path:
+                        task.metadata["Wp"] = wt_path
+                        metadata_changed = True
+                    if wt_branch and task.metadata.get("Wb") != wt_branch:
+                        task.metadata["Wb"] = wt_branch
+                        metadata_changed = True
+                    if metadata_changed:
+                        FM.dump(task, item_path)
 
                 # If we moved the directory, we need to reload the task for git operations
                 if item != correct_dir_name or state != target_state:

@@ -21,6 +21,8 @@ def run(cli, filename=None):
     tt, _ = parse_filename(tn)
     tt = task.metadata.get("Ty") or tt
     br = task.metadata["Br"]
+    wt_path = cli.git.worktrees.get_worktree_path(str(task.metadata.get("Id", "")))
+    wt_branch = cli.git.worktrees.get_worktree_branch(str(task.metadata.get("Id", "")))
     data = {
         "file": os.path.relpath(filepath_str, cli.root),
         "name": tn,
@@ -31,8 +33,8 @@ def run(cli, filename=None):
             os.path.join(filepath_str, "activity.log"), cli.root
         ),
     }
-    wt_path = cli.git.worktrees.get_worktree_path(str(task.metadata.get("Id", "")))
     data["worktree_path"] = wt_path or br
+    data["worktree_branch"] = wt_branch or br
     dp = os.path.join(filepath_str, CURRENT_TASK_FILENAME)
     if os.path.exists(dp):
         d = FM.load(dp)
@@ -43,7 +45,7 @@ def run(cli, filename=None):
     if not cli.as_json:
         meta = data["metadata"]
         print(
-            f"# TASK: {meta.get('Title', data['name'])}\n- **File**: `{data['file']}`\n- **Type**: {data['type']} | **Branch**: `{data['branch']}`\n- **Worktree**: `{data['worktree_path']}`"
+            f"# TASK: {meta.get('Title', data['name'])}\n- **File**: `{data['file']}`\n- **Type**: {data['type']} | **Branch**: `{data['branch']}`\n- **Worktree**: `{data['worktree_path']}`\n- **Worktree Branch**: `{data['worktree_branch']}`"
         )
         for k, v in data["metadata"].items():
             if k != "Title":

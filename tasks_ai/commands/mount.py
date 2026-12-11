@@ -30,6 +30,7 @@ def run(cli, task_id):
             "id": task.metadata.get("Id"),
             "task_id": branch,
             "branch": branch,
+            "worktree_branch": cli.git.worktrees.get_worktree_branch(task_id),
             "worktree_path": wt_path,
             "cwd": os.getcwd(),
         }
