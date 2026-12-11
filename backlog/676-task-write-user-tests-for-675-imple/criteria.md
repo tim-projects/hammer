@@ -1,0 +1,7 @@
+- [ ] Issue records select the explicit issue workflow and never alias code
+- [ ] Issue supports triage, reproduction or impact analysis, remediation, focused verification, regression protection, and closure
+- [ ] Every issue stage has explicit legal transitions, required evidence, gates, and agent responsibilities
+- [ ] Issue status and board views identify the active issue stage and workflow
+- [ ] Doctor and cleanup understand issue artifacts without applying code-only assumptions
+- [ ] Missing reproduction or verification evidence fails closed before mutation
+- [ ] Focused tests cover routing, legal and illegal transitions, evidence gates, completion, and cleanup
