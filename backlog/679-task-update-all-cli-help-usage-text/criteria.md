@@ -1,0 +1,8 @@
+- [ ] Every public CLI help surface lists exactly task, code, issue, docs, epic, test, cyber, and goal where type choices are described
+- [ ] Each type's purpose and distinct workflow are discoverable from CLI help and linked documentation
+- [ ] README, docs, examples, operational guides, agent guidance, and error guidance use the final type names consistently
+- [ ] Help text distinguishes the generic task workflow from the code workflow and summarizes every other type-specific workflow accurately
+- [ ] The internal paired-test role is reconciled with the public test type without exposing misleading public choices or terminology
+- [ ] No stale user-facing type list omits one or more final types or presents task and code as synonyms
+- [ ] Parser, create, modify, move, list, show, status, doctor, cleanup, repo, and agent guidance surfaces are audited
+- [ ] Help-coverage regressions detect stale type lists and missing per-type workflow descriptions
