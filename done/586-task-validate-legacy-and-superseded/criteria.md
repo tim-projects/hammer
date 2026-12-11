@@ -3,3 +3,4 @@
 - [x] Still-relevant legacy work is identified for retention
 - [x] No source record is changed
 - [x] Standard PR exit validation completed successfully on the stable post-task-493 base: `check.py all --json` exited 0 with `Tp=true` and `TpBase=8ea9c85880ee9806ed1259c9bfe8a69cff59f05b`; focused task validation passed 5/5
+- [x] Standard PROVISIONING-to-DONE production validation completed successfully: temporary provisioning-merge `check.py all --json` exited 0, then provisioning merged into `main` at `1e067e01`
