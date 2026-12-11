@@ -1,0 +1,15 @@
+{
+    "task_id": "588",
+    "patch_sha256": "89ff749e08ca969ef20f905329372c75f2b0380d30bb7d0310c7d9bece623a63",
+    "patch_files": [
+        "audit_task-588_corrected-retained-work-map.json.patch",
+        "audit_task-588_disposition-validation.jsonl.patch",
+        "audit_task-588_relationship-validation.json.patch",
+        "audit_task-588_report.md.patch",
+        "audit_task-588_source-mutation-verification.json.patch",
+        "audit_task-588_validate_dependencies.py.patch",
+        "audit_task-588_verification.json.patch",
+        "tests_test_task_588_audit_artifacts.py.patch"
+    ],
+    "status": "verified"
+}
