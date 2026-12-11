@@ -1,0 +1,2 @@
+[2026-12-10 19:49:47 UTC] PM incident: parallel supported agent launch failed with AGENT_START_FAILED: could not allocate free tmux window after 3 attempts. No task agent started. Existing task 651 agent remains live. PM will retry serially.
+[2026-12-10 22:58:19 UTC] PM incident: replacement launch for task 493 failed with tmux index 13 already in use; no agent started. Previous task-493 agent was stopped after >2h of Hammer-managed retries with no edits and a clean worktree. PM will retry using a verified free index.
