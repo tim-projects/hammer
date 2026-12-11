@@ -1,0 +1,7 @@
+- [ ] Cyber records select the explicit cyber workflow through the shared registry
+- [ ] The cyber workflow covers scope/authorization, threat model, risk assessment, authorized analysis or testing, evidence handling, remediation, retest, and closure
+- [ ] Cyber records do not inherit code-only patch approval, PR, or production provisioning gates
+- [ ] Cyber transitions are legal only for cyber records and reject other types fail-closed
+- [ ] Missing authorization, required evidence, or sensitive-data controls prevent advancement without mutation
+- [ ] Board, status, doctor, cleanup, and agent guidance identify cyber workflow stages
+- [ ] Focused tests cover routing, authorization gates, evidence controls, legal and illegal transitions, retest, and cleanup
