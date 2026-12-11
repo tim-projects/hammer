@@ -1,0 +1,1 @@
+As a documentation author, I want docs records to follow a dedicated documentation workflow so drafts, editorial review, publication, and documentation validation are distinct from code and generic work.
