@@ -4,7 +4,8 @@
   "Ty": "task",
   "Cr": "261211 15:57",
   "Bl": [
-    "594-task-rename-the-task-type-to-code-t"
+    "594-task-rename-the-task-type-to-code-t",
+    "663-task-implement-the-generic-task-wor"
   ],
   "Pr": 1,
   "Br": "679-PROGRESSING",
