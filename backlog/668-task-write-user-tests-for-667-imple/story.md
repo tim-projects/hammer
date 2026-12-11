@@ -1,0 +1,1 @@
+As a program owner, I want epic records to follow an epic delivery workflow so planning, child decomposition, dependency readiness, delivery review, and closure are distinct from ordinary task execution.
