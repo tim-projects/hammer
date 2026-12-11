@@ -1,0 +1,9 @@
+- [ ] Numeric directories under `REVIEW` are never rendered as task cards.
+- [ ] Reconciliation recognizes branches already contained in the default branch and rejects unrelated branches.
+- [ ] Cleanup dry-run completes without per-branch remote fetches and never removes a dirty checked-out worktree.
+- [ ] Cleanup does not report a branch as cleaned when its deletion fails.
+- [ ] Doctor checks branch requirements only for states that require a branch and covers `PROVISIONING` and any other applicable active states.
+- [ ] Doctor enumerates registered worktrees once per invocation.
+- [ ] Focused regression tests cover each corrected behavior.
+- [ ] Existing task records and review evidence remain intact.
+- [ ] Repository lint, tests, type checking, and formatting checks pass.
