@@ -1,0 +1,9 @@
+- [ ] hammer-agent --help documents --agent <pm|task|bugfix>
+- [ ] --agent pm, --agent task, and --agent bugfix select the corresponding canonical role prompt deterministically
+- [ ] An unknown or missing role value returns an actionable validation error without starting a model turn
+- [ ] Existing --raw, --bare, --no-system, --task-id, --title, -c, and --resume behavior is preserved when --agent is omitted
+- [ ] Role selection and cwd AGENTS.md/SOUL.md precedence exactly match the confirmed task 655 contract
+- [ ] Task role receives task/repository/worktree identity through the supported inputs
+- [ ] Focused parser, prompt-selection, error, and compatibility tests cover all three roles
+- [ ] The feature works with the canonical prompts from hammer-factory task 658
+- [ ] Ruff/format, Pyright, focused tests, and the mandatory repository gate pass

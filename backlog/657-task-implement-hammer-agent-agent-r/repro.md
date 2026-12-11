@@ -1,0 +1,1 @@
+1. Run hammer-agent --help: no --agent option exists. The requested replacement structure is hammer-agent --agent <pm|task|bugfix>. This task cannot start safely until task 655 confirms the parser structure, prompt discovery, precedence, and compatibility rules.
