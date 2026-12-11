@@ -72,5 +72,8 @@
       "ts": 1796983472.9772713,
       "prev_hash": "2b4cb54d0ed80064c0fd979462a52f558d3797f7dca5f27c3040fc36cdc97885"
     }
-  ]
+  ],
+  "summary": "Reviewed all eight task-588 patches: they are scoped to audit/task-588 evidence plus the focused artifact test, preserve source task records, independently rebuild relationship and disposition invariants, and introduce no unrelated production changes.",
+  "summary_at": 1796983500.3876758,
+  "reviewed_at": 1796983500.3876774
 }
