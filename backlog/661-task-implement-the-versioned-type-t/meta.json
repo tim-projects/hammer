@@ -3,7 +3,9 @@
   "Ti": "Implement the versioned type-to-workflow registry and deterministic routing",
   "Ty": "task",
   "Cr": "261211 15:14",
-  "Bl": [],
+  "Bl": [
+    "581-task-epic-audit-and-refine-the-lega"
+  ],
   "Pr": 1,
   "Br": "661-PROGRESSING",
   "Pt": 646,
