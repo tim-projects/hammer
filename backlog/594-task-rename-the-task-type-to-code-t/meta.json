@@ -4,7 +4,8 @@
   "Ty": "task",
   "Cr": "261204 14:33",
   "Bl": [
-    "592-task-write-user-tests-for-591-intro"
+    "592-task-write-user-tests-for-591-intro",
+    "661-task-implement-the-versioned-type-t"
   ],
   "Pr": 1,
   "Br": "594-PROGRESSING",
