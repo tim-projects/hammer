@@ -8,6 +8,15 @@
       "bytes": 5936,
       "ts": 1796983392.0837622,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "audit/task-588/disposition-validation.jsonl",
+      "patch": "audit_task-588_disposition-validation.jsonl.patch",
+      "sha256": "31c351a0d37aec40b6521e5b61e3b44bf645013251cba85c289c721de56287eb",
+      "bytes": 77459,
+      "ts": 1796983400.893457,
+      "prev_hash": "8db32fd2df0013b57da6a89be245bc232139d057b7a8137233afd404bc0430e2"
     }
   ]
 }
