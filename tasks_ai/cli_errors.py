@@ -17,6 +17,18 @@ class PipelineDirtyTarget(Exception):
         super().__init__(f"Target branch '{branch}' has tracked local changes.")
 
 
+class PipelineDirtyWorktree(Exception):
+    """Raised when a task worktree has changes that a promotion would commit."""
+
+    def __init__(self, task_id, paths):
+        self.task_id = task_id
+        self.paths = paths
+        super().__init__(
+            f"Task worktree for task {task_id} has uncommitted changes: "
+            f"{', '.join(paths)}."
+        )
+
+
 class PipelineBranchMissing(Exception):
     """Raised when a required pipeline branch cannot be restored."""
 
