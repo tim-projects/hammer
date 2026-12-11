@@ -1,0 +1,17 @@
+{
+    "task_id": "493",
+    "patch_sha256": "159277441292c63781ac9a3ffa97066555d6d65b08c39115b9e0c58cb135fdfc",
+    "patch_files": [
+        "data_errors.json.patch",
+        "data_hints.json.patch",
+        "docs_spec-worktrees.md.patch",
+        "scripts_generate_dependency_audit.py.patch",
+        "tasks_ai_cli_errors.py.patch",
+        "tasks_ai_commands_move.py.patch",
+        "tasks_ai_constants.py.patch",
+        "tasks_ai_git_service.py.patch",
+        "tasks_ai_help_text.py.patch",
+        "tests_test_worktree_local_promotion.py.patch"
+    ],
+    "status": "verified"
+}
