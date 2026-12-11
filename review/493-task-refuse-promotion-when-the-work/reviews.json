@@ -8,6 +8,15 @@
       "bytes": 802,
       "ts": 1796961384.5117326,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "data/hints.json",
+      "patch": "data_hints.json.patch",
+      "sha256": "fee3809245d1230d6ff773893e02a672ebc156cd07ed95e2b00ddc1fce504808",
+      "bytes": 2339,
+      "ts": 1796961390.6688976,
+      "prev_hash": "0cfa584da6f6946933aa0ed954c4f9857b8f4cb4f00901bccee4abeff05268ac"
     }
   ]
 }
