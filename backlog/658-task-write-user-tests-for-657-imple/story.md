@@ -1,0 +1,1 @@
+As the hammer-agent maintainer, I need hammer-agent to support --agent <pm|task|bugfix> so each role receives the correct canonical SOUL prompt without relying on implicit cwd files.
