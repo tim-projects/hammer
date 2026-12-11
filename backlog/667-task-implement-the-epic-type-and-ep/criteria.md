@@ -1,0 +1,7 @@
+- [ ] Epic records select the explicit epic workflow through the shared registry
+- [ ] The epic workflow covers scope, outcome decomposition, child mapping, dependency readiness, delivery review, outcome verification, and closure
+- [ ] Epic records do not inherit code-only patch approval, PR, or production provisioning gates
+- [ ] Epic transitions are legal only for epic records and reject other types fail-closed
+- [ ] Epic completion requires child and outcome evidence appropriate to the epic contract
+- [ ] Board, status, doctor, cleanup, and agent guidance identify epic workflow stages
+- [ ] Focused tests cover routing, child relationships, legal and illegal transitions, readiness, completion, and cleanup
