@@ -1,1 +1,5 @@
-1. 1. Locate every type contract, default, parser, validator, and naming convention. 2. Introduce the code type and integrate the approved epic type. 3. Update persisted metadata creation and branch or folder derivation. 4. Update guard, hooks, doctor, pipeline, help, and documentation. 5. Add and run focused regression tests.
+1. 1. Locate every type and workflow contract, default, parser, validator, and naming convention.
+2. Introduce the code type and explicit code workflow selection.
+3. Ensure generic task selection does not inherit code-only gates.
+4. Update persisted metadata, branch/folder derivation, workflow dispatch, guard, hooks, doctor, help, documentation, and tests.
+5. Run focused regression tests.

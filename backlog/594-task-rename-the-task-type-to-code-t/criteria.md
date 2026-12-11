@@ -1,9 +1,8 @@
-- [ ] The canonical implementation type value is code and task is rejected as a newly selected type
-- [ ] The CLI accepts code, issue, docs, and epic
-- [ ] New code records persist Ty as code and use code in derived branch and folder names
+- [ ] The canonical implementation type value is code and both task and code are accepted as distinct public types
+- [ ] The CLI accepts task, code, issue, docs, epic, test, cyber, and goal
+- [ ] New code records persist Ty as code, select the explicit code workflow, and use code in derived branch and folder names
+- [ ] New task records select the separate generic-task workflow and do not inherit code-only gates
 - [ ] Existing issue, docs, and epic behavior remains unchanged
 - [ ] Branch and folder parsing accepts the final supported type set
-- [ ] Pipeline and doctor code use code as the implementation-type default
-- [ ] Guard and git-hook branch validation accept code and epic and reject retired task naming for new records
-- [ ] Help text and documentation list the final supported types
-- [ ] Focused user-level tests cover creation, modification, naming, parsing, and type validation
+- [ ] Pipeline and doctor code use metadata-authoritative type and workflow routing
+- [ ] Guard and git-hook branch validation accept all final type names

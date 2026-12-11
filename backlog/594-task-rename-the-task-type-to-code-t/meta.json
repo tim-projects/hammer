@@ -1,12 +1,12 @@
 {
   "Id": 594,
-  "Ti": "Rename the task type to code throughout the codebase",
+  "Ti": "Add the code type and route it to the explicit code workflow",
   "Ty": "task",
   "Cr": "261204 14:33",
   "Bl": [
     "592-task-write-user-tests-for-591-intro"
   ],
-  "Pr": 3,
+  "Pr": 1,
   "Br": "594-PROGRESSING",
   "Pt": 593,
   "Rv": 2,
