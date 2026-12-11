@@ -1,5 +1,10 @@
-- [ ] Epic created in BACKLOG with lowest priority (5)
-Documents requirement for templating system
-Enables: bug pipeline, legal pipeline, content pipeline, etc.
-No immediate action required
-Serves as parent for all pipeline-type epics
+- [ ] Public `tasks create --type` and `tasks modify --type` accept exactly task, code, issue, docs, epic, test, cyber, and goal
+- [ ] Each of the eight types resolves to a distinct, named, versioned workflow definition; no type aliases or silently falls back to code
+- [ ] The code workflow preserves the current implementation pipeline and is selected only for code records
+- [ ] The task workflow is a generic work lifecycle and does not inherit code-only PR/provisioning gates
+- [ ] The issue workflow supports its own triage, investigation, reproduction, resolution, and verification semantics
+- [ ] The docs, epic, test, cyber, and goal workflows each have explicit stages, legal transitions, required artifacts, gates, and completion semantics
+- [ ] New and converted tasks record their type and selected workflow identity/version consistently
+- [ ] Create, modify, list, show, doctor, guard, cleanup, branch/worktree naming, review artifacts, and pipeline dispatch all honor type-specific workflow routing
+- [ ] Existing executable task records are migrated to code under the approved backup-first procedure; retained records of other types are mapped explicitly
+- [ ] Cross-type end-to-end tests prove each type follows only its own workflow and rejects illegal transitions

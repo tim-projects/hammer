@@ -1,1 +1,1 @@
-As a COO, I want a templating system that allows defining custom pipeline workflows (legal work, YouTube uploads, bug triage, etc.) beyond the current code writing pipeline, so that different work types have appropriate stages and gates.
+As the project owner, I need every supported task type to have its own explicit workflow and gates, so code, bug investigation, documentation, testing, cybersecurity, goals, epics, and generic tasks are handled according to their distinct completion contracts rather than sharing the current code pipeline by accident.

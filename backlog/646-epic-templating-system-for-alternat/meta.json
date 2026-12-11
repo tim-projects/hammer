@@ -1,10 +1,10 @@
 {
   "Id": 646,
-  "Ti": "Templating System for Alternative Pipeline Workflows",
+  "Ti": "Epic: Add type-specific workflows for task, code, issue, docs, epic, test, cyber, and goal",
   "Ty": "epic",
   "Cr": "261208 16:45",
   "Bl": [],
-  "Pr": 5,
+  "Pr": 1,
   "Br": "646-PROGRESSING",
   "Pt": null,
   "Rv": 2
