@@ -2,4 +2,4 @@
 - [x] Each obsolete outcome has verified surviving work or an explicit no-replacement rationale
 - [x] Still-relevant legacy work is identified for retention
 - [x] No source record is changed
-- [x] Standard PR exit validation completed successfully: `check.py all --json` exited 0 with `Tp=true` and `TpBase=7f8aa304eb884d96a1851436e08efb6d35c8e661`; focused task validation passed 5/5
+- [x] Standard PR exit validation completed successfully on the stable post-task-493 base: `check.py all --json` exited 0 with `Tp=true` and `TpBase=8ea9c85880ee9806ed1259c9bfe8a69cff59f05b`; focused task validation passed 5/5
