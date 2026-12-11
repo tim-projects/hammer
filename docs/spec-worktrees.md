@@ -430,6 +430,11 @@ all accept/forward `cwd` and default to `main_repo_root`), `repo.py`
 | `hammer tasks verify / modify / reconcile / cleanup` | Operate on `.tasks/` in the main repo; `cleanup`/`reconcile` prune dead worktrees via `WorktreeManager.prune_worktrees`. |
 | `hammer tasks move <id> DONE` | Runs the gated worktree-local promotion into the default branch. |
 
+Promotion never commits task work automatically. If the task worktree has staged,
+unstaged, or untracked changes, the promotion stops before creating stage refs or
+merging branches, reports every offending path, and asks you to commit the work
+with `./hammer repo commit "<message>"` before retrying.
+
 The branch name for a task is `<id>-PROGRESSING`, stored in `meta.json` as
 `Br`, and the worktree is checked out on exactly that branch.
 

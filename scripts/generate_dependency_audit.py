@@ -135,7 +135,7 @@ MANUAL_DISPOSITIONS: dict[int, tuple[str, str, str | None]] = {
     ),
     493: (
         "retain",
-        "Promotion still auto-commits dirty worktrees in tasks_ai/git_service.py, so the refusal obligation remains live.",
+        "Promotion refuses dirty worktrees in tasks_ai/git_service.py, so the refusal obligation remains live.",
         None,
     ),
     494: ("retain", "User-test companion for retained task 493.", "task 493"),
