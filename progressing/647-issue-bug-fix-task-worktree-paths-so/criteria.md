@@ -1,8 +1,8 @@
-- [ ] Every task worktree directory follows the documented active-stage naming rule.
-- [ ] The directory basename, Git checked-out branch, task metadata, and CLI-reported worktree path agree.
-- [ ] Promotion and demotion relocate the registered worktree atomically.
-- [ ] Dirty or conflicting worktrees fail closed without path, branch, content, or index changes.
-- [ ] Guard and doctor detect genuine path/branch mismatches.
-- [ ] Cleanup removes only verified merged task worktrees and preserves active worktrees.
-- [ ] Existing promotion, demotion, archive, cleanup, concurrency, and worktree-ownership tests remain green.
-- [ ] A regression fixture demonstrates the original stale-directory failure before the fix.
+- [x] Every task worktree directory follows the documented active-stage naming rule.
+- [x] The directory basename, Git checked-out branch, task metadata, and CLI-reported worktree path agree.
+- [x] Promotion and demotion relocate the registered worktree atomically.
+- [x] Dirty or conflicting worktrees fail closed without path, branch, content, or index changes.
+- [x] Guard and doctor detect genuine path/branch mismatches.
+- [x] Cleanup removes only verified merged task worktrees and preserves active worktrees.
+- [x] Existing promotion, demotion, archive, cleanup, concurrency, and worktree-ownership tests remain green.
+- [x] A regression fixture demonstrates the original stale-directory failure before the fix.
