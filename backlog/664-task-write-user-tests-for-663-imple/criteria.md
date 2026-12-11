@@ -1,0 +1,6 @@
+- [ ] Generic task records select the explicit task workflow through the shared registry
+- [ ] The task workflow has its own planning, execution, evidence review, acceptance, and completion semantics
+- [ ] Generic tasks do not inherit code-only patch approval, PR, or production provisioning gates
+- [ ] Task workflow transitions are legal only for task records and reject other types fail-closed
+- [ ] Board, status, doctor, cleanup, and agent guidance identify the active task workflow stage
+- [ ] Focused tests cover creation, routing, legal transitions, illegal cross-type transitions, completion, and cleanup
