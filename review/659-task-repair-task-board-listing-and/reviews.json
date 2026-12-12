@@ -89,6 +89,15 @@
       "bytes": 1699,
       "ts": 1797049169.147445,
       "prev_hash": "5c1e9858369593669d9639d59fac431c96444831bbf9ec363cf01a751c324f82"
+    },
+    {
+      "seq": 11,
+      "file": "tests/release_matrix.json",
+      "patch": "tests_release_matrix.json.patch",
+      "sha256": "feb7ef4ab1afaee1cf7501508ef53fe8d718ac23a3e4e43e0202a92a0116ff18",
+      "bytes": 1717,
+      "ts": 1797049308.0467052,
+      "prev_hash": "fd12b0c278ac9dd02a2d40a6fd2e78f292483eab513968d8d747a4184b879853"
     }
   ]
 }
