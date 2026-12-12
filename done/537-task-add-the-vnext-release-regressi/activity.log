@@ -8,3 +8,7 @@
 [2026-12-11 12:01:05 UTC] PM coordination: terminated task 537 remaining per-file pytest runner; the agent continued to schedule files despite repeated stop instructions. No result inferred and no further task-537 test process is authorized.
 [2026-12-11 12:05:32 UTC] PM coordination: fully parked task 537 agent after it repeatedly scheduled test processes despite stop instructions. All commits and worktree content are preserved; no further task-537 test process is authorized until explicitly released.
 [2026-12-11 14:26:24 UTC] PM cleanup: removed stale /tmp/hammer_test_* fixtures (approximately 440 MB) after verifying no active process cwd, fd, or command referenced them. Root filesystem was at 99% and task-655 validation was blocked in kernel_clone. No repository, worktree, task record, or active temporary repository was touched.
+
+### Update 2026-12-12 14:43:31 UTC
+**Task:** 537
+**Update:** The normal TESTING-to-REVIEW gate passed and advanced task 537 to PR, but the final transition returned empty `success: false` with exit 241. The task record is labeled DONE while still physically in provisioning with DoneAt unset, and main does not yet contain provisioning merge `ca115200`. PM instructed the agent to reconcile through supported task/repo commands only; no record was manually mutated and no gate was bypassed.
