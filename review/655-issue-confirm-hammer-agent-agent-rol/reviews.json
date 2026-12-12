@@ -1,0 +1,13 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": "docs/HAMMER_AGENT_AGENT_CONTRACT.md",
+      "patch": "docs_HAMMER_AGENT_AGENT_CONTRACT.md.patch",
+      "sha256": "030a0a51d0941b8187ead451d6144b7f3b2a058da8ca8109bb81ce6cb33b2d2a",
+      "bytes": 13969,
+      "ts": 1797083115.124559,
+      "prev_hash": null
+    }
+  ]
+}
