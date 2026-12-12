@@ -54,5 +54,8 @@
       "ts": 1797078676.712353,
       "prev_hash": "79176a1b7dcad5bb50b348c7638dfb60d02518bf39371781e23fe846f1c5ba2d"
     }
-  ]
+  ],
+  "summary": "Read all six current task-owned patches; corrected proposal artifacts, preserved original task-589 evidence, explicit conflict and dependency dispositions, no cleanup execution.",
+  "summary_at": 1797078694.7106452,
+  "reviewed_at": 1797078694.7106457
 }
