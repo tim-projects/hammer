@@ -1,7 +1,7 @@
-- [ ] Revised artifact hashes match the published manifest
-- [ ] All ten conflict records have one explicit disposition and matching batch membership or explicit unresolved exclusion
-- [ ] All ten formerly ambiguous dependency repairs specify exact remove/replace operations and numeric targets where applicable
-- [ ] README, ledger, and batch counts agree exactly
-- [ ] Original task-589 evidence and hashes remain unchanged
-- [ ] No task record, branch, ref, worktree, or cleanup mutation occurred
-- [ ] A fresh explicit approve/do-not-approve decision is published
+- [x] Revised artifact hashes match the published manifest
+- [x] All ten conflict records have one explicit disposition and matching batch membership or explicit unresolved exclusion
+- [x] All ten formerly ambiguous dependency repairs specify exact remove/replace operations and numeric targets where applicable
+- [x] README, ledger, and batch counts agree exactly
+- [x] Original task-589 evidence and hashes remain unchanged
+- [x] No task record, branch, ref, worktree, or cleanup mutation occurred
+- [x] A fresh explicit approve/do-not-approve decision is published
