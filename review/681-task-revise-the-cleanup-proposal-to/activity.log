@@ -1,0 +1,13 @@
+
+### Update 2026-12-12 10:37:23 UTC
+**Task:** 681
+**Update:** An unrelated hammer-agent task-8 agent again launched a tasks-ai-style repository validator (PIDs `1652371/1652500/1652571`) from `/home/vscode/git/hammer-agent/.task-worktrees/8-PROGRESSING` while task 681 was ready for its standard gate. PM stopped only those external validator processes. Task 681 remains PROGRESSING at proposal-only commits `88b71ae8/dfed88f4`; no task state was manually changed and no gate was bypassed.
+[2026-12-12 10:40:00 UTC] BUG-10 recurrence: task 681 standard TESTING gate PIDs 1654589/1654613/1654639 started while task 655's final-gate preflight was checking the slot. Task 655 correctly aborted its preflight and did not start a suite. Task 681's validator is preserved as the first/owner process; no competing PM suite was started and no gate is bypassed.
+
+### Update 2026-12-12 12:18:19 UTC
+**Task:** 681
+**Update:** Task 655 started its own full suite immediately after task 681 standard validation completed but before task 681 advanced its funnel. PM stopped only the task-655 agent/validator processes (`1654151/1654152/1678826/1683044`) to protect the shared slot. Task 681 remained TESTING with its standard validation already passed; no result was inferred for task 655 and no gate was bypassed.
+
+### Update 2026-12-12 12:22:33 UTC
+**Task:** 681
+**Update:** Task 655 was relaunched and started another full suite (`1721970/1721976`) while task 681 was between TESTING and its funnel transitions. PM stopped only the task-655 agent/validator processes (`1692763/1692764/1721927/1721970/1721976`). Task 681 remains TESTING with its standard validation already passed; no result was inferred for task 655 and no gate was bypassed.

@@ -1,0 +1,57 @@
+{
+  "Id": 681,
+  "Ti": "Revise the cleanup proposal to resolve the independent review blockers",
+  "Ty": "task",
+  "Cr": "261212 08:02",
+  "Bl": [
+    "590-task-review-the-prioritized-epic-an"
+  ],
+  "Pr": 1,
+  "Br": "681-PROGRESSING",
+  "Pt": 590,
+  "Rv": 2,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797078185.474435,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "e02f9546c639cde95eba674a47e5d04383f02aa8",
+  "PatchFiles": [
+    {
+      "file": "audit/task-681/README.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/681/patches/audit_task-681_README.md.patch"
+    },
+    {
+      "file": "audit/task-681/artifact-hashes.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/681/patches/audit_task-681_artifact-hashes.json.patch"
+    },
+    {
+      "file": "audit/task-681/cleanup-plan.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/681/patches/audit_task-681_cleanup-plan.json.patch"
+    },
+    {
+      "file": "audit/task-681/epic-plan.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/681/patches/audit_task-681_epic-plan.json.patch"
+    },
+    {
+      "file": "audit/task-681/verification.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/681/patches/audit_task-681_verification.json.patch"
+    },
+    {
+      "file": "tests/test_task_681_audit_artifacts.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/681/patches/tests_test_task_681_audit_artifacts.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "dfed88f4f979c148defb5c36430415d8713c1ef4",
+    "base": "e02f9546c639cde95eba674a47e5d04383f02aa8"
+  }
+}
