@@ -1,0 +1,24 @@
+diff --git a/tests/test_vnext_release_matrix.py b/tests/test_vnext_release_matrix.py
+index 870a7c3a..ecdffd02 100644
+--- a/tests/test_vnext_release_matrix.py
++++ b/tests/test_vnext_release_matrix.py
+@@ -140,6 +140,19 @@ class VNextReleaseMatrixTest(unittest.TestCase):
+         self.assertIn("Result:", checklist)
+         self.assertIn("Accepted exceptions:", checklist)
+ 
++    def test_checklist_names_every_matrix_regression_file(self):
++        with open(CHECKLIST_PATH, encoding="utf-8") as handle:
++            checklist = handle.read()
++        files = {
++            relative_path
++            for entries in self.matrix.values()
++            for test_files in entries.values()
++            for relative_path in test_files
++        }
++        for relative_path in sorted(files):
++            with self.subTest(path=relative_path):
++                self.assertIn(relative_path, checklist)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

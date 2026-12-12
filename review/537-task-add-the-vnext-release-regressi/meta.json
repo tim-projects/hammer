@@ -24,7 +24,7 @@
   "Pt": 521,
   "Rr": true,
   "Tp": true,
-  "St": "TESTING",
+  "St": "REVIEW",
   "Rc": "",
   "Vp": true,
   "Ap": "",
@@ -35,7 +35,25 @@
   "ApSha256": {},
   "Reviewed": false,
   "AuditPassed": false,
-  "PatchGenTime": null,
+  "PatchGenTime": 1797085876.21665,
   "DoneAt": null,
-  "TpBase": "5e9681969f707f17aaab6312e449652fc859f03b"
+  "TpBase": "bda010d7bd2ea474912ba5542b3448d5fe917873",
+  "PatchFiles": [
+    {
+      "file": "docs/VNEXT_RELEASE_CHECKLIST.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/537/patches/docs_VNEXT_RELEASE_CHECKLIST.md.patch"
+    },
+    {
+      "file": "tests/test_temp_cleanup.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/537/patches/tests_test_temp_cleanup.py.patch"
+    },
+    {
+      "file": "tests/test_vnext_release_matrix.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/537/patches/tests_test_vnext_release_matrix.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "c82e6c1ee1281208ecd774932df2e22ca08911b5",
+    "base": "bda010d7bd2ea474912ba5542b3448d5fe917873"
+  }
 }
