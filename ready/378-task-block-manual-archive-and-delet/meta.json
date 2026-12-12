@@ -8,6 +8,12 @@
   "Br": "378-PROGRESSING",
   "Pt": null,
   "Rv": 2,
-  "St": "BACKLOG",
-  "Rr": true
+  "St": "READY",
+  "Rr": true,
+  "Rc": "",
+  "Vp": false,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": ""
 }
