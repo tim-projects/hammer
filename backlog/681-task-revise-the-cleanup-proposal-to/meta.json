@@ -3,7 +3,9 @@
   "Ti": "Revise the cleanup proposal to resolve the independent review blockers",
   "Ty": "task",
   "Cr": "261212 08:02",
-  "Bl": [],
+  "Bl": [
+    "590-task-review-the-prioritized-epic-an"
+  ],
   "Pr": 1,
   "Br": "681-PROGRESSING",
   "Pt": 590,
