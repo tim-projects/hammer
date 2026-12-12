@@ -17,6 +17,15 @@
       "bytes": 1855,
       "ts": 1797085993.4765136,
       "prev_hash": "8a9050dde1d91aa0a0bf852f044f49847170fc6f2775787938852596a6403079"
+    },
+    {
+      "seq": 3,
+      "file": "tests/test_vnext_release_matrix.py",
+      "patch": "tests_test_vnext_release_matrix.py.patch",
+      "sha256": "1159174ec3c8a7f1d4cabfdf2f31351b0c7c423f6e750663f47944ac98217963",
+      "bytes": 949,
+      "ts": 1797085995.1680226,
+      "prev_hash": "3686054371049ab88a628ef402e5079f9804f7f7d24911666d46d3e2e1a8e1bf"
     }
   ]
 }
