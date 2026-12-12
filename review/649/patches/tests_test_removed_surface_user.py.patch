@@ -1,0 +1,12 @@
+diff --git a/tests/test_removed_surface_user.py b/tests/test_removed_surface_user.py
+index b7c989ec..ca1151ec 100644
+--- a/tests/test_removed_surface_user.py
++++ b/tests/test_removed_surface_user.py
+@@ -21,6 +21,7 @@ EXPECTED_COMMANDS = {
+         "save",
+         "restore",
+         "list",
++        "status",
+         "current",
+         "show",
+         "review",

@@ -1,0 +1,79 @@
+{
+  "Id": 649,
+  "Ti": "Add fast normalized board status reporting",
+  "Ty": "task",
+  "Cr": "261210 08:05",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "649-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797051519.026051,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "5e9681969f707f17aaab6312e449652fc859f03b",
+  "PatchFiles": [
+    {
+      "file": "README.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/649/patches/README.md.patch"
+    },
+    {
+      "file": "docs/JSON_FLAG_MATRIX.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/649/patches/docs_JSON_FLAG_MATRIX.md.patch"
+    },
+    {
+      "file": "tasks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/649/patches/tasks.py.patch"
+    },
+    {
+      "file": "tasks_ai/cli.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/649/patches/tasks_ai_cli.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/list.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/649/patches/tasks_ai_commands_list.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/status.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/649/patches/tasks_ai_commands_status.py.patch"
+    },
+    {
+      "file": "tasks_ai/file_manager.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/649/patches/tasks_ai_file_manager.py.patch"
+    },
+    {
+      "file": "tasks_ai/help_text.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/649/patches/tasks_ai_help_text.py.patch"
+    },
+    {
+      "file": "tasks_ai/models.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/649/patches/tasks_ai_models.py.patch"
+    },
+    {
+      "file": "tasks_ai/store_inventory.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/649/patches/tasks_ai_store_inventory.py.patch"
+    },
+    {
+      "file": "tests/test_removed_surface_user.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/649/patches/tests_test_removed_surface_user.py.patch"
+    },
+    {
+      "file": "tests/test_status_reporting.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/649/patches/tests_test_status_reporting.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "0d2b6dde3d6c3bbef72d65075d2e7538dc65b2ad",
+    "base": "5e9681969f707f17aaab6312e449652fc859f03b"
+  }
+}
