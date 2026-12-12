@@ -8,6 +8,15 @@
       "bytes": 13969,
       "ts": 1797083115.124559,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "log/task-655-check-all.log",
+      "patch": "log_task-655-check-all.log.patch",
+      "sha256": "e8a038c93dc77011bca85ec7b0e7b23a317fd09abba7c71d06f0466834a24722",
+      "bytes": 321,
+      "ts": 1797083116.7328444,
+      "prev_hash": "ff16d8a8fa62886eaaa166cbb6690db5c75682b7fa31b94b7eb5edee7f67ac63"
     }
   ]
 }
