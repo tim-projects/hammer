@@ -1,0 +1,8 @@
+{
+    "task_id": "590",
+    "patch_sha256": "15143d31b876af9a0c6610c50713307c9178e759baf76656e6da84828848c422",
+    "patch_files": [
+        "audit_task-590_review.md.patch"
+    ],
+    "status": "verified"
+}
