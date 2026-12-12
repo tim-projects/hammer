@@ -98,6 +98,15 @@
       "bytes": 368,
       "ts": 1797052062.3883965,
       "prev_hash": "a39085e1483d5ee8921833457e28d79fc957c030a558e179386d2328c7fc7667"
+    },
+    {
+      "seq": 12,
+      "file": "tests/test_status_reporting.py",
+      "patch": "tests_test_status_reporting.py.patch",
+      "sha256": "f7aed76598f8cacc6ca59a31599ce651d1ffaf34eda4f790110ddb1129ec14fa",
+      "bytes": 11828,
+      "ts": 1797052134.3865995,
+      "prev_hash": "a54258d1f1fa18f6656c3e2c9f45cfa989d4a6975cf6c20dca947cc2d6401553"
     }
   ]
 }
