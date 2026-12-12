@@ -99,6 +99,25 @@ class Task681AuditArtifactsTest(unittest.TestCase):
                     f"numeric task {target}", repair["recommendation"], source_id
                 )
 
+    def test_unaffected_repairs_keep_their_original_recommendations(self):
+        source_repairs = {
+            (item["source_id"], item["kind"], item["resolved_target_id"]): item
+            for item in self.load_json(self.source_dir / "cleanup-plan.json")[
+                "dependency_repairs"
+            ]
+        }
+        repairs = self.load_json(self.artifact_dir / "cleanup-plan.json")[
+            "dependency_repairs"
+        ]
+
+        for repair in repairs:
+            if repair["source_id"] in self.repair_operations:
+                continue
+            key = (repair["source_id"], repair["kind"], repair["resolved_target_id"])
+            original = source_repairs[key]
+            self.assertEqual(original["recommendation"], repair["recommendation"])
+            self.assertEqual(original["safety_condition"], repair["safety_condition"])
+
     def test_readme_counts_and_approval_language_match_the_ledger(self):
         plan = self.load_json(self.artifact_dir / "cleanup-plan.json")
         readme = (self.artifact_dir / "README.md").read_text(encoding="utf-8")
