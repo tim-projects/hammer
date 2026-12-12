@@ -1,0 +1,18 @@
+{
+  "task_id": 681,
+  "source_task_id": 589,
+  "artifacts": [
+    {
+      "path": "audit/task-681/README.md",
+      "sha256": "cf4ef9f0a39ab266443b19de15dc069dc17a4031d90e993ab4a80bdc5893fd1c"
+    },
+    {
+      "path": "audit/task-681/cleanup-plan.json",
+      "sha256": "a05380a425950f66fbffe0456b6a7e2e002caf891475314bb1a19d2b104e4822"
+    },
+    {
+      "path": "audit/task-681/epic-plan.json",
+      "sha256": "97f6cd57b47649ca35464282f2693f0f8fa7bc480afeaa6641ae2748b5f903c8"
+    }
+  ]
+}
