@@ -18,6 +18,7 @@ Options:
 """
 
 import argparse
+import importlib.util
 import json
 import os
 import shutil
@@ -580,6 +581,14 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
             venv_bin = os.path.join(project_root, "venv", "bin", cmd[0])
             if os.path.exists(venv_bin):
                 cmd0 = venv_bin
+
+        if (
+            not cmd0
+            and cmd[0] == "ruff"
+            and importlib.util.find_spec("ruff") is not None
+        ):
+            cmd = [sys.executable, "-m", "ruff", *cmd[1:]]
+            cmd0 = cmd[0]
 
         if not cmd0:
             msg = (

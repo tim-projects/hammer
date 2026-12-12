@@ -880,12 +880,13 @@ class TestStoreCommitsAreScopedPerCommand(unittest.TestCase):
             ["git"] + list(args), cwd=self.store, capture_output=True, text=True
         )
 
-    def git(self, *args, cwd=None):
+    def git(self, *args, cwd=None, env=None):
         return subprocess.run(  # noqa: PLW1510
             ["git"] + list(args),
             cwd=cwd or self.repo_dir,
             capture_output=True,
             text=True,
+            env=env,
         )
 
     def make_task(self, title, state="backlog"):
@@ -1052,7 +1053,9 @@ class TestStoreCommitsAreScopedPerCommand(unittest.TestCase):
 
         # The branch must be merged (and pushed) before the archive proceeds
         # past the hook, so the whole archive flow runs.
-        merged = self.git("merge", branch)
+        merged = self.git(
+            "merge", branch, env=dict(os.environ, HAMMER_INTERNAL_CALL="1")
+        )
         self.assertEqual(merged.returncode, 0, merged.stderr)
         self.assertEqual(self.git("push", "origin", "main").returncode, 0)
 

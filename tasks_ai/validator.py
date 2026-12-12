@@ -1,7 +1,9 @@
+import importlib.util
 import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 
@@ -376,6 +378,14 @@ class Validator:
                 venv_bin = self.project_root / "venv" / "bin" / cmd[0]
                 if venv_bin.exists():
                     cmd0 = str(venv_bin)
+
+            if (
+                not cmd0
+                and cmd[0] == "ruff"
+                and importlib.util.find_spec("ruff") is not None
+            ):
+                cmd = [sys.executable, "-m", "ruff", *cmd[1:]]
+                cmd0 = cmd[0]
 
             if not cmd0:
                 raise ValidationError(f"Tool '{cmd[0]}' not found in PATH or venv.")
