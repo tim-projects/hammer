@@ -1,0 +1,13 @@
+{
+    "task_id": "681",
+    "patch_sha256": "36d222dd661f5feeef93505244f462dba6ac9a892da86fdc8d94b9b0b65f0e1b",
+    "patch_files": [
+        "audit_task-681_README.md.patch",
+        "audit_task-681_artifact-hashes.json.patch",
+        "audit_task-681_cleanup-plan.json.patch",
+        "audit_task-681_epic-plan.json.patch",
+        "audit_task-681_verification.json.patch",
+        "tests_test_task_681_audit_artifacts.py.patch"
+    ],
+    "status": "verified"
+}
