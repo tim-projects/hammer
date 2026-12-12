@@ -70,6 +70,12 @@ if __name__ == "__main__":
     )
     list_p = subparsers.add_parser("list", help="List tasks.")
     list_p.add_argument("--all", action="store_true")
+    status_p = subparsers.add_parser(
+        "status", help="Report fast normalized board status for agents."
+    )
+    status_p.add_argument(
+        "--all", action="store_true", help="Include every canonical task."
+    )
     cur_p = subparsers.add_parser("current", help="Show active task.")
     cur_p.add_argument("filename", help="Task Id (or filename).")
     show_p = subparsers.add_parser(
@@ -375,6 +381,8 @@ if __name__ == "__main__":
         cli.mount(args.id)
     elif args.command == "list":
         cli.list(show_all=args.all)
+    elif args.command == "status":
+        cli.status(show_all=args.all)
     elif args.command == "current":
         cli.current(args.filename)
     elif args.command == "show":

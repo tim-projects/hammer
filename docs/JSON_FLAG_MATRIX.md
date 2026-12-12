@@ -9,7 +9,7 @@ and passes one canonical `--json` to the selected tool.
 
 | Tool | Commands |
 | --- | --- |
-| `tasks` | `init`, `init-hooks`, `save`, `restore`, `list`, `current`, `show`, `review`, `checkpoint`, `link`, `unlink`, `unarchive`, `create`, `audit`, `modify`, `move`, `delete`, `mount`, `reconcile`, `cleanup`, `config`, `upgrade`, `check`, `undo`, `verify`, `doctor` |
+| `tasks` | `init`, `init-hooks`, `save`, `restore`, `list`, `status`, `current`, `show`, `review`, `checkpoint`, `link`, `unlink`, `unarchive`, `create`, `audit`, `modify`, `move`, `delete`, `mount`, `reconcile`, `cleanup`, `config`, `upgrade`, `check`, `undo`, `verify`, `doctor` |
 | `check` | `lint`, `test`, `typecheck`, `format`, `debug`, `all` |
 | `repo` | `merge`, `demote`, `sync`, `commit`, `git`, `status`, `check-merged`, `check-merged-testing`, `branch` (`list`, `create`, `delete`, `exists`) |
 | `guard` | `check`, `scan`, `refresh`, `rebuild`, `hooks` |
