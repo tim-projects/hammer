@@ -1,1 +1,1 @@
-As the board owner, I need the cleanup proposal to be an exact, executable approval ledger before any mutation is approved.
+As the board owner, I need focused regression coverage proving the corrected cleanup proposal is an exact approval ledger.
