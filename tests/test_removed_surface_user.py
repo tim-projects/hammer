@@ -21,6 +21,7 @@ EXPECTED_COMMANDS = {
         "save",
         "restore",
         "list",
+        "status",
         "current",
         "show",
         "review",
