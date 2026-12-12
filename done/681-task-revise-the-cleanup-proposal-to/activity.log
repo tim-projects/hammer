@@ -11,3 +11,7 @@
 ### Update 2026-12-12 12:22:33 UTC
 **Task:** 681
 **Update:** Task 655 was relaunched and started another full suite (`1721970/1721976`) while task 681 was between TESTING and its funnel transitions. PM stopped only the task-655 agent/validator processes (`1692763/1692764/1721927/1721970/1721976`). Task 681 remains TESTING with its standard validation already passed; no result was inferred for task 655 and no gate was bypassed.
+
+### Update 2026-12-12 12:49:18 UTC
+**Task:** 681
+**Update:** Task 655 was relaunched yet again during task 681 provisioning inspection and repeatedly issued dev-store task commands (`1734876`, `1738658`, `1738944`, `1739404`). PM terminated the task-655 agent (`1725441/1725442`) and each spawned task command. Task 681 remains in its normal funnel; no task state was manually changed and no gate was bypassed.
