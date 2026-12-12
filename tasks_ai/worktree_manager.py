@@ -98,17 +98,6 @@ class WorktreeManager:
             raise ValueError(f"Unsupported task worktree stage: {stage}")
         return f"{task_id}-{stage}"
 
-    @staticmethod
-    def stage_from_branch(branch: str | None) -> str | None:
-        """Return the pipeline stage encoded by a task-local branch."""
-        if not branch:
-            return None
-        match = re.match(
-            r"^\d+-(PROGRESSING|TESTING|REVIEW|STAGING|PR|PROVISIONING|DONE|ARCHIVED)$",
-            branch,
-        )
-        return match.group(1) if match else None
-
     def validate_stage_transition(self, task_id, target_stage: str) -> None:
         """Fail before any branch or path mutation if relocation is unsafe."""
         task_id = str(task_id)
@@ -326,10 +315,6 @@ class WorktreeManager:
     def audit_worktrees(self) -> list[tuple[str, str | None, str]]:
         """Findings for every worktree path that disagrees with Git."""
         return audit_worktrees(self._worktree_entries(), self.worktrees_base)
-
-    def expected_path(self, task_id, state: str) -> str:
-        """Return the canonical worktree path for a task's active state."""
-        return os.path.join(self.worktrees_base, self.stage_branch(task_id, state))
 
     def remove_unregistered_dir(self, path: str) -> bool:
         """Delete a directory under .task-worktrees/ Git does not own.

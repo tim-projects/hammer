@@ -44,9 +44,7 @@ class StageWorktreeRelocationTest(unittest.TestCase):
         )
 
     def service(self):
-        service = GitService(self.context())
-        self.manager = service.worktrees
-        return service
+        return GitService(self.context())
 
     def create_task(self, task_id, commit=True):
         branch = f"{task_id}-PROGRESSING"

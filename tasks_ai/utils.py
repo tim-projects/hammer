@@ -167,12 +167,6 @@ def require_task_metadata(task, field: str):
     return value
 
 
-def canonical_task_branch(task) -> str:
-    """Return the task's canonical base branch, independent of active stage."""
-    task_id = task.metadata.get("Id", "unknown")
-    return f"{task_id}-PROGRESSING"
-
-
 def derive_task_id(numeric_id, task_type: str, title: str) -> str:
     """Derive the task's worktree branch for its initial stage.
 
