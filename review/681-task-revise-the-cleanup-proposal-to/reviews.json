@@ -35,6 +35,15 @@
       "bytes": 19974,
       "ts": 1797078673.2006721,
       "prev_hash": "397f06027c8a4cce021f2dae0e278ad3b6e1e643a3f65a9d88bbb1b8dc97dc8d"
+    },
+    {
+      "seq": 5,
+      "file": "audit/task-681/verification.json",
+      "patch": "audit_task-681_verification.json.patch",
+      "sha256": "009e8cf8cbba7a10130a6a021e9cc07df4a3f3fb4997942092e917494aeafbb8",
+      "bytes": 3264,
+      "ts": 1797078674.901196,
+      "prev_hash": "0e2cf03445ec00f9ccd7198e89d49a0191409056686f7d64dd28a0a41ef5b446"
     }
   ]
 }
