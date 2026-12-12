@@ -1,0 +1,50 @@
+diff --git a/tasks_ai/guard_engine.py b/tasks_ai/guard_engine.py
+index c0de3249..7e8cb307 100644
+--- a/tasks_ai/guard_engine.py
++++ b/tasks_ai/guard_engine.py
+@@ -31,7 +31,7 @@ import sqlite3
+ import subprocess
+ from datetime import datetime, timezone
+ 
+-from .constants import STATE_FOLDERS, TASKS_BRANCH
++from .constants import BRANCH_REQUIRED_TRANSITIONS, STATE_FOLDERS, TASKS_BRANCH
+ from .file_manager import FM
+ from .utils import audit_worktrees, duplicate_metadata_consistent
+ 
+@@ -47,7 +47,7 @@ BRANCH_CONVENTION_RE = re.compile(
+ STAGE_BRANCH_RE = re.compile(r"^\d+-(?:PROGRESSING|TESTING|STAGING|PR)$")
+ LEADING_ID_RE = re.compile(r"^(\d+)-")
+ 
+-PROMOTED_STATES = ("TESTING", "REVIEW", "STAGING", "DONE", "ARCHIVED")
++PROMOTED_STATES = (*BRANCH_REQUIRED_TRANSITIONS.values(), "ARCHIVED")
+ 
+ SEVERITY_REJECT = "REJECT"
+ 
+@@ -637,6 +637,27 @@ class GuardEngine:
+         """Full anomaly report (read-only)."""
+         return self._report()
+ 
++    def report_with_verdicts(self, requests):
++        """Refresh once, then return anomalies and per-task verdicts."""
++        conn = self.connect()
++        try:
++            self._ensure_schema(conn)
++            self.refresh(conn)
++            rows = conn.execute(
++                "SELECT code, task_id, detail FROM anomalies "
++                "ORDER BY code, task_id, detail"
++            ).fetchall()
++            findings = [dict(row) for row in rows]
++            for task_id, branch, from_state, to_state in requests:
++                findings.extend(
++                    finding
++                    for finding in self._lookup(conn, task_id, to_state, branch)
++                    if finding["code"] == "GUARD_BRANCH_MISSING"
++                )
++            return findings
++        finally:
++            conn.close()
++
+     def rebuild(self):
+         """Delete the cache, rebuild from scratch, return the anomaly report."""
+         self._wipe()

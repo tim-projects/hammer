@@ -1,0 +1,41 @@
+diff --git a/tasks_ai/worktree_manager.py b/tasks_ai/worktree_manager.py
+index 9b748b6d..45241e5d 100644
+--- a/tasks_ai/worktree_manager.py
++++ b/tasks_ai/worktree_manager.py
+@@ -231,9 +231,15 @@ class WorktreeManager:
+     def list_worktrees(self) -> list[dict]:
+         return self._task_worktrees()
+ 
+-    def remove_task_worktree(self, task_id, force: bool = False) -> bool:
++    def remove_task_worktree(
++        self,
++        task_id,
++        force: bool = False,
++        delete_branch: bool = True,
++        worktree: dict | None = None,
++    ) -> bool:
+         with store_lock(self.context):
+-            entry = next(
++            entry = worktree or next(
+                 (
+                     item
+                     for item in self._task_worktrees()
+@@ -252,7 +258,7 @@ class WorktreeManager:
+                     ["rev-parse", "--verify", branch], cwd=self.context.main_repo_root
+                 )
+                 branch_exists = verify.returncode == 0
+-                if branch_exists:
++                if branch_exists and delete_branch:
+                     merged = self.git.is_merged(branch, cwd=self.context.main_repo_root)
+             if path and os.path.exists(path):
+                 cmd = ["worktree", "remove"]
+@@ -264,7 +270,8 @@ class WorktreeManager:
+                     self.log(
+                         f"Warning: Failed to remove worktree at '{path}': {result.stderr}"
+                     )
+-            if branch_exists:
++                    return False
++            if branch_exists and delete_branch:
+                 if merged:
+                     self.git.run(
+                         ["branch", "-d", branch], cwd=self.context.main_repo_root

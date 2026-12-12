@@ -1,0 +1,22 @@
+diff --git a/tasks_ai/commands/list.py b/tasks_ai/commands/list.py
+index efe3f03f..b2734ae8 100644
+--- a/tasks_ai/commands/list.py
++++ b/tasks_ai/commands/list.py
+@@ -29,6 +29,8 @@ def run(cli, show_all=False):
+             path = os.path.join(fp, item)
+             if not os.path.isdir(path):
+                 continue
++            if state == "REVIEW" and item.isdigit():
++                continue
+ 
+             try:
+                 task = FM.load(path)
+@@ -95,6 +97,8 @@ def run(cli, show_all=False):
+             path = os.path.join(fp, item)
+             if not os.path.isdir(path):
+                 continue
++            if state == "REVIEW" and item.isdigit():
++                continue
+             try:
+                 task = FM.load(path)
+                 if os.path.basename(os.path.dirname(path)) != STATE_FOLDERS.get(

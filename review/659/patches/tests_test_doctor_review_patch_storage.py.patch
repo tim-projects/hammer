@@ -1,0 +1,15 @@
+diff --git a/tests/test_doctor_review_patch_storage.py b/tests/test_doctor_review_patch_storage.py
+index 68e2453f..05f55892 100644
+--- a/tests/test_doctor_review_patch_storage.py
++++ b/tests/test_doctor_review_patch_storage.py
+@@ -9,8 +9,8 @@ from tasks_ai.commands.doctor import run
+ 
+ 
+ class FakeWorktrees:
+-    def get_worktree_path(self, task_id):
+-        return None
++    def list_worktrees(self):
++        return []
+ 
+ 
+ class FakeGit:
