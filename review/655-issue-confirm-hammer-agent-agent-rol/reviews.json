@@ -36,5 +36,8 @@
       "ts": 1797083120.4317338,
       "prev_hash": "c6dc0b6f40be36ab2e9824962d5bdf696ddd9846c4d194cf39fc834ddf4fb7a0"
     }
-  ]
+  ],
+  "summary": "Re-reviewed all four task 655 patches after the STAGING workspace cleanup regenerated the audit: normative --agent contract, executable role-contract prototype, focused contract tests, and current durable validation evidence. Scope and conclusions remain unchanged.",
+  "summary_at": 1797083121.7282634,
+  "reviewed_at": 1797083121.728264
 }
