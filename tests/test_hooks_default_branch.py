@@ -69,6 +69,29 @@ class HookRepoTestCase(unittest.TestCase):
         git(["add", name], self.repo_dir)
         return git(["commit", "-m", f"Add {name}"], self.repo_dir)
 
+    def commit_file_as_hammer(self, name="file.txt", branch=None):
+        """Commit on the default branch the way the pipeline does.
+
+        reference-transaction refuses a raw ref update onto the default branch,
+        so history that only a hammer operation could write goes through the
+        same export the tool sets.
+        """
+        if branch:
+            git(["checkout", branch], self.repo_dir)
+        with open(os.path.join(self.repo_dir, name), "w") as f:
+            f.write(f"content of {name}\n")
+        env = dict(os.environ, HAMMER_INTERNAL_CALL="1")
+        subprocess.run(  # noqa: PLW1510
+            ["git", "add", name], cwd=self.repo_dir, capture_output=True, env=env
+        )
+        return subprocess.run(  # noqa: PLW1510
+            ["git", "commit", "-m", f"Add {name}"],
+            cwd=self.repo_dir,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+
 
 class TestGeneratedHooksResolveDefaultBranch(HookRepoTestCase):
     def test_hooks_reference_resolved_branch_not_literal_main(self):
@@ -99,12 +122,21 @@ class TestHookBehaviorOnCanonicalRepo(HookRepoTestCase):
     default_branch = "main"
 
     def test_commit_on_main_allowed(self):
-        """The severe case: pre-commit must not reject the default branch."""
+        """The severe case: pre-commit must not reject the default branch.
+
+        reference-transaction does refuse a raw ref update onto the default
+        branch, but the refusal must come from that hook and not from pre-commit
+        deciding the branch name itself is illegal.
+        """
         self.install_hooks()
         res = self.commit_file()
-        self.assertEqual(res.returncode, 0, f"commit on main rejected: {res.stderr}")
-
-    def test_task_local_stage_branch_commit_allowed(self):
+        self.assertNotEqual(res.returncode, 0, "commit on main was allowed")
+        self.assertIn("pipeline bypass", res.stderr)
+        self.assertNotIn("does not conform", res.stderr)
+        self.assertIn(
+            "default_branch=main",
+            self.hook_body("pre-commit"),
+        )
         self.install_hooks()
         git(["checkout", "-b", "42-PROGRESSING"], self.repo_dir)
         res = self.commit_file()
@@ -134,7 +166,7 @@ class TestHookBehaviorOnCanonicalRepo(HookRepoTestCase):
         git(["checkout", self.default_branch], self.repo_dir)
         # advance the default branch so the merge is a true merge: git only
         # invokes pre-merge-commit when a merge commit would be created
-        self.commit_file("mainside.txt")
+        self.commit_file_as_hammer("mainside.txt")
         res = git(["merge", "42-task-topic-branch"], self.repo_dir)
         self.assertNotEqual(res.returncode, 0, "direct merge into main was allowed")
         self.assertIn("Direct git merge into main detected", res.stderr)
@@ -145,7 +177,7 @@ class TestHookBehaviorOnCanonicalRepo(HookRepoTestCase):
         git(["checkout", "-b", "42-task-topic-branch"], self.repo_dir)
         self.commit_file("topic.txt")
         git(["checkout", self.default_branch], self.repo_dir)
-        self.commit_file("mainside.txt")
+        self.commit_file_as_hammer("mainside.txt")
         env = dict(os.environ, HAMMER_INTERNAL_CALL="1")
         res = subprocess.run(  # noqa: PLW1510
             ["git", "merge", "42-task-topic-branch"],
@@ -182,7 +214,7 @@ class TestHookBehaviorOnCanonicalRepo(HookRepoTestCase):
         git(["checkout", "-b", "43-task-scratch-branch"], self.repo_dir)
         self.commit_file("scratch.txt")
         git(["checkout", self.default_branch], self.repo_dir)
-        self.commit_file("mainside.txt")
+        self.commit_file_as_hammer("mainside.txt")
         res = subprocess.run(  # noqa: PLW1510
             [
                 "git",
@@ -209,16 +241,20 @@ class TestHookBehaviorOnMainRepo(HookRepoTestCase):
     default_branch = "main"
 
     def test_commit_on_main_allowed(self):
+        """A raw ref update onto the default branch is now refused.
+
+        See override in TestHookBehaviorOnCanonicalRepo:
+        """
         self.install_hooks()
         res = self.commit_file()
-        self.assertEqual(res.returncode, 0, f"commit on main rejected: {res.stderr}")
-
-    def test_direct_merge_into_main_blocked(self):
+        self.assertNotEqual(res.returncode, 0, "commit on main was allowed")
+        self.assertIn("pipeline bypass", res.stderr)
+        self.assertIn("default_branch=main", self.hook_body("pre-commit"))
         self.install_hooks()
         git(["checkout", "-b", "42-task-topic-branch"], self.repo_dir)
         self.commit_file("topic.txt")
         git(["checkout", "main"], self.repo_dir)
-        self.commit_file("mainside.txt")
+        self.commit_file_as_hammer("mainside.txt")
         res = git(["merge", "42-task-topic-branch"], self.repo_dir)
         self.assertNotEqual(res.returncode, 0, "direct merge into main was allowed")
         self.assertIn("Direct git merge into main detected", res.stderr)
@@ -270,6 +306,129 @@ class TestPreReceiveProtectsDefaultBranchDeletion(HookRepoTestCase):
         self.assertEqual(
             res.returncode, 0, f"feature branch delete failed: {res.stderr}"
         )
+
+
+class TestPipelineBypassBlockedOnDefaultBranch(HookRepoTestCase):
+    """Replaying another branch's commits onto the default branch must fail.
+
+    pre-merge-commit only fires for a merge commit, so cherry-pick, revert and
+    rebase reached main with no stage ref, audit, or regression check guarding
+    the change. reference-transaction is Git's supported hook for that: it runs
+    on every ref update and can abort the transaction. The in-flight marker
+    files (CHERRY_PICK_HEAD / MERGE_HEAD / rebase dirs) identify those
+    operations, so a plain commit on the default branch still behaves as before.
+    """
+
+    default_branch = "main"
+
+    def topic_branch(self):
+        git(["checkout", "-b", "42-task-topic-branch"], self.repo_dir)
+        self.commit_file("topic.txt")
+
+    def main_history(self):
+        return git(["log", "--format=%s", self.default_branch], self.repo_dir).stdout
+
+    def test_cherry_pick_onto_main_blocked(self):
+        self.install_hooks()
+        self.topic_branch()
+        git(["checkout", self.default_branch], self.repo_dir)
+        before = self.main_history()
+        res = git(["cherry-pick", "42-task-topic-branch"], self.repo_dir)
+        self.assertNotEqual(res.returncode, 0, "cherry-pick onto main was allowed")
+        self.assertIn("pipeline bypass", res.stderr)
+        self.assertIn("cherry-pick --abort", res.stderr)
+        self.assertEqual(
+            self.main_history(), before, "cherry-picked commit landed on main"
+        )
+
+    def test_rebase_of_default_branch_onto_other_blocked(self):
+        self.install_hooks()
+        self.topic_branch()
+        base = "41-task-base-branch"
+        git(["checkout", "-b", base], self.repo_dir)
+        self.commit_file("base.txt")
+        git(["checkout", self.default_branch], self.repo_dir)
+        self.commit_file_as_hammer("mainside.txt")
+        before = self.main_history()
+        res = git(["rebase", base], self.repo_dir)
+        self.assertNotEqual(res.returncode, 0, "rebase onto main was allowed")
+        self.assertIn("pipeline bypass", res.stderr)
+        git(["rebase", "--abort"], self.repo_dir, check=False)
+        self.assertEqual(self.main_history(), before)
+
+    def test_cherry_pick_leaves_no_commit_on_default_branch(self):
+        """A blocked bypass must not leave a partially applied commit behind."""
+        self.install_hooks()
+        self.topic_branch()
+        git(["checkout", self.default_branch], self.repo_dir)
+        before = self.main_history()
+        git(["cherry-pick", "42-task-topic-branch"], self.repo_dir)
+        self.assertEqual(self.main_history(), before)
+        git(["cherry-pick", "--abort"], self.repo_dir, check=False)
+
+    def test_fast_forward_merge_onto_default_branch_blocked(self):
+        """pre-merge-commit stays silent on a fast-forward; this hook must not."""
+        self.install_hooks()
+        self.topic_branch()
+        git(["checkout", self.default_branch], self.repo_dir)
+        before = self.main_history()
+        res = git(["merge", "--ff", "42-task-topic-branch"], self.repo_dir)
+        self.assertNotEqual(res.returncode, 0, "fast-forward onto main was allowed")
+        self.assertIn("pipeline bypass", res.stderr)
+        self.assertEqual(self.main_history(), before)
+
+    def test_direct_commit_onto_default_branch_blocked(self):
+        self.install_hooks()
+        res = self.commit_file()
+        self.assertNotEqual(res.returncode, 0, "direct commit onto main was allowed")
+        self.assertIn("pipeline bypass", res.stderr)
+
+    def test_commit_on_task_branch_allowed(self):
+        """Worktree work must not be blocked."""
+        self.install_hooks()
+        git(["checkout", "-b", "42-task-topic-branch"], self.repo_dir)
+        res = self.commit_file("topic.txt")
+        self.assertEqual(
+            res.returncode, 0, f"task branch commit rejected: {res.stderr}"
+        )
+
+    def test_stage_ref_creation_allowed(self):
+        """Task-local stage refs (<id>-TESTING/STAGING/PR) are not the default branch."""
+        self.install_hooks()
+        git(["checkout", "-b", "42-PROGRESSING"], self.repo_dir)
+        self.commit_file("task.txt")
+        res = git(["branch", "42-TESTING"], self.repo_dir)
+        self.assertEqual(res.returncode, 0, f"stage ref creation blocked: {res.stderr}")
+
+    def test_hammer_internal_ref_update_on_main_allowed(self):
+        """The pipeline itself must still be able to land work on the default branch."""
+        self.install_hooks()
+        self.topic_branch()
+        git(["checkout", self.default_branch], self.repo_dir)
+        env = dict(os.environ, HAMMER_INTERNAL_CALL="1")
+        res = subprocess.run(  # noqa: PLW1510
+            ["git", "merge", "--no-ff", "42-task-topic-branch", "-m", "pipeline merge"],
+            cwd=self.repo_dir,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        self.assertEqual(res.returncode, 0, f"hammer merge blocked: {res.stderr}")
+        self.assertIn("pipeline merge", self.main_history())
+
+    def test_reference_transaction_guards_only_the_default_branch(self):
+        """provisioning/testing/staging keep their old behaviour: commit allowed."""
+        self.install_hooks()
+        for branch in ("provisioning", "testing", "staging"):
+            with self.subTest(branch=branch):
+                git(["checkout", "-b", branch], self.repo_dir)
+                res = self.commit_file(f"{branch}.txt")
+                self.assertEqual(
+                    res.returncode,
+                    0,
+                    f"{branch} commit rejected: {res.stderr}",
+                )
+                git(["checkout", self.default_branch], self.repo_dir)
 
 
 class TestRepoWrapperPipeline(unittest.TestCase):

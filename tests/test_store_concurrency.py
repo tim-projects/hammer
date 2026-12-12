@@ -349,6 +349,7 @@ class TestStoreConcurrency(unittest.TestCase):
             cwd=self.repo_dir,
             capture_output=True,
             check=False,
+            env=dict(os.environ, HAMMER_INTERNAL_CALL="1"),
         )
         self.assertEqual(merge.returncode, 0, merge.stderr)
 

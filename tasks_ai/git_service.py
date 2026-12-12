@@ -1,7 +1,11 @@
 import os
 import subprocess
 
-from .cli_errors import PipelineBranchMissing, PipelineMergeConflict
+from .cli_errors import (
+    PipelineBranchMissing,
+    PipelineDirtyWorktree,
+    PipelineMergeConflict,
+)
 from .constants import DEFAULT_BRANCH
 from .utils import merge_lock, require_task_metadata
 
@@ -646,6 +650,14 @@ class GitService:
                 paths.append(path)
         return paths
 
+    def refuse_dirty_worktree(self, task_id, worktree_path: str | None) -> None:
+        """Refuse promotion when the task worktree contains local changes."""
+        if not worktree_path or not os.path.exists(worktree_path):
+            return
+        paths = self.uncommitted_files(worktree_path)
+        if paths:
+            raise PipelineDirtyWorktree(task_id, paths)
+
     def conflicting_files(
         self, worktree_path: str, merge_source: str
     ) -> list[str] | None:
@@ -736,6 +748,9 @@ class GitService:
 
     def merge_pr_into_provisioning(self, pr_ref: str):
         """Merge a validated PR stage ref into the shared provisioning funnel."""
+        task_id = pr_ref.split("-", 1)[0]
+        worktree_path = self.worktrees.get_worktree_path(task_id)
+        self.refuse_dirty_worktree(task_id, worktree_path)
         if not self.ensure_pipeline_branch("provisioning"):
             raise PipelineBranchMissing("provisioning")
         conflicts = self.merge_tree_conflicts(pr_ref, "provisioning")
@@ -844,26 +859,9 @@ class GitService:
         branch = require_task_metadata(task, "Br")
         repo_root = self.context.main_repo_root
 
-        # 0. Auto-commit task changes before transition. A lazy task has no
-        # worktree until PROGRESSING, so committing from the main checkout would
-        # sweep unrelated files (including the central store) into the task branch.
+        # Refuse dirty task worktrees before creating refs or merging anything.
         wt_path = self.worktrees.get_worktree_path(str(task_id))
-
-        if wt_path and os.path.exists(wt_path):
-            status_res = self.run(["status", "--porcelain"], cwd=wt_path)
-            if status_res.stdout.strip():
-                self.log(
-                    f"Git: Detected uncommitted changes. Auto-committing before {target_state}..."
-                )
-                self.run(["add", "."], cwd=wt_path)
-                self.run(
-                    [
-                        "commit",
-                        "-m",
-                        f"[{task_id}] Auto-commit before {target_state} transition",
-                    ],
-                    cwd=wt_path,
-                )
+        self.refuse_dirty_worktree(task_id, wt_path)
 
         # PROMOTION: task-local stages stay inside the task worktree. Each
         # existing stage ref incorporates the current previous-stage tip before

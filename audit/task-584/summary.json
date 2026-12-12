@@ -1,0 +1,27 @@
+{
+  "all_records_classified_once": true,
+  "all_required_evidence_present": true,
+  "baseline_doctor_anomaly_records": 171,
+  "baseline_rows": 671,
+  "baseline_task_records": 500,
+  "confirmed_rows": 669,
+  "corrected_rows": 2,
+  "current_task_records_unique": true,
+  "parent_classification_counts": {
+    "archive": 19,
+    "broken removal": 4,
+    "completed evidence": 293,
+    "needs decision": 353,
+    "superseded": 2
+  },
+  "read_only": true,
+  "source_unchanged": true,
+  "validated_classification_counts": {
+    "archive": 19,
+    "broken removal": 4,
+    "completed evidence": 291,
+    "needs decision": 355,
+    "superseded": 2
+  },
+  "validated_rows": 671
+}
