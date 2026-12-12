@@ -117,5 +117,8 @@
       "ts": 1797049331.6321886,
       "prev_hash": "abe834fe8137da473fe1023033ab0d272a9990101da32f33ea060c96c4e555c5"
     }
-  ]
+  ],
+  "summary": "Reviewed all 13 task-owned patches: numeric review artifacts are excluded without deleting evidence; reconciliation uses correct ancestry; cleanup batches Git queries, protects dirty worktrees, and reports only successful deletions; doctor shares the active branch-state contract, lists worktrees once, and refreshes guard findings once; registry entries and focused regressions are complete.",
+  "summary_at": 1797049353.8090773,
+  "reviewed_at": 1797049353.8090785
 }
