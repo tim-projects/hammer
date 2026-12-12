@@ -9,7 +9,7 @@
   "Pt": null,
   "Rv": 2,
   "Rr": true,
-  "St": "PR",
+  "St": "PROVISIONING",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "APPROVED",
@@ -26,7 +26,7 @@
   "PatchGenTime": 1797083111.495686,
   "DoneAt": null,
   "Tp": true,
-  "TpBase": "e02f9546c639cde95eba674a47e5d04383f02aa8",
+  "TpBase": "bda010d7bd2ea474912ba5542b3448d5fe917873",
   "PatchFiles": [
     {
       "file": "docs/HAMMER_AGENT_AGENT_CONTRACT.md",
