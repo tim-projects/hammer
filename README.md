@@ -117,6 +117,7 @@ BACKLOG → READY → PROGRESSING → TESTING → REVIEW → STAGING → PR → 
 ### Task Management
 ```bash
 hammer tasks init                    # HAMMER BUILD SYSTEM!
+hammer tasks status -j                # FAST NORMALIZED BOARD STATUS!
 hammer tasks list                     # SHOW ALL!
 hammer tasks create "SMASH BUG"       # NEW METAL!
 hammer tasks create "SHIP EPIC" --type epic  # ONE EPIC RECORD, NO PARTNER TEST!
@@ -129,6 +130,48 @@ Task types are `task`, `issue`, `docs`, and `epic`. Normal tasks and issues
 retain the automatic paired user-test task. An epic uses the same properties,
 parent-child links, blockers, state workflow, review pipeline, and promotion
 behavior as a task, but creates exactly one record with no partner test.
+
+### Board status for agents
+
+Use `hammer tasks status -j` for a fast, read-only board report. It performs one
+local store inventory and one local worktree lookup; it does not run validation,
+fetch, push, `doctor`, or `guard`. The default `actionable` scope counts every
+task by physical state but returns only READY-through-PROVISIONING tasks and
+records with local integrity issues. Use `--all` to return every canonical task.
+
+The JSON envelope has `data.schema_version`, `data.scope`, `data.summary`,
+`data.tasks`, and `data.issues`. Each task row contains its numeric ID, title,
+type, declared and folder states, priority, branch, parent, blockers and their
+states, criteria completion, pipeline gate flags, worktree path, integrity
+codes, and a concise next action. `data.issues` contains local record findings
+with the affected task ID, path, code, and message.
+
+```json
+{
+  "success": true,
+  "messages": [],
+  "data": {
+    "schema_version": 1,
+    "generated_at": "2026-12-11T06:00:00Z",
+    "scope": "actionable",
+    "summary": {
+      "task_count": 1,
+      "counts_by_state": {"PROGRESSING": 1},
+      "active_task_ids": [42],
+      "blocked_task_ids": [],
+      "issue_task_ids": []
+    },
+    "tasks": [],
+    "issues": []
+  }
+}
+```
+
+Use progressively deeper reports when needed:
+
+1. `hammer tasks status -j` — fast board facts and local record issues.
+2. `hammer tasks doctor -j` — task record diagnosis and repair details.
+3. `hammer guard scan -j` — branch, ref, and worktree integrity.
 
 ### POUND THROUGH STAGES
 ```bash
