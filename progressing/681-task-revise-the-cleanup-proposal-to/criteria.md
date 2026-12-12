@@ -1,6 +1,6 @@
-- [ ] All ten archive-versus-supersede conflicts have one explicit ledger disposition and matching batch membership or explicit unresolved exclusion
-- [ ] All ten ambiguous dependency repairs specify remove or replace plus a numeric replacement target where applicable
-- [ ] README counts, conflict descriptions, action ledger, and batch lists agree exactly
-- [ ] Original task-589 evidence remains unchanged and revised artifact hashes are published
-- [ ] Focused artifact tests pass
-- [ ] No task record, branch, ref, worktree, or cleanup mutation is performed
+- [x] All ten archive-versus-supersede conflicts have one explicit ledger disposition and matching batch membership or explicit unresolved exclusion
+- [x] All ten ambiguous dependency repairs specify remove or replace plus a numeric replacement target where applicable
+- [x] README counts, conflict descriptions, action ledger, and batch lists agree exactly
+- [x] Original task-589 evidence remains unchanged and revised artifact hashes are published
+- [x] Focused artifact tests pass
+- [x] No task record, branch, ref, worktree, or cleanup mutation is performed

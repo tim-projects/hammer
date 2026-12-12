@@ -1,0 +1,4 @@
+
+### Update 2026-12-12 10:37:23 UTC
+**Task:** 681
+**Update:** An unrelated hammer-agent task-8 agent again launched a tasks-ai-style repository validator (PIDs `1652371/1652500/1652571`) from `/home/vscode/git/hammer-agent/.task-worktrees/8-PROGRESSING` while task 681 was ready for its standard gate. PM stopped only those external validator processes. Task 681 remains PROGRESSING at proposal-only commits `88b71ae8/dfed88f4`; no task state was manually changed and no gate was bypassed.
