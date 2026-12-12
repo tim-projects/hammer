@@ -10,3 +10,7 @@
 ### Update 2026-12-12 15:41:07 UTC
 **Task:** 683
 **Update:** While task 683 standard validation was running, a dev-store `tasks create` command PID `1952758` was spawned from the same task worktree and competed for the store. PM stopped only that command; the authorized task-683 validator was preserved. No cleanup mutation occurred.
+
+### Update 2026-12-12 15:49:27 UTC
+**Task:** 683
+**Update:** An external hammer-factory task-660 transition launched a tasks-ai-style validator (PIDs `1955133/1955134/1955189/1955229`) from `/home/vscode/git/hammer-factory/.task-worktrees/660-PROGRESSING` while task 683 awaited the shared slot. PM stopped only those external processes. Task 683 remains TESTING with its standard validation already passed; no result was inferred and no gate was bypassed.
