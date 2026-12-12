@@ -18,5 +18,8 @@
       "ts": 1797090769.3481984,
       "prev_hash": "c9c89654c0f1b5db5d37646662b9de0815d378229b3338ff053ff5696334c1ac"
     }
-  ]
+  ],
+  "summary": "Read both task-owned patches: review artifact accurately bounds approval to exact owner authorization and records verified hashes, ten conflict dispositions, ten executable repairs, exact count/set agreement, source preservation, and no cleanup mutation; focused verifier checks those claims.",
+  "summary_at": 1797090782.7447333,
+  "reviewed_at": 1797090782.7447345
 }
