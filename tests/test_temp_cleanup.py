@@ -13,8 +13,8 @@ from tests.hammer_test_base import cleanup_path
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def hammer_temp_paths():
-    return set(glob.glob("/tmp/hammer_*"))
+def hammer_temp_paths(root):
+    return set(glob.glob(os.path.join(root, "hammer_*")))
 
 
 class TempCleanupTest(unittest.TestCase):
@@ -37,17 +37,21 @@ class TempCleanupTest(unittest.TestCase):
             cleanup_path(path)
 
     def test_init_backup_suite_leaves_no_hammer_temp_paths(self):
-        before = hammer_temp_paths()
-        result = subprocess.run(
-            [sys.executable, "-m", "pytest", "tests/test_init_backup.py", "-q"],
-            cwd=PROJECT_ROOT,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        after = hammer_temp_paths()
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(after - before, set())
+        with tempfile.TemporaryDirectory(prefix="hammer_temp_cleanup_") as temp_root:
+            env = os.environ.copy()
+            env["TMPDIR"] = temp_root
+            before = hammer_temp_paths(temp_root)
+            result = subprocess.run(
+                [sys.executable, "-m", "pytest", "tests/test_init_backup.py", "-q"],
+                cwd=PROJECT_ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            after = hammer_temp_paths(temp_root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(after - before, set())
 
 
 if __name__ == "__main__":
