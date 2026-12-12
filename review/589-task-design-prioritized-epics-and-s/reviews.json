@@ -8,6 +8,15 @@
       "bytes": 5664,
       "ts": 1797033774.4572392,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "audit/task-589/cleanup-plan.json",
+      "patch": "audit_task-589_cleanup-plan.json.patch",
+      "sha256": "fae1f1e41ccb729bbfc2e07d8d1edf319958686310ad0fb12a1745afa2eb2f34",
+      "bytes": 253483,
+      "ts": 1797033800.8361256,
+      "prev_hash": "a523513cc3b965a62b0d556136b72122b9b3565c37ca42d359ca720e6f6fd8f5"
     }
   ]
 }
