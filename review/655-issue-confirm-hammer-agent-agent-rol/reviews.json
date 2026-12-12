@@ -36,5 +36,8 @@
       "ts": 1797082093.447704,
       "prev_hash": "c703bab4d9a948cbd88b043ab4f82e56779dbf263905830c5ec6e9589440aec4"
     }
-  ]
+  ],
+  "summary": "Reviewed all four task 655 patches: the normative --agent contract, durable validation evidence, executable role-contract prototype, and focused contract tests. The contract matches hammer-agent task 7's DONE implementation and leaves no unresolved design decisions.",
+  "summary_at": 1797082094.9522586,
+  "reviewed_at": 1797082094.9522598
 }
