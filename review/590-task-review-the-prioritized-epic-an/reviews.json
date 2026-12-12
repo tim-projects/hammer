@@ -9,5 +9,8 @@
       "ts": 1797064808.3415806,
       "prev_hash": null
     }
-  ]
+  ],
+  "summary": "Reviewed the sole task-owned patch audit/task-590/review.md in full; verified its evidence hashes, exact retained coverage and action-batch counts, identified two blocking proposal defects, and confirmed the review performs no cleanup mutation.",
+  "summary_at": 1797064814.744489,
+  "reviewed_at": 1797064814.74449
 }
