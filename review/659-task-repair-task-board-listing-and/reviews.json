@@ -62,6 +62,15 @@
       "bytes": 552,
       "ts": 1797049015.2148108,
       "prev_hash": "d8c724d09cd69974e9edb2864991e0944ca6a24bb49adc4a42600ee8a71dcb4e"
+    },
+    {
+      "seq": 8,
+      "file": "tasks_ai/guard_engine.py",
+      "patch": "tasks_ai_guard_engine.py.patch",
+      "sha256": "d45fd2ec3cf9373ad2e5471d1faab4bb061a2100018faf2dc8a2f3a84b502043",
+      "bytes": 1916,
+      "ts": 1797049149.825305,
+      "prev_hash": "b749a008529c75209d3c81f82585ef36e481d568d07a1247ccd80871965b4cd7"
     }
   ]
 }
