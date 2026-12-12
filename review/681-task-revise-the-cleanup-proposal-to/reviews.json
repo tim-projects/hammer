@@ -26,6 +26,15 @@
       "bytes": 263593,
       "ts": 1797078671.0065901,
       "prev_hash": "44cf4fe50cbaa80fef3f0278acd11ad857dc554281b2302bdcc4b5580d5e98f2"
+    },
+    {
+      "seq": 4,
+      "file": "audit/task-681/epic-plan.json",
+      "patch": "audit_task-681_epic-plan.json.patch",
+      "sha256": "9bff7d1c8182ab681288d6e3faa5a8806c3efc9388340d491cedb113d766071a",
+      "bytes": 19974,
+      "ts": 1797078673.2006721,
+      "prev_hash": "397f06027c8a4cce021f2dae0e278ad3b6e1e643a3f65a9d88bbb1b8dc97dc8d"
     }
   ]
 }
