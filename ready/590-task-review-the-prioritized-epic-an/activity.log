@@ -1,1 +1,0 @@
-[2026-12-12 00:32:35 UTC] Infrastructure failure: task 590 research modify and READY transition commands updated the visible research/state attempt but did not exit; PIDs 1130815, 1135601, and 1135602 remained alive and blocked a retry. PM terminated only these hung command processes. No record was manually mutated and no lock file was removed.
