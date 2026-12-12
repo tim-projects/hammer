@@ -21,3 +21,11 @@
 ### Update 2026-12-12 07:29:20 UTC
 **Task:** 647
 **Update:** Immediately after PM instructed task 647 to reconcile current main and run its standard PROGRESSING-to-TESTING transition, the dashboard could no longer resolve the task agent window and returned `Repo not found: tasks-ai` on capture. No task state transition or validator started. PM will relaunch through the approved factory fallback and preserve commit `05a52bc1`.
+
+### Update 2026-12-12 07:41:38 UTC
+**Task:** 647
+**Update:** While task 647 was in provider backoff, a separate hammer-factory task-656 agent launched a tasks-ai TESTING validator (PIDs `1504865/1504866/1504903/1504913`) from the hammer-factory PM process tree. PM stopped only those validator processes to protect the tasks-ai validation slot. Task 647 remains PROGRESSING at reconciled commit `87992c35`; no task state was manually mutated and no gate was bypassed.
+
+### Update 2026-12-12 07:44:12 UTC
+**Task:** 647
+**Update:** The separate hammer-factory task-656 agent repeatedly respawned a tasks-ai TESTING validator (latest parent/validator PIDs `1506462/1506463/1506502/1506508`). PM terminated the parent transition and validator together; the separate repository task state was not manually changed. Task 647 remains PROGRESSING at reconciled commit `87992c35`, with no gate bypassed.
