@@ -4,7 +4,12 @@ import tempfile
 from datetime import datetime
 
 from .cli_errors import PipelineDirtyTarget, PipelineMergeConflict, PipelinePushError
-from .constants import CURRENT_TASK_FILENAME, STATE_FOLDERS, load_config
+from .constants import (
+    AUTO_CLEANUP_GRACE_PERIOD_SECONDS,
+    CURRENT_TASK_FILENAME,
+    STATE_FOLDERS,
+    load_config,
+)
 from .guard_engine import GuardEngine, GuardUnavailable
 from .hooks import PipelineHook
 from .models import Task
@@ -1005,7 +1010,7 @@ class DoneAtHook(PipelineHook):
 
 
 class AutoArchiveHook(PipelineHook):
-    """Automatically moves a task from DONE to ARCHIVED after a 7-day grace period."""
+    """Automatically moves a task from DONE to ARCHIVED after the grace period."""
 
     def execute(self, cli, task, current_state, new_status, filepath):
         if new_status == "DONE":
@@ -1014,10 +1019,11 @@ class AutoArchiveHook(PipelineHook):
                 return
 
             elapsed = datetime.now().timestamp() - done_at  # noqa: DTZ005
-            grace_period = 7 * 24 * 60 * 60  # 7 days in seconds
 
-            if elapsed >= grace_period:
+            if elapsed >= AUTO_CLEANUP_GRACE_PERIOD_SECONDS:
                 cli.log(
                     f"Grace period expired for task {task.metadata.get('Id')}. Archiving..."
                 )
-                cli.move(task.metadata.get("Id"), "ARCHIVED")
+                cli._move_logic(
+                    task.metadata.get("Id"), "ARCHIVED", force=True, yes=True
+                )

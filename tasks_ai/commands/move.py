@@ -10,7 +10,7 @@ from ..cli_errors import (
     PipelineMergeConflict,
     PipelinePushError,
 )
-from ..constants import STATE_FOLDERS
+from ..constants import AUTO_CLEANUP_GRACE_PERIOD_SECONDS, STATE_FOLDERS
 from ..file_manager import FM
 from ..pipeline import PipelineError
 from ..review_paths import review_audit_path, review_patch_dir
@@ -32,30 +32,28 @@ def run(cli, filename, new_status=None, yes=False, force=False):
             cli.log(f"Task {filename} is already in terminal state {current_state}.")
             return
 
-        # Special case: DONE -> ARCHIVED requires 7-day grace period
         if current_state == "DONE" and new_status == "ARCHIVED":
-            done_at = task.metadata.get("DoneAt")
-            if done_at:
-                elapsed = datetime.now().timestamp() - done_at  # noqa: DTZ005
-                grace_period = 7 * 24 * 60 * 60
-                if elapsed < grace_period:
-                    days_left = round((grace_period - elapsed) / (24 * 3600), 1)
-                    cli.log(
-                        f"Task {filename} is DONE. Auto-archiving in {days_left} days."
-                    )
-                    return
-            else:
-                # If DoneAt is missing, set it now and wait 7 days
-                task.metadata["DoneAt"] = datetime.now().timestamp()  # noqa: DTZ005
-                cli._atomic_write(filepath, task)
-                cli.log(
-                    f"Task {filename} marked as DONE today. Auto-archiving in 7 days."
-                )
-                return
+            cli.log(
+                f"Task {filename} is DONE. Automatic archiving is handled after the "
+                f"{AUTO_CLEANUP_GRACE_PERIOD_SECONDS // (24 * 3600)}-day grace period."
+            )
+            cli.finish(
+                {
+                    "id": task.metadata.get("Id", filename),
+                    "status": current_state,
+                }
+            )
+            return
 
     # 2. Support comma-separated state chains
     if isinstance(new_status, str) and "," in new_status:
         states = [s.strip().upper() for s in new_status.split(",") if s.strip()]
+        if "ARCHIVED" in states:
+            cli.error(
+                "MANUAL_ARCHIVE_FORBIDDEN",
+                task_id=task.metadata.get("Id", filename),
+                grace_period_days=AUTO_CLEANUP_GRACE_PERIOD_SECONDS // (24 * 3600),
+            )
         for state in states:
             try:
                 success = move_logic(cli, filename, state, yes=yes, force=force)
@@ -80,6 +78,12 @@ def run(cli, filename, new_status=None, yes=False, force=False):
 
     # 3. Execute transition atomically
     # Perform physical move and run ALL enter/exit hooks
+    if isinstance(new_status, str) and new_status.upper() == "ARCHIVED":
+        cli.error(
+            "MANUAL_ARCHIVE_FORBIDDEN",
+            task_id=task.metadata.get("Id", filename),
+            grace_period_days=AUTO_CLEANUP_GRACE_PERIOD_SECONDS // (24 * 3600),
+        )
     success = move_logic(cli, filename, new_status, yes=yes, force=force)
 
     # 4. If everything succeeded, perform success reporting only now
@@ -327,6 +331,13 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
                     shutil.rmtree(filepath_str)
                 else:
                     os.remove(filepath_str)
+
+            activity_path = os.path.join(new_filepath, "activity.log")
+            with open(activity_path, "a", encoding="utf-8") as handle:
+                handle.write(
+                    f"[{datetime.now().isoformat(sep=' ', timespec='seconds')}] "  # noqa: DTZ005
+                    f"{current_state}->{new_status}\n"
+                )
         except BaseException:
             # Cleanup staging on failure, including a hook's expected exit.
             if os.path.exists(staged_task_path):
