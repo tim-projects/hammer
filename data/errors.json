@@ -22,6 +22,7 @@
   "PUSH_FAIL": "Push fail: {stderr}",
   "UNKNOWN_SECTION": "Unknown section '{section}'.",
   "BRANCH_NOT_MERGED": "Task branch '{branch}' not merged to main.",
+  "WORKTREE_REMOVE_FAILED": "Git refused to remove the worktree for task {task_id}: {detail}",
   "STAGE_REF_NOT_MERGED": "Stage ref '{missing_ref}' is missing or does not contain '{source_ref}'.",
   "TASK_CONTENT_MISSING": "Task content is missing from '{target_ref}': {paths} ({detail}).",
   "PR_APPROVAL_REQUIRED": "PR {task_id} requires explicit approval of its current patches.",

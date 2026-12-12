@@ -610,7 +610,14 @@ class ArchivedCommitHook(PipelineHook):
                 cli.error("BRANCH_NOT_MERGED", branch=branch)
 
             if cli.git.worktrees.has_worktree(task_id):
-                cli.git.worktrees.remove_task_worktree(task_id, force=True)
+                removed = cli.git.worktrees.remove_task_worktree(task_id, force=True)
+                if not removed:
+                    cli.error(
+                        "WORKTREE_REMOVE_FAILED",
+                        task_id=task_id,
+                        branch=branch,
+                        detail="Git refused to remove the task worktree",
+                    )
                 cli.console("worktree", "remove", f"task {task_id}")
             else:
                 cli.console("worktree", "skip", f"no worktree for task {task_id}")

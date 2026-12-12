@@ -1174,10 +1174,10 @@ class TasksCLI:
                         main_sha
                         and branch_sha
                         and self._run_git(
-                            ["merge-base", branch_sha, default_branch],
+                            ["merge-base", "--is-ancestor", branch_sha, default_branch],
                             cwd=self.context.main_repo_root,
-                        ).stdout.strip()
-                        == main_sha
+                        ).returncode
+                        == 0
                     ):
                         candidates.append(
                             {
@@ -1233,17 +1233,17 @@ class TasksCLI:
                 if not default_branch:
                     print(f"⚠️ Skipping {branch}: no canonical 'main' branch found.")
                     continue
-                main_sha = self._run_git(
-                    ["rev-parse", default_branch], cwd=self.root
-                ).stdout.strip()
                 branch_sha = self._run_git(
                     ["rev-parse", branch], cwd=self.context.main_repo_root
                 ).stdout.strip()
-                merge_base = self._run_git(
-                    ["merge-base", branch_sha, default_branch],
-                    cwd=self.context.main_repo_root,
-                ).stdout.strip()
-                if merge_base == main_sha:
+                merged = (
+                    self._run_git(
+                        ["merge-base", "--is-ancestor", branch_sha, default_branch],
+                        cwd=self.context.main_repo_root,
+                    ).returncode
+                    == 0
+                )
+                if merged:
                     candidates.append(item)
                 else:
                     print(f"⚠️ Skipping {branch}: Not fully merged.")

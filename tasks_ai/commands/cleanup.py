@@ -37,53 +37,50 @@ def run(cli, dry_run=False, yes=False):
             cli.console("worktree", "pruned", f"task {task_id}")
         cleaned.append(f"worktree:{task_id}")
 
-    # 2. Clean up merged branches (backed by worktrees)
-    branches = (
+    # 2. Ask Git for the merged set once instead of running an ancestry check
+    # for every local branch.
+    merged_branches = set(
         cli.git.run(
-            ["branch", "--format", "%(refname:short)"], cwd=cli.context.main_repo_root
+            ["branch", "--merged", default_branch, "--format", "%(refname:short)"],
+            cwd=cli.context.main_repo_root,
         )
         .stdout.strip()
         .splitlines()
     )
+    protected_branches = {default_branch, "staging", "testing", "provisioning"}
 
-    for branch in branches:
-        if branch in (default_branch, "staging", "testing"):
-            continue
-        res = cli.git.run(
-            ["merge-base", "--is-ancestor", branch, default_branch],
-            cwd=cli.context.main_repo_root,
-        )
-        if res.returncode == 0:
-            status_res = cli.git.run(
-                ["status", "--porcelain", branch], cwd=cli.context.main_repo_root
-            )
-            if status_res.stdout.strip():
-                if dry_run:
-                    cleaned.append(branch)
-                else:
-                    print(
-                        f"⚠️ Skipping {branch}: Uncommitted/untracked changes detected. Clean up work first."
-                    )
-                continue
-            if dry_run:
-                cleaned.append(branch)
-            else:
-                cli.git.run(["branch", "-d", branch], cwd=cli.context.main_repo_root)
-                cleaned.append(branch)
-
-    # 3. Remove worktrees for merged task branches
-    for wt in cli.git.worktrees.list_worktrees():
+    # Remove merged worktrees before their branches. Git refuses to delete a
+    # checked-out branch, and a non-forced worktree removal protects dirty work.
+    worktrees = cli.git.worktrees.list_worktrees()
+    for wt in worktrees:
         branch = wt.get("branch")
-        if not branch:
+        if not branch or branch not in merged_branches:
             continue
-        if branch in (default_branch, "staging", "testing"):
+        if branch in protected_branches:
             continue
-        if cli.git.is_merged(branch, default_branch, cwd=cli.context.main_repo_root):
-            if dry_run:
-                cli.console("worktree", "would_remove", branch)
-            else:
-                cli.git.worktrees.remove_task_worktree(wt["task_id"], force=False)
+        if dry_run:
+            cli.console("worktree", "would_remove", branch)
+        else:
+            removed = cli.git.worktrees.remove_task_worktree(
+                wt["task_id"],
+                force=False,
+                delete_branch=False,
+                worktree=wt,
+            )
+            if removed:
                 cli.console("worktree", "removed", branch)
+
+    # 3. Delete merged branches only after their worktrees are gone, and only
+    # report branches Git actually deleted.
+    for branch in sorted(merged_branches):
+        if branch in protected_branches:
+            continue
+        if dry_run:
+            cleaned.append(branch)
+            continue
+        result = cli.git.run(["branch", "-d", branch], cwd=cli.context.main_repo_root)
+        if result.returncode == 0:
+            cleaned.append(branch)
 
     if not dry_run:
         cli.log(f"Cleaned: {', '.join(cleaned) if cleaned else 'nothing'}")

@@ -1,7 +1,7 @@
 import os
 import shutil
 
-from ..constants import STATE_FOLDERS
+from ..constants import BRANCH_REQUIRED_TRANSITIONS, STATE_FOLDERS
 from ..file_manager import FM
 from ..guard_engine import GuardUnavailable
 from ..pipeline_hooks import get_guard_engine
@@ -74,6 +74,10 @@ def run(cli, fix=False):
 
     # Check each state folder for inconsistencies
     guard_tasks = []
+    worktree_paths = {
+        str(entry["task_id"]): entry.get("path")
+        for entry in cli.git.worktrees.list_worktrees()
+    }
     for state, folder in STATE_FOLDERS.items():
         state_path = os.path.join(cli.tasks_path, folder)
         if not os.path.exists(state_path):
@@ -114,7 +118,7 @@ def run(cli, fix=False):
             if correct_id is None:
                 continue
 
-            guard_tasks.append((correct_id, branch_from_metadata))
+            guard_tasks.append((correct_id, branch_from_metadata, state))
 
             # If fix_id is provided, only process that task
             if fix_id is not None and correct_id != fix_id:
@@ -178,7 +182,7 @@ def run(cli, fix=False):
 
             # The worktree directory must be the branch name, so no agent has to
             # guess which spelling resolves the task's path.
-            wt_path = cli.git.worktrees.get_worktree_path(str(correct_id))
+            wt_path = worktree_paths.get(str(correct_id))
             expected_worktree_branch = expected_br
             if wt_path and not worktree_path_matches(
                 wt_path, cli.git.worktrees.worktrees_base, expected_worktree_branch
@@ -289,18 +293,21 @@ def run(cli, fix=False):
                     )
 
     # Guard anomalies are structural: the correct winner is ambiguous, so
-    # doctor reports them but never repairs them.
+    # doctor reports them but never repairs them. Only active states require
+    # the task branch to survive cleanup.
     try:
         engine = get_guard_engine(cli)
-        guard_findings = engine.scan()
-        for task_id, branch in guard_tasks:
-            guard_findings.extend(
-                finding
-                for finding in engine.verdict(
-                    task_id, to_state="TESTING", branch=branch
-                )
-                if finding["code"] == "GUARD_BRANCH_MISSING"
+        verdict_requests = [
+            (
+                task_id,
+                branch,
+                state,
+                BRANCH_REQUIRED_TRANSITIONS[state],
             )
+            for task_id, branch, state in guard_tasks
+            if state in BRANCH_REQUIRED_TRANSITIONS and branch
+        ]
+        guard_findings = engine.report_with_verdicts(verdict_requests)
     except GuardUnavailable as exc:
         guard_findings = [
             {

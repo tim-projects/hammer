@@ -20,8 +20,8 @@
     "PR and provisioning": ["tests/test_pr_provisioning_states.py"],
     "production completion": ["tests/test_prod_ready_check.py"],
     "repository and validation tools": ["tests/test_removed_surface_user.py"],
-    "doctor": ["tests/test_doctor_guard_anomalies.py", "tests/test_doctor_review_patch_storage.py"],
-    "cleanup": ["tests/test_robustness.py"],
+    "doctor": ["tests/test_doctor_guard_anomalies.py", "tests/test_doctor_review_patch_storage.py", "tests/test_task_board_diagnostics_user.py"],
+    "cleanup": ["tests/test_robustness.py", "tests/test_task_board_diagnostics_user.py"],
     "help": ["tests/test_help_coverage.py"]
   },
   "removed_behaviors": {
@@ -37,8 +37,8 @@
     "store locking": ["tests/test_store_concurrency.py", "tests/test_task_id_allocator.py"],
     "task ID allocation": ["tests/test_task_id_allocator.py"],
     "worktrees": ["tests/test_worktree_system.py", "tests/test_worktree_ownership_user.py"],
-    "doctor": ["tests/test_doctor_guard_anomalies.py", "tests/test_doctor_review_patch_storage.py"],
-    "cleanup": ["tests/test_robustness.py"],
+    "doctor": ["tests/test_doctor_guard_anomalies.py", "tests/test_doctor_review_patch_storage.py", "tests/test_task_board_diagnostics_user.py"],
+    "cleanup": ["tests/test_robustness.py", "tests/test_task_board_diagnostics_user.py"],
     "help": ["tests/test_help_coverage.py"],
     "task 515 concurrent merge": ["tests/test_prod_ready_check.py"],
     "task 515 rejected-push rollback and retry": ["tests/test_prod_ready_check.py"]
