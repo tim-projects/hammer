@@ -6,3 +6,7 @@
 ### Update 2026-12-12 15:17:06 UTC
 **Task:** 683
 **Update:** Task 378 attempted to start a standard TESTING gate while task 683 was ready for the shared validation slot. PM stopped only the task-378 transition PID `1927698` before validation began and instructed it to diagnose its focused failure without starting another suite. Task 683 remains PROGRESSING with commit `b1df5051`; no result was inferred for task 378 and no gate was bypassed.
+
+### Update 2026-12-12 15:41:07 UTC
+**Task:** 683
+**Update:** While task 683 standard validation was running, a dev-store `tasks create` command PID `1952758` was spawned from the same task worktree and competed for the store. PM stopped only that command; the authorized task-683 validator was preserved. No cleanup mutation occurred.
