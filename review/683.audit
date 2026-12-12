@@ -1,0 +1,9 @@
+{
+    "task_id": "683",
+    "patch_sha256": "6869f0ccc8b8b44a73af9336200e9651e01a1280a0f8d1433f9e1ad0382c150f",
+    "patch_files": [
+        "audit_task-683_review.md.patch",
+        "tests_test_task_683_review.py.patch"
+    ],
+    "status": "verified"
+}
