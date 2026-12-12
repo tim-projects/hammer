@@ -108,5 +108,8 @@
       "ts": 1797052134.3865995,
       "prev_hash": "a54258d1f1fa18f6656c3e2c9f45cfa989d4a6975cf6c20dca947cc2d6401553"
     }
-  ]
+  ],
+  "summary": "Reviewed all 12 task-owned patches: normalized status command and shared inventory, read-only CLI wiring, list/show compatibility, documentation, command inventory, and focused regression coverage.",
+  "summary_at": 1797052204.5105844,
+  "reviewed_at": 1797052204.5105853
 }
