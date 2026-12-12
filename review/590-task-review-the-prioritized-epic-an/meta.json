@@ -1,0 +1,37 @@
+{
+  "Id": 590,
+  "Ti": "Review the prioritized epic and cleanup proposal",
+  "Ty": "task",
+  "Cr": "261204 14:08",
+  "Bl": [
+    "589-task-design-prioritized-epics-and-s"
+  ],
+  "Pr": 1,
+  "Br": "590-PROGRESSING",
+  "Pt": 589,
+  "Rv": 2,
+  "Tp": true,
+  "St": "REVIEW",
+  "Rr": true,
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797064798.172761,
+  "DoneAt": null,
+  "TpBase": "a811487e7d30b245402f76138cd9508fa9b6f500",
+  "PatchFiles": [
+    {
+      "file": "audit/task-590/review.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/590/patches/audit_task-590_review.md.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "871dafd9de05943d0564ff6e651d13f0868ba5cc",
+    "base": "a811487e7d30b245402f76138cd9508fa9b6f500"
+  }
+}
