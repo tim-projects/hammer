@@ -10,11 +10,11 @@
   "Br": "590-PROGRESSING",
   "Pt": 589,
   "Rv": 2,
-  "Tp": false,
-  "St": "PROGRESSING",
+  "Tp": true,
+  "St": "TESTING",
   "Rr": true,
   "Rc": "",
-  "Vp": false,
+  "Vp": true,
   "Ap": "",
   "ApSha256": {},
   "ApAt": null,
@@ -22,5 +22,6 @@
   "Reviewed": false,
   "AuditPassed": false,
   "PatchGenTime": null,
-  "DoneAt": null
+  "DoneAt": null,
+  "TpBase": "a811487e7d30b245402f76138cd9508fa9b6f500"
 }
