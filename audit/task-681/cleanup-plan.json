@@ -4448,11 +4448,11 @@
       "resolved_target_id": 249,
       "action": "repair_after_owner_approval",
       "evidence": "audit/task-588/relationship-validation.json",
-      "recommendation": "Replace the obsolete parent edge to rejected task 249 with numeric task 313.",
+      "recommendation": "Replace the obsolete parent edge to rejected task 249 with numeric task 312.",
       "safety_condition": "Repair only after independent re-review and exact owner approval; verify the do not remove containment needed by an active epic.",
       "rollback": "Restore the prior parent/blocker metadata from the pre-batch snapshot.",
       "operation": "replace",
-      "replacement_target_id": 313
+      "replacement_target_id": 312
     },
     {
       "source_id": 355,
@@ -4487,11 +4487,11 @@
       "resolved_target_id": 402,
       "action": "repair_after_owner_approval",
       "evidence": "audit/task-588/relationship-validation.json",
-      "recommendation": "Replace the obsolete parent edge to rejected task 402 with numeric task 411.",
+      "recommendation": "Replace the obsolete parent edge to rejected task 402 with numeric task 410.",
       "safety_condition": "Repair only after independent re-review and exact owner approval; verify the do not remove containment needed by an active epic.",
       "rollback": "Restore the prior parent/blocker metadata from the pre-batch snapshot.",
       "operation": "replace",
-      "replacement_target_id": 411
+      "replacement_target_id": 410
     },
     {
       "source_id": 431,
@@ -4526,11 +4526,11 @@
       "resolved_target_id": 571,
       "action": "repair_after_owner_approval",
       "evidence": "audit/task-588/relationship-validation.json",
-      "recommendation": "Replace the obsolete parent edge to rejected task 571 with numeric task 562.",
+      "recommendation": "Replace the obsolete parent edge to rejected task 571 with numeric task 561.",
       "safety_condition": "Repair only after independent re-review and exact owner approval; verify the do not remove containment needed by an active epic.",
       "rollback": "Restore the prior parent/blocker metadata from the pre-batch snapshot.",
       "operation": "replace",
-      "replacement_target_id": 562
+      "replacement_target_id": 561
     },
     {
       "source_id": 581,

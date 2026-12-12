@@ -61,7 +61,7 @@
     },
     "250": {
       "operation": "replace",
-      "replacement_target_id": 313
+      "replacement_target_id": 312
     },
     "355": {
       "operation": "remove",
@@ -73,11 +73,11 @@
     },
     "403": {
       "operation": "replace",
-      "replacement_target_id": 411
+      "replacement_target_id": 410
     },
     "572": {
       "operation": "replace",
-      "replacement_target_id": 562
+      "replacement_target_id": 561
     }
   },
   "focused_validation": {
@@ -100,6 +100,6 @@
   },
   "revised_artifact_hashes_manifest": {
     "path": "audit/task-681/artifact-hashes.json",
-    "sha256": "20825828bc889da0bacf7743fbcab969594b3f8ae8dba949746dff1bbb8392af"
+    "sha256": "5916edddf76507b860cee9c70b0e18298ab38685f0b3fe6e9efe5f5650912f8c"
   }
 }

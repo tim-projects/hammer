@@ -30,11 +30,11 @@ class Task681AuditArtifactsTest(unittest.TestCase):
         163: ("remove", None),
         165: ("remove", None),
         168: ("remove", None),
-        250: ("replace", 313),
+        250: ("replace", 312),
         355: ("remove", None),
         377: ("replace", 441),
-        403: ("replace", 411),
-        572: ("replace", 562),
+        403: ("replace", 410),
+        572: ("replace", 561),
     }
     original_hashes: ClassVar[dict[str, str]] = {
         "README.md": "aa1c9a9f9c319efec3211cfa10279a711b08040649f16cc2fa335187650ae026",
