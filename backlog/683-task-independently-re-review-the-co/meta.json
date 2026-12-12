@@ -3,7 +3,9 @@
   "Ti": "Independently re-review the corrected cleanup approval ledger",
   "Ty": "task",
   "Cr": "261212 10:31",
-  "Bl": [],
+  "Bl": [
+    "681-task-revise-the-cleanup-proposal-to"
+  ],
   "Pr": 1,
   "Br": "683-PROGRESSING",
   "Pt": 681,
