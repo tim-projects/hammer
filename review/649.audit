@@ -1,0 +1,19 @@
+{
+    "task_id": "649",
+    "patch_sha256": "edbbdb0756e6fe6596d65eca0ebaf4ccfe39c5d4451700a45a2a04fb9e931c82",
+    "patch_files": [
+        "README.md.patch",
+        "docs_JSON_FLAG_MATRIX.md.patch",
+        "tasks.py.patch",
+        "tasks_ai_cli.py.patch",
+        "tasks_ai_commands_list.py.patch",
+        "tasks_ai_commands_status.py.patch",
+        "tasks_ai_file_manager.py.patch",
+        "tasks_ai_help_text.py.patch",
+        "tasks_ai_models.py.patch",
+        "tasks_ai_store_inventory.py.patch",
+        "tests_test_removed_surface_user.py.patch",
+        "tests_test_status_reporting.py.patch"
+    ],
+    "status": "verified"
+}
