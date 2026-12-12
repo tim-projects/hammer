@@ -1,0 +1,20 @@
+{
+    "task_id": "659",
+    "patch_sha256": "176fa606dd7b09b8046d740fcec7c4c8ca694023cf10f9d29f40488855a93c7b",
+    "patch_files": [
+        "data_errors.json.patch",
+        "data_hints.json.patch",
+        "tasks_ai_cli.py.patch",
+        "tasks_ai_commands_cleanup.py.patch",
+        "tasks_ai_commands_doctor.py.patch",
+        "tasks_ai_commands_list.py.patch",
+        "tasks_ai_constants.py.patch",
+        "tasks_ai_guard_engine.py.patch",
+        "tasks_ai_pipeline_hooks.py.patch",
+        "tasks_ai_worktree_manager.py.patch",
+        "tests_release_matrix.json.patch",
+        "tests_test_doctor_review_patch_storage.py.patch",
+        "tests_test_task_board_diagnostics_user.py.patch"
+    ],
+    "status": "verified"
+}
