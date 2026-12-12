@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 681: Revise the cleanup proposal to resolve the independent review blockers",
   "Ty": "task",
   "Cr": "261212 08:03",
-  "Bl": [],
+  "Bl": [
+    "681-task-revise-the-cleanup-proposal-to"
+  ],
   "Pr": 1,
   "Br": "682-PROGRESSING",
   "Pt": 681,
