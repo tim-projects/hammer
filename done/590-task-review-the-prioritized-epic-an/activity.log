@@ -1,0 +1,14 @@
+[2026-12-12 00:32:35 UTC] Infrastructure failure: task 590 research modify and READY transition commands updated the visible research/state attempt but did not exit; PIDs 1130815, 1135601, and 1135602 remained alive and blocked a retry. PM terminated only these hung command processes. No record was manually mutated and no lock file was removed.
+[2026-12-12 03:09:38 UTC] Infrastructure failure recurrence: task 590 READY to PROGRESSING transition remained blocked on the central store lock for over 30 minutes and exited without changing state; the agent then entered provider retry backoff. PM resumed the same session via pm-inject. No record was manually mutated and no lock file was removed.
+
+### Update 2026-12-12 08:18:00 UTC
+**Task:** 590
+**Update:** BUG-10 recurrence: task 590 launched a tasks-ai repository-wide DONE production check (PIDs 1588415/1588464) while the earlier task-13 validator (PIDs 1581969 and descendants) was active. PM terminated only the later task-590 validator/transition tree to restore exclusivity. Task 590 remains in its prior state with no result inferred and no gate bypassed.
+
+### Update 2026-12-12 09:17:44 UTC
+**Task:** 590
+**Update:** The final PROVISIONING-to-DONE production check passed, but its supported transition process was externally killed with signal 15 before the default-branch merge completed. The task record reports DONE while review commit `871dafd9` is present in provisioning as `e4ec745f` but absent from main at `a811487e`. The unrelated `AGENTS.md` edit is temporarily preserved in stash `preserve-unrelated-AGENTS-before-task-590-done`. PM will ask the agent to reconcile the record and default branch through supported commands, then restore the edit byte-for-byte; no manual record mutation or gate bypass is authorized.
+
+### Update 2026-12-12 08:21:00 UTC
+**Task:** 590
+**Update:** Task 590 immediately retried its DONE transition after PM terminated the overlapping production check. PM terminated only the new task-590 transition tree (PIDs 1598366/1598374) before it started another validator. Task 590 remains in its prior state with no result inferred and no gate bypassed.
