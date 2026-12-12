@@ -8,6 +8,15 @@
       "bytes": 6411,
       "ts": 1797078667.6108902,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "audit/task-681/artifact-hashes.json",
+      "patch": "audit_task-681_artifact-hashes.json.patch",
+      "sha256": "f6ce3158288f62b8e914805c169636e8f9613c34d2a5d1a4689356893e75c12a",
+      "bytes": 718,
+      "ts": 1797078669.3722894,
+      "prev_hash": "34a08394b860c6aed50b4fbeabcd1678098ceb188dd23625ae326120839bfd87"
     }
   ]
 }
