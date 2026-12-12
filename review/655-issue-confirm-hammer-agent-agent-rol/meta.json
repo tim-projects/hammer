@@ -1,0 +1,47 @@
+{
+  "Id": 655,
+  "Ti": "Confirm hammer-agent --agent role-selection contract",
+  "Ty": "issue",
+  "Cr": "261211 11:15",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "655-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797082065.921994,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "e02f9546c639cde95eba674a47e5d04383f02aa8",
+  "PatchFiles": [
+    {
+      "file": "docs/HAMMER_AGENT_AGENT_CONTRACT.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/655/patches/docs_HAMMER_AGENT_AGENT_CONTRACT.md.patch"
+    },
+    {
+      "file": "log/task-655-check-all.log",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/655/patches/log_task-655-check-all.log.patch"
+    },
+    {
+      "file": "tasks_ai/agent_role_contract.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/655/patches/tasks_ai_agent_role_contract.py.patch"
+    },
+    {
+      "file": "tests/test_agent_role_contract.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/655/patches/tests_test_agent_role_contract.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "feb90ff10a844cb7fe10468bb2167de2e2b2a767",
+    "base": "e02f9546c639cde95eba674a47e5d04383f02aa8"
+  }
+}

@@ -1,0 +1,14 @@
+diff --git a/log/task-655-check-all.log b/log/task-655-check-all.log
+new file mode 100644
+index 00000000..ef06ec23
+--- /dev/null
++++ b/log/task-655-check-all.log
+@@ -0,0 +1,8 @@
++COMMAND: ./hammer check all
++CHECK lint: PASS
++CHECK test: PASS
++CHECK typecheck: PASS
++CHECK format: PASS
++CHECK debug: PASS
++
++EXIT_CODE: 0
