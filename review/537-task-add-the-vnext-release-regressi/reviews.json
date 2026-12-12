@@ -27,5 +27,8 @@
       "ts": 1797085995.1680226,
       "prev_hash": "3686054371049ab88a628ef402e5079f9804f7f7d24911666d46d3e2e1a8e1bf"
     }
-  ]
+  ],
+  "summary": "Reviewed all three task-owned patches: checklist evidence is explicit, temp cleanup is isolated to its temporary root, and the matrix guard verifies every named regression file.",
+  "summary_at": 1797086037.0029285,
+  "reviewed_at": 1797086037.0029294
 }
