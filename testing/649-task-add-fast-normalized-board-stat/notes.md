@@ -1,6 +1,13 @@
-Final read-only readiness smoke check while task 659 owns the shared validation slot:
-- hammer tasks status -j returned success=true, schema_version=1, scope=actionable, task_count=567, task_rows=19, issue_count=3.
-- hammer tasks status --help advertised the --all option.
-- Branch remained clean and current with main (divergence 0/6).
-- No full suite, shared configuration change, or pipeline transition was started.
-- Task 649 remains at PROGRESSING, ready for its next normal pipeline transition when the exclusive validation slot is free.
+Normal PROGRESSING -> TESTING transition completed successfully without force, bypass, timeout changes, or shared validation configuration changes.
+
+Exact standard pipeline validation evidence:
+- Ruff lint: passed.
+- Pytest: 149 passed in 1016.03s (0:16:56).
+- Pyright: 0 errors, 0 warnings, 0 informations; passed.
+- Ruff format: 194 files already formatted; passed.
+- Debug scan: no debug messages found; passed.
+- Overall: All checks passed.
+- Task-local promotion: 649-PROGRESSING -> 649-TESTING; 649-TESTING pushed to origin.
+- Resulting task state: TESTING with Tp=true and TpBase=5e9681969f707f17aaab6312e449652fc859f03b.
+
+The branch is clean at commit 0d2b6dde, preserving ed1240f7 and 0d2b6dde. No competing tasks-ai validator ran during this transition, and no other transition was started.
