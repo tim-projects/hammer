@@ -8,6 +8,15 @@
       "bytes": 3376,
       "ts": 1797085991.097763,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "tests/test_temp_cleanup.py",
+      "patch": "tests_test_temp_cleanup.py.patch",
+      "sha256": "df9b92351ea998e43444e8aae55a3e4c3f2a0955ac836704955d0a618d54ee91",
+      "bytes": 1855,
+      "ts": 1797085993.4765136,
+      "prev_hash": "8a9050dde1d91aa0a0bf852f044f49847170fc6f2775787938852596a6403079"
     }
   ]
 }
