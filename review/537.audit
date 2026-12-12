@@ -1,0 +1,10 @@
+{
+    "task_id": "537",
+    "patch_sha256": "1cdb7587b15a293841112d8ce9a51086647e2e66c21ff22bdb2b18b5f2fdd5ad",
+    "patch_files": [
+        "docs_VNEXT_RELEASE_CHECKLIST.md.patch",
+        "tests_test_temp_cleanup.py.patch",
+        "tests_test_vnext_release_matrix.py.patch"
+    ],
+    "status": "verified"
+}
