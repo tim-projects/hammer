@@ -1,6 +1,6 @@
-1. 1. Read task 681 artifacts and task 590 blocking review.
-2. Verify revised hashes and source preservation.
-3. Verify conflict dispositions and batch membership.
-4. Verify dependency repair operations and targets.
-5. Verify README/ledger/batch agreement.
-6. Publish the independent review decision and evidence.
+1. 1. Read the task-683 review artifact and task-681 revised artifacts.
+2. Add focused invariants for hashes and evidence preservation.
+3. Add focused invariants for conflict dispositions and batch membership.
+4. Add focused invariants for dependency operations and numeric targets.
+5. Add focused invariants for count agreement and non-executable status.
+6. Run the focused test file and publish exact evidence.

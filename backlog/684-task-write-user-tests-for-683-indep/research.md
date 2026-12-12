@@ -1,0 +1,1 @@
+DISCOVERY (684): The paired tests should make the task-590 blockers and task-683 re-review durable by enforcing exact ledger semantics, not merely checking that fields are nonempty. They must also prove the proposal remains non-executable and original evidence is unchanged.

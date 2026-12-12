@@ -1,7 +1,6 @@
-- [ ] Revised artifact hashes match the published manifest
-- [ ] All ten conflict records have one explicit disposition and matching batch membership or explicit unresolved exclusion
-- [ ] All ten formerly ambiguous dependency repairs specify exact remove/replace operations and numeric targets where applicable
-- [ ] README, ledger, and batch counts agree exactly
-- [ ] Original task-589 evidence and hashes remain unchanged
-- [ ] No task record, branch, ref, worktree, or cleanup mutation occurred
-- [ ] A fresh explicit approve/do-not-approve decision is published
+- [ ] Tests cover revised hash publication and original evidence preservation
+- [ ] Tests cover all ten conflict dispositions and batch membership
+- [ ] Tests cover all ten formerly ambiguous dependency repair operations and numeric targets
+- [ ] Tests cover README, ledger, and batch count agreement
+- [ ] Tests cover mutation_executed false and proposal-only status
+- [ ] Focused tests pass

@@ -1,1 +1,1 @@
-As the board owner, I need an independent re-review of the corrected cleanup proposal before any mutation is approved.
+As the board owner, I need focused regression coverage proving the corrected cleanup proposal and independent re-review remain an exact, non-executable approval ledger.
