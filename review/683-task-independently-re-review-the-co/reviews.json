@@ -8,6 +8,15 @@
       "bytes": 5918,
       "ts": 1797090755.9500003,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "tests/test_task_683_review.py",
+      "patch": "tests_test_task_683_review.py.patch",
+      "sha256": "4788aaaea7e048764409a1eef0f5b3fb82ac649735cce9b35180337e36258eef",
+      "bytes": 4845,
+      "ts": 1797090769.3481984,
+      "prev_hash": "c9c89654c0f1b5db5d37646662b9de0815d378229b3338ff053ff5696334c1ac"
     }
   ]
 }
