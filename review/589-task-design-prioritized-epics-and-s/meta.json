@@ -14,7 +14,7 @@
   "Rv": 2,
   "St": "REVIEW",
   "Rr": true,
-  "Rc": "",
+  "Rc": "PASSED",
   "Vp": true,
   "Ap": "",
   "ApSha256": {},
