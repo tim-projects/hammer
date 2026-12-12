@@ -1,4 +1,4 @@
-- [ ] All retained active work maps to exactly one epic
-- [ ] Every cleanup action has evidence, ordering, safety condition, and rollback
-- [ ] No required decision or unresolved contradiction is hidden
-- [ ] The proposal remains read-only and requires explicit owner approval
+- [x] Verified all retained active work maps to exactly one epic: task-588's 35 unique retained records equal the seven-epic union, with no missing or duplicate ID.
+- [x] Verified every ledger cleanup action has evidence, ordering, safety condition, and rollback: all 347 unique actions have evidence, rationale, safety, and rollback; all 139 mutating actions appear exactly once in the ordered batches.
+- [x] Checked every required decision and contradiction for concealment: found two blocking issues, ten archive choices absent from the ledger/batch and ten relationship repairs lacking an executable operation/target; both are recorded in `audit/task-590/review.md` with corrections.
+- [x] Verified the proposal remains read-only and requires explicit owner approval: both JSON artifacts state `mutation_executed: false` and `proposal_requires_explicit_owner_approval`; no cleanup mutation was executed.
