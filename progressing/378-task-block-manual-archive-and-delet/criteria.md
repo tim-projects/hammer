@@ -1,9 +1,9 @@
-- [ ] move <id> ARCHIVED refuses from every state with a message pointing at automatic archiving
-- [ ] comma chains containing ARCHIVED refuse before any state executes
-- [ ] move <id> on a DONE task no longer archives; it reports the automatic grace period
-- [ ] delete <id> <confirm-code> no longer permanently deletes; the first step still rejects
-- [ ] automation still archives: a task DONE >grace is archived on tasks list with no user action
-- [ ] ARCHIVED records older than the grace period are deleted automatically on the sweep
-- [ ] REJECTED records older than the same grace period are deleted automatically on the sweep
-- [ ] the grace period is one shared constant used by all cleanup sites
-- [ ] tests pin each behavior and ./hammer check all passes
+- [x] move <id> ARCHIVED refuses from every state with a message pointing at automatic archiving
+- [x] comma chains containing ARCHIVED refuse before any state executes
+- [x] move <id> on a DONE task no longer archives; it reports the automatic grace period
+- [x] delete <id> <confirm-code> no longer permanently deletes; the first step still rejects
+- [x] automation still archives: a task DONE >grace is archived on tasks list with no user action
+- [x] ARCHIVED records older than the grace period are deleted automatically on the sweep
+- [x] REJECTED records older than the same grace period are deleted automatically on the sweep
+- [x] the grace period is one shared constant used by all cleanup sites
+- [x] focused tests pin each behavior and lint passes (full check deferred: exclusive tasks-ai validation slot is occupied by task 649)

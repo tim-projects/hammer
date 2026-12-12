@@ -1,0 +1,8 @@
+
+### Update 2026-12-12 14:28:34 UTC
+**Task:** 378
+**Update:** The task-378 agent repeatedly reran the same failing focused test `tests/test_tasks.py::TestTasksAI::test_full_lifecycle` (two identical failures), consuming the shared slot while task 537 owned the standard gate. PM stopped the repeated focused pytest PID `1863169` only. The task remains PROGRESSING with its diff preserved; no result was inferred and no gate was bypassed.
+
+### Update 2026-12-12 14:32:12 UTC
+**Task:** 378
+**Update:** The task-378 agent restarted the same failing focused test PID `1868744` while task 537 standard validation was still running. PM stopped it again and instructed the agent to diagnose from captured output before starting another test process. Task remains PROGRESSING with no result inferred.
