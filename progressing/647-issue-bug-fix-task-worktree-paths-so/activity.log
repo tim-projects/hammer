@@ -34,3 +34,7 @@
 **Task:** 647
 **Update:** BUG-10 recurred: task 647 launched a tasks-ai repository-wide TESTING validator (PIDs 1510861/1510961) while the earlier task-656 TESTING validator (PIDs 1510416/1510422) was active. PM terminated only the later task-647 validator/transition tree to restore exclusivity. Task 647 remains in its prior state with no result inferred and no gate bypassed.
 [2026-12-12 07:54:09 UTC] Infrastructure failure: the first normal PROGRESSING-to-TESTING transition invocation for task 647 was terminated by the command harness after 180 seconds (exit 143) before the pipeline returned. Task 647 remained PROGRESSING with no worktree/path/branch/state mutation and no gate bypass. A separate hammer-factory task-656 validator started during the interrupted window, so the exclusive slot was not clear; task 647 will wait for that external suite before one normal transition retry.
+
+### Update 2026-12-12 10:10:02 UTC
+**Task:** 647
+**Update:** An unrelated hammer-agent task-8 agent launched a tasks-ai-style repository validator (PIDs `1637481/1637482/1637508/1637510`) from `/home/vscode/git/hammer-agent/.task-worktrees/8-PROGRESSING` immediately before task 647 started. PM stopped only those external validator processes. Task 647 remains PROGRESSING at clean commit `b120ed81`; no task state was manually changed and no gate was bypassed.
