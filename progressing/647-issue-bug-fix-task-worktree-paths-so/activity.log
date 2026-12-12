@@ -17,3 +17,7 @@
 [2026-12-11 18:44:55 UTC] Infrastructure failure recurrence: task 647 agent provider connection failed again with HTTP 100 libcurl error after focused worktree-system tests. PM resumed the same session via pm-inject; the 14-file implementation/test diff remains preserved and no pipeline gate was started.
 [2026-12-11 18:45:39 UTC] Infrastructure failure: the task-647 agent provider connection failed with HTTP 100 after focused implementation and test changes. The 14-file working diff was preserved; no task state transition or shared validation configuration change was made.
 [2026-12-11 20:52:43 UTC] Infrastructure failure recurrence: task 647 agent provider connection failed with HTTP 100 after implementation commit 05a52bc1 was created. PM resumed the same session via pm-inject; the commit and focused-test evidence are preserved and no full pipeline was started.
+
+### Update 2026-12-12 07:29:20 UTC
+**Task:** 647
+**Update:** Immediately after PM instructed task 647 to reconcile current main and run its standard PROGRESSING-to-TESTING transition, the dashboard could no longer resolve the task agent window and returned `Repo not found: tasks-ai` on capture. No task state transition or validator started. PM will relaunch through the approved factory fallback and preserve commit `05a52bc1`.
