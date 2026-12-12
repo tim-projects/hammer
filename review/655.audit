@@ -1,0 +1,11 @@
+{
+    "task_id": "655",
+    "patch_sha256": "fcf33429480c8c6df3863aece799df9bf68970ac5d60e5c6e02d9c9cf06ed6f1",
+    "patch_files": [
+        "docs_HAMMER_AGENT_AGENT_CONTRACT.md.patch",
+        "log_task-655-check-all.log.patch",
+        "tasks_ai_agent_role_contract.py.patch",
+        "tests_test_agent_role_contract.py.patch"
+    ],
+    "status": "verified"
+}
