@@ -26,6 +26,15 @@
       "bytes": 3096,
       "ts": 1797082091.3379679,
       "prev_hash": "9026372bba683b937e9a4b0beebcb08b4284f006a5b9c4906b80b56bb6777150"
+    },
+    {
+      "seq": 4,
+      "file": "tests/test_agent_role_contract.py",
+      "patch": "tests_test_agent_role_contract.py.patch",
+      "sha256": "36691a7f7854557d6c3c49c7b7a253d237809336108884fed7caa02f5cd487a5",
+      "bytes": 4072,
+      "ts": 1797082093.447704,
+      "prev_hash": "c703bab4d9a948cbd88b043ab4f82e56779dbf263905830c5ec6e9589440aec4"
     }
   ]
 }
