@@ -36,5 +36,8 @@
       "ts": 1797033816.2602806,
       "prev_hash": "e854a6515e1857acda6ecb30ebf50147ec254c6b2744301cb767d7d12f1e8752"
     }
-  ]
+  ],
+  "summary": "Reviewed all four task-owned patches: README, epic plan, cleanup plan, and focused artifact tests; scope is correct, audit evidence and read-only safeguards are preserved, and no regression found.",
+  "summary_at": 1797034344.6524787,
+  "reviewed_at": 1797034344.6524794
 }
