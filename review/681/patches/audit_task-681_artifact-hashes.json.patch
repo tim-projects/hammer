@@ -1,0 +1,24 @@
+diff --git a/audit/task-681/artifact-hashes.json b/audit/task-681/artifact-hashes.json
+new file mode 100644
+index 00000000..2e69ceeb
+--- /dev/null
++++ b/audit/task-681/artifact-hashes.json
+@@ -0,0 +1,18 @@
++{
++  "task_id": 681,
++  "source_task_id": 589,
++  "artifacts": [
++    {
++      "path": "audit/task-681/README.md",
++      "sha256": "cf4ef9f0a39ab266443b19de15dc069dc17a4031d90e993ab4a80bdc5893fd1c"
++    },
++    {
++      "path": "audit/task-681/cleanup-plan.json",
++      "sha256": "78b93681087c5d2990ea4640f00c4b17ddb85b1cb7789cedcefcf754c5204366"
++    },
++    {
++      "path": "audit/task-681/epic-plan.json",
++      "sha256": "97f6cd57b47649ca35464282f2693f0f8fa7bc480afeaa6641ae2748b5f903c8"
++    }
++  ]
++}
