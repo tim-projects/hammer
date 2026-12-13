@@ -1,0 +1,35 @@
+{
+  "Id": 684,
+  "Ti": "Write user tests for 683: Independently re-review the corrected cleanup approval ledger",
+  "Ty": "task",
+  "Cr": "261212 10:31",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "684-PROGRESSING",
+  "Pt": 683,
+  "Rv": 2,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797184293.930654,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "2d4ee294495c51ab067a05b7480f56ac12f1598a",
+  "PatchFiles": [
+    {
+      "file": "tests/test_task_684_user_tests.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/684/patches/tests_test_task_684_user_tests.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "d993a5067acc9a140959919a6c810584031fa6c4",
+    "base": "2d4ee294495c51ab067a05b7480f56ac12f1598a"
+  }
+}
