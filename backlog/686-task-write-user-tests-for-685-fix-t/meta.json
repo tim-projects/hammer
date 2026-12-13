@@ -1,0 +1,11 @@
+{
+  "Id": 686,
+  "Ti": "Write user tests for 685: Fix tasks unlink with stale truncated blocker metadata",
+  "Ty": "task",
+  "Cr": "261213 00:36",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "686-PROGRESSING",
+  "Pt": 685,
+  "Rv": 2
+}
