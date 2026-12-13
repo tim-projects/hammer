@@ -946,6 +946,12 @@ class GitService:
         branch = require_task_metadata(task, "Br")
         repo_root = self.context.main_repo_root
 
+        # A task entering PROGRESSING for the first time has no worktree yet;
+        # WorktreeSyncHook creates it after the transition. Do not require a
+        # registered worktree before that hook has had a chance to run.
+        if target_state == "PROGRESSING" and current_state == "READY":
+            return
+
         # Refuse dirty or conflicting worktrees before creating refs or merging.
         wt_path = self.worktrees.get_worktree_path(str(task_id))
         self.refuse_dirty_worktree(task_id, wt_path)

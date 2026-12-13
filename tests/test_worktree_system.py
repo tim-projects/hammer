@@ -185,6 +185,34 @@ class TestWorktreeSystem(unittest.TestCase):
             data["branch"],
         )
 
+    def test_mount_uses_the_tasks_active_stage(self):
+        data = self.create_task()
+        task_id = str(data["id"])
+        task_file = data["file"]
+        research = self.run_cmd(["modify", task_file, "--research", RESEARCH])
+        self.assertTrue(research["success"], research)
+        ready = self.run_cmd(["move", task_file, "READY"])
+        self.assertTrue(ready["success"], ready)
+        progressing = self.run_cmd(["move", task_file, "PROGRESSING"])
+        self.assertTrue(progressing["success"], progressing)
+        stage_branch = f"{task_id}-TESTING"
+        git(["branch", stage_branch, data["branch"]], self.repo_dir, check=True)
+
+        task_path = os.path.join(
+            self.repo_dir, ".tasks", "progressing", task_file, "meta.json"
+        )
+        with open(task_path) as f:
+            metadata = json.load(f)
+        metadata["St"] = "TESTING"
+        with open(task_path, "w") as f:
+            json.dump(metadata, f)
+
+        mounted = self.run_cmd(["mount", task_id])
+        self.assertTrue(mounted["success"], mounted)
+        expected = os.path.join(self.repo_dir, ".task-worktrees", stage_branch)
+        self.assertEqual(mounted["data"]["worktree_path"], expected)
+        self.assertEqual(mounted["data"]["worktree_branch"], stage_branch)
+
     def test_task_operations_resolve_from_inside_worktree(self):
         """Regression test: task ops must resolve .tasks/ paths from a task worktree.
 

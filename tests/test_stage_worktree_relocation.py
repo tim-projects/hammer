@@ -72,6 +72,13 @@ class StageWorktreeRelocationTest(unittest.TestCase):
                 return fields.get("branch", "").removeprefix("refs/heads/")
         return None
 
+    def test_first_entry_to_progressing_does_not_require_existing_worktree(self):
+        task = self.task(700, "700-PROGRESSING")
+
+        self.service().promote_task(task, "PROGRESSING", current_state="READY")
+
+        self.assertIsNone(self.service().worktrees.get_worktree_path(700))
+
     def test_promotion_relocates_and_synchronizes_metadata(self):
         branch, old_path = self.create_task(700)
         service = self.service()

@@ -690,6 +690,8 @@ class WorktreeSyncHook(PipelineHook):
         task_id = str(task.metadata.get("Id", ""))
         branch = _task_branch(task, filepath)
         worktree_path = self.ensure_worktree(cli, task_id, branch)
+        task.metadata.update(cli.git.worktrees.task_metadata(task_id))
+        cli._atomic_write(filepath, task)
         self.synchronize(cli, task_id, branch, worktree_path)
 
     def ensure_worktree(self, cli, task_id, branch):
