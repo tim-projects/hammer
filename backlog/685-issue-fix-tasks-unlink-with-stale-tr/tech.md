@@ -1,0 +1,1 @@
+The unlink command resolves a numeric blocker ID to the current task slug and compares it to stored legacy Bl/BlockedBy strings using exact equality. Task 522 stores truncated blocker slugs, so numeric and current-slug unlink both report Not linked and changed=false.

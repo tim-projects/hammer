@@ -1,0 +1,1 @@
+As a task manager I need unlink to remove resolved blocker links even when stored blocker slugs are stale or truncated so READY cards can enter PROGRESSING without manual metadata edits.

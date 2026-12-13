@@ -1,0 +1,1 @@
+1. Run: hammer tasks -j unlink 522 524; observed Not linked, changed=false, although task 522 stores blocker 524 and task 524 is DONE.
