@@ -29,7 +29,8 @@ def run(cli, filename, blocked_by_filename):
     b_id = str(b_task.metadata.get("Id", ""))
     b_tt, _ = parse_filename(f2_fname)
     b_tt = b_task.metadata.get("Ty") or b_tt
-    if b_name not in bl:
+    matching_refs = [ref for ref in bl if str(ref).split("-", 1)[0] == b_id]
+    if not matching_refs:
         cli.log(f"Not linked: [{task_id_num}] {tt} -> [{b_id}] {b_tt}")
         cli.finish(
             {
@@ -39,7 +40,8 @@ def run(cli, filename, blocked_by_filename):
                 "changed": False,
             }
         )
-    bl.remove(b_name)
+    for ref in matching_refs:
+        bl.remove(ref)
     task.metadata["Bl"] = bl
     cli._atomic_write(f1_str, task)
     cli._append_log(f1_str, "Unlk")
