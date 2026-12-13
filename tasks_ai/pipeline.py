@@ -2,7 +2,9 @@ import hashlib
 import os
 
 from .constants import PIPELINE_STAGES
+from .file_manager import FM
 from .review_paths import review_audit_path, review_patch_dir, review_receipts_path
+from .workflows import WorkflowError, workflow_for_metadata, workflow_for_type
 
 
 class PipelineError(Exception):
@@ -40,11 +42,26 @@ class PipelineService:
         return gates
 
     def get_allowed_transitions(self, task_type: str = "task") -> dict[str, list[str]]:
-        """Get the allowed state transitions for a task type."""
-        # For now, return default transitions. Could be expanded for type-specific workflows.
-        from .constants import DEFAULT_ALLOWED_TRANSITIONS
+        """Get the allowed state transitions for a task type's workflow."""
+        try:
+            workflow = workflow_for_type(task_type)
+        except WorkflowError as error:
+            raise PipelineError("INVALID_WORKFLOW", detail=str(error)) from error
+        transitions = {}
+        for transition in workflow.transitions:
+            transitions.setdefault(transition.source, []).append(transition.target)
+        return transitions
 
-        return DEFAULT_ALLOWED_TRANSITIONS
+    def get_allowed_transitions_for_task(self, task) -> dict[str, list[str]]:
+        """Get transitions from the task's persisted workflow metadata."""
+        try:
+            workflow = workflow_for_metadata(task.metadata)
+        except WorkflowError as error:
+            raise PipelineError("INVALID_WORKFLOW", detail=str(error)) from error
+        transitions = {}
+        for transition in workflow.transitions:
+            transitions.setdefault(transition.source, []).append(transition.target)
+        return transitions
 
     def check_transition(self, cli, filename: str, new_status: str):
         """Enforce transition rules."""
@@ -56,7 +73,12 @@ class PipelineService:
             cli.log(f"You are already on {new_status}")
             return
 
-        allowed = self.get_allowed_transitions().get(current_state, [])
+        task = FM.load(filepath)
+        try:
+            allowed = self.get_allowed_transitions_for_task(task).get(current_state, [])
+        except PipelineError as error:
+            cli.error("INVALID_WORKFLOW", detail=error.kwargs.get("detail", str(error)))
+            return
         if new_status not in allowed:
             task_id = os.path.basename(filepath).split("-")[0]
             cli.error(
