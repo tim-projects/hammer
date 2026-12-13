@@ -1,0 +1,8 @@
+{
+    "task_id": "684",
+    "patch_sha256": "6036a3abd5c043025476ad8a34543a99227c5c467717c1dacc75c87f26e97150",
+    "patch_files": [
+        "tests_test_task_684_user_tests.py.patch"
+    ],
+    "status": "verified"
+}
