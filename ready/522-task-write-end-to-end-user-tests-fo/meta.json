@@ -11,7 +11,8 @@
     "532-task-write-user-tests-for-531-remov",
     "534-task-write-user-tests-for-533-remov",
     "536-task-write-user-tests-for-535-publi",
-    "538-task-write-user-tests-for-537-add-t"
+    "538-task-write-user-tests-for-537-add-t",
+    "685-issue-fix-tasks-unlink-with-stale-tr"
   ],
   "Pr": 1,
   "Br": "522-PROGRESSING",
