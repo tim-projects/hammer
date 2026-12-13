@@ -1,0 +1,8 @@
+{
+    "task_id": "682",
+    "patch_sha256": "365be893d766e2ea328ef1a7fe752377a1eb0114b0ad3f81682cefb2bbf98a8b",
+    "patch_files": [
+        "tests_test_task_682_cleanup_proposal.py.patch"
+    ],
+    "status": "verified"
+}
