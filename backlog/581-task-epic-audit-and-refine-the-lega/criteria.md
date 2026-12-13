@@ -1,5 +1,5 @@
-- [ ] Every discoverable task and malformed record is inventoried and classified with evidence
-- [ ] Every proposed removal identifies safety conditions, dependencies, and surviving work
-- [ ] All retained active work is assigned to prioritized outcome-oriented epics
-- [ ] A staged cleanup and rollback plan is delivered for explicit approval
-- [ ] No existing task or repository state is changed during the audit
+- [x] Every discoverable task and malformed record is inventoried and classified with evidence
+- [x] Every proposed removal identifies safety conditions, dependencies, and surviving work
+- [x] All retained active work is assigned to prioritized outcome-oriented epics
+- [x] A staged cleanup and rollback plan is delivered for explicit approval
+- [x] No existing task or repository state is changed during the audit
