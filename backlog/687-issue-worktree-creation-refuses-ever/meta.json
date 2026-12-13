@@ -1,0 +1,11 @@
+{
+  "Id": 687,
+  "Ti": "Worktree creation refuses every new task when the default branch tracks .tasks as a submodule gitlink",
+  "Ty": "issue",
+  "Cr": "261213 22:04",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "687-PROGRESSING",
+  "Pt": null,
+  "Rv": 2
+}

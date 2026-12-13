@@ -1,0 +1,1 @@
+As a PM I need to move new tasks into PROGRESSING and get isolated worktrees for task agents, so work can start in any repo even when that repo accidentally tracks its .tasks store in git.
