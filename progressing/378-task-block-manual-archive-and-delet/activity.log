@@ -6,3 +6,4 @@
 ### Update 2026-12-12 14:32:12 UTC
 **Task:** 378
 **Update:** The task-378 agent restarted the same failing focused test PID `1868744` while task 537 standard validation was still running. PM stopped it again and instructed the agent to diagnose from captured output before starting another test process. Task remains PROGRESSING with no result inferred.
+[2026-12-12 14:36:00 UTC] BUG-10 recurrence: task 378 launched a repository-wide TESTING validator (PIDs 1928505/1928533) while factory task 660's earlier TESTING validator (PIDs 1925600/1925606) was active. PM terminated only the later task-378 validator/transition tree to restore exclusivity. Task 378 remains PROGRESSING with no result inferred and no gate bypassed.
