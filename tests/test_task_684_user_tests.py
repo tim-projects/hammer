@@ -11,7 +11,6 @@ from typing import ClassVar
 class Task684UserTests(unittest.TestCase):
     root = Path(__file__).resolve().parents[1]
     proposal_dir = root / "audit/task-681"
-    source_dir = root / "audit/task-589"
     review_path = root / "audit/task-683/review.md"
 
     conflicts: ClassVar[dict[int, str]] = {
