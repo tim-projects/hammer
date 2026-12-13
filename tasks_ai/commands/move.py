@@ -192,7 +192,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
 
     # Archived check: Enforce worktree branch merge to main
     if not force and new_status == "ARCHIVED":
-        branch = task.metadata["Br"]
+        branch = task.metadata.get("Wb") or task.metadata["Br"]
         if not cli.git.is_merged(branch):
             cli.error("BRANCH_NOT_MERGED", branch=branch)
 

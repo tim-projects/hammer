@@ -603,8 +603,8 @@ class ArchivedCommitHook(PipelineHook):
             except Exception:  # noqa: BLE001, S110
                 pass
 
-            # Finalize: confirm worktree branch is merged to main before cleanup
-            branch = _task_branch(task, filepath)
+            # Finalize: confirm the active stage branch is merged to main before cleanup
+            branch = task.metadata.get("Wb") or _task_branch(task, filepath)
             default_branch = cli.git.get_default_branch()
             if branch and not cli.git.is_merged(branch, default_branch):
                 cli.error("BRANCH_NOT_MERGED", branch=branch)

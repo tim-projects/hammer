@@ -93,6 +93,30 @@ class StageWorktreeRelocationTest(unittest.TestCase):
         self.assertEqual(task.metadata["Wb"], "700-TESTING")
         self.assertEqual(task.metadata["Wp"], new_path)
 
+    def test_done_merges_active_stage_and_relocates(self):
+        branch, _ = self.create_task(711)
+        service = self.service()
+        task = self.task(711, branch)
+        service.promote_task(task, "TESTING")
+        testing_path = os.path.join(self.repo, ".task-worktrees", "711-TESTING")
+        with open(os.path.join(testing_path, "later.txt"), "w", encoding="utf-8") as f:
+            f.write("later work\n")
+        git("add", "later.txt", cwd=testing_path)
+        git("commit", "-m", "later work", cwd=testing_path)
+        service.promote_task(task, "REVIEW")
+        service.promote_task(task, "STAGING")
+
+        service.promote_task(task, "DONE")
+
+        done_path = os.path.join(self.repo, ".task-worktrees", "711-DONE")
+        self.assertTrue(os.path.isdir(done_path))
+        self.assertEqual(self.worktree(done_path), "711-DONE")
+        self.assertEqual(task.metadata["Wb"], "711-DONE")
+        self.assertEqual(task.metadata["Wp"], done_path)
+        self.assertEqual(
+            git("show", "main:later.txt", cwd=self.repo).stdout, "later work\n"
+        )
+
     def test_demotion_relocates_to_target_stage(self):
         branch, _ = self.create_task(701)
         service = self.service()

@@ -979,7 +979,6 @@ class GitService:
         if target_state in (
             "REVIEW",
             "PROVISIONING",
-            "DONE",
             "ARCHIVED",
         ):
             self._relocate_active_stage(task, target_state, wt_path, force=force)
@@ -990,10 +989,16 @@ class GitService:
         # transition is owned by ProdReadyCheckHook, which validates that
         # merge before main is allowed to advance.
         if target_state == "DONE" and current_state == "PROVISIONING":
+            self._relocate_active_stage(task, target_state, wt_path, force=force)
+            self._sync_worktree_metadata(task)
             return
 
-        # Terminal promotions still use the shared pipeline branches. Their
-        # serialization and funnel plumbing are separate tasks.
+        # Terminal promotions still use the shared pipeline branches. Merge the
+        # active stage branch, not the original PROGRESSING branch, so work made
+        # after the initial stage reaches main.
+        merge_branch = branch
+        if target_state == "DONE":
+            merge_branch = self._active_source_branch(task_id, wt_path)
         default_branch = self.get_default_branch()
         target_git_branch = {"DONE": default_branch}.get(target_state)
         if not target_git_branch:
@@ -1011,7 +1016,7 @@ class GitService:
             raise PipelineBranchMissing("staging")
 
         already_merged = self.is_already_merged_completion(
-            branch, target_git_branch, task
+            merge_branch, target_git_branch, task
         )
         if already_merged:
             self.log(
@@ -1020,7 +1025,7 @@ class GitService:
             )
         else:
             merge_steps = [
-                (branch, "testing"),
+                (merge_branch, "testing"),
                 ("testing", "staging"),
                 ("staging", default_branch),
             ]
@@ -1040,6 +1045,10 @@ class GitService:
                     message=f"[{task_id}] merge: {src_branch} into {target_branch}",
                     yes=True,
                 )
+
+        if target_state == "DONE":
+            self._relocate_active_stage(task, target_state, wt_path, force=force)
+            self._sync_worktree_metadata(task)
 
         # Auto-save .tasks after successful DONE promotion
         if target_state == "DONE":
