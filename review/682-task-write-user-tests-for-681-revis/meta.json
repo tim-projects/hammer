@@ -1,0 +1,35 @@
+{
+  "Id": 682,
+  "Ti": "Write user tests for 681: Revise the cleanup proposal to resolve the independent review blockers",
+  "Ty": "task",
+  "Cr": "261212 08:03",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "682-PROGRESSING",
+  "Pt": 681,
+  "Rv": 2,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797175903.105393,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "826e5e941201bab33f1bd5fc3e8a7cb9598bc3b4",
+  "PatchFiles": [
+    {
+      "file": "tests/test_task_682_cleanup_proposal.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/682/patches/tests_test_task_682_cleanup_proposal.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "dbd7a3fcf7754c178cab0f6fb7c11c2b2dec725a",
+    "base": "826e5e941201bab33f1bd5fc3e8a7cb9598bc3b4"
+  }
+}
