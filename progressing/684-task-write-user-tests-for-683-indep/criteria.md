@@ -1,6 +1,6 @@
-- [ ] Tests cover revised hash publication and original evidence preservation
-- [ ] Tests cover all ten conflict dispositions and batch membership
-- [ ] Tests cover all ten formerly ambiguous dependency repair operations and numeric targets
-- [ ] Tests cover README, ledger, and batch count agreement
-- [ ] Tests cover mutation_executed false and proposal-only status
-- [ ] Focused tests pass
+- [x] Tests cover revised hash publication and original evidence preservation
+- [x] Tests cover all ten conflict dispositions and batch membership
+- [x] Tests cover all ten formerly ambiguous dependency repair operations and numeric targets
+- [x] Tests cover README, ledger, and batch count agreement
+- [x] Tests cover mutation_executed false and proposal-only status
+- [x] Focused tests pass

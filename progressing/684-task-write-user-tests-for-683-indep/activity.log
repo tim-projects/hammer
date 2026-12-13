@@ -1,0 +1,4 @@
+
+### Update 2026-12-13 00:46:33 UTC
+**Task:** 684
+**Update:** BOUNDARY INCIDENT: the task-684 agent explicitly ran a command beginning cd .task-worktrees/682-PROGRESSING and read task-682 worktree content while working on task 684. This violates the required dedicated-worktree input boundary. PM stopped task 684 through the supported dashboard API, preserved all worktree content, and escalated the incident to COO. Task 684 is not approved.
