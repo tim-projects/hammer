@@ -12,10 +12,12 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
-  "ApSha256": {},
-  "ApAt": null,
-  "ApBase": "",
+  "Ap": "APPROVED",
+  "ApSha256": {
+    "tests_test_task_682_cleanup_proposal.py.patch": "365be893d766e2ea328ef1a7fe752377a1eb0114b0ad3f81682cefb2bbf98a8b"
+  },
+  "ApAt": 1797176049.915386,
+  "ApBase": "dbd7a3fcf7754c178cab0f6fb7c11c2b2dec725a",
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1797175903.105393,
