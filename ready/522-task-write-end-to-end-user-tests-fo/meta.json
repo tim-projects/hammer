@@ -4,7 +4,6 @@
   "Ty": "task",
   "Cr": "261129 15:13",
   "Bl": [
-    "531-task-remove-nonessential-resolution",
     "533-task-remove-deprecated-commands-dup",
     "535-task-publish-the-vnext-manual-migra",
     "537-task-add-the-vnext-release-regressi",
