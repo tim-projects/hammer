@@ -4,7 +4,8 @@
   "Ty": "epic",
   "Cr": "261129 15:13",
   "Bl": [
-    "522-task-write-user-tests-for-521-epic"
+    "522-task-write-user-tests-for-521-epic",
+    "685-issue-fix-tasks-unlink-with-stale-tr"
   ],
   "Pr": 1,
   "Br": "521-PROGRESSING",
