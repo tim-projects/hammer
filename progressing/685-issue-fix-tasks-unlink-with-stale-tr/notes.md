@@ -1,3 +1,3 @@
-- Progress: Implemented numeric-ID matching for unlink and added stale/truncated blocker regression tests. Focused tests: 8 passed; configured typecheck, format, and lint pass.
+- Progress: Root-cause fix committed as 4720e5ee. Focused stale/truncated regression tests pass (2/2); full unlink suite previously passed (8/8). Full-suite validation intentionally deferred to PM slot.
 - Findings: 
 - Mitigations: 
