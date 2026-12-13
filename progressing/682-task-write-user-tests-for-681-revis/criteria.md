@@ -1,5 +1,5 @@
-- [ ] Tests cover all ten conflict IDs and their exact ledger/batch disposition
-- [ ] Tests cover all ten ambiguous dependency repairs and require explicit operations and numeric targets
-- [ ] Tests prove README, cleanup-plan, and batch counts agree
-- [ ] Tests prove revised artifact hashes are published and source evidence remains preserved
-- [ ] Focused tests pass
+- [x] Tests cover all ten conflict IDs and their exact ledger/batch disposition
+- [x] Tests cover all ten ambiguous dependency repairs and require explicit operations and numeric targets
+- [x] Tests prove README, cleanup-plan, and batch counts agree
+- [x] Tests prove revised artifact hashes are published and source evidence remains preserved
+- [x] Focused tests pass
