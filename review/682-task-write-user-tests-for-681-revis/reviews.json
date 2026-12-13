@@ -9,5 +9,8 @@
       "ts": 1797175927.9128635,
       "prev_hash": null
     }
-  ]
+  ],
+  "summary": "Reviewed the sole task-682 patch: it adds six focused proposal invariants covering exact conflict dispositions, executable dependency repairs, count agreement, published hashes, preserved source evidence, and proposal-only status.",
+  "summary_at": 1797175932.6025546,
+  "reviewed_at": 1797175932.6025558
 }
