@@ -4,7 +4,8 @@
   "Ty": "task",
   "Cr": "261114 10:11",
   "Bl": [
-    "590-task-write-user-tests-for-589-desig"
+    "590-task-write-user-tests-for-589-desig",
+    "685-issue-fix-tasks-unlink-with-stale-tr"
   ],
   "Pr": 1,
   "Br": "431-PROGRESSING",
