@@ -9,5 +9,8 @@
       "ts": 1797184307.124567,
       "prev_hash": null
     }
-  ]
+  ],
+  "summary": "Reviewed both task-684 patches: five focused review invariants and removal of an unused test attribute; coverage confirms hashes, source preservation, exact conflict and dependency dispositions, count agreement, and non-executable proposal status.",
+  "summary_at": 1797184312.2138467,
+  "reviewed_at": 1797184312.2138479
 }
