@@ -1,4 +1,4 @@
-- [ ] tasks unlink removes a blocker link when the stored slug is stale or truncated but the numeric ID resolves to the same task
-- [ ] numeric and full-slug invocation forms are covered
-- [ ] unrelated blocker links are preserved
-- [ ] focused regression tests pass
+- [x] tasks unlink removes a blocker link when the stored slug is stale or truncated but the numeric ID resolves to the same task
+- [x] numeric and full-slug invocation forms are covered
+- [x] unrelated blocker links are preserved
+- [x] focused regression tests pass

@@ -2,3 +2,7 @@
 ### Update 2026-12-13 00:37:11 UTC
 **Task:** 685
 **Update:** Board reconciliation found that task 522 retains blocker references 524, 526, 528, 530, 532, 534, 536, and 538 using truncated legacy slugs. Both numeric and current-full-slug invocations of tasks unlink return success=true but changed=false with Not linked, so READY-to-PROGRESSING is incorrectly blocked. Task 522 was not manually edited and the stale links remain for the bug agent to repair safely.
+
+### Update 2026-12-13 00:38:22 UTC
+**Task:** 685
+**Update:** Supported pm-inject launch failed with INJECT_FAILED: no agent window for task 685. No agent started and no task worktree content changed. PM will try the factory's supported task-agent launch command; raw tmux will not be used.
