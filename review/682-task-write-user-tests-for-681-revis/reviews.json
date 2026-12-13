@@ -1,0 +1,13 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": "tests/test_task_682_cleanup_proposal.py",
+      "patch": "tests_test_task_682_cleanup_proposal.py.patch",
+      "sha256": "365be893d766e2ea328ef1a7fe752377a1eb0114b0ad3f81682cefb2bbf98a8b",
+      "bytes": 9945,
+      "ts": 1797175927.9128635,
+      "prev_hash": null
+    }
+  ]
+}
