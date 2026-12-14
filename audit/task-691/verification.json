@@ -1,0 +1,59 @@
+{
+  "task_id": 691,
+  "audit_date": "2026-12-14",
+  "source_revision": "b5e742f73605192e37d6645384351dab0c618c68",
+  "artifact": "audit/task-691/impact-matrix.md",
+  "checks": {
+    "impact_matrix_reference_ranges": {
+      "status": "PASS",
+      "references_checked": 96,
+      "missing_or_out_of_range": 0
+    },
+    "physical_board_records": {
+      "status": "PASS",
+      "records": 581,
+      "cli_visible_non_archived_records": 429,
+      "classifications": {
+        "legacy_task_candidate": 319,
+        "code_workflow_candidate": 2,
+        "missing_type": 188,
+        "other_type_missing_workflow": 72
+      },
+      "partial_or_invalid_task_code_records": 0
+    },
+    "production_legacy_workflow_literals": {
+      "status": "PASS",
+      "generic-task-workflow": [
+        "tasks_ai/workflows.py:99"
+      ],
+      "code-delivery-workflow": [
+        "tasks_ai/workflows.py:112"
+      ],
+      "other_production_or_public_documentation_occurrences": 0
+    },
+    "focused_registry_tests": {
+      "status": "PASS",
+      "command": "python3 -m unittest tests.test_workflow_registry tests.test_task_662_user_tests",
+      "tests_run": 11,
+      "duration_seconds": 554.327
+    },
+    "diff_check": {
+      "status": "PASS",
+      "command": "git diff --check"
+    },
+    "protected_source": {
+      "status": "PASS",
+      "path": "AGENTS.md",
+      "expected_sha256": "694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85",
+      "observed_sha256": "694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85"
+    },
+    "source_mutation": {
+      "status": "PASS",
+      "changed_tracked_files_outside_audit_directory": 0,
+      "runtime_code_changed": false,
+      "board_metadata_changed": false,
+      "git_refs_changed": false,
+      "worktrees_changed": false
+    }
+  }
+}
