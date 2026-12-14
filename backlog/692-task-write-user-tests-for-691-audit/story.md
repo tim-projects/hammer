@@ -1,0 +1,1 @@
+As the project owner, I need a complete, evidence-backed inventory of every place in tasks-ai that assumes the legacy task type is the code/implementation type, so the breaking migration to code-workflow records and the new time-management task-workflow can be planned without missing hidden dependencies.
