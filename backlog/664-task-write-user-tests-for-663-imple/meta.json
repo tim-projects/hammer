@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 663: Implement the generic task workflow",
   "Ty": "task",
   "Cr": "261211 15:15",
-  "Bl": [],
+  "Bl": [
+    "691-code-audit-all-legacy-task-type-and"
+  ],
   "Pr": 1,
   "Br": "664-PROGRESSING",
   "Pt": 663,
