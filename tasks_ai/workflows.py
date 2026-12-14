@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .constants import DEFAULT_ALLOWED_TRANSITIONS
+from .constants import DEFAULT_ALLOWED_TRANSITIONS, TASK_TYPES
 
 WORKFLOW_TYPES = (
     "task",
@@ -265,3 +265,6 @@ def validate_public_task_types(task_types=WORKFLOW_TYPES) -> None:
         raise WorkflowError(
             f"workflow registry types {sorted(registered)} do not match {sorted(expected)}"
         )
+
+
+validate_public_task_types(TASK_TYPES)

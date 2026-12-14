@@ -4,7 +4,7 @@ import os
 from .constants import PIPELINE_STAGES
 from .file_manager import FM
 from .review_paths import review_audit_path, review_patch_dir, review_receipts_path
-from .workflows import WorkflowError, workflow_for_metadata, workflow_for_type
+from .workflows import WorkflowError, workflow_for_metadata
 
 
 class PipelineError(Exception):
@@ -41,27 +41,14 @@ class PipelineService:
             gates.append("mandatory_verification")
         return gates
 
-    def get_allowed_transitions(self, task_type: str = "task") -> dict[str, list[str]]:
-        """Get the allowed state transitions for a task type's workflow."""
-        try:
-            workflow = workflow_for_type(task_type)
-        except WorkflowError as error:
-            raise PipelineError("INVALID_WORKFLOW", detail=str(error)) from error
-        transitions = {}
-        for transition in workflow.transitions:
-            transitions.setdefault(transition.source, []).append(transition.target)
-        return transitions
-
     def get_allowed_transitions_for_task(self, task) -> dict[str, list[str]]:
         """Get transitions from the task's persisted workflow metadata."""
         try:
             workflow = workflow_for_metadata(task.metadata)
         except WorkflowError as error:
             raise PipelineError("INVALID_WORKFLOW", detail=str(error)) from error
-        transitions = {}
-        for transition in workflow.transitions:
-            transitions.setdefault(transition.source, []).append(transition.target)
-        return transitions
+        sources = {transition.source for transition in workflow.transitions}
+        return {source: list(workflow.allowed_targets(source)) for source in sources}
 
     def check_transition(self, cli, filename: str, new_status: str):
         """Enforce transition rules."""

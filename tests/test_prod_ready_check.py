@@ -575,7 +575,7 @@ class FakeMoveCLI:
         self.tasks_path = tasks_path
         self.task_path = task_path
         self.pipeline = SimpleNamespace(
-            get_allowed_transitions=lambda _task_type: {"PROVISIONING": ["DONE"]},
+            get_allowed_transitions_for_task=lambda _task: {"PROVISIONING": ["DONE"]},
             validate_gate=lambda *args: True,
             git_merge_transition=lambda *args, **kwargs: None,
         )
