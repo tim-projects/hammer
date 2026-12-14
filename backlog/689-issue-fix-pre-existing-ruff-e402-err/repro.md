@@ -1,0 +1,1 @@
+1. Run ./hammer check lint and inspect the E402 findings for guard.py and tests/test_repository_check_commands.py.
