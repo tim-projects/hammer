@@ -4,7 +4,8 @@
   "Ty": "task",
   "Cr": "261211 15:18",
   "Bl": [
-    "661-task-implement-the-versioned-type-t"
+    "661-task-implement-the-versioned-type-t",
+    "691-code-audit-all-legacy-task-type-and"
   ],
   "Pr": 1,
   "Br": "671-PROGRESSING",
