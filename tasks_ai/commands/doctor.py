@@ -13,6 +13,7 @@ from ..utils import (
     worktree_path_matches,
 )
 from ..version import RECORD_VERSION, record_version
+from ..workflows import WorkflowError, workflow_for_metadata
 
 # Every guard anomaly is structural: none are repaired by doctor.
 REPAIRABLE_GUARD_CODES = frozenset()
@@ -175,6 +176,11 @@ def run(cli, fix=False):
             # Check directory name
             if item != expected_dir:
                 inconsistencies.append(("directory name", item, expected_dir))
+
+            try:
+                workflow_for_metadata(task.metadata)
+            except WorkflowError as error:
+                inconsistencies.append(("workflow metadata", str(error), "valid Wf/Wv"))
 
             # The worktree directory must be the branch name, so no agent has to
             # guess which spelling resolves the task's path.

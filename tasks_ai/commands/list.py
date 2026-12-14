@@ -24,6 +24,8 @@ def run(cli, show_all=False):
                 "p": record.priority,
                 "file": record.file,
                 "type": record.task_type,
+                "workflow": record.workflow,
+                "workflow_version": record.workflow_version,
                 "branch": record.branch,
                 "summary": summary,
                 "state": state,
