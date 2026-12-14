@@ -1,0 +1,13 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": "audit/task-691/board-inventory.jsonl",
+      "patch": "audit_task-691_board-inventory.jsonl.patch",
+      "sha256": "acd9156d8da44d905860ebf076861f0bbdcb3fc6dc68e61d18bdb94c9cbf52d9",
+      "bytes": 209580,
+      "ts": 1797281982.4998603,
+      "prev_hash": null
+    }
+  ]
+}
