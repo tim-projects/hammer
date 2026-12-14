@@ -1,0 +1,13 @@
+{
+  "Id": 694,
+  "Ti": "Write user tests for 693: Implement the isolated legacy-task migration script",
+  "Ty": "task",
+  "Cr": "261214 17:38",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "694-PROGRESSING",
+  "Pt": 693,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
