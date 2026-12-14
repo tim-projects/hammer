@@ -1,1 +1,1 @@
-As a Hammer user, I want generic tasks to have their own work lifecycle so they are not forced through code-only review, PR, and provisioning gates.
+As a Hammer user, I want independent user-level coverage of the time-management task workflow so its separate lifecycle and metadata contract remain correct and cannot silently inherit code-workflow behavior.

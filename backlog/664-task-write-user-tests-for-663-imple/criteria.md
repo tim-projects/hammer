@@ -1,6 +1,7 @@
-- [ ] Generic task records select the explicit task workflow through the shared registry
-- [ ] The task workflow has its own planning, execution, evidence review, acceptance, and completion semantics
-- [ ] Generic tasks do not inherit code-only patch approval, PR, or production provisioning gates
-- [ ] Task workflow transitions are legal only for task records and reject other types fail-closed
-- [ ] Board, status, doctor, cleanup, and agent guidance identify the active task workflow stage
-- [ ] Focused tests cover creation, routing, legal transitions, illegal cross-type transitions, completion, and cleanup
+- [ ] User tests prove task creation and conversion select task-workflow and persist version 1
+- [ ] User tests prove the separate time-management state machine accepts only approved transitions
+- [ ] User tests prove task records do not require code-only review, PR, or provisioning gates
+- [ ] User tests cover TODO, activity, recurring-template, and occurrence metadata behavior
+- [ ] User tests prove missing, partial, unknown, and mismatched workflow metadata fails closed without mutation
+- [ ] User tests prove list, show, status, and doctor identify task-workflow records consistently
+- [ ] Focused tests pass
