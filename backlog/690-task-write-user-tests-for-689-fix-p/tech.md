@@ -1,0 +1,1 @@
+Ruff reports five pre-existing E402 errors in untouched guard.py and tests/test_repository_check_commands.py.

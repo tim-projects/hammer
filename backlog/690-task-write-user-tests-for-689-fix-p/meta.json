@@ -1,0 +1,11 @@
+{
+  "Id": 690,
+  "Ti": "Write user tests for 689: Fix pre-existing Ruff E402 errors blocking check all",
+  "Ty": "task",
+  "Cr": "261214 06:03",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "690-PROGRESSING",
+  "Pt": 689,
+  "Rv": 2
+}
