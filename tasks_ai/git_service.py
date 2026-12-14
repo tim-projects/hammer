@@ -1,5 +1,6 @@
 import os
 import subprocess
+import tempfile
 
 from .cli_errors import (
     PipelineBranchMissing,
@@ -42,15 +43,22 @@ class GitService:
         capture: bool = True,
         check: bool = False,
         log_success: bool = True,
+        env: dict[str, str] | None = None,
     ) -> subprocess.CompletedProcess:
         """Run a git command."""
         cwd = cwd or self.context.repo_root
-        env = os.environ.copy()
-        env["HAMMER_INTERNAL_CALL"] = (
+        command_env = os.environ.copy()
+        command_env["HAMMER_INTERNAL_CALL"] = (
             "1"  # exemption for hammer's own merge promotions (pre-merge-commit hook)
         )
+        if env:
+            command_env.update(env)
         result = subprocess.run(  # noqa: PLW1510
-            ["git"] + args, cwd=cwd, capture_output=capture, text=True, env=env
+            ["git"] + args,
+            cwd=cwd,
+            capture_output=capture,
+            text=True,
+            env=command_env,
         )
 
         if check and result.returncode != 0:
@@ -574,6 +582,84 @@ class GitService:
             == 0
         )
 
+    def ref_tracks_tasks(self, ref: str) -> bool:
+        """True when a ref's tree contains the central task store."""
+        result = self.run(
+            ["ls-tree", "-r", "--name-only", ref, "--", ".tasks"],
+            cwd=self.context.main_repo_root,
+            check=False,
+        )
+        return result.returncode == 0 and bool(result.stdout.strip())
+
+    def tasks_free_commit(
+        self, base_ref: str, message: str = "hammer: exclude task store"
+    ) -> str | None:
+        """Return a commit with .tasks removed, or the base when it is clean."""
+        base = self.run(
+            ["rev-parse", f"{base_ref}^{{commit}}"],
+            cwd=self.context.main_repo_root,
+            check=False,
+        )
+        if base.returncode != 0:
+            return None
+        base_commit = base.stdout.strip()
+        if not self.ref_tracks_tasks(base_commit):
+            return base_commit
+
+        with tempfile.TemporaryDirectory(prefix="hammer-tasks-index-") as temp_dir:
+            index_path = os.path.join(temp_dir, "index")
+            env = {"GIT_INDEX_FILE": index_path}
+            read = self.run(
+                ["read-tree", base_commit],
+                cwd=self.context.main_repo_root,
+                env=env,
+                check=False,
+            )
+            if read.returncode != 0:
+                return None
+            paths = self.run(
+                ["ls-files", "-z", "--", ".tasks"],
+                cwd=self.context.main_repo_root,
+                env=env,
+                check=False,
+            )
+            if paths.returncode != 0:
+                return None
+            tracked_paths = [path for path in paths.stdout.split("\0") if path]
+            if tracked_paths:
+                remove = self.run(
+                    ["update-index", "--force-remove", "--", *tracked_paths],
+                    cwd=self.context.main_repo_root,
+                    env=env,
+                    check=False,
+                )
+                if remove.returncode != 0:
+                    return None
+            tree = self.run(
+                ["write-tree"],
+                cwd=self.context.main_repo_root,
+                env=env,
+                check=False,
+            )
+            if tree.returncode != 0:
+                return None
+            commit = self.run(
+                [
+                    "commit-tree",
+                    tree.stdout.strip(),
+                    "-p",
+                    base_commit,
+                    "-m",
+                    message,
+                ],
+                cwd=self.context.main_repo_root,
+                env=env,
+                check=False,
+            )
+            if commit.returncode != 0:
+                return None
+            return commit.stdout.strip()
+
     def trees_equal(self, source: str, target: str) -> bool:
         """True when two refs resolve to the same tree object."""
         source_tree = self.run(["rev-parse", f"{source}^{{tree}}"], check=False)
@@ -794,7 +880,10 @@ class GitService:
         source = merge_source or self.resolve_merge_source(default_branch)
         if not source:
             return None
-        merge = self.run(["merge", source], cwd=worktree_path)
+        clean_source = self.tasks_free_commit(source)
+        if not clean_source:
+            return None
+        merge = self.run(["merge", clean_source], cwd=worktree_path)
         if merge.returncode != 0:
             self.run(["merge", "--abort"], cwd=worktree_path)
             from .cli_errors import PipelineMergeConflict
