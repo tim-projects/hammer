@@ -80,6 +80,15 @@
       "bytes": 818,
       "ts": 1797218423.4219108,
       "prev_hash": "07cfffdcfe404c488c2ea270e8d710b373fa9c87524dd755272a654e902cad16"
+    },
+    {
+      "seq": 10,
+      "file": "tasks_ai/commands/move.py",
+      "patch": "tasks_ai_commands_move.py.patch",
+      "sha256": "85a2cc43bb6f52dfda3f54e3c692304bf58e8d66999e062a5eac2dc4f748730b",
+      "bytes": 813,
+      "ts": 1797218435.330696,
+      "prev_hash": "f5745279a4cc466b768296190b2af36d698b7743fe905ac5c7aec71817f2c978"
     }
   ]
 }
