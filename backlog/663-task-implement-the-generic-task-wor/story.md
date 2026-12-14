@@ -1,1 +1,1 @@
-As a Hammer user, I want generic tasks to have their own work lifecycle so they are not forced through code-only review, PR, and provisioning gates.
+As a Hammer user, I want task records to provide a separate time-management workflow for TODOs, scheduled activities, recurring templates, and recurring occurrences, so they are not forced through code-only review, PR, and provisioning gates.

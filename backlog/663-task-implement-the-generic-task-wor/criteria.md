@@ -1,6 +1,9 @@
-- [ ] Generic task records select the explicit task workflow through the shared registry
-- [ ] The task workflow has its own planning, execution, evidence review, acceptance, and completion semantics
-- [ ] Generic tasks do not inherit code-only patch approval, PR, or production provisioning gates
-- [ ] Task workflow transitions are legal only for task records and reject other types fail-closed
-- [ ] Board, status, doctor, cleanup, and agent guidance identify the active task workflow stage
-- [ ] Focused tests cover creation, routing, legal transitions, illegal cross-type transitions, completion, and cleanup
+- [ ] New and converted `Ty=task` records explicitly select `Wf=task-workflow`, `Wv=1`
+- [ ] The task workflow has the physically separate TEMPLATE, PLANNED, SCHEDULED, ACTIVE, DONE, CANCELLED, and BLOCKED lifecycle with only the approved legal transitions
+- [ ] Task workflow transitions do not require or inherit code-only patch approval, PR, or production provisioning gates
+- [ ] Task records support one-time TODO, scheduled activity, recurring template, and recurring occurrence kinds with explicit time-management metadata
+- [ ] Recurring templates use RFC 5545 RRULE with timezone and generate separately completable occurrence records linked by stable parent ID
+- [ ] Missing, partial, unknown, or mismatched Wf/Wv metadata fails closed and directs the operator to migrate legacy task records
+- [ ] List, show, status, doctor, cleanup, guards, hooks, CLI help, and board rendering identify task-workflow records consistently
+- [ ] Issue, docs, epic, test, cyber, and goal workflow behavior remains unchanged
+- [ ] Focused tests cover task creation, conversion, legal and illegal transitions, metadata validation, recurrence, and separation from code-workflow behavior
