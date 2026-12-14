@@ -45,5 +45,8 @@
       "ts": 1797245210.1022484,
       "prev_hash": "de55bfae191d1b7b325867cfa36e15c8d085ca697ba1a00575dd6f946f2a58f8"
     }
-  ]
+  ],
+  "summary": "Read all five patches: branch creation sanitizes only tracked-store bases, existing unsafe branches remain refused, sync uses a sanitized merge source, and the end-to-end regression covers mount, remount, and conflict-free synchronization.",
+  "summary_at": 1797245285.8288865,
+  "reviewed_at": 1797245285.828887
 }
