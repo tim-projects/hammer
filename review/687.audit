@@ -1,0 +1,12 @@
+{
+    "task_id": "687",
+    "patch_sha256": "237544c5014f67e78cc5cbe919be6b5ff5f246a4d3b200383be7d80c825554b4",
+    "patch_files": [
+        "tasks_ai_git_service.py.patch",
+        "tasks_ai_pipeline_hooks.py.patch",
+        "tasks_ai_worktree_manager.py.patch",
+        "tests_test_mount_sync.py.patch",
+        "tests_test_worktree_system.py.patch"
+    ],
+    "status": "verified"
+}
