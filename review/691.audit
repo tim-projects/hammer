@@ -1,0 +1,10 @@
+{
+    "task_id": "691",
+    "patch_sha256": "40140355b6ed092403d6f5e3d8070529df1f6d47d197bb29111d66da7f1ee751",
+    "patch_files": [
+        "audit_task-691_board-inventory.jsonl.patch",
+        "audit_task-691_impact-matrix.md.patch",
+        "audit_task-691_verification.json.patch"
+    ],
+    "status": "verified"
+}
