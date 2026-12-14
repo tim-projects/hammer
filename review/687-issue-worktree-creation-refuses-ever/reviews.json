@@ -26,6 +26,15 @@
       "bytes": 3528,
       "ts": 1797245198.3052688,
       "prev_hash": "6cd648e2cf4cc475f4809bf2d6b196c27eb620ba7442e4f6131b97aba0db266d"
+    },
+    {
+      "seq": 4,
+      "file": "tests/test_mount_sync.py",
+      "patch": "tests_test_mount_sync.py.patch",
+      "sha256": "5d58c464839694aed45a4a18d0d07cf5f131935ede3f4ddff4e70912a1e3cb5b",
+      "bytes": 467,
+      "ts": 1797245202.2904,
+      "prev_hash": "02418b75f11b8ba4a7971bbb6cb924fc214d4fb2ae60edc317f659cf8db71b54"
     }
   ]
 }
