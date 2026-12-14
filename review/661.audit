@@ -1,0 +1,27 @@
+{
+    "task_id": "661",
+    "patch_sha256": "05c9e0f6c629c63bd53cc3ecffdd3a9fcedfc26bd6e24730774849ecb354753b",
+    "patch_files": [
+        "data_errors.json.patch",
+        "data_hints.json.patch",
+        "tasks.py.patch",
+        "tasks_ai_cli.py.patch",
+        "tasks_ai_commands_cleanup.py.patch",
+        "tasks_ai_commands_create.py.patch",
+        "tasks_ai_commands_doctor.py.patch",
+        "tasks_ai_commands_list.py.patch",
+        "tasks_ai_commands_modify.py.patch",
+        "tasks_ai_commands_move.py.patch",
+        "tasks_ai_commands_show.py.patch",
+        "tasks_ai_commands_status.py.patch",
+        "tasks_ai_constants.py.patch",
+        "tasks_ai_guard_engine.py.patch",
+        "tasks_ai_pipeline.py.patch",
+        "tasks_ai_store_inventory.py.patch",
+        "tasks_ai_workflows.py.patch",
+        "tests_test_epic_task_type.py.patch",
+        "tests_test_prod_ready_check.py.patch",
+        "tests_test_workflow_registry.py.patch"
+    ],
+    "status": "verified"
+}
