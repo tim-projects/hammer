@@ -1,0 +1,51 @@
+{
+  "Id": 687,
+  "Ti": "Worktree creation refuses every new task when the default branch tracks .tasks as a submodule gitlink",
+  "Ty": "issue",
+  "Cr": "261213 22:04",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "687-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797244841.990441,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "3f69fa8c367c45dd35bd39942ef80facf9006b40",
+  "PatchFiles": [
+    {
+      "file": "tasks_ai/git_service.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/687/patches/tasks_ai_git_service.py.patch"
+    },
+    {
+      "file": "tasks_ai/pipeline_hooks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/687/patches/tasks_ai_pipeline_hooks.py.patch"
+    },
+    {
+      "file": "tasks_ai/worktree_manager.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/687/patches/tasks_ai_worktree_manager.py.patch"
+    },
+    {
+      "file": "tests/test_mount_sync.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/687/patches/tests_test_mount_sync.py.patch"
+    },
+    {
+      "file": "tests/test_worktree_system.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/687/patches/tests_test_worktree_system.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "711eb8d91184743b9baa1e969aea31a23386b44b",
+    "base": "3f69fa8c367c45dd35bd39942ef80facf9006b40"
+  }
+}
