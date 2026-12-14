@@ -8,6 +8,15 @@
       "bytes": 4920,
       "ts": 1797245157.1178489,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "tasks_ai/pipeline_hooks.py",
+      "patch": "tasks_ai_pipeline_hooks.py.patch",
+      "sha256": "dbcdda85f25839050d2c1d08af9e56735f90ae60a790810dc9a97ae877ede6f6",
+      "bytes": 1275,
+      "ts": 1797245194.910482,
+      "prev_hash": "cdc5d45c742c84f3decb747637c1f8d72e3f3cd84fdca530dd94f7a98d5fa359"
     }
   ]
 }
