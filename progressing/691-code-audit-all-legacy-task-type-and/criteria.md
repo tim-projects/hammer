@@ -1,8 +1,8 @@
-- [ ] Every relevant production-code path that depends on task type, workflow selection, code-pipeline behavior, branch naming, worktrees, review, cleanup, guards, hooks, or CLI output is inventoried with file and line references
-- [ ] Every workflow identity reference to generic-task-workflow and code-delivery-workflow is inventoried with required disposition under the approved task-workflow and code-workflow names
-- [ ] Every tests, fixture, template, hook, help, and documentation reference affected by the task/code semantic change is inventoried
-- [ ] Legacy record detection and new task-record detection are specified with unambiguous metadata predicates and fail-closed behavior
-- [ ] The standalone migration script constraints are mapped to concrete implementation and safety requirements, including no Git operations and preservation of branches, worktrees, history, and task content
-- [ ] The impact matrix identifies every required change, affected test, compatibility risk, and dependency between the task workflow and code workflow
-- [ ] A concrete implementation sequence is recommended, but no migration or task/code behavior is changed in this scan
-- [ ] The findings are recorded in the task's research/notes artifacts and are sufficient to replace the current generic-task-workflow assumptions in downstream tasks
+- [x] Every relevant production-code path that depends on task type, workflow selection, code-pipeline behavior, branch naming, worktrees, review, cleanup, guards, hooks, or CLI output is inventoried with file and line references
+- [x] Every workflow identity reference to generic-task-workflow and code-delivery-workflow is inventoried with required disposition under the approved task-workflow and code-workflow names
+- [x] Every tests, fixture, template, hook, help, and documentation reference affected by the task/code semantic change is inventoried
+- [x] Legacy record detection and new task-record detection are specified with unambiguous metadata predicates and fail-closed behavior
+- [x] The standalone migration script constraints are mapped to concrete implementation and safety requirements, including no Git operations and preservation of branches, worktrees, history, and task content
+- [x] The impact matrix identifies every required change, affected test, compatibility risk, and dependency between the task workflow and code workflow
+- [x] A concrete implementation sequence is recommended, but no migration or task/code behavior is changed in this scan
+- [x] The findings are recorded in the task's research/notes artifacts and are sufficient to replace the current generic-task-workflow assumptions in downstream tasks
