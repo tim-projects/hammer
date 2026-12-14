@@ -1,0 +1,35 @@
+{
+  "Id": 662,
+  "Ti": "Write user tests for 661: Implement the versioned type-to-workflow registry and deterministic routing",
+  "Ty": "task",
+  "Cr": "261211 15:14",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "662-PROGRESSING",
+  "Pt": 661,
+  "Rv": 2,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797251690.926135,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "3f69fa8c367c45dd35bd39942ef80facf9006b40",
+  "PatchFiles": [
+    {
+      "file": "tests/test_task_662_user_tests.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/662/patches/tests_test_task_662_user_tests.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "070bf2f91ddb757b692c51eaa08d606d2b21a9f5",
+    "base": "3f69fa8c367c45dd35bd39942ef80facf9006b40"
+  }
+}
