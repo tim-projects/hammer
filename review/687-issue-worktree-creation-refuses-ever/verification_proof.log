@@ -1,0 +1,1 @@
+Verified commit 019b4536 and the tracked-store regression: mount succeeds with .tasks as a gitlink, worktree and branch omit .tasks, remount succeeds, and sync avoids the .tasks modify/delete conflict. Full pinned suite and check all passed.
