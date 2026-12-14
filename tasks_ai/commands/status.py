@@ -144,6 +144,8 @@ def run(cli, show_all=False):
                 "id": record.id,
                 "title": record.title,
                 "type": record.task_type,
+                "workflow": record.workflow,
+                "workflow_version": record.workflow_version,
                 "state": record.declared_state or record.folder_state,
                 "folder_state": record.folder_state,
                 "state_matches": (
