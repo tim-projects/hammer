@@ -1,0 +1,1 @@
+As a board owner, I need a safe standalone migration utility that converts legacy task records into code-workflow records on each repository board without disturbing Git history, branches, worktrees, task content, or relationships.
