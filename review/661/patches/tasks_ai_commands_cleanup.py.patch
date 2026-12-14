@@ -1,0 +1,30 @@
+diff --git a/tasks_ai/commands/cleanup.py b/tasks_ai/commands/cleanup.py
+index 2b17b3e2..51bb887b 100644
+--- a/tasks_ai/commands/cleanup.py
++++ b/tasks_ai/commands/cleanup.py
+@@ -1,3 +1,6 @@
++from ..store_inventory import inventory_store
++
++
+ def run(cli, dry_run=False, yes=False):
+     """Execution logic for 'tasks cleanup' - removes stale worktrees and merged branches."""
+     current_branch = cli.git.get_current_branch()
+@@ -20,6 +23,18 @@ def run(cli, dry_run=False, yes=False):
+             )
+         return
+ 
++    invalid_workflows = [
++        record.id
++        for record in inventory_store(cli.tasks_path).records
++        if "INVALID_WORKFLOW" in record.codes
++    ]
++    if invalid_workflows:
++        cli.error(
++            "INVALID_WORKFLOW",
++            detail=f"invalid workflow metadata on task IDs {invalid_workflows}",
++        )
++        return
++
+     main_sha = cli.git.run(["rev-parse", default_branch]).stdout.strip()
+     if not main_sha:
+         cli.finish({"cleaned": [], "archived": [], "count": 0})

@@ -1,0 +1,13 @@
+diff --git a/tasks_ai/commands/list.py b/tasks_ai/commands/list.py
+index 0ba63a97..343dfb4b 100644
+--- a/tasks_ai/commands/list.py
++++ b/tasks_ai/commands/list.py
+@@ -24,6 +24,8 @@ def run(cli, show_all=False):
+                 "p": record.priority,
+                 "file": record.file,
+                 "type": record.task_type,
++                "workflow": record.workflow,
++                "workflow_version": record.workflow_version,
+                 "branch": record.branch,
+                 "summary": summary,
+                 "state": state,

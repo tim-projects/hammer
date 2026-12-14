@@ -1,0 +1,41 @@
+diff --git a/tasks_ai/commands/show.py b/tasks_ai/commands/show.py
+index 070e3d5c..e362ab5d 100644
+--- a/tasks_ai/commands/show.py
++++ b/tasks_ai/commands/show.py
+@@ -4,6 +4,7 @@ import os
+ from ..constants import CURRENT_TASK_FILENAME, KEY_MAP, STATE_FOLDERS
+ from ..file_manager import FM
+ from ..utils import parse_filename
++from ..workflows import WorkflowError, workflow_for_metadata
+ 
+ 
+ def _task_record(cli, path, state):
+@@ -19,6 +20,10 @@ def _task_record(cli, path, state):
+         if os.path.exists(os.path.join(path, f"{name}.md"))
+     }
+     raw_metadata = {str(k): v for k, v in task.metadata.items()}
++    try:
++        workflow = workflow_for_metadata(task.metadata)
++    except WorkflowError:
++        workflow = None
+     metadata = {str(KEY_MAP.get(str(k), k)): v for k, v in task.metadata.items()}
+     for key, value in raw_metadata.items():
+         metadata.setdefault(key, value)
+@@ -27,6 +32,8 @@ def _task_record(cli, path, state):
+         "file": os.path.relpath(path, cli.root),
+         "name": tn,
+         "type": tt,
++        "workflow": workflow.identity if workflow else None,
++        "workflow_version": workflow.version if workflow else None,
+         "branch": br,
+         "metadata": metadata,
+         "raw_metadata": raw_metadata,
+@@ -38,7 +45,7 @@ def _print_record(record, show_filenames=False):
+     meta = record["metadata"]
+     raw_meta = record.get("raw_metadata", meta)
+     print(
+-        f"# TASK: {meta.get('Title', record['name'])}\n- **Id**: {meta.get('Id', '')} | **State**: {meta.get('State', record['state'])} | **Priority**: {meta.get('Priority', '')}\n- **File**: `{record['file']}`\n- **Type**: {record['type']} | **Branch**: `{record['branch']}`"
++        f"# TASK: {meta.get('Title', record['name'])}\n- **Id**: {meta.get('Id', '')} | **State**: {meta.get('State', record['state'])} | **Priority**: {meta.get('Priority', '')}\n- **File**: `{record['file']}`\n- **Type**: {record['type']} | **Workflow**: {record.get('workflow') or 'invalid'}@{record.get('workflow_version') or '?'} | **Branch**: `{record['branch']}`"
+     )
+     print("\n## Metadata")
+     for key, value in raw_meta.items():

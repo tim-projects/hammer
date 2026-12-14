@@ -1,0 +1,20 @@
+diff --git a/tasks_ai/commands/modify.py b/tasks_ai/commands/modify.py
+index 03a9e370..6a34aaa8 100644
+--- a/tasks_ai/commands/modify.py
++++ b/tasks_ai/commands/modify.py
+@@ -7,6 +7,7 @@ from ..constants import CURRENT_TASK_FILENAME, TASK_TYPES
+ from ..file_manager import FM
+ from ..review_paths import review_audit_path, review_patch_dir
+ from ..utils import _patch_name, commit_task_paths, parse_filename, resolve_content
++from ..workflows import workflow_metadata
+ 
+ 
+ def _review_paths(cli, filepath, state_folder):
+@@ -74,6 +75,7 @@ def run(
+         if task_type not in TASK_TYPES:
+             cli.error("INVALID_TASK_TYPE", task_type=task_type)
+         task.metadata["Ty"] = task_type
++        task.metadata.update(workflow_metadata(task_type))
+         tt = task_type
+         updated = True
+     if title:

@@ -1,0 +1,24 @@
+diff --git a/tasks_ai/commands/doctor.py b/tasks_ai/commands/doctor.py
+index 04824c6f..499bac36 100644
+--- a/tasks_ai/commands/doctor.py
++++ b/tasks_ai/commands/doctor.py
+@@ -13,6 +13,7 @@ from ..utils import (
+     worktree_path_matches,
+ )
+ from ..version import RECORD_VERSION, record_version
++from ..workflows import WorkflowError, workflow_for_metadata
+ 
+ # Every guard anomaly is structural: none are repaired by doctor.
+ REPAIRABLE_GUARD_CODES = frozenset()
+@@ -176,6 +177,11 @@ def run(cli, fix=False):
+             if item != expected_dir:
+                 inconsistencies.append(("directory name", item, expected_dir))
+ 
++            try:
++                workflow_for_metadata(task.metadata)
++            except WorkflowError as error:
++                inconsistencies.append(("workflow metadata", str(error), "valid Wf/Wv"))
++
+             # The worktree directory must be the branch name, so no agent has to
+             # guess which spelling resolves the task's path.
+             wt_path = cli.git.worktrees.get_worktree_path(str(correct_id))

@@ -1,0 +1,44 @@
+diff --git a/tasks_ai/store_inventory.py b/tasks_ai/store_inventory.py
+index eaedb65c..3e3c22f1 100644
+--- a/tasks_ai/store_inventory.py
++++ b/tasks_ai/store_inventory.py
+@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
+ 
+ from .constants import STATE_FOLDERS
+ from .utils import parse_filename
++from .workflows import WorkflowError, workflow_for_metadata
+ 
+ 
+ @dataclass
+@@ -20,6 +21,8 @@ class StoreRecord:
+     priority: int = 9
+     branch: str | None = None
+     parent: int | None = None
++    workflow: str | None = None
++    workflow_version: int | None = None
+     declared_state: str | None = None
+     blocker_refs: list = field(default_factory=list)
+     codes: list[str] = field(default_factory=list)
+@@ -98,6 +101,14 @@ def inventory_store(tasks_path):
+             )
+             if not isinstance(record.blocker_refs, list):
+                 record.blocker_refs = []
++            if valid:
++                try:
++                    workflow = workflow_for_metadata(metadata)
++                except WorkflowError:
++                    record.codes.append("INVALID_WORKFLOW")
++                else:
++                    record.workflow = workflow.identity
++                    record.workflow_version = workflow.version
+             if metadata_code:
+                 record.codes.append(metadata_code)
+             if valid:
+@@ -139,6 +150,7 @@ def inventory_store(tasks_path):
+                         "MISSING_BRANCH": "Task metadata has no canonical branch.",
+                         "STATE_MISMATCH": "Declared task state differs from its folder state.",
+                         "DUPLICATE_ID": "Task ID is duplicated by another local record.",
++                        "INVALID_WORKFLOW": "Task workflow identity or version is invalid.",
+                     }[code],
+                 }
+             )

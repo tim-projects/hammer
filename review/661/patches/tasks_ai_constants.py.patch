@@ -1,0 +1,15 @@
+diff --git a/tasks_ai/constants.py b/tasks_ai/constants.py
+index 221ac07c..dc161d7c 100644
+--- a/tasks_ai/constants.py
++++ b/tasks_ai/constants.py
+@@ -75,8 +75,8 @@ TASKS_GITIGNORE_MANAGED_LINES = frozenset(
+         "# User-authored entries",
+     }
+ )
+-TASK_TYPES = ("task", "issue", "docs", "test", "epic")
+-CLI_TASK_TYPES = ("task", "issue", "docs", "epic")
++TASK_TYPES = ("task", "code", "issue", "docs", "epic", "test", "cyber", "goal")
++CLI_TASK_TYPES = TASK_TYPES
+ STATE_FOLDERS = {
+     "BACKLOG": "backlog",
+     "READY": "ready",

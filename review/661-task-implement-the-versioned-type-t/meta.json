@@ -1,0 +1,113 @@
+{
+  "Id": 661,
+  "Ti": "Implement the versioned type-to-workflow registry and deterministic routing",
+  "Ty": "task",
+  "Cr": "261211 15:14",
+  "Bl": [
+    "581-task-epic-audit-and-refine-the-lega"
+  ],
+  "Pr": 1,
+  "Br": "661-PROGRESSING",
+  "Pt": 646,
+  "Rv": 2,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797218291.214657,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "10264aeacf12bb69e10016658f8e5d5bf9587775",
+  "PatchFiles": [
+    {
+      "file": "data/errors.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/data_errors.json.patch"
+    },
+    {
+      "file": "data/hints.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/data_hints.json.patch"
+    },
+    {
+      "file": "tasks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks.py.patch"
+    },
+    {
+      "file": "tasks_ai/cli.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_cli.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/cleanup.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_commands_cleanup.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/create.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_commands_create.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/doctor.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_commands_doctor.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/list.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_commands_list.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/modify.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_commands_modify.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/move.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_commands_move.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/show.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_commands_show.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/status.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_commands_status.py.patch"
+    },
+    {
+      "file": "tasks_ai/constants.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_constants.py.patch"
+    },
+    {
+      "file": "tasks_ai/guard_engine.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_guard_engine.py.patch"
+    },
+    {
+      "file": "tasks_ai/pipeline.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_pipeline.py.patch"
+    },
+    {
+      "file": "tasks_ai/store_inventory.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_store_inventory.py.patch"
+    },
+    {
+      "file": "tasks_ai/workflows.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tasks_ai_workflows.py.patch"
+    },
+    {
+      "file": "tests/test_epic_task_type.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tests_test_epic_task_type.py.patch"
+    },
+    {
+      "file": "tests/test_prod_ready_check.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tests_test_prod_ready_check.py.patch"
+    },
+    {
+      "file": "tests/test_workflow_registry.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/661/patches/tests_test_workflow_registry.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "96aed5b84c888624d13a4cf4b1cedfc4b10f74f3",
+    "base": "10264aeacf12bb69e10016658f8e5d5bf9587775"
+  }
+}

@@ -1,0 +1,28 @@
+diff --git a/tasks_ai/commands/create.py b/tasks_ai/commands/create.py
+index 0980b8ad..b919c8fa 100644
+--- a/tasks_ai/commands/create.py
++++ b/tasks_ai/commands/create.py
+@@ -14,6 +14,7 @@ from ..utils import (
+     store_lock,
+ )
+ from ..version import RECORD_VERSION, RECORD_VERSION_KEY
++from ..workflows import workflow_metadata
+ 
+ 
+ def run(
+@@ -176,6 +177,7 @@ def _create_locked(
+             "Br": task_id,
+             "Pt": parent_id,
+             RECORD_VERSION_KEY: RECORD_VERSION,
++            **workflow_metadata(task_type),
+         },
+         parts={
+             "story": story or "",
+@@ -293,6 +295,7 @@ def _create_locked(
+                 "Br": pair_task_id,
+                 "Pt": numeric_id,
+                 RECORD_VERSION_KEY: RECORD_VERSION,
++                **workflow_metadata("task"),
+             },
+             parts={
+                 "story": story or "",

@@ -1,0 +1,18 @@
+diff --git a/tests/test_epic_task_type.py b/tests/test_epic_task_type.py
+index 84b2eb0e..d5af62b6 100644
+--- a/tests/test_epic_task_type.py
++++ b/tests/test_epic_task_type.py
+@@ -94,7 +94,12 @@ class EpicTaskTypeTest(HammerTestBase):
+         after = self.metadata(task["file"])
+ 
+         self.assertEqual(payload["type"], "epic")
+-        expected_metadata = {**before, "Ty": "epic"}
++        expected_metadata = {
++            **before,
++            "Ty": "epic",
++            "Wf": "epic-delivery-workflow",
++            "Wv": 1,
++        }
+         self.assertEqual(after, expected_metadata)
+         self.assertIn(task["file"], self.backlog_records())
+         with open(history_before, encoding="utf-8") as handle:
