@@ -27,5 +27,8 @@
       "ts": 1797282105.5847962,
       "prev_hash": "aaa074bb4e8858e0ccf6fa963c47ca4a5ae6333a2ab498f0203f8e61e82ce14b"
     }
-  ]
+  ],
+  "summary": "Reviewed all three audit patches. The 581-row ledger uses metadata-only exact predicates with 319 legacy task and 2 obsolete code candidates; the matrix covers production, workflow, lifecycle, naming, review, board, guard, hook, CLI, docs, tests, fixtures, risks, and sequence; verification records passing focused tests and protected-file integrity.",
+  "summary_at": 1797282175.2905145,
+  "reviewed_at": 1797282175.2905154
 }
