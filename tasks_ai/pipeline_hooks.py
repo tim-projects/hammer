@@ -748,7 +748,18 @@ class WorktreeSyncHook(PipelineHook):
                 remote=remote,
             )
 
-        conflicts = cli.git.conflicting_files(worktree_path, merge_source)
+        clean_source = cli.git.tasks_free_commit(merge_source)
+        if not clean_source:
+            cli.next_step(
+                "WORKTREE_SYNC_CONFLICT",
+                task_id=task_id,
+                branch=branch,
+                default=default_branch,
+                local_commit=local_commit,
+                paths=".tasks",
+                worktree_path=worktree_path,
+            )
+        conflicts = cli.git.conflicting_files(worktree_path, clean_source)
         local_paths = cli.git.uncommitted_files(worktree_path)
         if conflicts:
             cli.next_step(
@@ -776,7 +787,7 @@ class WorktreeSyncHook(PipelineHook):
                 worktree_path,
                 default_branch,
                 branch,
-                merge_source=merge_source,
+                merge_source=clean_source,
             )
         except PipelineMergeConflict as e:
             cli.next_step(
