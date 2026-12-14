@@ -16,10 +16,14 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
-  "ApSha256": {},
-  "ApAt": null,
-  "ApBase": "",
+  "Ap": "APPROVED",
+  "ApSha256": {
+    "audit_task-691_board-inventory.jsonl.patch": "acd9156d8da44d905860ebf076861f0bbdcb3fc6dc68e61d18bdb94c9cbf52d9",
+    "audit_task-691_impact-matrix.md.patch": "8d47d10008b47607d4c59cba15753a5af1fbd737daa590a0c4d45e0730daee18",
+    "audit_task-691_verification.json.patch": "0ff54b1d438b7f536ec400e753a569dc6b5f078b23413ece2cb1062ada53664e"
+  },
+  "ApAt": 1797282552.4127228,
+  "ApBase": "d9aff75e0a6de44e25e39e893e797d0cef01c6ce",
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1797281859.515196,
