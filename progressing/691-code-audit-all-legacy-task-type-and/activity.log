@@ -1,0 +1,1 @@
+[2026-12-14 16:11:25] DASHBOARD INFRASTRUCTURE FAILURE: pm-inject could not create/find the task 691 agent window (INJECT_FAILED); pm-status exists=false and pm-capture failed. No task work started. Requires COO escalation/dashboard recovery.
