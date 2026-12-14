@@ -9,5 +9,8 @@
       "ts": 1797251903.3891585,
       "prev_hash": null
     }
-  ]
+  ],
+  "summary": "Reviewed the sole generated patch: it adds four isolated CLI-facing tests covering all eight workflow identities, persisted Wf/Wv routing, conversion and read-surface agreement, fail-closed invalid metadata without mutation, and doctor/cleanup diagnostics; no unrelated changes or regressions found.",
+  "summary_at": 1797252013.3977487,
+  "reviewed_at": 1797252013.3977497
 }
