@@ -170,6 +170,15 @@
       "bytes": 632,
       "ts": 1797218520.5279489,
       "prev_hash": "d4dabb352c10414cefbf178fad1f03d4cd21587b42c7bc6ebb85814498133212"
+    },
+    {
+      "seq": 20,
+      "file": "tests/test_workflow_registry.py",
+      "patch": "tests_test_workflow_registry.py.patch",
+      "sha256": "7cc034a8fadaca51f5979cbdf41b0b6c672deab37eed4446fc13cb74c8d2d525",
+      "bytes": 7082,
+      "ts": 1797218524.8027806,
+      "prev_hash": "42322816df9f99abde4bb3e992d7c0acd968b5d0551f22f3fff6a9ecb19fc775"
     }
   ]
 }
