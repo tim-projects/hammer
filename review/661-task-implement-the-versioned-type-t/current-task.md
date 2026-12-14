@@ -2,10 +2,4 @@
 Task: 661-task-implement-the-versioned-type-t
 ---
 
-- Progress:
-  - Implemented immutable versioned workflow definitions and registry for exactly eight public task types.
-  - Persisted workflow identity/version (`Wf`/`Wv`) on new and converted records.
-  - Routed transitions, inventory, list/show/status, doctor, cleanup, guards, hooks, and CLI choices through the registry; invalid metadata fails closed before mutation.
-  - Added focused registry tests (7 passed) and corrected the existing epic-conversion expectation to include the epic workflow metadata.
-  - Implementation commit: `56edaa38` (`Implement versioned type workflow registry`).
-  - Ruff lint/format and `git diff --check` pass.
+Completed the shared workflow-registry foundation in commit 56edaa38. Registry defines exactly eight versioned workflows with stages, transitions, artifacts, gates, roles, completion semantics, and cleanup behavior. Metadata-authoritative routing rejects unknown, partial, and mismatched Wf/Wv values before mutation. Public consumers now expose or validate workflow identity/version.
