@@ -27,5 +27,8 @@
       "ts": 1797307078.1316934,
       "prev_hash": "dfb4a4b3276e7b3103007a25a2719d43dda46a17c184599a408776c549cac995"
     }
-  ]
+  ],
+  "summary": "Reviewed all three patches: temporary-index final merge preserves unrelated dirty bytes and index state; incoming-path overlap fails before history changes; isolated regressions and troubleshooting documentation cover the behavior.",
+  "summary_at": 1797307086.427281,
+  "reviewed_at": 1797307086.427282
 }
