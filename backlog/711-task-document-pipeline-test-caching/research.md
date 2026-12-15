@@ -1,0 +1,1 @@
+Pipeline test caching design: validate_pr_exit in tasks_ai/pipeline.py:326-335 already writes Tp/TpBase after running cli.run_tool('all'). The gap: it doesn't check these fields before running tests. Design adds early-return when Tp==true AND TpBase==current base commit SHA, skipping the full test suite. Invalidates when base changes.
