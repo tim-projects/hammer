@@ -9,5 +9,8 @@
       "ts": 1797315319.4046214,
       "prev_hash": null
     }
-  ]
+  ],
+  "summary": "Reviewed the sole refreshed patch in full: it replaces only the two Markdown trailing-space hard breaks in audit/task-691/impact-matrix.md with explicit HTML line breaks. No content, evidence, metadata, or runtime behavior changed, and the protected root AGENTS.md remains outside the patch.",
+  "summary_at": 1797315348.5230122,
+  "reviewed_at": 1797315348.5230136
 }
