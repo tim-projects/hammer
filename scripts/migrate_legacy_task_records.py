@@ -677,13 +677,13 @@ def apply_plan(plan: Plan, backup_root: Path | None = None) -> dict[str, Any]:
         backup, manifest = create_backup(plan, backup_root)
         journal = backup / "rollback-journal.jsonl"
         manifest_hash = sha256_file(backup / "manifest.json")
-        written: list[Record] = []
+        attempted: list[Record] = []
         try:
             for record in plan.candidates:
                 transformed = transformed_metadata(record)
                 verify_preserved_metadata(record, transformed)
+                attempted.append(record)
                 atomic_write(record.metadata_path, json_bytes(transformed))
-                written.append(record)
                 append_journal(
                     journal,
                     {
@@ -726,7 +726,7 @@ def apply_plan(plan: Plan, backup_root: Path | None = None) -> dict[str, Any]:
                 backup,
                 manifest,
                 journal,
-                {record.relative_path for record in written},
+                {record.relative_path for record in attempted},
             )
             append_journal(journal, {"step": "rolled_back", "result": "complete"})
             raise MigrationError(f"migration failed and was rolled back: {error}") from error
