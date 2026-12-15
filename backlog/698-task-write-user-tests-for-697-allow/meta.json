@@ -1,0 +1,13 @@
+{
+  "Id": 698,
+  "Ti": "Write user tests for 697: Allow whitelisted main-branch files to be committed before direct merge",
+  "Ty": "task",
+  "Cr": "261215 05:48",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "698-PROGRESSING",
+  "Pt": 697,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
