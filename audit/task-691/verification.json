@@ -2,6 +2,7 @@
   "task_id": 691,
   "audit_date": "2026-12-15",
   "source_revision": "ff1538fe33998884014853d6d9e26d7d88380f70",
+  "board_snapshot_generated_at": "2026-12-15T22:12:08Z",
   "artifact": "audit/task-691/impact-matrix.md",
   "checks": {
     "impact_matrix_reference_ranges": {
@@ -11,10 +12,16 @@
     },
     "physical_board_records": {
       "status": "PASS",
-      "records": 589,
-      "cli_visible_non_archived_records": 437,
+      "evidence_kind": "timestamped_board_snapshot",
+      "generated_at": "2026-12-15T22:12:08Z",
+      "source_revision": "ff1538fe33998884014853d6d9e26d7d88380f70",
+      "records": 599,
+      "cli_visible_non_archived_records": 447,
+      "counts_are_invariant_totals": false,
+      "counts_are_migration_caps": false,
+      "migration_must_recompute_candidates_from_metadata_at_execution_time": true,
       "classifications": {
-        "legacy_task_candidate": 323,
+        "legacy_task_candidate": 333,
         "code_workflow_candidate": 4,
         "missing_type": 188,
         "other_type_missing_workflow": 72,
@@ -22,7 +29,7 @@
       },
       "legacy_task_candidate_breakdown": {
         "task_with_both_workflow_fields_absent": 317,
-        "task_with_generic_task_workflow_at_version_1": 6
+        "task_with_generic_task_workflow_at_version_1": 16
       },
       "partial_or_invalid_task_code_records": 0,
       "branch_pattern_violations": 0,
@@ -41,7 +48,7 @@
         "D01": "hooks.py range corrected to 10-33",
         "D02": "create-call-sites.txt published",
         "D03": "source revision and troubleshooting references refreshed",
-        "D04": "physical-board ledger and counts regenerated",
+        "D04": "physical-board ledger and counts regenerated as timestamped evidence; migration recomputes candidates from metadata at execution time",
         "D05": "all omitted production consumers assigned exact dispositions K01-K15",
         "D06": "tracked main-content and protected-root hashes published separately"
       }
@@ -59,7 +66,7 @@
     "focused_registry_tests": {
       "status": "PASS",
       "command": "python3 -m unittest tests.test_task_701_audit_artifacts",
-      "tests_run": 6
+      "tests_run": 7
     },
     "diff_check": {
       "status": "PASS",

@@ -47,27 +47,54 @@ class Task701AuditArtifactTests(unittest.TestCase):
             classify({"Ty": "task", "Wf": "generic-task-workflow", "Wv": 2})[0],
         )
 
-    def test_current_ledger_rebuilds_exact_counts_and_unique_records(self):
+    def test_published_ledger_is_timestamped_evidence(self):
         rows = [
             json.loads(line)
             for line in (AUDIT / "board-inventory.jsonl").read_text().splitlines()
         ]
+        manifest = json.loads((AUDIT / "board-snapshot.json").read_text())
         counts = Counter(row["classification"] for row in rows)
-        self.assertEqual(589, len(rows))
-        self.assertEqual(589, len({row["id"] for row in rows}))
-        self.assertEqual(589, len({row["path"] for row in rows}))
-        self.assertEqual(437, sum(row["state"] != "archived" for row in rows))
+
+        self.assertEqual(manifest["physical_records"], len(rows))
+        self.assertEqual(manifest["physical_records"], len({row["id"] for row in rows}))
+        self.assertEqual(manifest["physical_records"], len({row["path"] for row in rows}))
         self.assertEqual(
-            {
-                "legacy_task_candidate": 323,
-                "code_workflow_candidate": 4,
-                "missing_type": 188,
-                "other_type_missing_workflow": 72,
-                "other_type_with_workflow": 2,
-            },
-            dict(counts),
+            manifest["non_archived_records"],
+            sum(row["state"] != "archived" for row in rows),
         )
-        self.assertEqual(0, counts["partial_or_invalid_task_code"])
+        self.assertEqual(dict(sorted(counts.items())), manifest["classifications"])
+        self.assertEqual(
+            "timestamped_board_evidence_snapshot",
+            manifest["artifact_kind"],
+        )
+        self.assertTrue(manifest["contract"]["counts_are_timestamped_evidence"])
+        self.assertFalse(manifest["contract"]["counts_are_invariant_totals"])
+        self.assertFalse(manifest["contract"]["counts_are_migration_caps"])
+        self.assertIn(
+            "recompute the exact candidate set",
+            manifest["contract"]["migration_selection"],
+        )
+
+    def test_snapshot_counts_are_not_encoded_as_migration_caps(self):
+        matrix = (AUDIT / "impact-matrix.md").read_text(encoding="utf-8")
+        verification = json.loads((AUDIT / "verification.json").read_text())
+        physical = verification["checks"]["physical_board_records"]
+
+        self.assertFalse(physical["counts_are_invariant_totals"])
+        self.assertFalse(physical["counts_are_migration_caps"])
+        self.assertTrue(
+            physical[
+                "migration_must_recompute_candidates_from_metadata_at_execution_time"
+            ]
+        )
+        self.assertIn(
+            "evidence snapshots, not invariant totals or migration caps",
+            matrix,
+        )
+        self.assertIn(
+            "recompute the exact candidate set from each record's metadata",
+            matrix,
+        )
 
     def test_generator_reproduces_a_physical_ledger(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -105,6 +132,8 @@ class Task701AuditArtifactTests(unittest.TestCase):
                     str(output),
                     "--source-revision",
                     "test-revision",
+                    "--generated-at",
+                    "2026-01-01T00:00:00Z",
                 ],
                 cwd=ROOT,
                 check=True,
@@ -117,6 +146,13 @@ class Task701AuditArtifactTests(unittest.TestCase):
                 for line in (output / "board-inventory.jsonl").read_text().splitlines()
             ]
             self.assertEqual("legacy_task_candidate", rows[0]["classification"])
+            manifest = json.loads((output / "board-snapshot.json").read_text())
+            self.assertEqual("test-revision", manifest["source_revision"])
+            self.assertEqual(
+                "2026-01-01T00:00:00Z",
+                manifest["generated_at"],
+            )
+            self.assertFalse(manifest["contract"]["counts_are_migration_caps"])
 
     def test_matrix_has_no_missing_or_out_of_range_references(self):
         matrix = (AUDIT / "impact-matrix.md").read_text(encoding="utf-8")

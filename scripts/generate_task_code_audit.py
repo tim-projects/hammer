@@ -9,6 +9,7 @@ import hashlib
 import json
 import re
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -132,6 +133,35 @@ def build_create_call_sites(root: Path) -> tuple[list[str], list[str]]:
     return sorted(set(python_calls)), sorted(set(cli_calls))
 
 
+def write_snapshot_manifest(
+    rows: list[dict[str, Any]],
+    output: Path,
+    source_revision: str,
+    generated_at: str,
+) -> None:
+    counts = Counter(row["classification"] for row in rows)
+    manifest = {
+        "artifact_kind": "timestamped_board_evidence_snapshot",
+        "source_revision": source_revision,
+        "generated_at": generated_at,
+        "board_path": ".tasks",
+        "physical_records": len(rows),
+        "non_archived_records": sum(row["state"] != "archived" for row in rows),
+        "classifications": dict(sorted(counts.items())),
+        "contract": {
+            "counts_are_timestamped_evidence": True,
+            "counts_are_invariant_totals": False,
+            "counts_are_migration_caps": False,
+            "migration_selection": (
+                "At execution time, recompute the exact candidate set from each "
+                "record's metadata using the exact predicates in impact-matrix.md "
+                "section 4."
+            ),
+        },
+    }
+    output.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+
 def write_inventory(rows: list[dict[str, Any]], output: Path) -> None:
     output.write_text(
         "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows),
@@ -140,11 +170,16 @@ def write_inventory(rows: list[dict[str, Any]], output: Path) -> None:
 
 
 def write_create_call_sites(
-    python_calls: list[str], cli_calls: list[str], output: Path, source_revision: str
+    python_calls: list[str],
+    cli_calls: list[str],
+    output: Path,
+    source_revision: str,
+    generated_at: str,
 ) -> None:
     lines = [
         "Task 691 task-record creation call-site inventory",
         f"Source revision: {source_revision}",
+        f"Generated at: {generated_at}",
         "Scope: Python calls named create/create_task plus CLI argv lists/tuples containing create.",
         "Excluded: branch-create commands, parser registrations, and non-CLI sets.",
         f"Python create/create_task calls: {len(python_calls)}",
@@ -188,22 +223,38 @@ def main() -> int:
     parser.add_argument("--board", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--source-revision", required=True)
+    parser.add_argument(
+        "--generated-at",
+        help="UTC ISO-8601 snapshot timestamp; defaults to the current time",
+    )
     args = parser.parse_args()
+    generated_at = args.generated_at or datetime.now().astimezone().isoformat(
+        timespec="seconds"
+    )
 
     rows = build_inventory(args.board)
     python_calls, cli_calls = build_create_call_sites(Path(__file__).resolve().parents[1])
     args.output_dir.mkdir(parents=True, exist_ok=True)
     write_inventory(rows, args.output_dir / "board-inventory.jsonl")
+    write_snapshot_manifest(
+        rows,
+        args.output_dir / "board-snapshot.json",
+        args.source_revision,
+        generated_at,
+    )
     write_create_call_sites(
         python_calls,
         cli_calls,
         args.output_dir / "create-call-sites.txt",
         args.source_revision,
+        generated_at,
     )
     counts = Counter(row["classification"] for row in rows)
     print(
         json.dumps(
             {
+                "source_revision": args.source_revision,
+                "generated_at": generated_at,
                 "physical_records": len(rows),
                 "non_archived_records": sum(row["state"] != "archived" for row in rows),
                 "classifications": dict(sorted(counts.items())),

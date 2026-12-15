@@ -2,6 +2,8 @@
 
 Audit date: 2026-12-15<br>
 Source revision: `ff1538fe33998884014853d6d9e26d7d88380f70`<br>
+Board snapshot generated at: `2026-12-15T22:12:08Z`<br>
+Snapshot manifest: `audit/task-691/board-snapshot.json`<br>
 Scope: read-only repository and board analysis; no task/code runtime behavior changed.
 
 ## 1. Decision summary
@@ -182,9 +184,9 @@ The current implementation does **not** yet provide separate behavior per regist
 
 | ID | Evidence | Finding | Class | Required disposition |
 |---|---|---|---|---|
-| J01 | `audit/task-691/board-inventory.jsonl:1-589` | The refreshed canonical board has **589 physical records** across all states; **437** are non-archived. | R | Board migration/discovery must scan the supplied board, not trust a filtered CLI listing. |
-| J02 | `audit/task-691/board-inventory.jsonl` (classification `legacy_task_candidate`) | **323** records are exact legacy task-origin candidates: 317 have `Ty=task` with both `Wf/Wv` absent, and 6 have `Ty=task`, `Wf=generic-task-workflow`, `Wv=1`. | M | Convert exactly these records under the approved script. |
-| J03 | `audit/task-691/board-inventory.jsonl` (classification `code_workflow_candidate`) | **4** records are `Ty=code`, `Wf=code-delivery-workflow`, `Wv=1` (tasks 691, 693, 699, and 701). | M | Change only the obsolete workflow identity to `code-workflow`; preserve type and all other metadata. |
+| J01 | `audit/task-691/board-inventory.jsonl:1-599`; `audit/task-691/board-snapshot.json` | At the timestamped snapshot, the board had **599 physical records** across all states; **447** were non-archived. These are evidence counts, not invariant totals or migration caps. | R | Board migration/discovery must scan the supplied board at execution time, not trust a filtered CLI listing or this snapshot count. |
+| J02 | `audit/task-691/board-inventory.jsonl` (classification `legacy_task_candidate`) | At the timestamped snapshot, **333** records matched the legacy task-origin predicates: 317 had `Ty=task` with both `Wf/Wv` absent, and 16 had `Ty=task`, `Wf=generic-task-workflow`, `Wv=1`. | M | At migration execution time, recompute the exact candidate set from each record's metadata using the section 4 predicates; do not treat 333 as a fixed count or cap. |
+| J03 | `audit/task-691/board-inventory.jsonl` (classification `code_workflow_candidate`) | At the timestamped snapshot, **4** records matched `Ty=code`, `Wf=code-delivery-workflow`, `Wv=1` (tasks 691, 693, 699, and 701). | M | At migration execution time, recompute the exact candidate set from each record's metadata using the section 4 predicates; do not treat 4 as a fixed count or cap. |
 | J04 | `audit/task-691/board-inventory.jsonl` (classification `missing_type`) | **188** physical records have no `Ty`; 65 are non-archived. Their folders often say `task`, but folder inference is not an approved migration predicate. | R | Reject from the exact migration and report for separate disposition; never guess them into code. |
 | J05 | `audit/task-691/board-inventory.jsonl` (classifications `other_type_missing_workflow`, `other_type_with_workflow`) | 72 non-task/code records have absent workflow metadata and 2 have their unrelated issue workflow metadata. Other type workflows are unaffected by this split. | U | Do not migrate them in the task/code script. Their existing fallback policy is outside task 691’s scope. |
 | J06 | `audit/task-691/board-inventory.jsonl` | Every physical record currently uses `Br=<id>-PROGRESSING`; no current record stores a slug branch in metadata. | M+R | Preserve `Br`; do not rename branches or worktrees. |
@@ -231,7 +233,7 @@ OBSOLETE_CODE_CANDIDATE:
   AND Wv == 1
 ```
 
-The exact candidate sets are mutually exclusive and are the only records the script may transform.
+The predicates define mutually exclusive candidate sets and are the only records the script may transform. The migration must recompute those sets from each record's metadata at execution time; the timestamped ledger and counts are evidence snapshots, not invariant totals or migration caps.
 
 ### 4.3 Explicit compatibility marker
 
@@ -304,7 +306,7 @@ The script required by task 693 must satisfy every item below. These are concret
 2. Produce a deterministic plan before apply, sorted by board-relative path and record ID.
 3. Each plan row states record path, before hash, exact predicate class, intended metadata delta, after hash, and disposition.
 4. The plan includes separate candidate, untouched, and rejection ledgers. A rejection must state the failed predicate and required operator action.
-5. Selection uses only the predicates in section 4. A folder parsed as `task` never makes a record a candidate; a title containing “code” never makes a record a candidate.
+5. Selection uses only the predicates in section 4 and is recomputed from metadata at execution time. A folder parsed as `task` never makes a record a candidate; a title containing “code” never makes a record a candidate. Snapshot counts are evidence only and must not cap or otherwise constrain the execution-time candidate set.
 6. Unknown, partial, ambiguous, malformed, duplicate-ID, or mismatched metadata is rejected fail-closed and never guessed.
 
 ### 5.3 Backup, atomicity, and rollback
@@ -406,10 +408,10 @@ The exact task-record creation inventory is preserved in `audit/task-691/create-
 | Task workflow inherits code validation/review/provisioning hooks | High | Global hook registration and state-only gates | Workflow-aware hook/gate dispatch plus cross-type denial tests. |
 | Default-create regression suite changes behavior unintentionally | High | 243 exact creation sites in `create-call-sites.txt` | Classify code-pipeline fixtures versus new task fixtures; run focused then full suite. |
 | Shared task-store lock is not honored by migration | High | Hammer lock at `tasks_ai/utils.py:136-158` | Use the same `.hammer-lock` advisory lock during apply. |
-| Legacy board is partially migrated | High | 327 exact candidates, 188 missing-type records | Deterministic plan, all-or-nothing rollback, idempotency, and explicit rejection report. |
-| Root `list.json` or `hammer tasks list` is mistaken for the full board | Medium | 589 physical vs 437 non-archived records | Scan the supplied board directory directly; publish both counts. |
+| Legacy board is partially migrated | High | Timestamp snapshot had 337 predicate matches and 188 missing-type records | Recompute candidates from metadata at execution time; use deterministic plan, all-or-nothing rollback, idempotency, and explicit rejection report. |
+| Root `list.json` or `hammer tasks list` is mistaken for the full board | Medium | Timestamp snapshot had 599 physical and 447 non-archived records | Scan the supplied board directory directly at execution time; treat published counts as evidence only. |
 | Old `docs/VNEXT_MIGRATION.md` Git-renaming procedure is reused | Medium | `docs/VNEXT_MIGRATION.md:120-166` | Label that guide as store-layout migration only; give task/code migration its own guide. |
-| Existing code records become invalid during a staged release | Medium | Four `code-delivery-workflow` records | Coordinate runtime release and board migration under maintenance; do not leave old identity in final registry. |
+| Existing code records become invalid during a staged release | Medium | Timestamp snapshot had four `code-delivery-workflow` records | Recompute obsolete-code candidates at execution time; coordinate runtime release and board migration under maintenance; do not leave old identity in final registry. |
 
 ## 8. Dependency-aware implementation sequence
 

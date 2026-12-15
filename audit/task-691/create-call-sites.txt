@@ -1,5 +1,6 @@
 Task 691 task-record creation call-site inventory
 Source revision: ff1538fe33998884014853d6d9e26d7d88380f70
+Generated at: 2026-12-15T22:12:08Z
 Scope: Python calls named create/create_task plus CLI argv lists/tuples containing create.
 Excluded: branch-create commands, parser registrations, and non-CLI sets.
 Python create/create_task calls: 122
