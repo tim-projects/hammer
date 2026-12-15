@@ -19,7 +19,7 @@
 ## Focused validation
 
 - `python3 -m unittest tests.test_legacy_task_migration` — 14 tests passed.
-- `python3 -m unittest tests.test_legacy_task_migration tests.test_doctor_guard_anomalies tests.test_doctor_review_patch_storage` — 16 tests passed.
+- `python3 -m unittest tests.test_legacy_task_migration tests.test_doctor_guard_anomalies tests.test_doctor_review_patch_storage` — 18 tests passed.
 - `python3 -m ruff check scripts/migrate_legacy_task_records.py tests/test_legacy_task_migration.py tasks_ai/commands/doctor.py` — passed.
 - `pyright scripts/migrate_legacy_task_records.py tests/test_legacy_task_migration.py tasks_ai/commands/doctor.py` — 0 errors, 0 warnings.
 - `git diff --check` — passed.
