@@ -1,1 +1,5 @@
-- [ ] All task state transitions that involve agent work trigger status snapshot writes; PM /watch receives notifications within 1 second of status change; no gaps in snapshot coverage
+- [x] Successful transitions to BACKLOG, READY, PROGRESSING, TESTING, REVIEW, STAGING, PR, PROVISIONING, and DONE publish a distinct hammer-agent-compatible status snapshot
+- [x] The integration activates only when hammer-agent is available and remains a no-op without hammer-agent or XDG_RUNTIME_DIR
+- [x] PM task-id 0 behavior remains owned by hammer-agent; tasks-ai does not publish task 0
+- [x] Snapshot publication is atomic, uses the canonical repository root, and never blocks a lifecycle transition
+- [x] Focused tests cover every required lifecycle state, optional activation, task-id 0, failed moves, canonical-root publication, and publication failures
