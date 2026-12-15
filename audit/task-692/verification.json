@@ -1,0 +1,203 @@
+{
+  "task_id": 692,
+  "verdict": "DISCREPANCIES_FOUND",
+  "validated_revision": "ff1538fe33998884014853d6d9e26d7d88380f70",
+  "audit_source_revision": "b5e742f73605192e37d6645384351dab0c618c68",
+  "summary": "Task 691's metadata predicates, snapshot classifications, workflow identities, and migration safety contract are substantially correct. The evidence is not clean enough to accept as an authoritative current-main inventory because of one invalid reference, one absent referenced artifact, stale current-board counts, stale source-scope references, omitted production consumers, and an ambiguous protected-file hash claim.",
+  "checks": {
+    "snapshot_inventory": {
+      "status": "PASS",
+      "records": 581,
+      "unique_ids": 581,
+      "unique_paths": 581,
+      "classifications": {
+        "legacy_task_candidate": 319,
+        "code_workflow_candidate": 2,
+        "missing_type": 188,
+        "other_type_missing_workflow": 72
+      },
+      "legacy_task_candidate_breakdown": {
+        "task_with_both_workflow_fields_absent": 317,
+        "task_with_generic_task_workflow_at_version_1": 2
+      },
+      "non_archived_records": 429,
+      "missing_type_non_archived": 65,
+      "partial_or_invalid_task_code_records": 0,
+      "branch_pattern_violations": 0,
+      "classification_changes_against_current_ledger": 0
+    },
+    "current_supplied_board_ledger": {
+      "status": "STALE_IN_TASK_691",
+      "physical_records": 587,
+      "cli_visible_non_archived_records": 435,
+      "classifications": {
+        "legacy_task_candidate": 322,
+        "code_workflow_candidate": 3,
+        "missing_type": 188,
+        "other_type_missing_workflow": 72,
+        "other_type_with_workflow": 2
+      },
+      "partial_or_invalid_task_code_records": 0,
+      "branch_pattern_violations": 0,
+      "records_added_since_snapshot": [
+        {
+          "id": 695,
+          "state": "done",
+          "classification": "other_type_with_workflow",
+          "type": "issue",
+          "workflow": "issue-resolution-workflow",
+          "workflow_version": 1
+        },
+        {
+          "id": 696,
+          "state": "backlog",
+          "classification": "legacy_task_candidate",
+          "type": "task",
+          "workflow": "generic-task-workflow",
+          "workflow_version": 1
+        },
+        {
+          "id": 697,
+          "state": "progressing",
+          "classification": "other_type_with_workflow",
+          "type": "issue",
+          "workflow": "issue-resolution-workflow",
+          "workflow_version": 1
+        },
+        {
+          "id": 698,
+          "state": "backlog",
+          "classification": "legacy_task_candidate",
+          "type": "task",
+          "workflow": "generic-task-workflow",
+          "workflow_version": 1
+        },
+        {
+          "id": 699,
+          "state": "progressing",
+          "classification": "code_workflow_candidate",
+          "type": "code",
+          "workflow": "code-delivery-workflow",
+          "workflow_version": 1
+        },
+        {
+          "id": 700,
+          "state": "backlog",
+          "classification": "legacy_task_candidate",
+          "type": "task",
+          "workflow": "generic-task-workflow",
+          "workflow_version": 1
+        }
+      ],
+      "snapshot_record_metadata_changed": [691, 692, 693],
+      "snapshot_record_classification_changed": []
+    },
+    "matrix_reference_ranges": {
+      "status": "FAIL",
+      "authoritative_table_references_checked": 96,
+      "missing_or_out_of_range": 1,
+      "invalid_references": [
+        {
+          "impact_matrix_line": 122,
+          "reference": "tasks_ai/hooks.py:10-34",
+          "observed_file_line_count": 33
+        }
+      ]
+    },
+    "referenced_artifacts": {
+      "status": "FAIL",
+      "missing": [
+        "audit/task-691/create-call-sites.txt"
+      ],
+      "claim_lines": [374, 387]
+    },
+    "focused_registry_tests": {
+      "status": "PASS",
+      "command": "python3 -m unittest tests.test_workflow_registry tests.test_task_662_user_tests",
+      "tests_run": 11,
+      "duration_seconds": 156.618
+    },
+    "protected_files": {
+      "status": "SCOPE_MISMATCH",
+      "current_main_agents_sha256": "694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85",
+      "task_691_published_agents_sha256": "694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85",
+      "protected_root_agents_sha256": "e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e",
+      "protected_root_unchanged": true
+    }
+  },
+  "actionable_discrepancies": [
+    {
+      "id": "D01",
+      "severity": "medium",
+      "location": "audit/task-691/impact-matrix.md:122; audit/task-691/verification.json:7-10",
+      "claim": "All 96 authoritative matrix reference ranges exist and are in range.",
+      "observed": "tasks_ai/hooks.py has 33 lines, so tasks_ai/hooks.py:10-34 is out of range.",
+      "action": "Correct the range to 10-33 and recompute the verification result."
+    },
+    {
+      "id": "D02",
+      "severity": "medium",
+      "location": "audit/task-691/impact-matrix.md:374,387",
+      "claim": "The full create-call-site list is preserved in audit/task-691/create-call-sites.txt.",
+      "observed": "The file is absent from the task-691 audit directory and from main.",
+      "action": "Publish the artifact or remove both claims."
+    },
+    {
+      "id": "D03",
+      "severity": "medium",
+      "location": "audit/task-691/impact-matrix.md:4,135",
+      "claim": "The inventory is based on source revision b5e742f7 and cites current troubleshooting lines 159-186 and 295-317.",
+      "observed": "Current main is ff1538fe. Later documentation changes shifted the cited troubleshooting content; the equivalent current ranges are 171-198 and 307-329.",
+      "action": "Refresh source revision and affected line references, or label the artifact explicitly as a frozen b5e742f7 snapshot."
+    },
+    {
+      "id": "D04",
+      "severity": "high",
+      "location": "audit/task-691/impact-matrix.md:165-170; audit/task-691/verification.json:12-22",
+      "claim": "The canonical board has 581 physical records, 429 non-archived records, 319 legacy-task candidates, and 2 obsolete-code candidates.",
+      "observed": "The supplied current ledger has 587 physical records, 435 non-archived records, 322 legacy-task candidates, and 3 obsolete-code candidates. IDs 696, 698, and 700 are newly exact legacy-task candidates; ID 699 is a newly exact obsolete-code candidate.",
+      "action": "Regenerate the current candidate ledger before migration and do not use the 581/429/319/2 counts as current totals."
+    },
+    {
+      "id": "D05",
+      "severity": "high",
+      "location": "audit/task-691/impact-matrix.md:37-159",
+      "claim": "Every relevant production-code path is inventoried with file and line references.",
+      "observed": "Material production consumers are omitted, including tasks_ai/git_service.py:343-352, tasks_ai/utils.py:600-688, tasks_ai/task_id_allocator.py:11-29, tasks_ai/guard_engine.py:266-310, tasks_ai/audit.py:8-175, tasks_ai/review_paths.py:7-31, tasks_ai/cli_engine.py:91-99, tasks_ai/__init__.py:1, and additional state-folder consumers in tasks_ai/cli.py.",
+      "action": "Add exact dispositions for the omitted production paths before treating the matrix as repository-complete."
+    },
+    {
+      "id": "D06",
+      "severity": "medium",
+      "location": "audit/task-691/impact-matrix.md:137; audit/task-691/verification.json:44-49",
+      "claim": "AGENTS.md is protected and its expected SHA-256 is 694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85.",
+      "observed": "That hash matches current main, but the protected root file now has SHA-256 e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e. The protected root is unchanged by this task.",
+      "action": "Publish separate main-content and protected-root hashes so downstream work does not treat the root user edit as a main-branch mismatch."
+    }
+  ],
+  "confirmed_correct": [
+    "The metadata-only legacy-task, obsolete-code, partial, unknown, missing-type, and fail-closed predicates are mutually coherent.",
+    "The task and code final workflow identities and required registry dispositions are correct.",
+    "All 581 snapshot rows have unique IDs and paths, and their recorded classifications reproduce exactly.",
+    "All 581 snapshot rows use Br=<id>-PROGRESSING, and the current ledger has no partial, unknown, mismatched, or branch-pattern-invalid task/code record.",
+    "The migration safety contract correctly requires metadata-only, dry-run-first, fail-closed, atomic, rollback-capable, Git-non-interfering behavior with branch, worktree, relationship, content, and artifact preservation.",
+    "Current production still contains exactly generic-task-workflow at tasks_ai/workflows.py:99 and code-delivery-workflow at tasks_ai/workflows.py:112; no public documentation contains either obsolete literal."
+  ],
+  "omitted_production_references": [
+    "tasks_ai/git_service.py:343-352",
+    "tasks_ai/utils.py:600-688",
+    "tasks_ai/task_id_allocator.py:11-29",
+    "tasks_ai/guard_engine.py:266-310",
+    "tasks_ai/audit.py:8-175",
+    "tasks_ai/review_paths.py:7-31",
+    "tasks_ai/cli_engine.py:91-99",
+    "tasks_ai/__init__.py:1",
+    "tasks_ai/cli.py:516-546",
+    "tasks_ai/cli.py:563-613",
+    "tasks_ai/cli.py:806-949",
+    "tasks_ai/cli.py:1132-1170",
+    "tasks_ai/cli.py:1222-1229",
+    "tasks_ai/cli.py:1410-1417",
+    "tasks_ai/cli.py:1459-1475"
+  ]
+}
