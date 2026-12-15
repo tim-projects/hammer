@@ -1,0 +1,45 @@
+{
+  "Id": 695,
+  "Ti": "Support merging provisioning into a dirty default branch without losing unrelated edits",
+  "Ty": "issue",
+  "Cr": "261215 00:00",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "695-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Wf": "issue-resolution-workflow",
+  "Wv": 1,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797306910.797158,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "b5e742f73605192e37d6645384351dab0c618c68",
+  "PatchFiles": [
+    {
+      "file": "docs/TROUBLESHOOTING.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/695/patches/docs_TROUBLESHOOTING.md.patch"
+    },
+    {
+      "file": "tasks_ai/git_service.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/695/patches/tasks_ai_git_service.py.patch"
+    },
+    {
+      "file": "tests/test_prod_ready_check.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/695/patches/tests_test_prod_ready_check.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "534e4b44126e21e55c4fe42500a950e00e34f2e4",
+    "base": "b5e742f73605192e37d6645384351dab0c618c68"
+  }
+}

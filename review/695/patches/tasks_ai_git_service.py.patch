@@ -1,0 +1,170 @@
+diff --git a/tasks_ai/git_service.py b/tasks_ai/git_service.py
+index 585a3961..d3eba0f8 100644
+--- a/tasks_ai/git_service.py
++++ b/tasks_ai/git_service.py
+@@ -1,4 +1,5 @@
+ import os
++import shutil
+ import subprocess
+ import tempfile
+ 
+@@ -414,6 +415,31 @@ class GitService:
+             )
+         return findings
+ 
++    def _dirty_tracked_paths(self, repo_root: str) -> list[str]:
++        """Return tracked paths with staged or unstaged local changes."""
++        paths: set[str] = set()
++        for args in (
++            ["diff", "--name-only", "-z", "--no-renames"],
++            ["diff", "--cached", "--name-only", "-z", "--no-renames"],
++        ):
++            result = self.run([*args, "--"], cwd=repo_root, check=False)
++            if result.returncode == 0:
++                paths.update(path for path in result.stdout.split("\0") if path)
++        return sorted(paths)
++
++    def _incoming_merge_paths(
++        self, src: str, target: str, repo_root: str
++    ) -> list[str] | None:
++        """Return source-side paths that the merge into target would introduce."""
++        result = self.run(
++            ["diff", "--name-only", "-z", "--no-renames", f"{target}...{src}"],
++            cwd=repo_root,
++            check=False,
++        )
++        if result.returncode != 0:
++            return None
++        return [path for path in result.stdout.split("\0") if path]
++
+     def merge_branches(
+         self,
+         src: str,
+@@ -462,19 +488,39 @@ class GitService:
+         if not self.branch_exists(target, repo_root):
+             raise PipelineBranchMissing(target)
+ 
+-        # 2. Refuse to merge over tracked work in a shared checkout. A later
+-        # push rollback must be able to reset the target without destroying it.
++        # 2. A shared checkout may contain unrelated tracked edits. Preserve
++        # them by merging with a temporary index, but reject any overlap before
++        # the merge can create history.
++        preserve_dirty_target = False
++        dirty_paths: list[str] = []
++        incoming_paths: list[str] = []
+         if os.path.realpath(repo_root) == os.path.realpath(self.context.main_repo_root):
+-            status = self.run(
+-                ["status", "--porcelain", "--untracked-files=no"], cwd=repo_root
+-            )
+-            if status.stdout.strip():
+-                paths = [
+-                    line[3:] for line in status.stdout.splitlines() if len(line) > 3
+-                ]
+-                from .cli_errors import PipelineDirtyTarget
++            dirty_paths = self._dirty_tracked_paths(repo_root)
++            if dirty_paths:
++                current = self.run(
++                    ["rev-parse", "--abbrev-ref", "HEAD"], cwd=repo_root
++                ).stdout.strip()
++                preserve_dirty_target = (
++                    src == "provisioning"
++                    and target == self.get_default_branch()
++                    and current == target
++                    and not pull
++                )
++                if not preserve_dirty_target:
++                    from .cli_errors import PipelineDirtyTarget
++
++                    raise PipelineDirtyTarget(target, dirty_paths)
++                incoming = self._incoming_merge_paths(src, target, repo_root)
++                if incoming is None:
++                    from .cli_errors import PipelineMergeConflict
++
++                    raise PipelineMergeConflict(src, target)
++                incoming_paths = incoming
++                overlap = sorted(set(dirty_paths).intersection(incoming_paths))
++                if overlap:
++                    from .cli_errors import PipelineDirtyTarget
+ 
+-                raise PipelineDirtyTarget(target, paths)
++                    raise PipelineDirtyTarget(target, overlap)
+ 
+         # 3. Checkout target
+         checkout = self.run(["checkout", target], cwd=repo_root)
+@@ -511,21 +557,64 @@ class GitService:
+         # 6. Merge
+         msg = message or f"merge: {src} into {target}"
+         self.log(f"Merging {src} -> {target}...")
+-        merge_res = self.run(
+-            ["merge", "--no-ff", src, "-m", msg],
+-            cwd=repo_root,
+-            log_success=False,
+-        )
++        merge_env = None
++        temporary_index_dir = None
++        try:
++            if preserve_dirty_target:
++                temporary_index_dir = tempfile.mkdtemp(prefix="hammer-merge-index-")
++                temporary_index = os.path.join(temporary_index_dir, "index")
++                read_tree = self.run(
++                    ["read-tree", target],
++                    cwd=repo_root,
++                    env={"GIT_INDEX_FILE": temporary_index},
++                    check=False,
++                )
++                if read_tree.returncode != 0:
++                    from .cli_errors import PipelineMergeConflict
++
++                    raise PipelineMergeConflict(src, target)
++                merge_env = {"GIT_INDEX_FILE": temporary_index}
++            merge_res = self.run(
++                ["merge", "--no-ff", src, "-m", msg],
++                cwd=repo_root,
++                env=merge_env,
++                log_success=False,
++            )
+ 
+-        if merge_res.returncode != 0:
+-            # Abort leaves no conflict markers and no in-progress merge for the
+-            # next command to trip over, then the caller reports MERGE_CONFLICT.
+-            self.run(["merge", "--abort"], cwd=repo_root, check=False)
+-            from .cli_errors import PipelineMergeConflict
++            if merge_res.returncode != 0:
++                # Abort leaves no conflict markers and no in-progress merge for the
++                # next command to trip over, then the caller reports MERGE_CONFLICT.
++                self.run(
++                    ["merge", "--abort"],
++                    cwd=repo_root,
++                    env=merge_env,
++                    check=False,
++                )
++                from .cli_errors import PipelineMergeConflict
+ 
+-            raise PipelineMergeConflict(src, target)
++                raise PipelineMergeConflict(src, target)
++
++            after = self.run(["rev-parse", target], cwd=repo_root).stdout.strip()
++            if preserve_dirty_target and after != before:
++                # The temporary-index merge updated the branch but not the user's
++                # real index. Synchronize only incoming paths; dirty paths remain
++                # staged or unstaged exactly as the user left them.
++                sync_paths = [
++                    path for path in incoming_paths if path not in dirty_paths
++                ]
++                if sync_paths:
++                    reset = self.run(
++                        ["reset", "--quiet", target, "--", *sync_paths],
++                        cwd=repo_root,
++                        check=False,
++                    )
++                    if reset.returncode != 0:
++                        from .cli_errors import PipelineMergeConflict
+ 
+-        after = self.run(["rev-parse", target], cwd=repo_root).stdout.strip()
++                        raise PipelineMergeConflict(src, target)
++        finally:
++            if temporary_index_dir:
++                shutil.rmtree(temporary_index_dir, ignore_errors=True)
+         created_commit = before != after
+         if created_commit:
+             self.log(f"Git: Merged '{src}' into '{target}'")

@@ -1,0 +1,23 @@
+diff --git a/docs/TROUBLESHOOTING.md b/docs/TROUBLESHOOTING.md
+index 6705c3e1..5c764ccb 100644
+--- a/docs/TROUBLESHOOTING.md
++++ b/docs/TROUBLESHOOTING.md
+@@ -154,6 +154,18 @@ fields before approving the task.
+ hammer tasks unlink 17 18
+ ```
+ 
++### Dirty Default-Branch Checkout During Final Promotion
++
++**Symptom**: The default branch contains an unrelated tracked edit while a task
++is promoted from `PROVISIONING` to `DONE`.
++
++**Behavior**: The supported promotion path preserves the unrelated file bytes
++and staging state exactly. Hammer does not commit, stash, discard, or rewrite
++that edit. If the edited path overlaps a file changed by the incoming merge,
++the promotion fails closed with `LOCAL_CHANGES_PRESENT` before it creates a
++merge commit or changes the default branch's history. Resolve that overlapping
++edit in the default-branch checkout, then retry the promotion.
++
+ ### Merge Conflicts During Promotion
+ 
+ **Symptom**: Merge conflicts when moving a task to `DONE`
