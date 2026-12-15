@@ -16,10 +16,12 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
-  "ApSha256": {},
-  "ApAt": null,
-  "ApBase": "",
+  "Ap": "APPROVED",
+  "ApSha256": {
+    "audit_task-691_impact-matrix.md.patch": "628ef72b83d9e4bcb453230c3ee6106830366614cee4da7c98da109db59cfd60"
+  },
+  "ApAt": 1797315490.5209756,
+  "ApBase": "d3134bd01dc0b859904887ef6611359663a1c659",
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1797315250.424869,
