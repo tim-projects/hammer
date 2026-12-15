@@ -1,0 +1,1 @@
+- [ ] Document current Tp/TpBase metadata fields - [ ] Describe cache hit/miss logic - [ ] Define invalidation trigger (base commit change) - [ ] Link to task 709 implementation
