@@ -1,0 +1,10 @@
+- [ ] The repository defines and documents a supported Gitleaks version and installation or availability policy
+- [ ] A reusable scanner runs Gitleaks with findings redacted and fails closed when the tool is unavailable, errors, or detects a leak
+- [ ] Moving a task from STAGING to PR scans the task-introduced commit range against the canonical default-branch base
+- [ ] Moving a task from PROVISIONING to DONE scans the accumulated provisioning tree before merging it into the default branch
+- [ ] A detected secret blocks promotion without exposing the secret value in logs, task files, reports, or error messages
+- [ ] Tool-not-found and scanner-execution errors block promotion with actionable next steps
+- [ ] Repository configuration supports documented Gitleaks rules, allowlist or baseline behavior without embedding bypasses in production code
+- [ ] Focused tests cover clean task history, detected task secret, detected provisioning secret, missing binary, scanner error, and redaction
+- [ ] Existing non-secret task promotion paths remain functional
+- [ ] User and troubleshooting documentation explains both scan points, configuration, and remediation
