@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 703: Integrate /watch with task lifecycle for PM event-driven monitoring",
   "Ty": "task",
   "Cr": "261215 10:55",
-  "Bl": [],
+  "Bl": [
+    "703-task-integrate-watch-with-task-life"
+  ],
   "Pr": 2,
   "Br": "704-PROGRESSING",
   "Pt": 703,
