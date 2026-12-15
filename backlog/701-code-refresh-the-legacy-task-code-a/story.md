@@ -1,0 +1,1 @@
+As the project owner, I need the authoritative legacy task/code dependency audit refreshed after independent verification, so migration and workflow implementation use complete current-main evidence rather than stale counts, broken references, or omitted production consumers.
