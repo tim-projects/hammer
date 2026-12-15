@@ -1,0 +1,41 @@
+{
+  "Id": 704,
+  "Ti": "Write user tests for 703: Integrate /watch with task lifecycle for PM event-driven monitoring",
+  "Ty": "task",
+  "Cr": "261215 10:55",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "704-PROGRESSING",
+  "Pt": 703,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797377235.014268,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "b8912d541ae1facc4253959eb79c7c00d764fd07",
+  "PatchFiles": [
+    {
+      "file": "tasks_ai/watch.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/704/patches/tasks_ai_watch.py.patch"
+    },
+    {
+      "file": "tests/test_watch_lifecycle_user.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/704/patches/tests_test_watch_lifecycle_user.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "e08bf470a2dd5a985aaf8124991ccf119dce6970",
+    "base": "b8912d541ae1facc4253959eb79c7c00d764fd07"
+  }
+}

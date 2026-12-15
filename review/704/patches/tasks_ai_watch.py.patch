@@ -1,0 +1,43 @@
+diff --git a/tasks_ai/watch.py b/tasks_ai/watch.py
+index c248fdcf..77737f7b 100644
+--- a/tasks_ai/watch.py
++++ b/tasks_ai/watch.py
+@@ -6,6 +6,7 @@ import hashlib
+ import json
+ import os
+ import shutil
++import subprocess
+ import tempfile
+ import time
+ from pathlib import Path
+@@ -50,8 +51,28 @@ def snapshot_root(repo_root: str) -> Path | None:
+     if not base:
+         return None
+     repo = Path(repo_root).resolve()
+-    repo_hash = hashlib.sha256(str(repo).encode()).hexdigest()[:16]
+-    return Path(base) / f"{repo.name}-{repo_hash}"
++    common_dir = subprocess.run(
++        [
++            "git",
++            "-C",
++            str(repo),
++            "rev-parse",
++            "--path-format=absolute",
++            "--git-common-dir",
++        ],
++        capture_output=True,
++        text=True,
++        check=False,
++    ).stdout.strip()
++    if not common_dir:
++        repo_hash = hashlib.sha256(str(repo).encode()).hexdigest()[:16]
++        return Path(base) / f"{repo.name}-{repo_hash}"
++    common_path = Path(common_dir)
++    repo_name = (
++        common_path.parent.name if common_path.name == ".git" else common_path.name
++    )
++    repo_hash = hashlib.sha256(common_dir.encode()).hexdigest()[:16]
++    return Path(base) / f"{repo_name}-{repo_hash}"
+ 
+ 
+ def publish_task_status(
