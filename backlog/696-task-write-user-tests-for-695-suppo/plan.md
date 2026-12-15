@@ -1,0 +1,1 @@
+1. 1. Reproduce the dirty-target merge failure in an isolated fixture. 2. Design an approved preservation flow that does not mutate unrelated edits. 3. Implement the smallest safe merge path. 4. Add overlapping-edit fail-closed coverage. 5. Run focused validation.

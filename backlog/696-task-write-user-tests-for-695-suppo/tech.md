@@ -1,0 +1,1 @@
+Reproduce a PROVISIONING-to-DONE promotion with a dirty unrelated tracked file on the default branch. The production validation may pass, but the merge must not silently discard or overwrite the edit. The fix must preserve the user's bytes, use an approved atomic flow, and fail closed when the edit overlaps the merge.
