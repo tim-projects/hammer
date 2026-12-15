@@ -13,9 +13,9 @@
   "Wf": "code-delivery-workflow",
   "Wv": 1,
   "Rr": true,
-  "St": "PROGRESSING",
+  "St": "TESTING",
   "Rc": "",
-  "Vp": false,
+  "Vp": true,
   "Ap": "",
   "ApSha256": {},
   "ApAt": null,
@@ -25,7 +25,7 @@
   "PatchGenTime": null,
   "DoneAt": null,
   "Tp": true,
-  "TpBase": "b5e742f73605192e37d6645384351dab0c618c68",
+  "TpBase": "e7271ef1a531f04f3e16b87a5f0ec4fc92491045",
   "PatchFiles": [
     {
       "file": "audit/task-691/board-inventory.jsonl",
