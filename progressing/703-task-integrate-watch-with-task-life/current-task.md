@@ -2,4 +2,4 @@
 Task: 703-task-integrate-watch-with-task-life
 ---
 
-BOUNDARY INCIDENT: the implementation agent read source and test files from /home/vscode/git/hammer-agent as implementation input. The agent was stopped before commit or promotion. Uncommitted files remain in the dedicated worktree: tasks_ai/commands/move.py, tasks_ai/watch.py, tests/test_watch_integration.py. No hammer-agent mutation was observed. The current implementation is not accepted as completion evidence; a fresh boundary-clean implementation/verification is required. Incident logged in task activity.log and .tasks/logs/BUGS.md.
+COO authorized the prior read-only inspection of /home/vscode/git/hammer-agent source and tests as acceptable input for task 703. No mutation occurred in that repository. The implementation may continue from the preserved uncommitted files in the dedicated tasks-ai worktree. A task-local full validation process is already running; do not start a duplicate. After it finishes, address any real failures, commit the implementation in the dedicated worktree, update criteria/progress/notes, and continue through TESTING and REVIEW using supported pipeline operations.
