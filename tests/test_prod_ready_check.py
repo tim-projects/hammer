@@ -222,22 +222,92 @@ class ProdReadyCheckTest(unittest.TestCase):
             any("hammer-prod-check-" in path for path in self.temp_worktrees())
         )
 
-    def test_dirty_shared_target_reports_required_cleanup(self):
+    def test_dirty_unrelated_shared_target_preserves_user_bytes(self):
         self.add_provisioning_change()
-        before = git("rev-parse", "main", cwd=self.repo).stdout.strip()
+        dirty_path = os.path.join(self.repo, "README.md")
+        original = b"base\nlocal work\n"
+        with open(dirty_path, "wb") as f:
+            f.write(original)
+
+        ProdReadyCheckHook().execute(
+            FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
+        )
+
+        with open(dirty_path, "rb") as f:
+            self.assertEqual(original, f.read())
+        self.assertEqual(
+            " M README.md\n",
+            git("status", "--porcelain", "--untracked-files=no", cwd=self.repo).stdout,
+        )
+        self.assertEqual(
+            "base\n",
+            git("show", "main:README.md", cwd=self.repo).stdout,
+        )
+        self.assertNotEqual(
+            git("rev-parse", "main^", cwd=self.repo).stdout.strip(),
+            git("rev-parse", "main", cwd=self.repo).stdout.strip(),
+        )
+
+    def test_dirty_unrelated_staged_and_unstaged_bytes_remain_exact(self):
+        self.add_provisioning_change()
+        dirty_path = os.path.join(self.repo, "README.md")
+        with open(dirty_path, "w") as f:
+            f.write("base\nstaged user\n")
+        git("add", "README.md", cwd=self.repo)
+        original_index = git("ls-files", "-s", "README.md", cwd=self.repo).stdout
+        with open(dirty_path, "wb") as f:
+            f.write(b"base\nstaged user\nunstaged user\n")
+        original_bytes = b"base\nstaged user\nunstaged user\n"
+
+        ProdReadyCheckHook().execute(
+            FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
+        )
+
+        with open(dirty_path, "rb") as f:
+            self.assertEqual(original_bytes, f.read())
+        self.assertEqual(
+            original_index,
+            git("ls-files", "-s", "README.md", cwd=self.repo).stdout,
+        )
+        self.assertEqual(
+            "MM README.md\n",
+            git("status", "--porcelain", "--untracked-files=no", cwd=self.repo).stdout,
+        )
+        self.assertEqual(
+            "base\n",
+            git("show", "main:README.md", cwd=self.repo).stdout,
+        )
+
+    def test_dirty_overlapping_shared_target_fails_before_history_change(self):
+        self.add_provisioning_change()
+        git("checkout", "provisioning", cwd=self.repo)
         with open(os.path.join(self.repo, "README.md"), "a") as f:
-            f.write("local work\n")
-        cli = FakeCLI(self.git)
+            f.write("provisioning change\n")
+        git("add", "README.md", cwd=self.repo)
+        git("commit", "-m", "overlap", cwd=self.repo)
+        git("checkout", "main", cwd=self.repo)
+        dirty_path = os.path.join(self.repo, "README.md")
+        original = b"base\nlocal work\n"
+        with open(dirty_path, "wb") as f:
+            f.write(original)
+        before = git("rev-parse", "main", cwd=self.repo).stdout.strip()
 
         with self.assertRaises(RuntimeError) as caught:
             ProdReadyCheckHook().execute(
-                cli, self.task, "PROVISIONING", "DONE", "/tmp/task"
+                FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
             )
 
         self.assertEqual("LOCAL_CHANGES_PRESENT", caught.exception.args[0])
         self.assertEqual(before, git("rev-parse", "main", cwd=self.repo).stdout.strip())
-        with open(os.path.join(self.repo, "README.md")) as f:
-            self.assertIn("local work", f.read())
+        self.assertEqual(
+            before, git("rev-parse", "origin/main", cwd=self.repo).stdout.strip()
+        )
+        with open(dirty_path, "rb") as f:
+            self.assertEqual(original, f.read())
+        self.assertEqual(
+            " M README.md\n",
+            git("status", "--porcelain", "--untracked-files=no", cwd=self.repo).stdout,
+        )
 
     def test_concurrent_merge_completes_while_production_check_runs(self):
         self.add_provisioning_change()
