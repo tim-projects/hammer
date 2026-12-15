@@ -1,0 +1,1 @@
+Paired user-test task for 707: session-scoped git fixtures
