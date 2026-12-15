@@ -1,0 +1,14 @@
+diff --git a/audit/task-691/impact-matrix.md b/audit/task-691/impact-matrix.md
+index 1c7cd3f0..82a8a2a8 100644
+--- a/audit/task-691/impact-matrix.md
++++ b/audit/task-691/impact-matrix.md
+@@ -1,7 +1,7 @@
+ # Task 691 — authoritative task/code dependency impact matrix
+ 
+-Audit date: 2026-12-14  
+-Source revision: `b5e742f73605192e37d6645384351dab0c618c68`  
++Audit date: 2026-12-14<br>
++Source revision: `b5e742f73605192e37d6645384351dab0c618c68`<br>
+ Scope: read-only repository and board analysis; no task/code runtime behavior changed.
+ 
+ ## 1. Decision summary

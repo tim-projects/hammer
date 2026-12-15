@@ -13,7 +13,7 @@
   "Wf": "code-delivery-workflow",
   "Wv": 1,
   "Rr": true,
-  "St": "TESTING",
+  "St": "REVIEW",
   "Rc": "",
   "Vp": true,
   "Ap": "",
@@ -22,26 +22,18 @@
   "ApBase": "",
   "Reviewed": false,
   "AuditPassed": false,
-  "PatchGenTime": null,
+  "PatchGenTime": 1797315250.424869,
   "DoneAt": null,
   "Tp": true,
   "TpBase": "e7271ef1a531f04f3e16b87a5f0ec4fc92491045",
   "PatchFiles": [
     {
-      "file": "audit/task-691/board-inventory.jsonl",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/691/patches/audit_task-691_board-inventory.jsonl.patch"
-    },
-    {
       "file": "audit/task-691/impact-matrix.md",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/691/patches/audit_task-691_impact-matrix.md.patch"
-    },
-    {
-      "file": "audit/task-691/verification.json",
-      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/691/patches/audit_task-691_verification.json.patch"
     }
   ],
   "PatchSnapshot": {
-    "head": "d9aff75e0a6de44e25e39e893e797d0cef01c6ce",
-    "base": "b5e742f73605192e37d6645384351dab0c618c68"
+    "head": "89f59f1dfb4d3a67f8246d7ad0e76927a06ef413",
+    "base": "e7271ef1a531f04f3e16b87a5f0ec4fc92491045"
   }
 }
