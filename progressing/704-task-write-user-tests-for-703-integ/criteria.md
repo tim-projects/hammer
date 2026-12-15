@@ -1,1 +1,1 @@
-- [ ] All task state transitions that involve agent work trigger status snapshot writes; PM /watch receives notifications within 1 second of status change; no gaps in snapshot coverage
+- [x] All task state transitions that involve agent work trigger status snapshot writes; PM /watch receives notifications within 1 second of status change; no gaps in snapshot coverage
