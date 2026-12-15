@@ -1,0 +1,1 @@
+As a developer, I want the pipeline to skip test re-execution when the base commit hasn't changed so that re-promotions are faster

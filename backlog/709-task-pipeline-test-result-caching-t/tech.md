@@ -1,0 +1,1 @@
+Extend validate_pr_exit in tasks_ai/pipeline.py to cache Tp result keyed by TpBase (base commit SHA), skip cli.run_tool('all') if cache hit and base matches

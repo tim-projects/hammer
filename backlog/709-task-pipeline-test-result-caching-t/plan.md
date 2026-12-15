@@ -1,0 +1,1 @@
+1. 1. Review validate_pr_exit at tasks_ai/pipeline.py:283-335 2. Add early return when task.metadata Tp is true and TpBase == base 3. Add unit tests for cache hit/miss 4. Run pipeline tests
