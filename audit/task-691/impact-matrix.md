@@ -1,7 +1,7 @@
 # Task 691 — authoritative task/code dependency impact matrix
 
-Audit date: 2026-12-14  
-Source revision: `b5e742f73605192e37d6645384351dab0c618c68`  
+Audit date: 2026-12-14<br>
+Source revision: `b5e742f73605192e37d6645384351dab0c618c68`<br>
 Scope: read-only repository and board analysis; no task/code runtime behavior changed.
 
 ## 1. Decision summary
