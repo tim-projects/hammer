@@ -1,0 +1,1 @@
+Reviewed tasks_ai/pipeline.py validate_pr_exit (line 283-335): cli.run_tool('all') runs full test suite on every PR promotion. Tp/TpBase metadata already exists but isn't checked for cache hits.
