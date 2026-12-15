@@ -1,0 +1,10 @@
+{
+    "task_id": "695",
+    "patch_sha256": "ca856109f518594362f9dfb9cac752bff3bb7ae9211e623daf636479041b6a53",
+    "patch_files": [
+        "docs_TROUBLESHOOTING.md.patch",
+        "tasks_ai_git_service.py.patch",
+        "tests_test_prod_ready_check.py.patch"
+    ],
+    "status": "verified"
+}
