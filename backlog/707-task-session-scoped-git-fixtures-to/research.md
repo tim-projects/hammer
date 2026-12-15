@@ -1,0 +1,1 @@
+Reviewed tests/hammer_test_base.py: per-test repo creation via ensure_dev_repo. Bottleneck: fresh git init per test. Session-scoped fixtures with tmp_path_factory can reuse templates.
