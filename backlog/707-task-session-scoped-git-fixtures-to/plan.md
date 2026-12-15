@@ -1,0 +1,1 @@
+1. 1. Audit tests/hammer_test_base.py for fixtures that create repos 2. Convert safe fixtures to @pytest.fixture(scope='session') 3. Add yield-based cleanup for temp dirs 4. Run full suite to verify

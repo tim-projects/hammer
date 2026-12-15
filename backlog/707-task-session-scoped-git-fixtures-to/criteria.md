@@ -1,0 +1,1 @@
+- [ ] Identify fixtures safe for session scope (immutable repo templates) - [ ] Convert create_dev_repo and similar to session-scoped - [ ] Add session-scoped cleanup finalizer - [ ] All tests pass with session-scoped fixtures
