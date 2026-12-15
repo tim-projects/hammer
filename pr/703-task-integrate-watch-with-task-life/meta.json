@@ -14,10 +14,14 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
-  "ApSha256": {},
-  "ApAt": null,
-  "ApBase": "",
+  "Ap": "APPROVED",
+  "ApSha256": {
+    "tasks_ai_commands_move.py.patch": "2288297138f6fadb9c81fa7c765d4eb256d04dfc95b0562d0047650d0b804528",
+    "tasks_ai_watch.py.patch": "ac3b21d004b9ab5911324336fe91234f5404e41303d170b6202cff6e1dd5ba8b",
+    "tests_test_watch_integration.py.patch": "a854d6fc04b80b43aa73c831b56726505ba8df04ecb0ae6cdbc89ae596f70b0b"
+  },
+  "ApAt": 1797362067.3172455,
+  "ApBase": "57aa9746a43d301a6380f0e030298dadc1380909",
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1797359577.11906,
