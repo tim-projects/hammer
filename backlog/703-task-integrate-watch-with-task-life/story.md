@@ -1,0 +1,1 @@
+As the task system, I need to ensure status snapshots are written at all critical transition points so PM agents using /watch receive timely notifications.
