@@ -1,0 +1,1 @@
+As a repository owner, I need a configurable whitelist of default-branch files that may be explicitly committed before a direct task merge, so approved local edits such as AGENTS.md do not block promotion while unrelated dirty files remain protected.
