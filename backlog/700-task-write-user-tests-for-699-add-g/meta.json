@@ -1,0 +1,13 @@
+{
+  "Id": 700,
+  "Ti": "Write user tests for 699: Add Gitleaks secret scanning before PR promotion and main merge",
+  "Ty": "task",
+  "Cr": "261215 07:28",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "700-PROGRESSING",
+  "Pt": 699,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}

@@ -1,0 +1,1 @@
+As a repository owner, I want automated Gitleaks secret scanning when a task worktree is promoted into the PR stage and again before accumulated changes are merged into main, so credentials cannot be introduced or promoted unnoticed.
