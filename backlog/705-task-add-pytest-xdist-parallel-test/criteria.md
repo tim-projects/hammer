@@ -1,0 +1,1 @@
+- [ ] pytest-xdist added to dev dependencies in pyproject.toml - [ ] pytest configured with -n auto addopts - [ ] All 669 tests collect and pass with parallel execution - [ ] No test pollution from shared state (temp dirs, global config)
