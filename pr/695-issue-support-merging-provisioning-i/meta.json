@@ -14,10 +14,14 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
-  "ApSha256": {},
-  "ApAt": null,
-  "ApBase": "",
+  "Ap": "APPROVED",
+  "ApSha256": {
+    "docs_TROUBLESHOOTING.md.patch": "49011f99e2e7b23afb60eaf092f380acd61eca68f0328d00f74871543e282df8",
+    "tasks_ai_git_service.py.patch": "e89d1b3208d319105fc7c1e6904d4e7fcabaeace1c4cddd89dd2246c7793a38c",
+    "tests_test_prod_ready_check.py.patch": "a09c4b5c9c634ffc07aaaff25c1950d794f1a259ce4f4691f70872d6495dd3b4"
+  },
+  "ApAt": 1797307225.816453,
+  "ApBase": "534e4b44126e21e55c4fe42500a950e00e34f2e4",
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1797306910.797158,
