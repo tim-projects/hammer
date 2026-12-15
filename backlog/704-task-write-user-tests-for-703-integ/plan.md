@@ -1,0 +1,1 @@
+1. 1. Verify footer_publish_locked is called on all status changes in hammer-agent\n2. Check that task agents write snapshots when transitioning states\n3. Ensure PM agent (task-id 0) also writes snapshots\n4. Test end-to-end: task agent status change -> snapshot -> PM /watch notification
