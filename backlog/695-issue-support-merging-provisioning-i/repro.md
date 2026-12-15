@@ -1,0 +1,1 @@
+1. 1. Keep an unrelated tracked file modified in the default-branch checkout. 2. Promote a validated task through PROVISIONING to DONE. 3. Observe that the final merge fails with LOCAL_CHANGES_PRESENT even when the task diff does not touch that file.

@@ -1,0 +1,1 @@
+As a Hammer repository owner, I need a supported final promotion path when the default branch checkout contains an unrelated tracked edit, so valid task work can be merged without stashing, committing, or modifying the user's file.
