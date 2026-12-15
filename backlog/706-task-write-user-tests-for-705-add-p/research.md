@@ -1,0 +1,1 @@
+Paired user-test task for 705: pytest-xdist parallel execution
