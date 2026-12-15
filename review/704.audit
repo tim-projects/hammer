@@ -1,0 +1,9 @@
+{
+    "task_id": "704",
+    "patch_sha256": "ab05cba77f75333d149283b1053fcbb037511f65cccacf0a35e0cd58466e8ce4",
+    "patch_files": [
+        "tasks_ai_watch.py.patch",
+        "tests_test_watch_lifecycle_user.py.patch"
+    ],
+    "status": "verified"
+}
