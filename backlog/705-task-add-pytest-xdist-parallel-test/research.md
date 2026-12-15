@@ -1,0 +1,1 @@
+Reviewed tasks-ai test suite: 106 test files, 669 test functions. Bottleneck: sequential pytest execution. pytest-xdist can parallelize across CPU cores. Evidence: tests/hammer_test_base.py creates fresh git repos per test, no parallel config in pyproject.toml.
