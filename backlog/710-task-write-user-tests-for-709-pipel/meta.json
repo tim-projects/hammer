@@ -1,0 +1,13 @@
+{
+  "Id": 710,
+  "Ti": "Write user tests for 709: Pipeline test result caching to skip re-runs on unchanged base",
+  "Ty": "task",
+  "Cr": "261215 19:07",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "710-PROGRESSING",
+  "Pt": 709,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
