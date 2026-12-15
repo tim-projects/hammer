@@ -1,7 +1,7 @@
 # Task 691 — authoritative task/code dependency impact matrix
 
-Audit date: 2026-12-14<br>
-Source revision: `b5e742f73605192e37d6645384351dab0c618c68`<br>
+Audit date: 2026-12-15<br>
+Source revision: `ff1538fe33998884014853d6d9e26d7d88380f70`<br>
 Scope: read-only repository and board analysis; no task/code runtime behavior changed.
 
 ## 1. Decision summary
@@ -119,7 +119,7 @@ The current implementation does **not** yet provide separate behavior per regist
 | G08 | `tasks_ai/pipeline_hooks.py:61-147` | Guard/repair hooks are generic but assume implementation states and metadata. | P | Guard remains shared where structural; repair semantics become workflow-aware. | Task demotion repair test. |
 | G09 | `tasks_ai/pipeline_hooks.py:163-213` | Validation hook requires code worktree, synchronization, and repository checks. | P | Code workflow only. | Task workflow does not invoke repository validation. |
 | G10 | `tasks_ai/pipeline_hooks.py:331-510,651-807,809-1006` | Worktree, production, cleanup, sync, main protection, and missing-worktree behavior are implementation-specific. | P | Code workflow only unless the task contract explicitly defines an equivalent. | Task workflow must not mutate Git/worktrees. |
-| G11 | `tasks_ai/hooks.py:10-34` | Hook registry keys hooks only by physical state, not workflow. | P | Extend dispatch to include workflow identity; state-only registration is insufficient. | Cross-workflow hook isolation test. |
+| G11 | `tasks_ai/hooks.py:10-33` | Hook registry keys hooks only by physical state, not workflow. | P | Extend dispatch to include workflow identity; state-only registration is insufficient. | Cross-workflow hook isolation test. |
 
 ### 3.8 CLI help, templates, and documentation
 
@@ -132,9 +132,9 @@ The current implementation does **not** yet provide separate behavior per regist
 | H05 | `README.md:1-14,49-74,119-147,172-199` | README presents Hammer as one code pipeline and says types are only task/issue/docs/epic. | P | Update user-facing type list and explain task vs code workflows. | Documentation/help coverage test. |
 | H06 | `README.md:129-132` | README says normal tasks/issues retain automatic paired user-test tasks. | P | Publish the final type-specific pairing policy. | README content test. |
 | H07 | `docs/spec-worktrees.md:31-88,302,433,496` | Spec describes one canonical implementation pipeline and hook map. | P | Add the task/code routing boundary and identify code-only worktree behavior. | Spec review. |
-| H08 | `docs/TROUBLESHOOTING.md:38-110,159-186,295-317` | Troubleshooting assumes all tasks need validation, worktrees, review, and merge. | P | Add task-workflow next steps and code-workflow-only diagnostics. | Documentation review. |
+| H08 | `docs/TROUBLESHOOTING.md:38-110,171-198,307-329` | Troubleshooting assumes all tasks need validation, worktrees, review, and merge. | P | Add task-workflow next steps and code-workflow-only diagnostics. | Documentation review. |
 | H09 | `docs/VNEXT_MIGRATION.md:1-16,65-166,353-403` | This is the older **store-layout/record-version** migration, not the new task/code migration. It performs Git renames/commits, which the new standalone script must not do. | R | Keep distinct; do not reuse its Git-mutating procedures for task/code migration. | Prevent accidental requirement contamination. |
-| H10 | `AGENTS.md` (entire file) | Repository guidance describes one implementation pipeline. This file contains a protected user edit and was not changed by task 691. | R | Preserve byte-for-byte in this task. Any future wording update must be separately authorized and must not be part of the migration script. | SHA-256 before/after must match `694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85`. |
+| H10 | `AGENTS.md` (entire file) | Repository guidance describes one implementation pipeline. Tracked main content and the separately protected dirty-root user edit are different byte scopes; neither was changed by this audit. | R | Preserve the tracked main blob and protected root byte-for-byte. Any future wording update must be separately authorized and must not be part of the migration script. | Tracked main-content SHA-256: `694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85`; protected-root SHA-256: `e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e`. |
 
 ### 3.9 Tests and fixtures
 
@@ -158,15 +158,35 @@ The current implementation does **not** yet provide separate behavior per regist
 | I16 | `tests/test_cli_endpoints.py:20`; `tests/test_cli_robustness.py:30-54`; `tests/test_error_reporting.py:41`; `tests/test_usage_next_steps.py:14` | CLI create/error tests inherit the default type’s semantics. | P | Update expected messages only where task/code behavior intentionally differs. | CLI endpoint/error suite. |
 | I17 | `test_pairing_logic.py:4-16`; `test_create_logic.py:4-15` | Standalone helper scripts hard-code `task` as implementation type and duplicate naming logic. | P | Update or remove as obsolete helper fixtures; do not use them as the naming authority. | Validator/file-reference checks. |
 
-### 3.10 Board records and artifacts
+### 3.10 Additional production consumers identified by task 692
+
+| ID | File:lines | Current dependency/evidence | Class | Required disposition | Test impact / risk |
+|---|---|---|---|---|---|
+| K01 | `tasks_ai/git_service.py:343-352` | `get_next_logical_state()` derives the next promotion target from the global code `PIPELINE_STAGES`. | P | Use the resolved workflow's state order; task workflow must not inherit code promotion targets. | Workflow-specific next-state test. |
+| K02 | `tasks_ai/utils.py:600-688` | `perform_move()` and blocker-path lookup use global `STATE_FOLDERS` for physical placement and discovery. | P+M | Resolve physical folders from workflow-owned state models; metadata-only migration must not call either function. | Task physical-move and blocker-resolution tests. |
+| K03 | `tasks_ai/task_id_allocator.py:11-29` | Record high-water discovery scans only global `STATE_FOLDERS`; new task physical states must still participate in ID allocation. | P | Scan every workflow-owned physical state folder and preserve canonical metadata `Id` authority. | Cross-state ID allocation test. |
+| K04 | `tasks_ai/guard_engine.py:266-310` | Remote and local task maps filter records through global `STATE_FOLDERS`. | P+M | Include task physical states in structural discovery, but apply code-only branch/worktree anomaly rules only to code workflow. | Task and code guard-map isolation tests. |
+| K05 | `tasks_ai/audit.py:8-175` | Patch generation, freshness checks, hashing, and audit verification are code-review artifacts. | P | Code workflow only; task workflow must neither generate nor require patch audits. | Task artifact-absence test. |
+| K06 | `tasks_ai/review_paths.py:7-31` | Canonical review patch, audit, diff, and receipt paths are code-review artifacts. | P | Code workflow only; task workflow must not create or resolve these paths. | Task path-isolation test. |
+| K07 | `tasks_ai/cli_engine.py:91-99` | `find_task()` searches every global `STATE_FOLDERS` location before resolving metadata. | P+M | Search all workflow-owned physical folders, but never infer workflow identity from the folder found. | Duplicate and cross-workflow resolution test. |
+| K08 | `tasks_ai/__init__.py:1` | The package exports `TasksCLI`, the entry point through which all workflow-aware resolution and creation behavior is reached. | U | Keep the public export stable; route the exported CLI through the final workflow-aware implementation without changing this module's runtime behavior in the audit task. | Existing import and CLI contract tests. |
+| K09 | `tasks_ai/cli.py:516-546` | `_clear_delete_marks()` sweeps all global state folders to remove workflow-neutral delete markers. | P | Sweep all workflow-owned physical folders; preserve metadata-only delete-marker semantics. | Cross-state delete-marker test. |
+| K10 | `tasks_ai/cli.py:563-613` | `_auto_archive()` scans the global `DONE` folder and uses code-pipeline archive timing. | P | Select archive policy from workflow-owned DONE semantics; code retains current grace-period behavior. | Task/code archive-policy test. |
+| K11 | `tasks_ai/cli.py:806-949` | Store initialization creates every global `STATE_FOLDERS` directory. | P | Create all workflow-owned physical state folders; task folders must not trigger code worktrees or Git state. | Fresh task/code store initialization test. |
+| K12 | `tasks_ai/cli.py:1132-1170` | Reconcile scans global state folders and moves records whose metadata state disagrees with their physical folder. | P+M | Use workflow-owned folders; accept historical mismatches only when the exact compatibility marker proves the migration. | Unmarked mismatch and marked migration tests. |
+| K13 | `tasks_ai/cli.py:1222-1229` | Archive-all starts only from the global `DONE` folder. | P | Select the resolved workflow's DONE/archive source; task and code archive policies remain distinct. | Workflow-specific archive-all test. |
+| K14 | `tasks_ai/cli.py:1410-1417` | Undo restores a record to the global physical folder for its metadata state. | P | Restore to the workflow-owned physical folder without changing identity, relationships, or metadata. | Cross-workflow undo test. |
+| K15 | `tasks_ai/cli.py:1459-1475` | Store-data detection treats any entry in global state folders as task data. | P | Recognize task data in all workflow-owned physical folders while excluding code-only artifacts. | Fresh and populated store detection tests. |
+
+### 3.11 Board records and artifacts
 
 | ID | Evidence | Finding | Class | Required disposition |
 |---|---|---|---|---|
-| J01 | `audit/task-691/board-inventory.jsonl:1-581` | The canonical board has **581 physical records** across all states; `hammer tasks list` exposes 429 non-archived records. | R | Board migration/discovery must scan the supplied board, not trust a filtered CLI listing. |
-| J02 | `audit/task-691/board-inventory.jsonl` (classification `legacy_task_candidate`) | **319** records are exact legacy task-origin candidates: 317 have `Ty=task` with both `Wf/Wv` absent, and 2 have `Ty=task`, `Wf=generic-task-workflow`, `Wv=1`. | M | Convert exactly these records under the approved script. |
-| J03 | `audit/task-691/board-inventory.jsonl` (classification `code_workflow_candidate`) | **2** records are `Ty=code`, `Wf=code-delivery-workflow`, `Wv=1` (task 691 and task 693). | M | Change only the obsolete workflow identity to `code-workflow`; preserve type and all other metadata. |
+| J01 | `audit/task-691/board-inventory.jsonl:1-589` | The refreshed canonical board has **589 physical records** across all states; **437** are non-archived. | R | Board migration/discovery must scan the supplied board, not trust a filtered CLI listing. |
+| J02 | `audit/task-691/board-inventory.jsonl` (classification `legacy_task_candidate`) | **323** records are exact legacy task-origin candidates: 317 have `Ty=task` with both `Wf/Wv` absent, and 6 have `Ty=task`, `Wf=generic-task-workflow`, `Wv=1`. | M | Convert exactly these records under the approved script. |
+| J03 | `audit/task-691/board-inventory.jsonl` (classification `code_workflow_candidate`) | **4** records are `Ty=code`, `Wf=code-delivery-workflow`, `Wv=1` (tasks 691, 693, 699, and 701). | M | Change only the obsolete workflow identity to `code-workflow`; preserve type and all other metadata. |
 | J04 | `audit/task-691/board-inventory.jsonl` (classification `missing_type`) | **188** physical records have no `Ty`; 65 are non-archived. Their folders often say `task`, but folder inference is not an approved migration predicate. | R | Reject from the exact migration and report for separate disposition; never guess them into code. |
-| J05 | `audit/task-691/board-inventory.jsonl` (classification `other_type_missing_workflow`) | 72 non-task/code records have absent workflow metadata. Other type workflows are unaffected by this split. | U | Do not migrate them in the task/code script. Their existing fallback policy is outside task 691’s scope. |
+| J05 | `audit/task-691/board-inventory.jsonl` (classifications `other_type_missing_workflow`, `other_type_with_workflow`) | 72 non-task/code records have absent workflow metadata and 2 have their unrelated issue workflow metadata. Other type workflows are unaffected by this split. | U | Do not migrate them in the task/code script. Their existing fallback policy is outside task 691’s scope. |
 | J06 | `audit/task-691/board-inventory.jsonl` | Every physical record currently uses `Br=<id>-PROGRESSING`; no current record stores a slug branch in metadata. | M+R | Preserve `Br`; do not rename branches or worktrees. |
 | J07 | `audit/task-691/board-inventory.jsonl` | No current record has partial `Wf/Wv`, unknown workflow identity, or a type/workflow mismatch. | R | The script still must reject those states in fixtures and future boards. |
 | J08 | `audit/task-587/*`; `audit/task-588/*`; `audit/task-589/*`; `audit/task-681/*` | Prior audit artifacts are immutable evidence and use historical type terminology. | U | Do not rewrite them merely to match the new public workflow names. |
@@ -371,7 +391,7 @@ The script must emit a reviewable report containing:
 - `tests/test_error_reporting.py`
 - `tests/test_usage_next_steps.py`
 
-The full list of files invoking `create` is preserved in `audit/task-691/create-call-sites.txt`; each default call is a candidate for semantic review, not a blind string replacement.
+The exact task-record creation inventory is preserved in `audit/task-691/create-call-sites.txt`: 122 Python `create`/`create_task` call sites and 121 CLI `create` argument sites across the current source revision. Each default or implicit-default call is a candidate for semantic review, not a blind string replacement.
 
 ## 7. Risk register
 
@@ -384,12 +404,12 @@ The full list of files invoking `create` is preserved in `audit/task-691/create-
 | Doctor silently accepts any metadata/folder mismatch | High | `tasks_ai/commands/doctor.py:151-154` | Require exact `LegacyOrigin` marker for historical-folder exception. |
 | Migration renames branches/worktrees or rewrites history | High | Approved migration contract | Standalone metadata-only script; no Git subprocess; hash and path preservation checks. |
 | Task workflow inherits code validation/review/provisioning hooks | High | Global hook registration and state-only gates | Workflow-aware hook/gate dispatch plus cross-type denial tests. |
-| Default-create regression suite changes behavior unintentionally | High | 100+ create call sites in `create-call-sites.txt` | Classify code-pipeline fixtures versus new task fixtures; run focused then full suite. |
+| Default-create regression suite changes behavior unintentionally | High | 243 exact creation sites in `create-call-sites.txt` | Classify code-pipeline fixtures versus new task fixtures; run focused then full suite. |
 | Shared task-store lock is not honored by migration | High | Hammer lock at `tasks_ai/utils.py:136-158` | Use the same `.hammer-lock` advisory lock during apply. |
-| Legacy board is partially migrated | High | 319 exact candidates, 188 missing-type records | Deterministic plan, all-or-nothing rollback, idempotency, and explicit rejection report. |
-| Root `list.json` or `hammer tasks list` is mistaken for the full board | Medium | 581 physical vs 429 listed records | Scan the supplied board directory directly; publish both counts. |
+| Legacy board is partially migrated | High | 327 exact candidates, 188 missing-type records | Deterministic plan, all-or-nothing rollback, idempotency, and explicit rejection report. |
+| Root `list.json` or `hammer tasks list` is mistaken for the full board | Medium | 589 physical vs 437 non-archived records | Scan the supplied board directory directly; publish both counts. |
 | Old `docs/VNEXT_MIGRATION.md` Git-renaming procedure is reused | Medium | `docs/VNEXT_MIGRATION.md:120-166` | Label that guide as store-layout migration only; give task/code migration its own guide. |
-| Existing code records become invalid during a staged release | Medium | Two `code-delivery-workflow` records | Coordinate runtime release and board migration under maintenance; do not leave old identity in final registry. |
+| Existing code records become invalid during a staged release | Medium | Four `code-delivery-workflow` records | Coordinate runtime release and board migration under maintenance; do not leave old identity in final registry. |
 
 ## 8. Dependency-aware implementation sequence
 

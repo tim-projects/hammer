@@ -1,0 +1,153 @@
+"""Focused checks for the refreshed task 691 audit artifacts."""
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from collections import Counter
+from pathlib import Path
+
+from scripts.generate_task_code_audit import (
+    build_create_call_sites,
+    classify,
+    matrix_reference_failures,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+AUDIT = ROOT / "audit/task-691"
+
+
+class Task701AuditArtifactTests(unittest.TestCase):
+    def test_metadata_predicates_are_unchanged_and_fail_closed(self):
+        self.assertEqual(
+            (
+                "legacy_task_candidate",
+                "Ty=task and Wf/Wv both absent",
+            ),
+            classify({"Ty": "task"}),
+        )
+        self.assertEqual(
+            (
+                "legacy_task_candidate",
+                "Ty=task and obsolete generic-task-workflow@1",
+            ),
+            classify({"Ty": "task", "Wf": "generic-task-workflow", "Wv": 1}),
+        )
+        self.assertEqual(
+            (
+                "code_workflow_candidate",
+                "Ty=code and obsolete code-delivery-workflow@1",
+            ),
+            classify({"Ty": "code", "Wf": "code-delivery-workflow", "Wv": 1}),
+        )
+        self.assertEqual("missing_type", classify({})[0])
+        self.assertEqual(
+            "partial_or_invalid_task_code",
+            classify({"Ty": "task", "Wf": "generic-task-workflow", "Wv": 2})[0],
+        )
+
+    def test_current_ledger_rebuilds_exact_counts_and_unique_records(self):
+        rows = [
+            json.loads(line)
+            for line in (AUDIT / "board-inventory.jsonl").read_text().splitlines()
+        ]
+        counts = Counter(row["classification"] for row in rows)
+        self.assertEqual(589, len(rows))
+        self.assertEqual(589, len({row["id"] for row in rows}))
+        self.assertEqual(589, len({row["path"] for row in rows}))
+        self.assertEqual(437, sum(row["state"] != "archived" for row in rows))
+        self.assertEqual(
+            {
+                "legacy_task_candidate": 323,
+                "code_workflow_candidate": 4,
+                "missing_type": 188,
+                "other_type_missing_workflow": 72,
+                "other_type_with_workflow": 2,
+            },
+            dict(counts),
+        )
+        self.assertEqual(0, counts["partial_or_invalid_task_code"])
+
+    def test_generator_reproduces_a_physical_ledger(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            board = root / "board"
+            output = root / "output"
+            for folder in (
+                "backlog",
+                "ready",
+                "progressing",
+                "testing",
+                "review",
+                "staging",
+                "pr",
+                "provisioning",
+                "blocked",
+                "done",
+                "archived",
+                "rejected",
+            ):
+                (board / folder).mkdir(parents=True)
+            record = board / "backlog/7-task-example"
+            record.mkdir()
+            (record / "meta.json").write_text(
+                json.dumps({"Id": 7, "Ty": "task", "Br": "7-PROGRESSING"}),
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts/generate_task_code_audit.py"),
+                    "--board",
+                    str(board),
+                    "--output-dir",
+                    str(output),
+                    "--source-revision",
+                    "test-revision",
+                ],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(1, json.loads(result.stdout)["physical_records"])
+            rows = [
+                json.loads(line)
+                for line in (output / "board-inventory.jsonl").read_text().splitlines()
+            ]
+            self.assertEqual("legacy_task_candidate", rows[0]["classification"])
+
+    def test_matrix_has_no_missing_or_out_of_range_references(self):
+        matrix = (AUDIT / "impact-matrix.md").read_text(encoding="utf-8")
+        self.assertEqual([], matrix_reference_failures(matrix, ROOT))
+
+    def test_create_call_site_artifact_is_exact_and_present(self):
+        artifact = AUDIT / "create-call-sites.txt"
+        self.assertTrue(artifact.is_file())
+        python_calls, cli_calls = build_create_call_sites(ROOT)
+        text = artifact.read_text(encoding="utf-8")
+        self.assertIn(
+            f"Python create/create_task calls: {len(python_calls)}",
+            text,
+        )
+        self.assertIn(f"CLI create argument sites: {len(cli_calls)}", text)
+        for call in python_calls + cli_calls:
+            self.assertIn(call, text)
+
+    def test_protected_hashes_are_scoped_separately(self):
+        verification = json.loads((AUDIT / "verification.json").read_text())
+        protected = verification["checks"]["protected_files"]
+        self.assertEqual(
+            "694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85",
+            protected["tracked_main_content_sha256"],
+        )
+        self.assertEqual(
+            "e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e",
+            protected["protected_root_sha256"],
+        )
+        self.assertTrue(protected["protected_root_unchanged"])
+
+
+if __name__ == "__main__":
+    unittest.main()
