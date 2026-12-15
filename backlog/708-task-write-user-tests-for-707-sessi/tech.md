@@ -1,0 +1,1 @@
+Convert per-test repo fixtures in tests/hammer_test_base.py to session-scoped where safe, use tmp_path_factory for session-level temp dirs, add cleanup finalizer

@@ -1,0 +1,13 @@
+{
+  "Id": 708,
+  "Ti": "Write user tests for 707: Session-scoped git fixtures to reduce per-test setup overhead",
+  "Ty": "task",
+  "Cr": "261215 19:07",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "708-PROGRESSING",
+  "Pt": 707,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
