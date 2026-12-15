@@ -1,0 +1,1 @@
+Install pytest-xdist, add to pyproject.toml dev dependencies, configure pytest.ini or pyproject with addopts for -n auto, verify collection works with parallel workers

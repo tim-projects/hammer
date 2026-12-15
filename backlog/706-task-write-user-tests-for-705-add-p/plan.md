@@ -1,0 +1,1 @@
+1. 1. Add pytest-xdist to [project.optional-dependencies] dev in pyproject.toml 2. Add pytest addopts configuration for -n auto 3. Run full test suite to verify no failures 4. Fix any test isolation issues exposed by parallel execution

@@ -1,0 +1,1 @@
+As a developer, I want the test suite to run in parallel so that CI feedback is faster

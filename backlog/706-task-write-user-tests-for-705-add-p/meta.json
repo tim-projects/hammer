@@ -1,0 +1,13 @@
+{
+  "Id": 706,
+  "Ti": "Write user tests for 705: Add pytest-xdist parallel test execution to tasks-ai suite",
+  "Ty": "task",
+  "Cr": "261215 19:06",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "706-PROGRESSING",
+  "Pt": 705,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
