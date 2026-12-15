@@ -3,9 +3,7 @@
   "Ti": "Write user tests for 691: Audit all legacy task-type and workflow dependencies before migration",
   "Ty": "task",
   "Cr": "261214 10:46",
-  "Bl": [
-    "691-code-audit-all-legacy-task-type-and"
-  ],
+  "Bl": [],
   "Pr": 1,
   "Br": "692-PROGRESSING",
   "Pt": 691,
