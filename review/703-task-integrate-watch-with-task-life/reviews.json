@@ -27,5 +27,8 @@
       "ts": 1797359802.2985542,
       "prev_hash": "048938ae2d03bcf3c7c4880d1b7a18c05715047dec0addcd9498a9075e758f83"
     }
-  ]
+  ],
+  "summary": "Reviewed all three task-owned patches: lifecycle publication is optional, atomic, canonical-root based, best effort, covers every required state distinctly, leaves PM task-id 0 to hammer-agent, and has focused success/failure coverage.",
+  "summary_at": 1797359822.6109378,
+  "reviewed_at": 1797359822.610939
 }
