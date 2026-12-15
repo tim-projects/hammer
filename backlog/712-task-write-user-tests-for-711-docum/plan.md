@@ -1,0 +1,1 @@
+1. 1. Read tasks_ai/pipeline.py validate_pr_exit 2. Write design doc in .tasks/logs/ 3. Create follow-up implementation task linked to 709

@@ -1,0 +1,1 @@
+As a developer, I want a documented design for pipeline test caching so that the implementation of task 709 is clear and reviewable

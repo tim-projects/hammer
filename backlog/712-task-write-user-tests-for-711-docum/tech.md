@@ -1,0 +1,1 @@
+The validate_pr_exit function in tasks_ai/pipeline.py:326-335 already writes Tp/TpBase metadata after running tests but doesn't check it for cache hits. Add an early-return guard: if task.metadata Tp is true and TpBase matches the current base commit SHA, skip cli.run_tool('all'). Invalidate when base changes.
