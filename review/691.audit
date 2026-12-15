@@ -1,0 +1,8 @@
+{
+    "task_id": "691",
+    "patch_sha256": "628ef72b83d9e4bcb453230c3ee6106830366614cee4da7c98da109db59cfd60",
+    "patch_files": [
+        "audit_task-691_impact-matrix.md.patch"
+    ],
+    "status": "verified"
+}
