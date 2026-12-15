@@ -29,8 +29,8 @@ class LegacyTaskMigrationTests(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
-    def add_record(self, state, name, metadata, raw=None):
-        record = self.board / state / name
+    def add_record(self, state, name, metadata, raw=None, board=None):
+        record = (board or self.board) / state / name
         record.mkdir()
         metadata_path = record / "meta.json"
         if raw is None:
@@ -69,84 +69,134 @@ class LegacyTaskMigrationTests(unittest.TestCase):
         self.assertFalse((self.board / ".hammer-lock").exists())
         self.assertEqual((target / "meta.json").read_bytes(), before)
 
-    def test_exact_321_candidate_contract(self):
-        for record_id in range(1, 320):
-            metadata = self.legacy_metadata(record_id)
-            if record_id in {1, 2}:
-                metadata["Wf"] = "generic-task-workflow"
-                metadata["Wv"] = 1
-            self.add_record("backlog", f"{record_id}-task-example", metadata)
-        for record_id in range(320, 322):
-            metadata = self.legacy_metadata(record_id)
-            metadata["Ty"] = "code"
-            metadata["Wf"] = "code-delivery-workflow"
-            metadata["Wv"] = 1
-            self.add_record("progressing", f"{record_id}-code-example", metadata)
-        self.add_record("done", "500-issue-example", {"Id": 500, "Ty": "issue"})
-        self.add_record("done", "501-task-final", {
-            "Id": 501,
-            "Ty": "task",
-            "Wf": "task-workflow",
-            "Wv": 1,
-        })
-        self.add_record("done", "502-code-final", {
-            "Id": 502,
-            "Ty": "code",
-            "Wf": "code-workflow",
-            "Wv": 1,
-        })
+    def test_candidate_counts_are_computed_from_metadata(self):
+        for legacy_count, code_count in ((0, 0), (1, 1), (7, 3), (23, 11)):
+            with self.subTest(legacy_count=legacy_count, code_count=code_count):
+                board = self.root / f"board-{legacy_count}-{code_count}"
+                for state in migration.BOARD_STATE_DIRS:
+                    (board / state).mkdir(parents=True)
+                record_id = 1
+                for index in range(legacy_count):
+                    metadata = self.legacy_metadata(record_id)
+                    if index % 2:
+                        metadata["Wf"] = "generic-task-workflow"
+                        metadata["Wv"] = 1
+                    self.add_record(
+                        "backlog",
+                        f"{record_id}-task-example",
+                        metadata,
+                        board=board,
+                    )
+                    record_id += 1
+                for _ in range(code_count):
+                    metadata = self.legacy_metadata(record_id)
+                    metadata["Ty"] = "code"
+                    metadata["Wf"] = "code-delivery-workflow"
+                    metadata["Wv"] = 1
+                    self.add_record(
+                        "progressing",
+                        f"{record_id}-code-example",
+                        metadata,
+                        board=board,
+                    )
+                    record_id += 1
 
-        plan = migration.build_plan(self.board)
-        self.assertEqual(len(plan.candidates), 321)
-        self.assertEqual(
-            sum(r.classification == "legacy_task_candidate" for r in plan.candidates),
-            319,
-        )
-        self.assertEqual(
-            sum(
-                r.classification == "obsolete_code_workflow_candidate"
-                for r in plan.candidates
-            ),
-            2,
-        )
-        self.assertEqual(len(plan.untouched), 3)
+                untouched = [
+                    self.add_record(
+                        "done",
+                        f"{record_id}-issue-example",
+                        {"Id": record_id, "Ty": "issue"},
+                        board=board,
+                    ),
+                ]
+                record_id += 1
+                untouched.append(
+                    self.add_record(
+                        "done",
+                        f"{record_id}-task-final",
+                        {
+                            "Id": record_id,
+                            "Ty": "task",
+                            "Wf": "task-workflow",
+                            "Wv": 1,
+                        },
+                        board=board,
+                    )
+                )
+                record_id += 1
+                untouched.append(
+                    self.add_record(
+                        "done",
+                        f"{record_id}-code-final",
+                        {
+                            "Id": record_id,
+                            "Ty": "code",
+                            "Wf": "code-workflow",
+                            "Wv": 1,
+                        },
+                        board=board,
+                    )
+                )
+                record_id += 1
+                rejected = self.add_record(
+                    "backlog",
+                    f"{record_id}-task-partial",
+                    {"Id": record_id, "Ty": "task", "Wf": "task-workflow"},
+                    board=board,
+                )
+                untouched_bytes = {
+                    record: (record / "meta.json").read_bytes() for record in untouched
+                }
+                rejected_bytes = (rejected / "meta.json").read_bytes()
 
-        result = migration.apply_plan(plan, self.root / "backups")
-        self.assertEqual(result["counts"]["candidate"], 321)
-        for row in result["candidates"]:
-            if row["classification"] == "obsolete_code_workflow_candidate":
-                expected_keys = {"Wf", "LegacyOrigin"}
-            elif row["delta"]["Wf"]["before"] == "generic-task-workflow":
-                expected_keys = {"Ty", "Wf", "LegacyOrigin"}
-            else:
-                expected_keys = {"Ty", "Wf", "Wv", "LegacyOrigin"}
-            self.assertEqual(set(row["delta"]), expected_keys)
-        for record in plan.candidates:
-            metadata = json.loads(record.metadata_path.read_text())
-            self.assertEqual(metadata["Wf"], "code-workflow")
-            self.assertEqual(metadata["Wv"], 1)
-            self.assertEqual(metadata["Ty"], "code")
-            expected_origin = (
-                migration.LEGACY_ORIGIN_TASK
-                if record.classification == "legacy_task_candidate"
-                else migration.LEGACY_ORIGIN_CODE
-            )
-            self.assertEqual(metadata["LegacyOrigin"], expected_origin)
-            self.assertEqual(metadata["Unknown"], {"keep": "exactly"})
+                plan = migration.build_plan(board)
+                expected_count = legacy_count + code_count
+                self.assertEqual(len(plan.candidates), expected_count)
+                self.assertEqual(
+                    sum(
+                        record.classification == "legacy_task_candidate"
+                        for record in plan.candidates
+                    ),
+                    legacy_count,
+                )
+                self.assertEqual(
+                    sum(
+                        record.classification
+                        == "obsolete_code_workflow_candidate"
+                        for record in plan.candidates
+                    ),
+                    code_count,
+                )
+                self.assertEqual(len(plan.untouched), 3)
+                self.assertEqual(len(plan.rejected), 1)
 
-    def test_authoritative_audit_counts_are_unchanged(self):
-        inventory = (
-            Path(__file__).resolve().parents[1]
-            / "audit"
-            / "task-691"
-            / "board-inventory.jsonl"
-        )
-        counts = {}
-        for line in inventory.read_text(encoding="utf-8").splitlines():
-            row = json.loads(line)
-            counts[row["classification"]] = counts.get(row["classification"], 0) + 1
-        self.assertEqual(counts["legacy_task_candidate"], 319)
-        self.assertEqual(counts["code_workflow_candidate"], 2)
+                result = migration.apply_plan(plan, self.root / f"backups-{legacy_count}")
+                self.assertEqual(result["counts"]["candidate"], expected_count)
+                for row in result["candidates"]:
+                    if row["classification"] == "obsolete_code_workflow_candidate":
+                        expected_keys = {"Wf", "LegacyOrigin"}
+                    elif row["delta"]["Wf"]["before"] == "generic-task-workflow":
+                        expected_keys = {"Ty", "Wf", "LegacyOrigin"}
+                    else:
+                        expected_keys = {"Ty", "Wf", "Wv", "LegacyOrigin"}
+                    self.assertEqual(set(row["delta"]), expected_keys)
+                for record in plan.candidates:
+                    metadata = json.loads(record.metadata_path.read_text())
+                    self.assertEqual(metadata["Wf"], "code-workflow")
+                    self.assertEqual(metadata["Wv"], 1)
+                    self.assertEqual(metadata["Ty"], "code")
+                    expected_origin = (
+                        migration.LEGACY_ORIGIN_TASK
+                        if record.classification == "legacy_task_candidate"
+                        else migration.LEGACY_ORIGIN_CODE
+                    )
+                    self.assertEqual(metadata["LegacyOrigin"], expected_origin)
+                    self.assertEqual(metadata["Unknown"], {"keep": "exactly"})
+                for record, original in untouched_bytes.items():
+                    self.assertEqual((record / "meta.json").read_bytes(), original)
+                self.assertEqual(
+                    (rejected / "meta.json").read_bytes(), rejected_bytes
+                )
 
     def test_all_states_and_both_task_candidate_shapes(self):
         for index, state in enumerate(migration.BOARD_STATE_DIRS, start=1):

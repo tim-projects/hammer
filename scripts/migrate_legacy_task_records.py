@@ -33,7 +33,7 @@ BOARD_STATE_DIRS = (
     "rejected",
     "blocked",
 )
-# These are the state directories present in the authoritative audited board.
+# These are the state directories required by the audited board contract.
 # Additional known state directories are scanned when present.
 REQUIRED_BOARD_STATE_DIRS = (
     "backlog",

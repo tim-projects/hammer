@@ -29,10 +29,10 @@ internals, invokes Git, or changes repository state.
 - Every other metadata field, all sibling artifacts, and the historical
   folder and branch names are preserved.
 
-The authoritative task 691 audit selected 319 task-origin candidates and two
-obsolete code-workflow candidates on the audited board. The utility does not
-hard-code those IDs: it applies the exact metadata predicates to every board
-supplied to it.
+Candidate totals are computed from the supplied board at execution time. Audit
+inventory totals are evidence snapshots, not migration limits: the utility does
+not hard-code candidate IDs or expected counts. It applies the exact metadata
+predicates to every record found on the board supplied to it.
 
 ## Dry run
 

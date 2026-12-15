@@ -11,15 +11,15 @@
   before/after hashes, preservation checks, manual rollback, and explicit apply
   authorization.
 - Added exact `LegacyOrigin` recognition in Doctor for historical task folders.
-- Added focused coverage for the 319+2 candidate contract, all states, both
+- Added focused coverage for arbitrary metadata-derived candidate counts, all states, both
   task-origin shapes, malformed metadata, interruption/rollback, idempotency,
   explicit authorization, and Git non-interference.
 - Added `docs/LEGACY_TASK_MIGRATION.md`.
 
 ## Focused validation
 
-- `python3 -m unittest tests.test_legacy_task_migration` — 14 tests passed.
-- `python3 -m unittest tests.test_legacy_task_migration tests.test_doctor_guard_anomalies tests.test_doctor_review_patch_storage` — 18 tests passed.
+- `python3 -m unittest tests.test_legacy_task_migration` — 13 tests passed.
+- `python3 -m unittest tests.test_legacy_task_migration tests.test_doctor_guard_anomalies tests.test_doctor_review_patch_storage` — 17 tests passed.
 - `python3 -m ruff check scripts/migrate_legacy_task_records.py tests/test_legacy_task_migration.py tasks_ai/commands/doctor.py` — passed.
 - `pyright scripts/migrate_legacy_task_records.py tests/test_legacy_task_migration.py tasks_ai/commands/doctor.py` — 0 errors, 0 warnings.
 - `git diff --check` — passed.
