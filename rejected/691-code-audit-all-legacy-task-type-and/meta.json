@@ -13,7 +13,7 @@
   "Wf": "code-delivery-workflow",
   "Wv": 1,
   "Rr": true,
-  "St": "PROVISIONING",
+  "St": "REJECTED",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "APPROVED",
