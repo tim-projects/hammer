@@ -1,5 +1,5 @@
-- [ ] A focused test reproduces a dirty unrelated tracked file on the default branch during final promotion
-- [ ] The supported promotion path preserves the unrelated file bytes exactly
-- [ ] The promotion path does not commit, stash, discard, or mutate unrelated user edits
-- [ ] Overlapping dirty files fail closed before any merge or history change
-- [ ] The behavior is documented and covered by focused regression tests
+- [x] A focused test reproduces a dirty unrelated tracked file on the default branch during final promotion
+- [x] The supported promotion path preserves the unrelated file bytes exactly
+- [x] The promotion path does not commit, stash, discard, or mutate unrelated user edits
+- [x] Overlapping dirty files fail closed before any merge or history change
+- [x] The behavior is documented and covered by focused regression tests
