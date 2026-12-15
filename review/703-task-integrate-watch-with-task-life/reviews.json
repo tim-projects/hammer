@@ -17,6 +17,15 @@
       "bytes": 3701,
       "ts": 1797359795.7303967,
       "prev_hash": "60e45d81e699fe4bd3ff28d9eb6fa7e7893f4fe5effdb755bb52f159c03ab266"
+    },
+    {
+      "seq": 3,
+      "file": "tests/test_watch_integration.py",
+      "patch": "tests_test_watch_integration.py.patch",
+      "sha256": "a854d6fc04b80b43aa73c831b56726505ba8df04ecb0ae6cdbc89ae596f70b0b",
+      "bytes": 6970,
+      "ts": 1797359802.2985542,
+      "prev_hash": "048938ae2d03bcf3c7c4880d1b7a18c05715047dec0addcd9498a9075e758f83"
     }
   ]
 }
