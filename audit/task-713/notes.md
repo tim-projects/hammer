@@ -22,7 +22,7 @@ The task-701 verification reports `127` checked references. That equals the numb
 
 ## Validation boundary
 
-Focused tests, Ruff, byte-compilation, and `git diff --check` were run. Full-repository validation was not started because task 699 owns the validation slot.
+Focused tests, Ruff, byte-compilation, and `git diff --check` were run. Full validation was initially deferred because task 699 owned the validation slot. After task 699 completed and main advanced to `aec0c004fc934534a1baa1f79ddbf52275b37684`, this branch was reconciled with main and the full task-local gate passed: lint, test, typecheck, format, and debug.
 
 ## Task-store boundary
 

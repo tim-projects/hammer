@@ -12,5 +12,5 @@
 - Final identities: required `task-workflow@1` and `code-workflow@1` dispositions confirmed; the pre-migration registry still contains the obsolete identities as expected.
 - Protected hashes: canonical main `AGENTS.md` `694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85`; protected root `AGENTS.md` `e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e` (unchanged).
 - Focused validation: 17 tests passed (`tests.test_task_713_audit_verification` and `tests.test_task_701_audit_artifacts`); Ruff and byte-compilation passed.
-- Full-repository validation was intentionally not started because task 699 owns the validation slot.
+- Full task-local validation was initially deferred because task 699 owned the validation slot. After task 699 completed and main advanced to `aec0c004fc934534a1baa1f79ddbf52275b37684`, this branch was reconciled with main and the full gate passed: lint, test, typecheck, format, and debug.
 - Boundary note: one early exploratory `git log --all -- audit/task-691` enumerated refs beyond the selected canonical revision. No other worktree was read and no unmerged artifact informed the verifier or verdict; see `audit/task-713/notes.md`.
