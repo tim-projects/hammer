@@ -1,0 +1,17 @@
+{
+    "task_id": "699",
+    "patch_sha256": "37f954b048b5bb40b5ef7b5952f9d82e6eb15bee4b323a77bac92e99dd30394e",
+    "patch_files": [
+        ".gitleaks.toml.patch",
+        "README.md.patch",
+        "data_next_steps.json.patch",
+        "docs_TROUBLESHOOTING.md.patch",
+        "pyproject.toml.patch",
+        "tasks_ai_cli.py.patch",
+        "tasks_ai_gitleaks.py.patch",
+        "tasks_ai_hooks.py.patch",
+        "tasks_ai_pipeline_hooks.py.patch",
+        "tests_test_gitleaks.py.patch"
+    ],
+    "status": "verified"
+}
