@@ -1,0 +1,81 @@
+{
+  "Id": 697,
+  "Ti": "Allow whitelisted main-branch files to be committed before direct merge",
+  "Ty": "issue",
+  "Cr": "261215 05:48",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "697-PROGRESSING",
+  "Pt": 646,
+  "Rv": 2,
+  "Wf": "issue-resolution-workflow",
+  "Wv": 1,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797387656.984268,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "b8912d541ae1facc4253959eb79c7c00d764fd07",
+  "PatchFiles": [
+    {
+      "file": "README.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/697/patches/README.md.patch"
+    },
+    {
+      "file": "docs/JSON_FLAG_MATRIX.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/697/patches/docs_JSON_FLAG_MATRIX.md.patch"
+    },
+    {
+      "file": "docs/TROUBLESHOOTING.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/697/patches/docs_TROUBLESHOOTING.md.patch"
+    },
+    {
+      "file": "hammer",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/697/patches/hammer.patch"
+    },
+    {
+      "file": "pyproject.toml",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/697/patches/pyproject.toml.patch"
+    },
+    {
+      "file": "repo.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/697/patches/repo.py.patch"
+    },
+    {
+      "file": "tasks_ai/commit_whitelist.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/697/patches/tasks_ai_commit_whitelist.py.patch"
+    },
+    {
+      "file": "tasks_ai/git_service.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/697/patches/tasks_ai_git_service.py.patch"
+    },
+    {
+      "file": "tests/test_commit_whitelist.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/697/patches/tests_test_commit_whitelist.py.patch"
+    },
+    {
+      "file": "tests/test_prod_ready_check.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/697/patches/tests_test_prod_ready_check.py.patch"
+    },
+    {
+      "file": "tests/test_public_inventory.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/697/patches/tests_test_public_inventory.py.patch"
+    },
+    {
+      "file": "tests/test_removed_surface_user.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/697/patches/tests_test_removed_surface_user.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "683d997e3575dd902d6a4ec006dd3407b3d5b57a",
+    "base": "b8912d541ae1facc4253959eb79c7c00d764fd07"
+  }
+}

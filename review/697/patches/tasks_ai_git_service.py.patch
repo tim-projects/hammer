@@ -1,0 +1,49 @@
+diff --git a/tasks_ai/git_service.py b/tasks_ai/git_service.py
+index d3eba0f8..5b4a9fa5 100644
+--- a/tasks_ai/git_service.py
++++ b/tasks_ai/git_service.py
+@@ -427,6 +427,20 @@ class GitService:
+                 paths.update(path for path in result.stdout.split("\0") if path)
+         return sorted(paths)
+ 
++    def _default_branch_commit_paths(self, repo_root: str) -> list[str]:
++        """Load configured paths that may be explicitly committed before merge."""
++        from .commit_whitelist import (
++            WhitelistConfigError,
++            load_default_branch_commit_paths,
++        )
++
++        try:
++            return load_default_branch_commit_paths(repo_root)
++        except WhitelistConfigError as exc:
++            from .cli_errors import PipelineMergeConflict
++
++            raise PipelineMergeConflict("default-branch", "main", [str(exc)]) from exc
++
+     def _incoming_merge_paths(
+         self, src: str, target: str, repo_root: str
+     ) -> list[str] | None:
+@@ -488,15 +502,20 @@ class GitService:
+         if not self.branch_exists(target, repo_root):
+             raise PipelineBranchMissing(target)
+ 
+-        # 2. A shared checkout may contain unrelated tracked edits. Preserve
+-        # them by merging with a temporary index, but reject any overlap before
+-        # the merge can create history.
++        # 2. A shared checkout may contain tracked edits. Only configured
++        # default-branch paths may remain dirty; all other paths fail closed.
+         preserve_dirty_target = False
+         dirty_paths: list[str] = []
+         incoming_paths: list[str] = []
+         if os.path.realpath(repo_root) == os.path.realpath(self.context.main_repo_root):
+             dirty_paths = self._dirty_tracked_paths(repo_root)
+             if dirty_paths:
++                whitelist = set(self._default_branch_commit_paths(repo_root))
++                non_whitelisted = sorted(set(dirty_paths) - whitelist)
++                if non_whitelisted:
++                    from .cli_errors import PipelineDirtyTarget
++
++                    raise PipelineDirtyTarget(target, non_whitelisted)
+                 current = self.run(
+                     ["rev-parse", "--abbrev-ref", "HEAD"], cwd=repo_root
+                 ).stdout.strip()

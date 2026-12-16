@@ -1,0 +1,12 @@
+diff --git a/hammer b/hammer
+index 42fe31c2..73e1e7e2 100755
+--- a/hammer
++++ b/hammer
+@@ -82,6 +82,7 @@ COMMAND_TO_TOOL = {
+     "merge": "repo",
+     "sync": "repo",
+     "commit": "repo",
++    "commit-whitelisted": "repo",
+     "git": "repo",
+     "status": "repo",
+     "check-merged": "repo",
