@@ -6,6 +6,9 @@ exclude = [
     "__pycache__",
 ]
 
+[tool.tasks_ai.repo]
+default_branch_commit_paths = ["AGENTS.md"]
+
 [tool.unref]
 
 # Baseline existing findings while keeping new unreferenced code visible.
