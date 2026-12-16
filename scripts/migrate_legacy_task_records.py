@@ -33,13 +33,13 @@ BOARD_STATE_DIRS = (
     "rejected",
     "blocked",
 )
-# These are the state directories required by the audited board contract.
-# Additional known state directories are scanned when present.
+# A board must expose its stable core state directories. Additional known
+# state directories are scanned when present; empty Git-tracked dirs may not
+# exist on a particular board.
 REQUIRED_BOARD_STATE_DIRS = (
     "backlog",
     "ready",
     "progressing",
-    "pr",
     "done",
     "archived",
     "rejected",
@@ -490,6 +490,7 @@ def build_plan(board: Path) -> Plan:
 
 
 def plan_document(plan: Plan, mode: str) -> dict[str, Any]:
+    verified = mode == "apply"
     return {
         "script_version": SCRIPT_VERSION,
         "board": str(plan.board.resolve()),
@@ -502,6 +503,16 @@ def plan_document(plan: Plan, mode: str) -> dict[str, Any]:
         "candidates": plan.rows("candidate"),
         "untouched": plan.rows("untouched"),
         "rejected": plan.rows("rejected"),
+        "preservation_verified": verified,
+        "preservation_checks": {
+            "content_artifacts": verified,
+            "relationships": verified,
+            "branches": verified,
+            "worktree_paths": verified,
+        },
+        "git_command_invoked": False,
+        "git_state_inspected": False,
+        "git_paths_mutated": False,
     }
 
 
@@ -638,6 +649,12 @@ def rollback(
             continue
         backup_file = backup / entry["backup_file"]
         target = Path(manifest["board"]) / entry["metadata_path"]
+        if (
+            paths is not None
+            and target.is_file()
+            and sha256_file(target) == entry["before_sha256"]
+        ):
+            continue
         atomic_write(target, backup_file.read_bytes())
         restored_hash = sha256_file(target)
         if restored_hash != entry["before_sha256"]:
@@ -648,6 +665,13 @@ def rollback(
         )
 
 
+def plan_signature(plan: Plan) -> dict[str, tuple[str | None, str]]:
+    return {
+        record.relative_path: (record.before_hash, record.disposition)
+        for record in plan.records
+    }
+
+
 def apply_plan(plan: Plan, backup_root: Path | None = None) -> dict[str, Any]:
     if not plan.candidates:
         return {
@@ -656,21 +680,20 @@ def apply_plan(plan: Plan, backup_root: Path | None = None) -> dict[str, Any]:
             "backup_manifest_sha256": None,
             "rollback_journal_path": None,
             "preservation_verified": True,
+            "preservation_checks": {
+                "content_artifacts": True,
+                "relationships": True,
+                "branches": True,
+                "worktree_paths": True,
+            },
+            "git_command_invoked": False,
             "git_state_inspected": False,
             "git_paths_mutated": False,
         }
 
     with board_lock(plan.board):
         locked_plan = build_plan(plan.board)
-        initial_candidates = {
-            record.relative_path: (record.before_hash, record.after_hash)
-            for record in plan.candidates
-        }
-        locked_candidates = {
-            record.relative_path: (record.before_hash, record.after_hash)
-            for record in locked_plan.candidates
-        }
-        if initial_candidates != locked_candidates:
+        if plan_signature(plan) != plan_signature(locked_plan):
             raise MigrationError("board changed after planning; rerun the migration")
         plan = locked_plan
         before_snapshot = board_snapshot(plan.board)
@@ -737,6 +760,13 @@ def apply_plan(plan: Plan, backup_root: Path | None = None) -> dict[str, Any]:
         "backup_manifest_sha256": manifest_hash,
         "rollback_journal_path": str(journal.resolve()),
         "preservation_verified": True,
+        "preservation_checks": {
+            "content_artifacts": True,
+            "relationships": True,
+            "branches": True,
+            "worktree_paths": True,
+        },
+        "git_command_invoked": False,
         "git_state_inspected": False,
         "git_paths_mutated": False,
     }

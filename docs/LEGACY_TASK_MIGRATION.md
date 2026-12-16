@@ -42,7 +42,9 @@ python3 scripts/migrate_legacy_task_records.py --board /path/to/.tasks
 
 The JSON report contains sorted candidate, untouched, and rejection ledgers.
 Each candidate includes its before/after SHA-256 and exact metadata delta.
-Dry-run does not create `.hammer-lock` or write board files.
+Dry-run does not create `.hammer-lock` or write board files. It reports
+`preservation_verified=false` until apply completes and explicitly records that
+no Git command or Git path mutation occurred.
 
 Review every rejection before applying. A rejection remains unchanged.
 

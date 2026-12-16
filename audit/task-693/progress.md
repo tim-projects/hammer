@@ -15,11 +15,15 @@
   task-origin shapes, malformed metadata, interruption/rollback, idempotency,
   explicit authorization, and Git non-interference.
 - Added `docs/LEGACY_TASK_MIGRATION.md`.
+- Reconciled against canonical task 701 audit commit `ec19d3ec`: exact predicates
+  and safety contract are unchanged; board totals remain evidence snapshots.
+- Added a focused classifier check against the canonical refreshed inventory and
+  explicit dry-run/apply preservation and Git-non-interference report fields.
 
 ## Focused validation
 
-- `python3 -m unittest tests.test_legacy_task_migration` — 15 tests passed.
-- `python3 -m unittest tests.test_legacy_task_migration tests.test_doctor_guard_anomalies tests.test_doctor_review_patch_storage` — 19 tests passed.
+- `python3 -m unittest tests.test_legacy_task_migration` — 19 tests passed.
+- `python3 -m unittest tests.test_legacy_task_migration tests.test_doctor_guard_anomalies tests.test_doctor_review_patch_storage` — 23 tests passed.
 - `python3 -m ruff check scripts/migrate_legacy_task_records.py tests/test_legacy_task_migration.py tasks_ai/commands/doctor.py` — passed.
 - `pyright scripts/migrate_legacy_task_records.py tests/test_legacy_task_migration.py tasks_ai/commands/doctor.py` — 0 errors, 0 warnings.
 - `git diff --check` — passed.

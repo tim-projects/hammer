@@ -20,13 +20,12 @@
 
 ## Blocker
 
-Task 693 is linked as blocked by task 701, which is refreshing the authoritative
-audit after stale board counts and omitted production consumers were found.
-Task 701's reported refreshed audit confirms that the exact metadata-only
-predicates and fail-closed safety contract are unchanged, and that audit totals
-are timestamped evidence rather than migration caps. Task 701 has not yet
-completed, so task 693 is not promoted or approved. Its predicates must be
-reconciled against the merged refreshed audit before promotion.
+Task 693 is linked as blocked by task 713, the clean independent verification
+of the refreshed authoritative audit. Task 701 is DONE and merged into
+canonical main at `ec19d3ec`. Reconciliation against canonical main confirmed
+that the exact metadata-only predicates and fail-closed safety contract are
+unchanged, and that audit totals are timestamped evidence rather than migration
+caps. Task 693 is not promoted or approved until task 713 completes.
 
 ## Compatibility
 

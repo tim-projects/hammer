@@ -18,6 +18,63 @@ sys.modules[SPEC.name] = migration
 SPEC.loader.exec_module(migration)
 
 
+def audit_inventory_plan(inventory_path):
+    rows = [
+        json.loads(line)
+        for line in inventory_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    with tempfile.TemporaryDirectory(prefix="migration-inventory-") as temporary:
+        board = Path(temporary) / ".tasks"
+        for state in migration.BOARD_STATE_DIRS:
+            (board / state).mkdir(parents=True)
+        for row in rows:
+            record = board / row["state"] / Path(row["path"]).name
+            record.mkdir()
+            metadata = {"Id": row["id"]}
+            if row["type"] is not None:
+                metadata["Ty"] = row["type"]
+            if row["workflow"] is not None:
+                metadata["Wf"] = row["workflow"]
+            if row["workflow_version"] is not None:
+                metadata["Wv"] = row["workflow_version"]
+            (record / "meta.json").write_text(json.dumps(metadata), encoding="utf-8")
+        plan = migration.build_plan(board)
+        actual = {
+            "candidate": len(plan.candidates),
+            "untouched": len(plan.untouched),
+            "rejected": len(plan.rejected),
+            "legacy_task_candidate": sum(
+                record.classification == "legacy_task_candidate"
+                for record in plan.candidates
+            ),
+            "code_workflow_candidate": sum(
+                record.classification == "obsolete_code_workflow_candidate"
+                for record in plan.candidates
+            ),
+        }
+    expected = {
+        "candidate": sum(
+            row["classification"]
+            in {"legacy_task_candidate", "code_workflow_candidate"}
+            for row in rows
+        ),
+        "untouched": sum(
+            row["classification"].startswith("other_type") for row in rows
+        ),
+        "rejected": sum(
+            row["classification"] == "missing_type" for row in rows
+        ),
+        "legacy_task_candidate": sum(
+            row["classification"] == "legacy_task_candidate" for row in rows
+        ),
+        "code_workflow_candidate": sum(
+            row["classification"] == "code_workflow_candidate" for row in rows
+        ),
+    }
+    return actual, expected
+
+
 class LegacyTaskMigrationTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -68,6 +125,47 @@ class LegacyTaskMigrationTests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertFalse((self.board / ".hammer-lock").exists())
         self.assertEqual((target / "meta.json").read_bytes(), before)
+
+    def test_dry_run_report_states_unverified_preservation_and_no_git(self):
+        self.add_record("backlog", "1-task-example", self.legacy_metadata(1))
+        report = migration.plan_document(migration.build_plan(self.board), "dry-run")
+        self.assertFalse(report["preservation_verified"])
+        self.assertFalse(any(report["preservation_checks"].values()))
+        self.assertFalse(report["git_command_invoked"])
+        self.assertFalse(report["git_state_inspected"])
+        self.assertFalse(report["git_paths_mutated"])
+
+    def test_canonical_refreshed_inventory_matches_exact_predicates(self):
+        repo = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            ["git", "show", "ec19d3ec:audit/task-691/board-inventory.jsonl"],
+            cwd=repo,
+            capture_output=True,
+            check=True,
+        )
+        inventory = self.root / "canonical-board-inventory.jsonl"
+        inventory.write_bytes(result.stdout)
+        actual, expected = audit_inventory_plan(inventory)
+        self.assertEqual(actual, expected)
+
+        snapshot_result = subprocess.run(
+            ["git", "show", "ec19d3ec:audit/task-691/board-snapshot.json"],
+            cwd=repo,
+            capture_output=True,
+            check=True,
+        )
+        snapshot = json.loads(snapshot_result.stdout)
+        classifications = snapshot["classifications"]
+        self.assertEqual(
+            actual["legacy_task_candidate"],
+            classifications["legacy_task_candidate"],
+        )
+        self.assertEqual(
+            actual["code_workflow_candidate"],
+            classifications["code_workflow_candidate"],
+        )
+        self.assertFalse(snapshot["contract"]["counts_are_migration_caps"])
+        self.assertFalse(snapshot["contract"]["counts_are_invariant_totals"])
 
     def test_candidate_counts_are_computed_from_metadata(self):
         for legacy_count, code_count in ((0, 0), (1, 1), (7, 3), (23, 11)):
@@ -343,6 +441,41 @@ class LegacyTaskMigrationTests(unittest.TestCase):
         self.assertNotEqual((record / "meta.json").read_bytes(), original)
         migration.manual_rollback(self.board, Path(result["backup_path"]))
         self.assertEqual((record / "meta.json").read_bytes(), original)
+
+    def test_failed_untouched_write_is_not_rewritten_during_rollback(self):
+        self.add_record("backlog", "1-task-example", self.legacy_metadata(1))
+        second = self.add_record("backlog", "2-task-example", self.legacy_metadata(2))
+        original = (second / "meta.json").read_bytes()
+        original_inode = (second / "meta.json").stat().st_ino
+        original_atomic_write = migration.atomic_write
+        calls = 0
+
+        def fail_second(path, data):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise OSError("simulated failure before second replacement")
+            return original_atomic_write(path, data)
+
+        migration.atomic_write = fail_second
+        try:
+            with self.assertRaises(migration.MigrationError):
+                migration.apply_plan(migration.build_plan(self.board), self.root / "backups")
+        finally:
+            migration.atomic_write = original_atomic_write
+        self.assertEqual((second / "meta.json").read_bytes(), original)
+        self.assertEqual((second / "meta.json").stat().st_ino, original_inode)
+
+    def test_apply_rejects_any_board_plan_drift(self):
+        self.add_record("backlog", "1-task-example", self.legacy_metadata(1))
+        plan = migration.build_plan(self.board)
+        untouched = self.add_record(
+            "done", "2-issue-example", {"Id": 2, "Ty": "issue"}
+        )
+        original = (untouched / "meta.json").read_bytes()
+        (untouched / "meta.json").write_bytes(original + b" ")
+        with self.assertRaises(migration.MigrationError):
+            migration.apply_plan(plan, self.root / "backups")
 
     def test_apply_is_idempotent_and_preserves_content(self):
         record = self.add_record("backlog", "1-task-example", self.legacy_metadata(1))
