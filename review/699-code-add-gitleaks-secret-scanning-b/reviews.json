@@ -53,6 +53,15 @@
       "bytes": 830,
       "ts": 1797422372.929007,
       "prev_hash": "145a6c74597e0f6545706a8f97a85d2fc9b25ed7603a155c574f369074213946"
+    },
+    {
+      "seq": 7,
+      "file": "tasks_ai/gitleaks.py",
+      "patch": "tasks_ai_gitleaks.py.patch",
+      "sha256": "fa2baf2aefd0dd7d05742fe4fa9faeeea155919ea7b9e1d92c2fa0ab8f2ea0a9",
+      "bytes": 7913,
+      "ts": 1797422380.7960966,
+      "prev_hash": "9fc47667d886de4861eef661904a366900acab438a88be965dd7a08805ff0290"
     }
   ]
 }
