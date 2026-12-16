@@ -1,0 +1,14 @@
+{
+    "task_id": "701",
+    "patch_sha256": "59b137daf22c5c0377ea06dcf3eaf01a1c4674436c594aa577a77942949ac872",
+    "patch_files": [
+        "audit_task-691_board-inventory.jsonl.patch",
+        "audit_task-691_board-snapshot.json.patch",
+        "audit_task-691_create-call-sites.txt.patch",
+        "audit_task-691_impact-matrix.md.patch",
+        "audit_task-691_verification.json.patch",
+        "scripts_generate_task_code_audit.py.patch",
+        "tests_test_task_701_audit_artifacts.py.patch"
+    ],
+    "status": "verified"
+}
