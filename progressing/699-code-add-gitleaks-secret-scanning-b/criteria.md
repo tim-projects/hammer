@@ -1,12 +1,12 @@
-- [ ] The repository defines and documents a supported Gitleaks version and installation policy
-- [ ] Repository configuration references the Gitleaks binary at `~/tools/gitleaks/gitleaks`
-- [ ] The configured `~` path is expanded correctly when locating the binary
-- [ ] A missing Gitleaks binary produces a clear warning and does not block or fail the promotion run
-- [ ] A scanner execution error remains actionable and does not silently report a clean scan
-- [ ] A detected secret blocks promotion without exposing the secret value in logs, task files, reports, or error messages
-- [ ] Moving a task from STAGING to PR scans the task-introduced commit range against the canonical default-branch base when Gitleaks is available
-- [ ] Moving a task from PROVISIONING to DONE scans the accumulated provisioning tree before merging it into the default branch when Gitleaks is available
-- [ ] Repository configuration supports documented Gitleaks rules, allowlist, or baseline behavior without embedding bypasses in production code
-- [ ] Focused tests cover configured path expansion, missing binary warning and continuation, clean task history, detected task secret, detected provisioning secret, scanner error, and redaction
-- [ ] Existing non-secret task promotion paths remain functional
-- [ ] User and troubleshooting documentation explains both scan points, the `~/tools/gitleaks/gitleaks` installation path, configuration, warning behavior, and remediation
+- [x] The repository defines and documents a supported Gitleaks version and installation policy
+- [x] Repository configuration references the Gitleaks binary at `~/tools/gitleaks/gitleaks`
+- [x] The configured `~` path is expanded correctly when locating the binary
+- [x] A missing Gitleaks binary produces a clear warning and does not block or fail the promotion run
+- [x] A scanner execution error remains actionable and does not silently report a clean scan
+- [x] A detected secret blocks promotion without exposing the secret value in logs, task files, reports, or error messages
+- [x] Moving a task from STAGING to PR scans the task-introduced commit range against the canonical default-branch base when Gitleaks is available
+- [x] Moving a task from PROVISIONING to DONE scans the accumulated provisioning tree before merging it into the default branch when Gitleaks is available
+- [x] Repository configuration supports documented Gitleaks rules, allowlist, or baseline behavior without embedding bypasses in production code
+- [x] Focused tests cover configured path expansion, missing binary warning and continuation, clean task history, detected task secret, detected provisioning secret, scanner error, and redaction
+- [x] Existing non-secret task promotion paths remain functional
+- [x] User and troubleshooting documentation explains both scan points, the `~/tools/gitleaks/gitleaks` installation path, configuration, warning behavior, and remediation
