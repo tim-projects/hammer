@@ -1,0 +1,27 @@
+diff --git a/audit/task-691/board-snapshot.json b/audit/task-691/board-snapshot.json
+new file mode 100644
+index 00000000..c972886d
+--- /dev/null
++++ b/audit/task-691/board-snapshot.json
+@@ -0,0 +1,21 @@
++{
++  "artifact_kind": "timestamped_board_evidence_snapshot",
++  "source_revision": "d31aa13f0b0ba27e2361ce2e2a0390f596575f42",
++  "generated_at": "2026-12-16T05:21:30Z",
++  "board_path": ".tasks",
++  "physical_records": 599,
++  "non_archived_records": 447,
++  "classifications": {
++    "code_workflow_candidate": 4,
++    "legacy_task_candidate": 333,
++    "missing_type": 188,
++    "other_type_missing_workflow": 72,
++    "other_type_with_workflow": 2
++  },
++  "contract": {
++    "counts_are_timestamped_evidence": true,
++    "counts_are_invariant_totals": false,
++    "counts_are_migration_caps": false,
++    "migration_selection": "At execution time, recompute the exact candidate set from each record's metadata using the exact predicates in impact-matrix.md section 4."
++  }
++}

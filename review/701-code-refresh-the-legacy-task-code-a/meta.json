@@ -1,0 +1,61 @@
+{
+  "Id": 701,
+  "Ti": "Refresh the legacy task-code audit after independent verification findings",
+  "Ty": "code",
+  "Cr": "261215 09:24",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "701-PROGRESSING",
+  "Pt": 646,
+  "Rv": 2,
+  "Wf": "code-delivery-workflow",
+  "Wv": 1,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797411062.018558,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "d31aa13f0b0ba27e2361ce2e2a0390f596575f42",
+  "PatchFiles": [
+    {
+      "file": "audit/task-691/board-inventory.jsonl",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/701/patches/audit_task-691_board-inventory.jsonl.patch"
+    },
+    {
+      "file": "audit/task-691/board-snapshot.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/701/patches/audit_task-691_board-snapshot.json.patch"
+    },
+    {
+      "file": "audit/task-691/create-call-sites.txt",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/701/patches/audit_task-691_create-call-sites.txt.patch"
+    },
+    {
+      "file": "audit/task-691/impact-matrix.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/701/patches/audit_task-691_impact-matrix.md.patch"
+    },
+    {
+      "file": "audit/task-691/verification.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/701/patches/audit_task-691_verification.json.patch"
+    },
+    {
+      "file": "scripts/generate_task_code_audit.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/701/patches/scripts_generate_task_code_audit.py.patch"
+    },
+    {
+      "file": "tests/test_task_701_audit_artifacts.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/701/patches/tests_test_task_701_audit_artifacts.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "7c554b02c8b4bdfbedc5b5de20a1c6a74663a986",
+    "base": "d31aa13f0b0ba27e2361ce2e2a0390f596575f42"
+  }
+}
