@@ -11,7 +11,7 @@
   "Wf": "issue-resolution-workflow",
   "Wv": 1,
   "Rr": true,
-  "St": "PROVISIONING",
+  "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
   "Ap": "APPROVED",
