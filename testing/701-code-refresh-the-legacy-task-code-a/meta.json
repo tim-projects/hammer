@@ -11,9 +11,9 @@
   "Wf": "code-delivery-workflow",
   "Wv": 1,
   "Rr": true,
-  "St": "PROGRESSING",
+  "St": "TESTING",
   "Rc": "",
-  "Vp": false,
+  "Vp": true,
   "Ap": "",
   "ApSha256": {},
   "ApAt": null,
@@ -22,6 +22,6 @@
   "AuditPassed": false,
   "PatchGenTime": null,
   "DoneAt": null,
-  "Tp": false,
-  "TpBase": ""
+  "Tp": true,
+  "TpBase": "d31aa13f0b0ba27e2361ce2e2a0390f596575f42"
 }
