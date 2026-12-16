@@ -3,9 +3,7 @@
   "Ti": "Write user tests for 693: Implement the isolated legacy-task migration script",
   "Ty": "task",
   "Cr": "261214 17:38",
-  "Bl": [
-    "691-code-audit-all-legacy-task-type-and"
-  ],
+  "Bl": [],
   "Pr": 1,
   "Br": "694-PROGRESSING",
   "Pt": 693,
