@@ -108,5 +108,8 @@
       "ts": 1797388411.2977061,
       "prev_hash": "6442df021371ad60c7bdb23a39bd709bf735d6aced3bd56fedf95d4b14ba8406"
     }
-  ]
+  ],
+  "summary": "Re-read all 12 refreshed current patches after the PR round trip; scope and behavior remain correct with no regressions found.",
+  "summary_at": 1797388436.1256,
+  "reviewed_at": 1797388436.1256008
 }
