@@ -1,10 +1,12 @@
-- [ ] The repository defines and documents a supported Gitleaks version and installation or availability policy
-- [ ] A reusable scanner runs Gitleaks with findings redacted and fails closed when the tool is unavailable, errors, or detects a leak
-- [ ] Moving a task from STAGING to PR scans the task-introduced commit range against the canonical default-branch base
-- [ ] Moving a task from PROVISIONING to DONE scans the accumulated provisioning tree before merging it into the default branch
+- [ ] The repository defines and documents a supported Gitleaks version and installation policy
+- [ ] Repository configuration references the Gitleaks binary at `~/tools/gitleaks/gitleaks`
+- [ ] The configured `~` path is expanded correctly when locating the binary
+- [ ] A missing Gitleaks binary produces a clear warning and does not block or fail the promotion run
+- [ ] A scanner execution error remains actionable and does not silently report a clean scan
 - [ ] A detected secret blocks promotion without exposing the secret value in logs, task files, reports, or error messages
-- [ ] Tool-not-found and scanner-execution errors block promotion with actionable next steps
-- [ ] Repository configuration supports documented Gitleaks rules, allowlist or baseline behavior without embedding bypasses in production code
-- [ ] Focused tests cover clean task history, detected task secret, detected provisioning secret, missing binary, scanner error, and redaction
+- [ ] Moving a task from STAGING to PR scans the task-introduced commit range against the canonical default-branch base when Gitleaks is available
+- [ ] Moving a task from PROVISIONING to DONE scans the accumulated provisioning tree before merging it into the default branch when Gitleaks is available
+- [ ] Repository configuration supports documented Gitleaks rules, allowlist, or baseline behavior without embedding bypasses in production code
+- [ ] Focused tests cover configured path expansion, missing binary warning and continuation, clean task history, detected task secret, detected provisioning secret, scanner error, and redaction
 - [ ] Existing non-secret task promotion paths remain functional
-- [ ] User and troubleshooting documentation explains both scan points, configuration, and remediation
+- [ ] User and troubleshooting documentation explains both scan points, the `~/tools/gitleaks/gitleaks` installation path, configuration, warning behavior, and remediation
