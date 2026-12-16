@@ -1,0 +1,13 @@
+{
+  "Id": 716,
+  "Ti": "Write user tests for 715: Hammer bug: prod-check worktree needs isolated deps and .tasks-gitlink merge tolerance",
+  "Ty": "task",
+  "Cr": "261216 21:11",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "716-PROGRESSING",
+  "Pt": 715,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
