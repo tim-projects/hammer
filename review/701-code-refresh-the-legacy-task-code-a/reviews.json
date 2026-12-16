@@ -63,5 +63,8 @@
       "ts": 1797411819.285194,
       "prev_hash": "906f87ba4d2f3111e340de73cfe0936442ab554d82823df628fbdaecbb95c24d"
     }
-  ]
+  ],
+  "summary": "Read all 7 patches: D01-D06 are resolved, current-main watch/whitelist consumers are dispositioned, board counts are timestamped evidence rather than caps, and focused tests cover the artifacts and metadata-only predicates.",
+  "summary_at": 1797412032.7890506,
+  "reviewed_at": 1797412032.789052
 }
