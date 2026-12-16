@@ -26,6 +26,8 @@ STATE_FOLDERS = {
     "ARCHIVED": "archived",
     "REJECTED": "rejected",
 }
+
+
 def classify(metadata: dict[str, Any]) -> tuple[str, str]:
     task_type = metadata.get("Ty")
     workflow = metadata.get("Wf")
@@ -35,7 +37,10 @@ def classify(metadata: dict[str, Any]) -> tuple[str, str]:
     if task_type == "task" and workflow == "generic-task-workflow" and version == 1:
         return "legacy_task_candidate", "Ty=task and obsolete generic-task-workflow@1"
     if task_type == "code" and workflow == "code-delivery-workflow" and version == 1:
-        return "code_workflow_candidate", "Ty=code and obsolete code-delivery-workflow@1"
+        return (
+            "code_workflow_candidate",
+            "Ty=code and obsolete code-delivery-workflow@1",
+        )
     if task_type == "task" and workflow == "task-workflow" and version == 1:
         return "final_task", "Ty=task and final task-workflow@1"
     if task_type == "code" and workflow == "code-workflow" and version == 1:
@@ -205,7 +210,9 @@ def main() -> int:
     )
 
     rows = build_inventory(args.board)
-    python_calls, cli_calls = build_create_call_sites(Path(__file__).resolve().parents[1])
+    python_calls, cli_calls = build_create_call_sites(
+        Path(__file__).resolve().parents[1]
+    )
     args.output_dir.mkdir(parents=True, exist_ok=True)
     write_inventory(rows, args.output_dir / "board-inventory.jsonl")
     write_snapshot_manifest(

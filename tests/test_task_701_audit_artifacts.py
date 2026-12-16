@@ -16,9 +16,7 @@ from scripts.generate_task_code_audit import (
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = ROOT / "audit/task-691"
-REFERENCE_PATTERN = re.compile(
-    r"`([^`\n]+?):(\d+)(?:-(\d+))?(?:,(\d+)(?:-(\d+))?)?`"
-)
+REFERENCE_PATTERN = re.compile(r"`([^`\n]+?):(\d+)(?:-(\d+))?(?:,(\d+)(?:-(\d+))?)?`")
 
 
 def matrix_reference_failures(matrix: str, root: Path) -> list[dict[str, object]]:
@@ -82,7 +80,9 @@ class Task701AuditArtifactTests(unittest.TestCase):
 
         self.assertEqual(manifest["physical_records"], len(rows))
         self.assertEqual(manifest["physical_records"], len({row["id"] for row in rows}))
-        self.assertEqual(manifest["physical_records"], len({row["path"] for row in rows}))
+        self.assertEqual(
+            manifest["physical_records"], len({row["path"] for row in rows})
+        )
         self.assertEqual(
             manifest["non_archived_records"],
             sum(row["state"] != "archived" for row in rows),
