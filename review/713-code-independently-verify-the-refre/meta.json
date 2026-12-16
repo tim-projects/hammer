@@ -1,0 +1,53 @@
+{
+  "Id": 713,
+  "Ti": "Independently verify the refreshed legacy task-code audit",
+  "Ty": "code",
+  "Cr": "261216 10:05",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "713-PROGRESSING",
+  "Pt": 646,
+  "Rv": 2,
+  "Wf": "code-delivery-workflow",
+  "Wv": 1,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797435630.819114,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "aec0c004fc934534a1baa1f79ddbf52275b37684",
+  "PatchFiles": [
+    {
+      "file": "audit/task-713/notes.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/713/patches/audit_task-713_notes.md.patch"
+    },
+    {
+      "file": "audit/task-713/progress.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/713/patches/audit_task-713_progress.md.patch"
+    },
+    {
+      "file": "audit/task-713/verification.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/713/patches/audit_task-713_verification.json.patch"
+    },
+    {
+      "file": "scripts/verify_task_713_audit.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/713/patches/scripts_verify_task_713_audit.py.patch"
+    },
+    {
+      "file": "tests/test_task_713_audit_verification.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/713/patches/tests_test_task_713_audit_verification.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "5f1ee8d3378cd58ac81d3ee694b609e2b89777a2",
+    "base": "aec0c004fc934534a1baa1f79ddbf52275b37684"
+  }
+}
