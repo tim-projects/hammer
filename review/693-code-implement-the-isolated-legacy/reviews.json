@@ -17,6 +17,15 @@
       "bytes": 2332,
       "ts": 1797462497.388163,
       "prev_hash": "b16aca67066c0f3ff995070852fed36fa80b1b3a2bb4962c4dfca7e40e2c2f9c"
+    },
+    {
+      "seq": 3,
+      "file": "docs/LEGACY_TASK_MIGRATION.md",
+      "patch": "docs_LEGACY_TASK_MIGRATION.md.patch",
+      "sha256": "56955678840a61e8489992cb583f508584fb419692eddd1c87df465e27eac77c",
+      "bytes": 4056,
+      "ts": 1797462535.6885893,
+      "prev_hash": "826c076ee3fd5fc70c5c3e4cc6bccfc78e5cedd1b73926530723111f4ab91998"
     }
   ]
 }
