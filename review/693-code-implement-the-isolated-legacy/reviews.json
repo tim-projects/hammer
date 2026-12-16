@@ -35,6 +35,15 @@
       "bytes": 31673,
       "ts": 1797462580.1987965,
       "prev_hash": "1e54aa657ee2906f8754919b1b8f2cc2cabade87d87d4c5af0f7c214eefd52d4"
+    },
+    {
+      "seq": 5,
+      "file": "tasks_ai/commands/doctor.py",
+      "patch": "tasks_ai_commands_doctor.py.patch",
+      "sha256": "069a10ee985110edc48100e541f797ca69df4f3743ddabef96511c2ddf7a6f9a",
+      "bytes": 2592,
+      "ts": 1797462611.788132,
+      "prev_hash": "da4b2ca9109bfd998681adca6fb78d147dca267166e867aad4456ee1761ee5b5"
     }
   ]
 }
