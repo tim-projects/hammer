@@ -11,23 +11,46 @@ class WhitelistConfigError(ValueError):
     """Raised when the default-branch commit whitelist is invalid."""
 
 
-def load_default_branch_commit_paths(repo_root: str | Path) -> list[str]:
+def load_default_branch_commit_paths(
+    repo_root: str | Path, config_ref: str | None = None
+) -> list[str]:
     """Load and validate exact repository-relative commit paths."""
     root = Path(repo_root).resolve()
-    pyproject = root / "pyproject.toml"
     configured = None
-    if pyproject.is_file():
-        try:
-            with pyproject.open("rb") as handle:
-                data = tomllib.load(handle)
-        except (OSError, tomllib.TOMLDecodeError) as exc:
-            raise WhitelistConfigError(f"Cannot read {pyproject}: {exc}") from exc
-        configured = (
-            data.get("tool", {})
-            .get("tasks_ai", {})
-            .get("repo", {})
-            .get("default_branch_commit_paths")
+    if config_ref:
+        result = subprocess.run(
+            ["git", "show", f"{config_ref}:pyproject.toml"],
+            cwd=root,
+            capture_output=True,
+            check=False,
         )
+        if result.returncode == 0:
+            try:
+                data = tomllib.loads(result.stdout.decode("utf-8"))
+            except (UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+                raise WhitelistConfigError(
+                    f"Cannot read pyproject.toml from {config_ref}: {exc}"
+                ) from exc
+            configured = (
+                data.get("tool", {})
+                .get("tasks_ai", {})
+                .get("repo", {})
+                .get("default_branch_commit_paths")
+            )
+    else:
+        pyproject = root / "pyproject.toml"
+        if pyproject.is_file():
+            try:
+                with pyproject.open("rb") as handle:
+                    data = tomllib.load(handle)
+            except (OSError, tomllib.TOMLDecodeError) as exc:
+                raise WhitelistConfigError(f"Cannot read {pyproject}: {exc}") from exc
+            configured = (
+                data.get("tool", {})
+                .get("tasks_ai", {})
+                .get("repo", {})
+                .get("default_branch_commit_paths")
+            )
 
     if configured is None:
         configured = _load_tasks_store_config(root)
