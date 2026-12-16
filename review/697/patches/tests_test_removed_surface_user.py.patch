@@ -1,0 +1,12 @@
+diff --git a/tests/test_removed_surface_user.py b/tests/test_removed_surface_user.py
+index ca1151ec..871396be 100644
+--- a/tests/test_removed_surface_user.py
++++ b/tests/test_removed_surface_user.py
+@@ -50,6 +50,7 @@ EXPECTED_COMMANDS = {
+         "demote",
+         "sync",
+         "commit",
++        "commit-whitelisted",
+         "git",
+         "status",
+         "check-merged",
