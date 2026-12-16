@@ -1,0 +1,13 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": ".gitleaks.toml",
+      "patch": ".gitleaks.toml.patch",
+      "sha256": "410e11be1cdefce9e9e4b1cf265e339c86a900fd80e7747490808dca204f1f0f",
+      "bytes": 216,
+      "ts": 1797422331.4244077,
+      "prev_hash": null
+    }
+  ]
+}
