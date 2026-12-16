@@ -15,6 +15,7 @@ from ..file_manager import FM
 from ..pipeline import PipelineError
 from ..review_paths import review_audit_path, review_patch_dir
 from ..utils import commit_task_paths, parse_filename, perform_move, store_lock
+from ..watch import notify_task_transition
 
 
 def run(cli, filename, new_status=None, yes=False, force=False):
@@ -367,4 +368,5 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             patches_dir,
         )
 
+    notify_task_transition(cli, task, current_state, new_status)
     return True
