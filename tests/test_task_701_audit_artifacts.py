@@ -1,6 +1,7 @@
 """Focused checks for the refreshed task 691 audit artifacts."""
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -11,11 +12,35 @@ from pathlib import Path
 from scripts.generate_task_code_audit import (
     build_create_call_sites,
     classify,
-    matrix_reference_failures,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = ROOT / "audit/task-691"
+REFERENCE_PATTERN = re.compile(
+    r"`([^`\n]+?):(\d+)(?:-(\d+))?(?:,(\d+)(?:-(\d+))?)?`"
+)
+
+
+def matrix_reference_failures(matrix: str, root: Path) -> list[dict[str, object]]:
+    failures = []
+    for match in REFERENCE_PATTERN.finditer(matrix):
+        path = match.group(1)
+        numbers = [int(value) for value in match.groups()[1:] if value is not None]
+        candidate = root / path
+        if not candidate.is_file():
+            failures.append({"path": path, "numbers": numbers, "reason": "missing"})
+            continue
+        line_count = len(candidate.read_text(encoding="utf-8").splitlines())
+        if max(numbers) > line_count:
+            failures.append(
+                {
+                    "path": path,
+                    "numbers": numbers,
+                    "line_count": line_count,
+                    "reason": "out_of_range",
+                }
+            )
+    return failures
 
 
 class Task701AuditArtifactTests(unittest.TestCase):
@@ -163,8 +188,8 @@ class Task701AuditArtifactTests(unittest.TestCase):
         self.assertIn("`tasks_ai/hooks.py:10-33`", matrix)
         self.assertNotIn("`tasks_ai/hooks.py:10-34`", matrix)
         self.assertTrue((AUDIT / "create-call-sites.txt").is_file())
-        self.assertIn("`b8912d541ae1facc4253959eb79c7c00d764fd07`", matrix)
-        self.assertIn("`docs/TROUBLESHOOTING.md:38-110,171-198,307-329`", matrix)
+        self.assertIn("`d31aa13f0b0ba27e2361ce2e2a0390f596575f42`", matrix)
+        self.assertIn("`docs/TROUBLESHOOTING.md:38-110,157-213,304-338`", matrix)
         self.assertIn(
             "recompute the exact candidate set from each record's metadata",
             matrix,
@@ -192,6 +217,9 @@ class Task701AuditArtifactTests(unittest.TestCase):
                 self.assertIn(f"`{reference}`", matrix)
         self.assertIn("`tasks_ai/watch.py:13-39,107-124`", matrix)
         self.assertIn("`tasks_ai/commands/move.py:368`", matrix)
+        self.assertIn("`tasks_ai/commit_whitelist.py:10-139`", matrix)
+        self.assertIn("`tasks_ai/git_service.py:430-444,507-523`", matrix)
+        self.assertIn("`repo.py:465-560,732-737,810-811`", matrix)
 
     def test_matrix_has_no_missing_or_out_of_range_references(self):
         matrix = (AUDIT / "impact-matrix.md").read_text(encoding="utf-8")

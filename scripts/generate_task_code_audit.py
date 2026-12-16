@@ -7,7 +7,6 @@ import argparse
 import ast
 import hashlib
 import json
-import re
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -27,11 +26,6 @@ STATE_FOLDERS = {
     "ARCHIVED": "archived",
     "REJECTED": "rejected",
 }
-REFERENCE_PATTERN = re.compile(
-    r"`([^`\n]+?):(\d+)(?:-(\d+))?(?:,(\d+)(?:-(\d+))?)?`"
-)
-
-
 def classify(metadata: dict[str, Any]) -> tuple[str, str]:
     task_type = metadata.get("Ty")
     workflow = metadata.get("Wf")
@@ -194,28 +188,6 @@ def write_create_call_sites(
         "",
     ]
     output.write_text("\n".join(lines), encoding="utf-8")
-
-
-def matrix_reference_failures(matrix: str, root: Path) -> list[dict[str, Any]]:
-    failures = []
-    for match in REFERENCE_PATTERN.finditer(matrix):
-        path = match.group(1)
-        numbers = [int(value) for value in match.groups()[1:] if value is not None]
-        candidate = root / path
-        if not candidate.is_file():
-            failures.append({"path": path, "numbers": numbers, "reason": "missing"})
-            continue
-        line_count = len(candidate.read_text(encoding="utf-8").splitlines())
-        if max(numbers) > line_count:
-            failures.append(
-                {
-                    "path": path,
-                    "numbers": numbers,
-                    "line_count": line_count,
-                    "reason": "out_of_range",
-                }
-            )
-    return failures
 
 
 def main() -> int:

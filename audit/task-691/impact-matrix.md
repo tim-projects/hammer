@@ -1,8 +1,8 @@
 # Task 691 — authoritative task/code dependency impact matrix
 
 Audit date: 2026-12-15<br>
-Source revision: `b8912d541ae1facc4253959eb79c7c00d764fd07`<br>
-Board snapshot generated at: `2026-12-16T01:05:47Z`<br>
+Source revision: `d31aa13f0b0ba27e2361ce2e2a0390f596575f42`<br>
+Board snapshot generated at: `2026-12-16T05:21:30Z`<br>
 Snapshot manifest: `audit/task-691/board-snapshot.json`<br>
 Scope: read-only repository and board analysis; no task/code runtime behavior changed.
 
@@ -134,7 +134,7 @@ The current implementation does **not** yet provide separate behavior per regist
 | H05 | `README.md:1-14,49-74,119-147,172-199` | README presents Hammer as one code pipeline and says types are only task/issue/docs/epic. | P | Update user-facing type list and explain task vs code workflows. | Documentation/help coverage test. |
 | H06 | `README.md:129-132` | README says normal tasks/issues retain automatic paired user-test tasks. | P | Publish the final type-specific pairing policy. | README content test. |
 | H07 | `docs/spec-worktrees.md:31-88,302,433,496` | Spec describes one canonical implementation pipeline and hook map. | P | Add the task/code routing boundary and identify code-only worktree behavior. | Spec review. |
-| H08 | `docs/TROUBLESHOOTING.md:38-110,171-198,307-329` | Troubleshooting assumes all tasks need validation, worktrees, review, and merge. | P | Add task-workflow next steps and code-workflow-only diagnostics. | Documentation review. |
+| H08 | `docs/TROUBLESHOOTING.md:38-110,157-213,304-338` | Troubleshooting assumes all tasks need validation, worktrees, review, and merge. | P | Add task-workflow next steps and code-workflow-only diagnostics. | Documentation review. |
 | H09 | `docs/VNEXT_MIGRATION.md:1-16,65-166,353-403` | This is the older **store-layout/record-version** migration, not the new task/code migration. It performs Git renames/commits, which the new standalone script must not do. | R | Keep distinct; do not reuse its Git-mutating procedures for task/code migration. | Prevent accidental requirement contamination. |
 | H10 | `AGENTS.md` (entire file) | Repository guidance describes one implementation pipeline. Tracked main content and the separately protected dirty-root user edit are different byte scopes; neither was changed by this audit. | R | Preserve the tracked main blob and protected root byte-for-byte. Any future wording update must be separately authorized and must not be part of the migration script. | Tracked main-content SHA-256: `694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85`; protected-root SHA-256: `e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e`. |
 
@@ -180,6 +180,7 @@ The current implementation does **not** yet provide separate behavior per regist
 | K14 | `tasks_ai/cli.py:1410-1417` | Undo restores a record to the global physical folder for its metadata state. | P | Restore to the workflow-owned physical folder without changing identity, relationships, or metadata. | Cross-workflow undo test. |
 | K15 | `tasks_ai/cli.py:1459-1475` | Store-data detection treats any entry in global state folders as task data. | P | Recognize task data in all workflow-owned physical folders while excluding code-only artifacts. | Fresh and populated store detection tests. |
 | K16 | `tasks_ai/watch.py:13-39,107-124`; `tasks_ai/commands/move.py:368` | Lifecycle monitoring maps only the global implementation states to watch statuses and publishes after every transition. | P | Resolve task-specific state mappings from the workflow model; preserve monitoring as an optional, non-blocking side effect for both workflows. | Task/code watch-status isolation and transition non-interference tests. |
+| K17 | `tasks_ai/commit_whitelist.py:10-139`; `tasks_ai/git_service.py:430-444,507-523`; `repo.py:465-560,732-737,810-811` | Default-branch whitelist commits and merge handling are code-pipeline promotion infrastructure. | P | Code workflow only; task workflow must not invoke default-branch commits or code merge handling, and metadata-only migration must remain Git-non-interfering. | Code whitelist promotion and task non-interference tests. |
 
 ### 3.11 Board records and artifacts
 

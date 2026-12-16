@@ -1,20 +1,20 @@
 {
   "task_id": 691,
   "audit_date": "2026-12-15",
-  "source_revision": "b8912d541ae1facc4253959eb79c7c00d764fd07",
-  "board_snapshot_generated_at": "2026-12-16T01:05:47Z",
+  "source_revision": "d31aa13f0b0ba27e2361ce2e2a0390f596575f42",
+  "board_snapshot_generated_at": "2026-12-16T05:21:30Z",
   "artifact": "audit/task-691/impact-matrix.md",
   "checks": {
     "impact_matrix_reference_ranges": {
       "status": "PASS",
-      "references_checked": 125,
+      "references_checked": 127,
       "missing_or_out_of_range": 0
     },
     "physical_board_records": {
       "status": "PASS",
       "evidence_kind": "timestamped_board_snapshot",
-      "generated_at": "2026-12-16T01:05:47Z",
-      "source_revision": "b8912d541ae1facc4253959eb79c7c00d764fd07",
+      "generated_at": "2026-12-16T05:21:30Z",
+      "source_revision": "d31aa13f0b0ba27e2361ce2e2a0390f596575f42",
       "records": 599,
       "cli_visible_non_archived_records": 447,
       "counts_are_invariant_totals": false,
@@ -49,7 +49,7 @@
         "D02": "create-call-sites.txt published",
         "D03": "source revision and troubleshooting references refreshed",
         "D04": "physical-board ledger and counts regenerated as timestamped evidence; migration recomputes candidates from metadata at execution time",
-        "D05": "all task-692 omitted production consumers and newly discovered current-main watch consumer assigned exact dispositions K01-K16",
+        "D05": "all task-692 omitted production consumers and newly discovered current-main watch/whitelist consumers assigned exact dispositions K01-K17",
         "D06": "tracked main-content and protected-root hashes published separately"
       }
     },
