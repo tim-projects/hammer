@@ -170,9 +170,7 @@ def validate_board(board: Path) -> None:
         raise MigrationError(
             "board is missing expected state directories: " + ", ".join(missing)
         )
-    linked_states = [
-        name for name in BOARD_STATE_DIRS if (board / name).is_symlink()
-    ]
+    linked_states = [name for name in BOARD_STATE_DIRS if (board / name).is_symlink()]
     if linked_states:
         raise MigrationError(
             "board state directories must not be symlinks: " + ", ".join(linked_states)
@@ -192,7 +190,13 @@ def read_record(state: str, path: Path) -> Record:
         if not isinstance(decoded, dict):
             raise TypeError("metadata root is not an object")
         metadata = decoded
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError) as error:
+    except (
+        OSError,
+        UnicodeDecodeError,
+        json.JSONDecodeError,
+        TypeError,
+        ValueError,
+    ) as error:
         reason = f"malformed metadata: {error}"
     record = Record(
         state=state,
@@ -266,7 +270,9 @@ def transformed_metadata(record: Record) -> dict[str, Any]:
         metadata["Wv"] = 1
         metadata["LegacyOrigin"] = LEGACY_ORIGIN_CODE
     else:
-        raise MigrationError(f"unsupported candidate classification: {record.classification}")
+        raise MigrationError(
+            f"unsupported candidate classification: {record.classification}"
+        )
     return metadata
 
 
@@ -599,7 +605,9 @@ def create_backup(plan: Plan, backup_root: Path | None) -> tuple[Path, dict[str,
             os.fsync(handle.fileno())
         restored_hash = sha256_file(backup_path)
         if restored_hash != record.before_hash:
-            raise MigrationError(f"backup hash verification failed: {record.relative_path}")
+            raise MigrationError(
+                f"backup hash verification failed: {record.relative_path}"
+            )
         manifest_entries.append(
             {
                 "path": record.relative_path,
@@ -611,7 +619,11 @@ def create_backup(plan: Plan, backup_root: Path | None) -> tuple[Path, dict[str,
         )
         append_journal(
             journal,
-            {"step": "backed_up", "path": record.relative_path, "sha256": restored_hash},
+            {
+                "step": "backed_up",
+                "path": record.relative_path,
+                "sha256": restored_hash,
+            },
         )
     manifest = {
         "script_version": SCRIPT_VERSION,
@@ -733,9 +745,12 @@ def apply_plan(plan: Plan, backup_root: Path | None = None) -> dict[str, Any]:
             changed_paths = {
                 path
                 for path in set(before_snapshot["files"]) | set(after_snapshot["files"])
-                if before_snapshot["files"].get(path) != after_snapshot["files"].get(path)
+                if before_snapshot["files"].get(path)
+                != after_snapshot["files"].get(path)
             }
-            allowed_paths = {record.relative_metadata_path for record in plan.candidates}
+            allowed_paths = {
+                record.relative_metadata_path for record in plan.candidates
+            }
             if changed_paths != allowed_paths:
                 raise MigrationError(
                     "unexpected board changes outside candidate metadata: "
@@ -752,7 +767,9 @@ def apply_plan(plan: Plan, backup_root: Path | None = None) -> dict[str, Any]:
                 {record.relative_path for record in attempted},
             )
             append_journal(journal, {"step": "rolled_back", "result": "complete"})
-            raise MigrationError(f"migration failed and was rolled back: {error}") from error
+            raise MigrationError(
+                f"migration failed and was rolled back: {error}"
+            ) from error
 
     return {
         **plan_document(plan, "apply"),
@@ -812,7 +829,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Dry-run-first migration for legacy Hammer task metadata."
     )
-    parser.add_argument("--board", required=True, type=Path, help="explicit board directory")
+    parser.add_argument(
+        "--board", required=True, type=Path, help="explicit board directory"
+    )
     parser.add_argument(
         "--apply",
         action="store_true",

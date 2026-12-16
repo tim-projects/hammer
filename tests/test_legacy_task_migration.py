@@ -11,7 +11,9 @@ from tasks_ai.commands.doctor import (
     is_valid_legacy_origin,
 )
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "migrate_legacy_task_records.py"
+SCRIPT = (
+    Path(__file__).resolve().parents[1] / "scripts" / "migrate_legacy_task_records.py"
+)
 SPEC = importlib.util.spec_from_file_location("migrate_legacy_task_records", SCRIPT)
 migration = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = migration
@@ -62,9 +64,7 @@ def audit_inventory_plan(inventory_path):
         "untouched": sum(
             row["classification"].startswith("other_type") for row in rows
         ),
-        "rejected": sum(
-            row["classification"] == "missing_type" for row in rows
-        ),
+        "rejected": sum(row["classification"] == "missing_type" for row in rows),
         "legacy_task_candidate": sum(
             row["classification"] == "legacy_task_candidate" for row in rows
         ),
@@ -279,8 +279,7 @@ class LegacyTaskMigrationTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     sum(
-                        record.classification
-                        == "obsolete_code_workflow_candidate"
+                        record.classification == "obsolete_code_workflow_candidate"
                         for record in plan.candidates
                     ),
                     code_count,
@@ -288,7 +287,9 @@ class LegacyTaskMigrationTests(unittest.TestCase):
                 self.assertEqual(len(plan.untouched), 3)
                 self.assertEqual(len(plan.rejected), 1)
 
-                result = migration.apply_plan(plan, self.root / f"backups-{legacy_count}")
+                result = migration.apply_plan(
+                    plan, self.root / f"backups-{legacy_count}"
+                )
                 self.assertEqual(result["counts"]["candidate"], expected_count)
                 for row in result["candidates"]:
                     if row["classification"] == "obsolete_code_workflow_candidate":
@@ -312,9 +313,7 @@ class LegacyTaskMigrationTests(unittest.TestCase):
                     self.assertEqual(metadata["Unknown"], {"keep": "exactly"})
                 for record, original in untouched_bytes.items():
                     self.assertEqual((record / "meta.json").read_bytes(), original)
-                self.assertEqual(
-                    (rejected / "meta.json").read_bytes(), rejected_bytes
-                )
+                self.assertEqual((rejected / "meta.json").read_bytes(), rejected_bytes)
 
     def test_candidate_set_is_recomputed_without_a_fixed_cap(self):
         for record_id in range(1, 4):
@@ -344,8 +343,7 @@ class LegacyTaskMigrationTests(unittest.TestCase):
         self.assertEqual(len(third.candidates), 9)
         self.assertEqual(
             sum(
-                record.classification
-                == "obsolete_code_workflow_candidate"
+                record.classification == "obsolete_code_workflow_candidate"
                 for record in third.candidates
             ),
             1,
@@ -403,7 +401,10 @@ class LegacyTaskMigrationTests(unittest.TestCase):
     def test_fail_closed_rejections(self):
         cases = [
             ("partial-task", {"Id": 1, "Ty": "task", "Wf": "task-workflow"}),
-            ("unknown-version", {"Id": 2, "Ty": "task", "Wf": "task-workflow", "Wv": 2}),
+            (
+                "unknown-version",
+                {"Id": 2, "Ty": "task", "Wf": "task-workflow", "Wv": 2},
+            ),
             ("unknown-identity", {"Id": 3, "Ty": "task", "Wf": "unknown", "Wv": 1}),
             (
                 "mismatch",
@@ -412,13 +413,16 @@ class LegacyTaskMigrationTests(unittest.TestCase):
             ("missing-type", {"Id": 5}),
             ("unsupported-type", {"Id": 6, "Ty": "unknown"}),
             ("partial-code", {"Id": 7, "Ty": "code", "Wf": "code-workflow"}),
-            ("bad-marker", {
-                "Id": 8,
-                "Ty": "code",
-                "Wf": "code-workflow",
-                "Wv": 1,
-                "LegacyOrigin": {"Type": "task"},
-            }),
+            (
+                "bad-marker",
+                {
+                    "Id": 8,
+                    "Ty": "code",
+                    "Wf": "code-workflow",
+                    "Wv": 1,
+                    "LegacyOrigin": {"Type": "task"},
+                },
+            ),
         ]
         for name, metadata in cases:
             self.add_record("backlog", f"{name}-example", metadata)
@@ -450,14 +454,22 @@ class LegacyTaskMigrationTests(unittest.TestCase):
             migration.parse_args(["--board", str(self.board), "--apply"])
         self.assertEqual(raised.exception.code, 2)
         args = migration.parse_args(
-            ["--board", str(self.board), "--apply", "--confirm", migration.APPLY_CONFIRMATION]
+            [
+                "--board",
+                str(self.board),
+                "--apply",
+                "--confirm",
+                migration.APPLY_CONFIRMATION,
+            ]
         )
         self.assertTrue(args.apply)
 
     def test_manual_rollback_restores_exact_original_bytes(self):
         record = self.add_record("backlog", "1-task-example", self.legacy_metadata(1))
         original = (record / "meta.json").read_bytes()
-        result = migration.apply_plan(migration.build_plan(self.board), self.root / "backups")
+        result = migration.apply_plan(
+            migration.build_plan(self.board), self.root / "backups"
+        )
         self.assertNotEqual((record / "meta.json").read_bytes(), original)
         migration.manual_rollback(self.board, Path(result["backup_path"]))
         self.assertEqual((record / "meta.json").read_bytes(), original)
@@ -480,7 +492,9 @@ class LegacyTaskMigrationTests(unittest.TestCase):
         migration.atomic_write = fail_second
         try:
             with self.assertRaises(migration.MigrationError):
-                migration.apply_plan(migration.build_plan(self.board), self.root / "backups")
+                migration.apply_plan(
+                    migration.build_plan(self.board), self.root / "backups"
+                )
         finally:
             migration.atomic_write = original_atomic_write
         self.assertEqual((second / "meta.json").read_bytes(), original)
@@ -489,9 +503,7 @@ class LegacyTaskMigrationTests(unittest.TestCase):
     def test_apply_rejects_any_board_plan_drift(self):
         self.add_record("backlog", "1-task-example", self.legacy_metadata(1))
         plan = migration.build_plan(self.board)
-        untouched = self.add_record(
-            "done", "2-issue-example", {"Id": 2, "Ty": "issue"}
-        )
+        untouched = self.add_record("done", "2-issue-example", {"Id": 2, "Ty": "issue"})
         original = (untouched / "meta.json").read_bytes()
         (untouched / "meta.json").write_bytes(original + b" ")
         with self.assertRaises(migration.MigrationError):
@@ -501,11 +513,15 @@ class LegacyTaskMigrationTests(unittest.TestCase):
         record = self.add_record("backlog", "1-task-example", self.legacy_metadata(1))
         story_before = (record / "story.md").read_bytes()
         activity_before = (record / "activity.log").read_bytes()
-        first = migration.apply_plan(migration.build_plan(self.board), self.root / "backups")
+        first = migration.apply_plan(
+            migration.build_plan(self.board), self.root / "backups"
+        )
         self.assertEqual(first["counts"]["candidate"], 1)
         second_plan = migration.build_plan(self.board)
         self.assertEqual(len(second_plan.candidates), 0)
-        self.assertEqual(second_plan.untouched[0].classification, "migrated_task_origin")
+        self.assertEqual(
+            second_plan.untouched[0].classification, "migrated_task_origin"
+        )
         second = migration.apply_plan(second_plan, self.root / "backups")
         self.assertEqual(second["counts"]["candidate"], 0)
         self.assertEqual((record / "story.md").read_bytes(), story_before)
@@ -531,7 +547,9 @@ class LegacyTaskMigrationTests(unittest.TestCase):
         migration.atomic_write = fail_once
         try:
             with self.assertRaises(migration.MigrationError):
-                migration.apply_plan(migration.build_plan(self.board), self.root / "backups")
+                migration.apply_plan(
+                    migration.build_plan(self.board), self.root / "backups"
+                )
         finally:
             migration.atomic_write = original_atomic_write
         for record, original in originals.items():
@@ -539,15 +557,15 @@ class LegacyTaskMigrationTests(unittest.TestCase):
 
     def test_backup_journal_and_manifest_are_reviewable(self):
         self.add_record("backlog", "1-task-example", self.legacy_metadata(1))
-        result = migration.apply_plan(migration.build_plan(self.board), self.root / "backups")
+        result = migration.apply_plan(
+            migration.build_plan(self.board), self.root / "backups"
+        )
         backup = Path(result["backup_path"])
         manifest = json.loads((backup / "manifest.json").read_text())
         self.assertEqual(len(manifest["files"]), 1)
         self.assertEqual(
             manifest["files"][0]["before_sha256"],
-            migration.sha256_file(
-                backup / manifest["files"][0]["backup_file"]
-            ),
+            migration.sha256_file(backup / manifest["files"][0]["backup_file"]),
         )
         self.assertEqual(
             manifest["files"][0]["after_sha256"],
@@ -568,13 +586,22 @@ class LegacyTaskMigrationTests(unittest.TestCase):
         sentinel = self.root / "sentinel"
         sentinel.mkdir()
         subprocess.run(["git", "init", "-q", str(sentinel)], check=True)
-        subprocess.run(["git", "-C", str(sentinel), "config", "user.email", "a@b.c"], check=True)
-        subprocess.run(["git", "-C", str(sentinel), "config", "user.name", "Test"], check=True)
+        subprocess.run(
+            ["git", "-C", str(sentinel), "config", "user.email", "a@b.c"], check=True
+        )
+        subprocess.run(
+            ["git", "-C", str(sentinel), "config", "user.name", "Test"], check=True
+        )
         (sentinel / "file.txt").write_text("content\n", encoding="utf-8")
         subprocess.run(["git", "-C", str(sentinel), "add", "file.txt"], check=True)
-        subprocess.run(["git", "-C", str(sentinel), "commit", "-qm", "initial"], check=True)
+        subprocess.run(
+            ["git", "-C", str(sentinel), "commit", "-qm", "initial"], check=True
+        )
         before_refs = subprocess.run(
-            ["git", "-C", str(sentinel), "show-ref"], capture_output=True, text=True, check=True
+            ["git", "-C", str(sentinel), "show-ref"],
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout
         before_worktrees = subprocess.run(
             ["git", "-C", str(sentinel), "worktree", "list", "--porcelain"],
@@ -591,7 +618,10 @@ class LegacyTaskMigrationTests(unittest.TestCase):
         self.add_record("backlog", "1-task-example", self.legacy_metadata(1))
         migration.apply_plan(migration.build_plan(self.board), self.root / "backups")
         after_refs = subprocess.run(
-            ["git", "-C", str(sentinel), "show-ref"], capture_output=True, text=True, check=True
+            ["git", "-C", str(sentinel), "show-ref"],
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout
         after_worktrees = subprocess.run(
             ["git", "-C", str(sentinel), "worktree", "list", "--porcelain"],
@@ -612,7 +642,9 @@ class LegacyTaskMigrationTests(unittest.TestCase):
     def test_symlinked_record_and_in_board_backup_are_rejected(self):
         outside = self.root / "outside"
         outside.mkdir()
-        (self.board / "backlog" / "1-task-linked").symlink_to(outside, target_is_directory=True)
+        (self.board / "backlog" / "1-task-linked").symlink_to(
+            outside, target_is_directory=True
+        )
         plan = migration.build_plan(self.board)
         self.assertEqual(len(plan.rejected), 1)
         self.assertEqual(plan.rejected[0].classification, "symlink_record")
