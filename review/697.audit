@@ -1,0 +1,19 @@
+{
+    "task_id": "697",
+    "patch_sha256": "5063528f80237ade23241312c1275150570093aa3b4f3e01e86edb5202d37024",
+    "patch_files": [
+        "README.md.patch",
+        "docs_JSON_FLAG_MATRIX.md.patch",
+        "docs_TROUBLESHOOTING.md.patch",
+        "hammer.patch",
+        "pyproject.toml.patch",
+        "repo.py.patch",
+        "tasks_ai_commit_whitelist.py.patch",
+        "tasks_ai_git_service.py.patch",
+        "tests_test_commit_whitelist.py.patch",
+        "tests_test_prod_ready_check.py.patch",
+        "tests_test_public_inventory.py.patch",
+        "tests_test_removed_surface_user.py.patch"
+    ],
+    "status": "verified"
+}
