@@ -50,6 +50,7 @@ EXPECTED_COMMANDS = {
         "demote",
         "sync",
         "commit",
+        "commit-whitelisted",
         "git",
         "status",
         "check-merged",
