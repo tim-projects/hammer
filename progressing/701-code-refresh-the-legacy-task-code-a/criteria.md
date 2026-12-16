@@ -1,10 +1,10 @@
-- [ ] Every task-692 discrepancy D01 through D06 is resolved or explicitly dispositioned with exact evidence
-- [ ] The audit matrix contains no invalid file or line references
-- [ ] Every referenced audit artifact exists or the claim is removed
-- [ ] The source revision and shifted documentation references are current and clearly identified
-- [ ] The current physical-board ledger and candidate counts are regenerated and independently reproducible
-- [ ] Every omitted production consumer reported by task 692 has an exact file/line disposition in the matrix
-- [ ] The audit clearly distinguishes tracked main AGENTS.md content from the protected dirty-root user edit
-- [ ] The exact metadata-only selection predicates and fail-closed table remain unchanged unless task-692 evidence requires correction
-- [ ] Focused verification recomputes reference ranges, artifact presence, classifications, and current candidate counts
-- [ ] The refreshed audit artifacts are documented and ready for downstream migration implementation
+- [x] Every task-692 discrepancy D01 through D06 is resolved or explicitly dispositioned with exact evidence
+- [x] The audit matrix contains no invalid file or line references
+- [x] Every referenced audit artifact exists or the claim is removed
+- [x] The source revision and shifted documentation references are current and clearly identified
+- [x] The current physical-board ledger and candidate counts are regenerated and independently reproducible
+- [x] Every omitted production consumer reported by task 692 has an exact file/line disposition in the matrix
+- [x] The audit clearly distinguishes tracked main AGENTS.md content from the protected dirty-root user edit
+- [x] The exact metadata-only selection predicates and fail-closed table remain unchanged unless task-692 evidence requires correction
+- [x] Focused verification recomputes reference ranges, artifact presence, classifications, and current candidate counts
+- [x] The refreshed audit artifacts are documented and ready for downstream migration implementation
