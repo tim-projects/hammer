@@ -300,6 +300,21 @@ The setting is optional and disabled by default. If it is enabled but the
 `unref` executable is unavailable, validation fails with a tool-not-found
 message rather than skipping the check.
 
+### Gitleaks Blocks a Promotion
+
+**WHAT:** A missing binary produces a warning and the promotion continues. `GITLEAKS_VERSION_UNSUPPORTED`, `GITLEAKS_SCAN_FAILED`, or `GITLEAKS_SECRET_DETECTED` stops the promotion.
+
+**WHY:** STAGING → PR scans the task commit range and PROVISIONING → DONE scans the accumulated tree. A detected secret or scanner execution error blocks the promotion so a credential cannot enter PR or main. A missing binary is different: Hammer warns, skips scanning, and continues because Gitleaks is optional.
+
+**HOW:**
+
+1. For an unavailable binary, install Gitleaks **8.30.1** from <https://github.com/gitleaks/gitleaks/releases> at `~/tools/gitleaks/gitleaks`, then confirm `~/tools/gitleaks/gitleaks version` prints `8.30.1`.
+2. For a detected secret, revoke or rotate the credential first. Remove it from the affected task history or provisioning tree, then retry the promotion.
+3. If the value is a documented false positive, add a narrow rule or allowlist to `.gitleaks.toml` and review that policy change normally. Do not add a code-level bypass.
+4. If the scan itself failed, check the Gitleaks configuration and rerun `~/tools/gitleaks/gitleaks version`; the task remains in its current state.
+
+**CONSEQUENCE:** No secret value is printed or written to task records or reports. Hammer keeps only sanitized finding metadata.
+
 ## Running Validation
 
 ### Check Command

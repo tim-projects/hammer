@@ -6,6 +6,13 @@ exclude = [
     "__pycache__",
 ]
 
+[tool.tasks_ai.gitleaks]
+version = "8.30.1"
+binary = "~/tools/gitleaks/gitleaks"
+config = ".gitleaks.toml"
+baseline = ".gitleaks-baseline.json"
+dir_baseline = ".gitleaks-baseline-dir.json"
+
 [tool.unref]
 
 # Baseline existing findings while keeping new unreferenced code visible.
