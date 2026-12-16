@@ -1,0 +1,73 @@
+{
+  "Id": 699,
+  "Ti": "Add Gitleaks secret scanning before PR promotion and main merge",
+  "Ty": "code",
+  "Cr": "261215 07:28",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "699-PROGRESSING",
+  "Pt": 646,
+  "Rv": 2,
+  "Wf": "code-delivery-workflow",
+  "Wv": 1,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797421506.113492,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "ec19d3ecc092952e9e514c0263b810268defa498",
+  "PatchFiles": [
+    {
+      "file": ".gitleaks.toml",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/699/patches/.gitleaks.toml.patch"
+    },
+    {
+      "file": "README.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/699/patches/README.md.patch"
+    },
+    {
+      "file": "data/next_steps.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/699/patches/data_next_steps.json.patch"
+    },
+    {
+      "file": "docs/TROUBLESHOOTING.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/699/patches/docs_TROUBLESHOOTING.md.patch"
+    },
+    {
+      "file": "pyproject.toml",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/699/patches/pyproject.toml.patch"
+    },
+    {
+      "file": "tasks_ai/cli.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/699/patches/tasks_ai_cli.py.patch"
+    },
+    {
+      "file": "tasks_ai/gitleaks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/699/patches/tasks_ai_gitleaks.py.patch"
+    },
+    {
+      "file": "tasks_ai/hooks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/699/patches/tasks_ai_hooks.py.patch"
+    },
+    {
+      "file": "tasks_ai/pipeline_hooks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/699/patches/tasks_ai_pipeline_hooks.py.patch"
+    },
+    {
+      "file": "tests/test_gitleaks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/699/patches/tests_test_gitleaks.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "ded11a540bbe95dd618b8c0f751c012feeebdc1f",
+    "base": "ec19d3ecc092952e9e514c0263b810268defa498"
+  }
+}

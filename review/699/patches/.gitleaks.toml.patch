@@ -1,0 +1,10 @@
+diff --git a/.gitleaks.toml b/.gitleaks.toml
+new file mode 100644
+index 00000000..89b11c42
+--- /dev/null
++++ b/.gitleaks.toml
+@@ -0,0 +1,4 @@
++title = "tasks-ai Gitleaks configuration"
++
++[extend]
++useDefault = true
