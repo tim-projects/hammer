@@ -20,12 +20,12 @@
 
 ## Blocker
 
-Task 693 is linked as blocked by task 713, the clean independent verification
-of the refreshed authoritative audit. Task 701 is DONE and merged into
-canonical main at `ec19d3ec`. Reconciliation against canonical main confirmed
-that the exact metadata-only predicates and fail-closed safety contract are
-unchanged, and that audit totals are timestamped evidence rather than migration
-caps. Task 693 is not promoted or approved until task 713 completes.
+Task 713 independently verified the refreshed authoritative audit with a
+`PASS` verdict and no discrepancies, and is merged into canonical main at
+`4f2fe27a`. Task 701's refreshed audit is merged at `ec19d3ec`. Canonical
+reconciliation confirms that the exact metadata-only predicates and fail-closed
+safety contract are unchanged, and that audit totals are timestamped evidence
+rather than migration caps. The blocker is removed.
 
 ## Compatibility
 

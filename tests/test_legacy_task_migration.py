@@ -135,10 +135,30 @@ class LegacyTaskMigrationTests(unittest.TestCase):
         self.assertFalse(report["git_state_inspected"])
         self.assertFalse(report["git_paths_mutated"])
 
+    def test_canonical_independent_verification_passed(self):
+        repo = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            ["git", "show", "4f2fe27a:audit/task-713/verification.json"],
+            cwd=repo,
+            capture_output=True,
+            check=True,
+        )
+        verification = json.loads(result.stdout)
+        self.assertEqual(verification["verdict"], "PASS")
+        self.assertEqual(verification["discrepancies"], [])
+        self.assertFalse(
+            verification["inputs"]["other_task_branches_or_worktrees_read"]
+        )
+        self.assertTrue(
+            verification["checks"]["current_physical_board"][
+                "snapshot_counts_are_timestamps_not_caps"
+            ]
+        )
+
     def test_canonical_refreshed_inventory_matches_exact_predicates(self):
         repo = Path(__file__).resolve().parents[1]
         result = subprocess.run(
-            ["git", "show", "ec19d3ec:audit/task-691/board-inventory.jsonl"],
+            ["git", "show", "4f2fe27a:audit/task-691/board-inventory.jsonl"],
             cwd=repo,
             capture_output=True,
             check=True,
@@ -149,7 +169,7 @@ class LegacyTaskMigrationTests(unittest.TestCase):
         self.assertEqual(actual, expected)
 
         snapshot_result = subprocess.run(
-            ["git", "show", "ec19d3ec:audit/task-691/board-snapshot.json"],
+            ["git", "show", "4f2fe27a:audit/task-691/board-snapshot.json"],
             cwd=repo,
             capture_output=True,
             check=True,
