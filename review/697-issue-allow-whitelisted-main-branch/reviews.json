@@ -98,6 +98,15 @@
       "bytes": 347,
       "ts": 1797393481.1004333,
       "prev_hash": "df8a09cbac6ed6175d017008fdfe87060725c8f8e30e20b61812583cbce2f0a2"
+    },
+    {
+      "seq": 12,
+      "file": "tests/test_removed_surface_user.py",
+      "patch": "tests_test_removed_surface_user.py.patch",
+      "sha256": "3749b829d9df4d22f050c649078025514ad5265cd24d7e12802bff075ac91ac5",
+      "bytes": 385,
+      "ts": 1797393484.9375734,
+      "prev_hash": "f432570c0491df50093d050a4ad9ea018675d53123510d0c9939c1a1dae4ec0a"
     }
   ]
 }
