@@ -43,6 +43,7 @@ from .pipeline_hooks import (
     ResearchGateHook,
     ReviewDiffHook,
     SaveProgressHook,
+    SecretScanHook,
     TaskRepairHook,
     TestingToReviewGateHook,
     ValidationHook,
@@ -130,6 +131,8 @@ class TasksCLI:
         )
         self.hook_registry.register_exit_hook("TESTING", TestingToReviewGateHook())
         self.hook_registry.register_exit_hook("STAGING", CleanWorkspaceHook())
+        self.hook_registry.register_exit_hook("STAGING", SecretScanHook())
+        self.hook_registry.register_exit_hook("PROVISIONING", SecretScanHook())
         self.hook_registry.register_enter_hook("PR", PRPatchRefreshHook())
 
         # Register ENTER hooks (Post-move actions)
