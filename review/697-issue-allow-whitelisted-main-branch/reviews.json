@@ -108,5 +108,8 @@
       "ts": 1797387748.1015098,
       "prev_hash": "8cef64fdc9d6f89e1d3f2e85194aa7f3d616c8452ee0ee4df269a5b010ae7ec2"
     }
-  ]
+  ],
+  "summary": "Read all 12 current patches covering strict whitelist validation, explicit default-branch commit, fail-closed merge behavior, focused regressions, command inventories, and user documentation; no regressions found.",
+  "summary_at": 1797387791.2130566,
+  "reviewed_at": 1797387791.213058
 }
