@@ -26,6 +26,15 @@
       "bytes": 1898,
       "ts": 1797388383.6885684,
       "prev_hash": "b8dceec6d0ff5cde617f2536fd9aedf33ff3240b11f13befbed11480a51e11ca"
+    },
+    {
+      "seq": 4,
+      "file": "hammer",
+      "patch": "hammer.patch",
+      "sha256": "fdd79c6ecec08641fe873bdcd28142a8bc85889177229a4ce212c17040f0ffc4",
+      "bytes": 298,
+      "ts": 1797388386.6177557,
+      "prev_hash": "3c4569fbc262c8cffc9285ed0a4e952b93fd3b3f56391cbae7d30f9d1a55b1c2"
     }
   ]
 }
