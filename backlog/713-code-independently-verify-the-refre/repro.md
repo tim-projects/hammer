@@ -1,0 +1,1 @@
+1. 1. Compare the merged task-701 audit artifacts with an independent scan of canonical main and the current board. 2. Confirm the verifier does not use any other task branch or worktree as input. 3. Recompute every predicate, count, reference, artifact, and workflow disposition. 4. Publish PASS or exact actionable discrepancies with reproducible evidence.
