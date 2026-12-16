@@ -13,6 +13,9 @@ config = ".gitleaks.toml"
 baseline = ".gitleaks-baseline.json"
 dir_baseline = ".gitleaks-baseline-dir.json"
 
+[tool.tasks_ai.repo]
+default_branch_commit_paths = ["AGENTS.md"]
+
 [tool.unref]
 
 # Baseline existing findings while keeping new unreferenced code visible.
