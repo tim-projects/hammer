@@ -280,6 +280,49 @@ class ProdReadyCheckTest(unittest.TestCase):
             git("rev-parse", "main", cwd=self.repo).stdout.strip(),
         )
 
+    def test_incoming_whitelist_allows_first_promotion_with_protected_dirt(self):
+        with open(
+            os.path.join(self.repo, "pyproject.toml"), "w", encoding="utf-8"
+        ) as f:
+            f.write("[tool.ruff]\n")
+        git("add", "pyproject.toml", cwd=self.repo)
+        git("commit", "-m", "remove bootstrap config", cwd=self.repo)
+        git("push", "origin", "main", cwd=self.repo)
+        self.add_provisioning_change()
+        git("checkout", "provisioning", cwd=self.repo)
+        with open(
+            os.path.join(self.repo, "pyproject.toml"), "w", encoding="utf-8"
+        ) as f:
+            f.write(
+                '[tool.tasks_ai.repo]\ndefault_branch_commit_paths = ["AGENTS.md"]\n'
+            )
+        git("add", "pyproject.toml", cwd=self.repo)
+        git("commit", "-m", "configure whitelist", cwd=self.repo)
+        git("checkout", "main", cwd=self.repo)
+        dirty_path = os.path.join(self.repo, "AGENTS.md")
+        original = b"base agents\nprotected local work\n"
+        with open(dirty_path, "wb") as f:
+            f.write(original)
+
+        ProdReadyCheckHook().execute(
+            FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
+        )
+
+        with open(dirty_path, "rb") as f:
+            self.assertEqual(original, f.read())
+        self.assertEqual(
+            " M AGENTS.md\n",
+            git("status", "--porcelain", "--untracked-files=no", cwd=self.repo).stdout,
+        )
+        self.assertEqual(
+            "base agents\n",
+            git("show", "main:AGENTS.md", cwd=self.repo).stdout,
+        )
+        self.assertIn(
+            "default_branch_commit_paths",
+            git("show", "main:pyproject.toml", cwd=self.repo).stdout,
+        )
+
     def test_dirty_overlapping_shared_target_fails_before_history_change(self):
         self.add_provisioning_change()
         git("checkout", "provisioning", cwd=self.repo)
