@@ -26,6 +26,15 @@
       "bytes": 4056,
       "ts": 1797462535.6885893,
       "prev_hash": "826c076ee3fd5fc70c5c3e4cc6bccfc78e5cedd1b73926530723111f4ab91998"
+    },
+    {
+      "seq": 4,
+      "file": "scripts/migrate_legacy_task_records.py",
+      "patch": "scripts_migrate_legacy_task_records.py.patch",
+      "sha256": "4fd36443b69adbc9e68737084cb609f1de5fd477d3be3ba759c5d8d03152de4a",
+      "bytes": 31673,
+      "ts": 1797462580.1987965,
+      "prev_hash": "1e54aa657ee2906f8754919b1b8f2cc2cabade87d87d4c5af0f7c214eefd52d4"
     }
   ]
 }
