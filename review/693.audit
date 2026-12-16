@@ -1,0 +1,13 @@
+{
+    "task_id": "693",
+    "patch_sha256": "80ea9e26d617f73a6aeca77f96ea3c714f62903a3d33fcaa1712e3d88fcf7743",
+    "patch_files": [
+        "audit_task-693_notes.md.patch",
+        "audit_task-693_progress.md.patch",
+        "docs_LEGACY_TASK_MIGRATION.md.patch",
+        "scripts_migrate_legacy_task_records.py.patch",
+        "tasks_ai_commands_doctor.py.patch",
+        "tests_test_legacy_task_migration.py.patch"
+    ],
+    "status": "verified"
+}
