@@ -90,5 +90,8 @@
       "ts": 1797422402.132342,
       "prev_hash": "a8083a90652ff8ce583a3466359c0b252b1a83e2a9f39b53d6da6f883bdb0020"
     }
-  ]
+  ],
+  "summary": "Reviewed all 10 current patches: pinned Gitleaks policy, optional missing-binary warning, blocking scanner errors and findings, redacted metadata-only evidence, both promotion scan points, configuration, tests, and documentation.",
+  "summary_at": 1797422599.1289284,
+  "reviewed_at": 1797422599.1289299
 }
