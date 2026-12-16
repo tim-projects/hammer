@@ -10,5 +10,12 @@
   "Rv": 2,
   "Wf": "code-delivery-workflow",
   "Wv": 1,
-  "Rr": true
+  "Rr": true,
+  "St": "READY",
+  "Rc": "",
+  "Vp": false,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": ""
 }
