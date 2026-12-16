@@ -108,5 +108,8 @@
       "ts": 1797393484.9375734,
       "prev_hash": "f432570c0491df50093d050a4ad9ea018675d53123510d0c9939c1a1dae4ec0a"
     }
-  ]
+  ],
+  "summary": "Read all 12 refreshed patches including the first-promotion incoming-whitelist fix and regression; scope remains correct with no regressions found.",
+  "summary_at": 1797393496.3983104,
+  "reviewed_at": 1797393496.3983119
 }
