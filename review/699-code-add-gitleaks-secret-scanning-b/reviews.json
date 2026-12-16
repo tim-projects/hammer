@@ -17,6 +17,15 @@
       "bytes": 2228,
       "ts": 1797422337.8882911,
       "prev_hash": "f06b46afca85676e91fb5abc88c4fa285848221f8bfe76b2ee3c161ead5fde49"
+    },
+    {
+      "seq": 3,
+      "file": "data/next_steps.json",
+      "patch": "data_next_steps.json.patch",
+      "sha256": "222253fa2492bb4756ea811637ddf66c1f4fad7958c0f2ef5eb419665047bd31",
+      "bytes": 2323,
+      "ts": 1797422345.304894,
+      "prev_hash": "caf1df2972f06fa3b2cdc2465b6c401f6dfe6d0b33fda3b3030afb086ba7f456"
     }
   ]
 }
