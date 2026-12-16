@@ -2,4 +2,4 @@
 Task: 697-issue-allow-whitelisted-main-branch
 ---
 
-Focused validation: 24 whitelist/direct-merge tests plus 5 path subtests passed; 16 adjacent repo/merge tests passed; public inventory tests passed (8 tests, 46 subtests); Ruff passed on changed Python files; Pyright passed with 0 errors. Full-repository validation intentionally deferred pending PM follow-up because another validator is active. Protected assigned-root AGENTS.md was not edited or committed and remains SHA-256 e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e.
+Patch review completed across all 12 current changed files. The first full gate exposed two synchronized public-command inventory omissions; both were fixed in commit 8f743c2b and their focused regression suites passed before the final full gate. Final task-local full gate passed every check. Protected root AGENTS.md remains at SHA-256 e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e and was not committed.
