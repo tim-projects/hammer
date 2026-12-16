@@ -17,6 +17,15 @@
       "bytes": 986,
       "ts": 1797411352.9982018,
       "prev_hash": "4aca1ac5249e565ff6bdb5d85c61117530b08e2659995159f0716cda7099a581"
+    },
+    {
+      "seq": 3,
+      "file": "audit/task-691/create-call-sites.txt",
+      "patch": "audit_task-691_create-call-sites.txt.patch",
+      "sha256": "bf9638e88ba627e1e5c5dd4dc340a047ac07446d803e2e482f787c9a62466de2",
+      "bytes": 14313,
+      "ts": 1797411500.792224,
+      "prev_hash": "98135ba91f8e0c0d76b5fa1fa789c5003cad63970573d833cbb51f8d4805d38c"
     }
   ]
 }
