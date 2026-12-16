@@ -198,6 +198,72 @@ class LegacyTaskMigrationTests(unittest.TestCase):
                     (rejected / "meta.json").read_bytes(), rejected_bytes
                 )
 
+    def test_candidate_set_is_recomputed_without_a_fixed_cap(self):
+        for record_id in range(1, 4):
+            self.add_record(
+                "backlog",
+                f"{record_id}-task-example",
+                self.legacy_metadata(record_id),
+            )
+        first = migration.build_plan(self.board)
+        self.assertEqual(len(first.candidates), 3)
+
+        for record_id in range(4, 9):
+            self.add_record(
+                "progressing",
+                f"{record_id}-task-example",
+                self.legacy_metadata(record_id),
+            )
+        second = migration.build_plan(self.board)
+        self.assertEqual(len(second.candidates), 8)
+
+        metadata = self.legacy_metadata(9)
+        metadata["Ty"] = "code"
+        metadata["Wf"] = "code-delivery-workflow"
+        metadata["Wv"] = 1
+        self.add_record("done", "9-code-example", metadata)
+        third = migration.build_plan(self.board)
+        self.assertEqual(len(third.candidates), 9)
+        self.assertEqual(
+            sum(
+                record.classification
+                == "obsolete_code_workflow_candidate"
+                for record in third.candidates
+            ),
+            1,
+        )
+
+    def test_selection_ignores_misleading_folder_names(self):
+        candidate = self.add_record(
+            "backlog",
+            "1-code-misleading-name",
+            self.legacy_metadata(1),
+        )
+        final_code = self.add_record(
+            "done",
+            "2-task-misleading-name",
+            {
+                "Id": 2,
+                "Ty": "code",
+                "Wf": "code-workflow",
+                "Wv": 1,
+            },
+        )
+        final_bytes = (final_code / "meta.json").read_bytes()
+        plan = migration.build_plan(self.board)
+        self.assertEqual([record.path for record in plan.candidates], [candidate])
+        self.assertEqual(
+            [record.classification for record in plan.candidates],
+            ["legacy_task_candidate"],
+        )
+
+        migration.apply_plan(plan, self.root / "backups")
+        self.assertEqual((final_code / "meta.json").read_bytes(), final_bytes)
+        self.assertEqual(candidate.name, "1-code-misleading-name")
+        metadata = json.loads((candidate / "meta.json").read_text())
+        self.assertEqual(metadata["Ty"], "code")
+        self.assertEqual(metadata["Wf"], "code-workflow")
+
     def test_all_states_and_both_task_candidate_shapes(self):
         for index, state in enumerate(migration.BOARD_STATE_DIRS, start=1):
             metadata = self.legacy_metadata(index)
