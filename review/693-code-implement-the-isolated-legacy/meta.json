@@ -1,0 +1,57 @@
+{
+  "Id": 693,
+  "Ti": "Implement the isolated legacy-task migration script",
+  "Ty": "code",
+  "Cr": "261214 17:38",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "693-PROGRESSING",
+  "Pt": 646,
+  "Rv": 2,
+  "Wf": "code-delivery-workflow",
+  "Wv": 1,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797462370.276999,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "4f2fe27aca0b5f550fde2c997924b1199e0ea8b5",
+  "PatchFiles": [
+    {
+      "file": "audit/task-693/notes.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/693/patches/audit_task-693_notes.md.patch"
+    },
+    {
+      "file": "audit/task-693/progress.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/693/patches/audit_task-693_progress.md.patch"
+    },
+    {
+      "file": "docs/LEGACY_TASK_MIGRATION.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/693/patches/docs_LEGACY_TASK_MIGRATION.md.patch"
+    },
+    {
+      "file": "scripts/migrate_legacy_task_records.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/693/patches/scripts_migrate_legacy_task_records.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/doctor.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/693/patches/tasks_ai_commands_doctor.py.patch"
+    },
+    {
+      "file": "tests/test_legacy_task_migration.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/693/patches/tests_test_legacy_task_migration.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "1b20fdbbb05f41e07b2d63adc895ba54348aa219",
+    "base": "4f2fe27aca0b5f550fde2c997924b1199e0ea8b5"
+  }
+}
