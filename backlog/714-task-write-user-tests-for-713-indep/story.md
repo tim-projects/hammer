@@ -1,0 +1,1 @@
+As the project owner, I need a clean independent verification of the refreshed legacy task/code dependency audit after the task-692 worktree-boundary incident, so migration has trustworthy evidence produced only from canonical main and the verifier's own dedicated worktree.

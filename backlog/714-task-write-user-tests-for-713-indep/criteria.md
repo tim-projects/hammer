@@ -1,0 +1,8 @@
+- [ ] Verification input comes only from canonical main and the verifier's own dedicated worktree
+- [ ] Current physical-board records and metadata-only classifications are independently recomputed
+- [ ] Every authoritative matrix reference range and referenced artifact is independently checked
+- [ ] Every task-701 disposition for the task-692 D01-D06 findings is confirmed or a new exact discrepancy is reported
+- [ ] Final task-workflow and code-workflow identity dispositions are confirmed
+- [ ] The audit is confirmed current for the selected main revision, with revision and generation timestamp recorded
+- [ ] Machine-readable verification evidence and focused tests are committed
+- [ ] The verdict clearly distinguishes confirmed predicates from any remaining evidence discrepancy
