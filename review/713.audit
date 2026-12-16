@@ -1,0 +1,12 @@
+{
+    "task_id": "713",
+    "patch_sha256": "b7841b01fa67cfe8238e79a7905d1b9ac8d3212f3020b40baa2da9a724fc10fc",
+    "patch_files": [
+        "audit_task-713_notes.md.patch",
+        "audit_task-713_progress.md.patch",
+        "audit_task-713_verification.json.patch",
+        "scripts_verify_task_713_audit.py.patch",
+        "tests_test_task_713_audit_verification.py.patch"
+    ],
+    "status": "verified"
+}
