@@ -427,7 +427,9 @@ class GitService:
                 paths.update(path for path in result.stdout.split("\0") if path)
         return sorted(paths)
 
-    def _default_branch_commit_paths(self, repo_root: str) -> list[str]:
+    def _default_branch_commit_paths(
+        self, repo_root: str, config_ref: str | None = None
+    ) -> list[str]:
         """Load configured paths that may be explicitly committed before merge."""
         from .commit_whitelist import (
             WhitelistConfigError,
@@ -435,7 +437,7 @@ class GitService:
         )
 
         try:
-            return load_default_branch_commit_paths(repo_root)
+            return load_default_branch_commit_paths(repo_root, config_ref)
         except WhitelistConfigError as exc:
             from .cli_errors import PipelineMergeConflict
 
@@ -511,6 +513,9 @@ class GitService:
             dirty_paths = self._dirty_tracked_paths(repo_root)
             if dirty_paths:
                 whitelist = set(self._default_branch_commit_paths(repo_root))
+                whitelist.update(
+                    self._default_branch_commit_paths(repo_root, config_ref=src)
+                )
                 non_whitelisted = sorted(set(dirty_paths) - whitelist)
                 if non_whitelisted:
                     from .cli_errors import PipelineDirtyTarget
