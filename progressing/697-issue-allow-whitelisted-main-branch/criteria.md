@@ -1,8 +1,8 @@
-- [ ] Repository configuration supports a documented list of default-branch paths eligible for explicit pre-merge commit
-- [ ] AGENTS.md is included in the whitelist for this repository
-- [ ] A supported command can stage and commit only configured whitelisted changed paths on the default branch
-- [ ] The command preserves all non-whitelisted working-tree bytes and staged/unstaged index state
-- [ ] The command rejects invalid, absolute, escaping, or ambiguous whitelist paths
-- [ ] Direct task merge remains fail-closed for non-whitelisted dirty files and for overlapping incoming changes
-- [ ] Focused regression tests cover the allowlisted and non-allowlisted cases
-- [ ] User documentation explains the whitelist and the explicit commit workflow
+- [x] Repository configuration supports a documented list of default-branch paths eligible for explicit pre-merge commit
+- [x] AGENTS.md is included in the whitelist for this repository
+- [x] A supported command can stage and commit only configured whitelisted changed paths on the default branch
+- [x] The command preserves all non-whitelisted working-tree bytes and staged/unstaged index state
+- [x] The command rejects invalid, absolute, escaping, or ambiguous whitelist paths
+- [x] Direct task merge remains fail-closed for non-whitelisted dirty files and for overlapping incoming changes
+- [x] Focused regression tests cover the allowlisted and non-allowlisted cases
+- [x] User documentation explains the whitelist and the explicit commit workflow
