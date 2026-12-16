@@ -7,7 +7,6 @@ import argparse
 import ast
 import hashlib
 import json
-import re
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -27,9 +26,6 @@ STATE_FOLDERS = {
     "ARCHIVED": "archived",
     "REJECTED": "rejected",
 }
-REFERENCE_PATTERN = re.compile(
-    r"`([^`\n]+?):(\d+)(?:-(\d+))?(?:,(\d+)(?:-(\d+))?)?`"
-)
 
 
 def classify(metadata: dict[str, Any]) -> tuple[str, str]:
@@ -41,7 +37,10 @@ def classify(metadata: dict[str, Any]) -> tuple[str, str]:
     if task_type == "task" and workflow == "generic-task-workflow" and version == 1:
         return "legacy_task_candidate", "Ty=task and obsolete generic-task-workflow@1"
     if task_type == "code" and workflow == "code-delivery-workflow" and version == 1:
-        return "code_workflow_candidate", "Ty=code and obsolete code-delivery-workflow@1"
+        return (
+            "code_workflow_candidate",
+            "Ty=code and obsolete code-delivery-workflow@1",
+        )
     if task_type == "task" and workflow == "task-workflow" and version == 1:
         return "final_task", "Ty=task and final task-workflow@1"
     if task_type == "code" and workflow == "code-workflow" and version == 1:
@@ -196,28 +195,6 @@ def write_create_call_sites(
     output.write_text("\n".join(lines), encoding="utf-8")
 
 
-def matrix_reference_failures(matrix: str, root: Path) -> list[dict[str, Any]]:
-    failures = []
-    for match in REFERENCE_PATTERN.finditer(matrix):
-        path = match.group(1)
-        numbers = [int(value) for value in match.groups()[1:] if value is not None]
-        candidate = root / path
-        if not candidate.is_file():
-            failures.append({"path": path, "numbers": numbers, "reason": "missing"})
-            continue
-        line_count = len(candidate.read_text(encoding="utf-8").splitlines())
-        if max(numbers) > line_count:
-            failures.append(
-                {
-                    "path": path,
-                    "numbers": numbers,
-                    "line_count": line_count,
-                    "reason": "out_of_range",
-                }
-            )
-    return failures
-
-
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--board", required=True, type=Path)
@@ -233,7 +210,9 @@ def main() -> int:
     )
 
     rows = build_inventory(args.board)
-    python_calls, cli_calls = build_create_call_sites(Path(__file__).resolve().parents[1])
+    python_calls, cli_calls = build_create_call_sites(
+        Path(__file__).resolve().parents[1]
+    )
     args.output_dir.mkdir(parents=True, exist_ok=True)
     write_inventory(rows, args.output_dir / "board-inventory.jsonl")
     write_snapshot_manifest(

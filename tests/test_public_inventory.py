@@ -19,6 +19,7 @@ SUPPORTED_REPO_COMMANDS = {
     "demote",
     "sync",
     "commit",
+    "commit-whitelisted",
     "git",
     "status",
     "check-merged",
