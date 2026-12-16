@@ -163,7 +163,7 @@ class Task701AuditArtifactTests(unittest.TestCase):
         self.assertIn("`tasks_ai/hooks.py:10-33`", matrix)
         self.assertNotIn("`tasks_ai/hooks.py:10-34`", matrix)
         self.assertTrue((AUDIT / "create-call-sites.txt").is_file())
-        self.assertIn("`ff1538fe33998884014853d6d9e26d7d88380f70`", matrix)
+        self.assertIn("`b8912d541ae1facc4253959eb79c7c00d764fd07`", matrix)
         self.assertIn("`docs/TROUBLESHOOTING.md:38-110,171-198,307-329`", matrix)
         self.assertIn(
             "recompute the exact candidate set from each record's metadata",
@@ -190,6 +190,8 @@ class Task701AuditArtifactTests(unittest.TestCase):
         for reference in omitted_references:
             with self.subTest(reference=reference):
                 self.assertIn(f"`{reference}`", matrix)
+        self.assertIn("`tasks_ai/watch.py:13-39,107-124`", matrix)
+        self.assertIn("`tasks_ai/commands/move.py:368`", matrix)
 
     def test_matrix_has_no_missing_or_out_of_range_references(self):
         matrix = (AUDIT / "impact-matrix.md").read_text(encoding="utf-8")

@@ -1,11 +1,11 @@
 Task 691 task-record creation call-site inventory
-Source revision: ff1538fe33998884014853d6d9e26d7d88380f70
-Generated at: 2026-12-15T22:12:08Z
+Source revision: b8912d541ae1facc4253959eb79c7c00d764fd07
+Generated at: 2026-12-16T01:05:47Z
 Scope: Python calls named create/create_task plus CLI argv lists/tuples containing create.
 Excluded: branch-create commands, parser registrations, and non-CLI sets.
-Python create/create_task calls: 122
+Python create/create_task calls: 123
 CLI create argument sites: 121
-Total exact code sites: 243
+Total exact code sites: 244
 
 [python create/create_task calls]
 tasks.py:336: python create call
@@ -105,6 +105,7 @@ tests/test_version_contract_user.py:202: python create_task call
 tests/test_version_contract_user.py:213: python create_task call
 tests/test_version_contract_user.py:232: python create_task call
 tests/test_version_contract_user.py:253: python create_task call
+tests/test_watch_integration.py:131: python create call
 tests/test_workflow_registry.py:107: python create call
 tests/test_workflow_registry.py:117: python create call
 tests/test_workflow_registry.py:127: python create call

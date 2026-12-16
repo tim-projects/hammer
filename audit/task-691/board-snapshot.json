@@ -1,7 +1,7 @@
 {
   "artifact_kind": "timestamped_board_evidence_snapshot",
-  "source_revision": "ff1538fe33998884014853d6d9e26d7d88380f70",
-  "generated_at": "2026-12-15T22:12:08Z",
+  "source_revision": "b8912d541ae1facc4253959eb79c7c00d764fd07",
+  "generated_at": "2026-12-16T01:05:47Z",
   "board_path": ".tasks",
   "physical_records": 599,
   "non_archived_records": 447,

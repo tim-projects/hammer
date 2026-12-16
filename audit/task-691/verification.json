@@ -1,20 +1,20 @@
 {
   "task_id": 691,
   "audit_date": "2026-12-15",
-  "source_revision": "ff1538fe33998884014853d6d9e26d7d88380f70",
-  "board_snapshot_generated_at": "2026-12-15T22:12:08Z",
+  "source_revision": "b8912d541ae1facc4253959eb79c7c00d764fd07",
+  "board_snapshot_generated_at": "2026-12-16T01:05:47Z",
   "artifact": "audit/task-691/impact-matrix.md",
   "checks": {
     "impact_matrix_reference_ranges": {
       "status": "PASS",
-      "references_checked": 123,
+      "references_checked": 125,
       "missing_or_out_of_range": 0
     },
     "physical_board_records": {
       "status": "PASS",
       "evidence_kind": "timestamped_board_snapshot",
-      "generated_at": "2026-12-15T22:12:08Z",
-      "source_revision": "ff1538fe33998884014853d6d9e26d7d88380f70",
+      "generated_at": "2026-12-16T01:05:47Z",
+      "source_revision": "b8912d541ae1facc4253959eb79c7c00d764fd07",
       "records": 599,
       "cli_visible_non_archived_records": 447,
       "counts_are_invariant_totals": false,
@@ -38,9 +38,9 @@
     "create_call_sites": {
       "status": "PASS",
       "artifact": "audit/task-691/create-call-sites.txt",
-      "python_create_or_create_task_calls": 122,
+      "python_create_or_create_task_calls": 123,
       "cli_create_argument_sites": 121,
-      "total_exact_code_sites": 243
+      "total_exact_code_sites": 244
     },
     "task_692_discrepancies": {
       "status": "PASS",
@@ -49,7 +49,7 @@
         "D02": "create-call-sites.txt published",
         "D03": "source revision and troubleshooting references refreshed",
         "D04": "physical-board ledger and counts regenerated as timestamped evidence; migration recomputes candidates from metadata at execution time",
-        "D05": "all omitted production consumers assigned exact dispositions K01-K15",
+        "D05": "all task-692 omitted production consumers and newly discovered current-main watch consumer assigned exact dispositions K01-K16",
         "D06": "tracked main-content and protected-root hashes published separately"
       }
     },

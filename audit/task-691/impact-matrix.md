@@ -1,8 +1,8 @@
 # Task 691 — authoritative task/code dependency impact matrix
 
 Audit date: 2026-12-15<br>
-Source revision: `ff1538fe33998884014853d6d9e26d7d88380f70`<br>
-Board snapshot generated at: `2026-12-15T22:12:08Z`<br>
+Source revision: `b8912d541ae1facc4253959eb79c7c00d764fd07`<br>
+Board snapshot generated at: `2026-12-16T01:05:47Z`<br>
 Snapshot manifest: `audit/task-691/board-snapshot.json`<br>
 Scope: read-only repository and board analysis; no task/code runtime behavior changed.
 
@@ -179,6 +179,7 @@ The current implementation does **not** yet provide separate behavior per regist
 | K13 | `tasks_ai/cli.py:1222-1229` | Archive-all starts only from the global `DONE` folder. | P | Select the resolved workflow's DONE/archive source; task and code archive policies remain distinct. | Workflow-specific archive-all test. |
 | K14 | `tasks_ai/cli.py:1410-1417` | Undo restores a record to the global physical folder for its metadata state. | P | Restore to the workflow-owned physical folder without changing identity, relationships, or metadata. | Cross-workflow undo test. |
 | K15 | `tasks_ai/cli.py:1459-1475` | Store-data detection treats any entry in global state folders as task data. | P | Recognize task data in all workflow-owned physical folders while excluding code-only artifacts. | Fresh and populated store detection tests. |
+| K16 | `tasks_ai/watch.py:13-39,107-124`; `tasks_ai/commands/move.py:368` | Lifecycle monitoring maps only the global implementation states to watch statuses and publishes after every transition. | P | Resolve task-specific state mappings from the workflow model; preserve monitoring as an optional, non-blocking side effect for both workflows. | Task/code watch-status isolation and transition non-interference tests. |
 
 ### 3.11 Board records and artifacts
 
@@ -393,7 +394,7 @@ The script must emit a reviewable report containing:
 - `tests/test_error_reporting.py`
 - `tests/test_usage_next_steps.py`
 
-The exact task-record creation inventory is preserved in `audit/task-691/create-call-sites.txt`: 122 Python `create`/`create_task` call sites and 121 CLI `create` argument sites across the current source revision. Each default or implicit-default call is a candidate for semantic review, not a blind string replacement.
+The exact task-record creation inventory is preserved in `audit/task-691/create-call-sites.txt`: 123 Python `create`/`create_task` call sites and 121 CLI `create` argument sites across the current source revision. Each default or implicit-default call is a candidate for semantic review, not a blind string replacement.
 
 ## 7. Risk register
 
@@ -406,7 +407,7 @@ The exact task-record creation inventory is preserved in `audit/task-691/create-
 | Doctor silently accepts any metadata/folder mismatch | High | `tasks_ai/commands/doctor.py:151-154` | Require exact `LegacyOrigin` marker for historical-folder exception. |
 | Migration renames branches/worktrees or rewrites history | High | Approved migration contract | Standalone metadata-only script; no Git subprocess; hash and path preservation checks. |
 | Task workflow inherits code validation/review/provisioning hooks | High | Global hook registration and state-only gates | Workflow-aware hook/gate dispatch plus cross-type denial tests. |
-| Default-create regression suite changes behavior unintentionally | High | 243 exact creation sites in `create-call-sites.txt` | Classify code-pipeline fixtures versus new task fixtures; run focused then full suite. |
+| Default-create regression suite changes behavior unintentionally | High | 244 exact creation sites in `create-call-sites.txt` | Classify code-pipeline fixtures versus new task fixtures; run focused then full suite. |
 | Shared task-store lock is not honored by migration | High | Hammer lock at `tasks_ai/utils.py:136-158` | Use the same `.hammer-lock` advisory lock during apply. |
 | Legacy board is partially migrated | High | Timestamp snapshot had 337 predicate matches and 188 missing-type records | Recompute candidates from metadata at execution time; use deterministic plan, all-or-nothing rollback, idempotency, and explicit rejection report. |
 | Root `list.json` or `hammer tasks list` is mistaken for the full board | Medium | Timestamp snapshot had 599 physical and 447 non-archived records | Scan the supplied board directory directly at execution time; treat published counts as evidence only. |
