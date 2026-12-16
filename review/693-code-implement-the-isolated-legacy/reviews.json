@@ -54,5 +54,8 @@
       "ts": 1797462642.2868936,
       "prev_hash": "9a6f2d5dad65d37509af07d14357e272ce6c0d01eb76e3d82c0ebc1990367425"
     }
-  ]
+  ],
+  "summary": "Reviewed all six patches: dynamic metadata-only candidate selection with no count caps, exact fail-closed predicates and LegacyOrigin handling, dry-run-first reports, board locking, verified backups, atomic writes and rollback, canonical task-701/task-713 reconciliation, and focused safety coverage.",
+  "summary_at": 1797462675.591376,
+  "reviewed_at": 1797462675.5913773
 }
