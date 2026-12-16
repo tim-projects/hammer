@@ -89,7 +89,9 @@ class Task713AuditVerificationTests(unittest.TestCase):
         )
 
     def test_all_canonical_matrix_ranges_are_valid(self):
-        result = check_range_references(ROOT, REVISION, MATRIX.read_text(encoding="utf-8"))
+        result = check_range_references(
+            ROOT, REVISION, MATRIX.read_text(encoding="utf-8")
+        )
         self.assertEqual("PASS", result["status"])
         self.assertEqual(133, result["references_checked"])
         self.assertEqual(127, result["unique_references_checked"])
@@ -158,12 +160,18 @@ class Task713AuditVerificationTests(unittest.TestCase):
             {"Ty": "code", "Wf": "code-workflow", "Wv": 1},
             check["required_final_identities"]["code"],
         )
-        self.assertEqual(1, check["current_registry_literal_counts"]["generic-task-workflow"])
-        self.assertEqual(1, check["current_registry_literal_counts"]["code-delivery-workflow"])
+        self.assertEqual(
+            1, check["current_registry_literal_counts"]["generic-task-workflow"]
+        )
+        self.assertEqual(
+            1, check["current_registry_literal_counts"]["code-delivery-workflow"]
+        )
         self.assertEqual(0, check["current_registry_literal_counts"]["task-workflow"])
         self.assertEqual(0, check["current_registry_literal_counts"]["code-workflow"])
 
-    def test_machine_evidence_distinguishes_historical_snapshot_from_current_board(self):
+    def test_machine_evidence_distinguishes_historical_snapshot_from_current_board(
+        self,
+    ):
         evidence = json.loads(EVIDENCE.read_text(encoding="utf-8"))
         self.assertEqual("PASS", evidence["verdict"])
         self.assertEqual([], evidence["discrepancies"])
@@ -188,7 +196,9 @@ class Task713AuditVerificationTests(unittest.TestCase):
         evidence = json.loads(EVIDENCE.read_text(encoding="utf-8"))
         check = evidence["checks"]["task_692_discrepancies"]
         self.assertEqual("PASS", check["status"])
-        self.assertEqual({f"D{number:02d}" for number in range(1, 7)}, set(check["resolved"]))
+        self.assertEqual(
+            {f"D{number:02d}" for number in range(1, 7)}, set(check["resolved"])
+        )
         self.assertTrue(all(check["resolved"].values()))
 
 

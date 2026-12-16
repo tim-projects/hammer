@@ -2,11 +2,11 @@
   "schema_version": 1,
   "task_id": 713,
   "verdict": "PASS",
-  "generated_at": "2026-12-16T12:08:10+00:00",
+  "generated_at": "2026-12-16T14:17:21+00:00",
   "inputs": {
     "canonical_repository": "/home/vscode/git/tasks-ai",
     "verification_worktree": "/home/vscode/git/tasks-ai/.task-worktrees/713-PROGRESSING",
-    "canonical_main_ref_revision": "ec19d3ecc092952e9e514c0263b810268defa498",
+    "canonical_main_ref_revision": "aec0c004fc934534a1baa1f79ddbf52275b37684",
     "selected_revision": "ec19d3ecc092952e9e514c0263b810268defa498",
     "physical_board_path": "/home/vscode/git/tasks-ai/.tasks",
     "protected_root_agents_path": "/home/vscode/git/tasks-ai/AGENTS.md",
@@ -20,7 +20,7 @@
   "checks": {
     "source_revision": {
       "status": "PASS",
-      "canonical_main_ref_revision": "ec19d3ecc092952e9e514c0263b810268defa498",
+      "canonical_main_ref_revision": "aec0c004fc934534a1baa1f79ddbf52275b37684",
       "selected_revision": "ec19d3ecc092952e9e514c0263b810268defa498",
       "selected_revision_timestamp": "2026-12-16T09:58:13Z",
       "audit_source_revision": "d31aa13f0b0ba27e2361ce2e2a0390f596575f42",
@@ -403,7 +403,7 @@
       "branch_pattern_violations": [],
       "malformed_records": [],
       "snapshot_counts_are_timestamps_not_caps": true,
-      "recomputed_at": "2026-12-16T12:08:10+00:00"
+      "recomputed_at": "2026-12-16T14:17:21+00:00"
     },
     "matrix_reference_ranges": {
       "status": "PASS",

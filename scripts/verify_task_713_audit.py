@@ -29,7 +29,9 @@ STATE_FOLDERS = {
     "ARCHIVED": "archived",
     "REJECTED": "rejected",
 }
-PROTECTED_ROOT_SHA256 = "e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e"
+PROTECTED_ROOT_SHA256 = (
+    "e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e"
+)
 RANGE_REFERENCE = re.compile(
     r"(?P<path>(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.*-]+"
     r"(?:\.(?:jsonl|json|py|md|txt))?|"
@@ -122,10 +124,14 @@ def scan_board(board: Path) -> dict[str, Any]:
         "classifications": dict(sorted(counts.items())),
         "legacy_task_candidate_breakdown": dict(sorted(legacy_breakdown.items())),
         "legacy_task_candidate_ids": sorted(
-            row["id"] for row in rows if row["classification"] == "legacy_task_candidate"
+            row["id"]
+            for row in rows
+            if row["classification"] == "legacy_task_candidate"
         ),
         "code_workflow_candidate_ids": sorted(
-            row["id"] for row in rows if row["classification"] == "code_workflow_candidate"
+            row["id"]
+            for row in rows
+            if row["classification"] == "code_workflow_candidate"
         ),
         "final_task_ids": sorted(
             row["id"] for row in rows if row["classification"] == "final_task"
@@ -183,7 +189,9 @@ def check_range_references(repo: Path, revision: str, matrix: str) -> dict[str, 
         try:
             line_count = len(canonical_text(repo, revision, path).splitlines())
         except subprocess.CalledProcessError:
-            failures.append({"path": path, "ranges": reference["ranges"], "reason": "missing"})
+            failures.append(
+                {"path": path, "ranges": reference["ranges"], "reason": "missing"}
+            )
             continue
         for start, end in reference["ranges"]:
             if start < 1 or end < start or end > line_count:
@@ -229,7 +237,9 @@ def check_referenced_artifacts(
         elif path == "create-call-sites.txt":
             present = "audit/task-691/create-call-sites.txt" in tree
         else:
-            present = path in tree or any(fnmatch.fnmatch(candidate, path) for candidate in tree)
+            present = path in tree or any(
+                fnmatch.fnmatch(candidate, path) for candidate in tree
+            )
         checked.append({"path": path, "present": present})
         if not present:
             failures.append(path)
@@ -298,7 +308,9 @@ def published_create_call_sites(text: str) -> tuple[list[str], list[str]]:
     return python, cli
 
 
-def check_create_call_sites(repo: Path, revision: str, artifact_text: str) -> dict[str, Any]:
+def check_create_call_sites(
+    repo: Path, revision: str, artifact_text: str
+) -> dict[str, Any]:
     python_calls, cli_calls = create_call_sites(repo, revision)
     published_python, published_cli = published_create_call_sites(artifact_text)
     expected = {
@@ -403,8 +415,7 @@ def check_protected_hashes(
     root_hash = sha256_bytes(protected_root.read_bytes())
     return {
         "status": "PASS"
-        if root_hash == PROTECTED_ROOT_SHA256
-        and main_hash != PROTECTED_ROOT_SHA256
+        if root_hash == PROTECTED_ROOT_SHA256 and main_hash != PROTECTED_ROOT_SHA256
         else "FAIL",
         "tracked_main_content": {"path": "AGENTS.md", "sha256": main_hash},
         "protected_root": {"path": str(protected_root), "sha256": root_hash},
@@ -422,11 +433,17 @@ def verify(
 ) -> dict[str, Any]:
     main_revision = git_text(repo, "rev-parse", "main").strip()
     audit_matrix = canonical_text(repo, revision, "audit/task-691/impact-matrix.md")
-    upstream = json.loads(canonical_text(repo, revision, "audit/task-691/verification.json"))
-    snapshot = json.loads(canonical_text(repo, revision, "audit/task-691/board-snapshot.json"))
+    upstream = json.loads(
+        canonical_text(repo, revision, "audit/task-691/verification.json")
+    )
+    snapshot = json.loads(
+        canonical_text(repo, revision, "audit/task-691/board-snapshot.json")
+    )
     inventory = [
         json.loads(line)
-        for line in canonical_text(repo, revision, "audit/task-691/board-inventory.jsonl").splitlines()
+        for line in canonical_text(
+            repo, revision, "audit/task-691/board-inventory.jsonl"
+        ).splitlines()
     ]
     board_result = scan_board(board)
     ranges = check_range_references(repo, revision, audit_matrix)
@@ -449,16 +466,16 @@ def verify(
         and snapshot["generated_at"] == upstream["board_snapshot_generated_at"]
     )
     source_revision = upstream["source_revision"]
-    source_is_merge_parent = source_revision == git_text(repo, "rev-parse", f"{revision}^1").strip()
+    source_is_merge_parent = (
+        source_revision == git_text(repo, "rev-parse", f"{revision}^1").strip()
+    )
     changed_since_source = git_text(
         repo, "diff", "--name-only", source_revision, revision
     ).splitlines()
     runtime_changes = [
         path
         for path in changed_since_source
-        if path == "tasks.py"
-        or path == "repo.py"
-        or path.startswith("tasks_ai/")
+        if path == "tasks.py" or path == "repo.py" or path.startswith("tasks_ai/")
     ]
     discrepancy_resolutions = upstream["checks"]["task_692_discrepancies"]["resolved"]
     d_status = {
@@ -471,7 +488,8 @@ def verify(
         and "`docs/TROUBLESHOOTING.md:38-110,157-213,304-338`" in audit_matrix,
         "D04": upstream_snapshot_consistent
         and snapshot["contract"]["counts_are_migration_caps"] is False
-        and "recompute the exact candidate set" in snapshot["contract"]["migration_selection"],
+        and "recompute the exact candidate set"
+        in snapshot["contract"]["migration_selection"],
         "D05": all(f"| K{number:02d} |" in audit_matrix for number in range(1, 18)),
         "D06": protected["status"] == "PASS",
     }
@@ -487,13 +505,15 @@ def verify(
         "code-workflow": workflow_text.count('"code-workflow"'),
     }
     final_identity_contract = all(
-        f'`Ty={identity["Ty"]}`, `Wf={identity["Wf"]}`, `Wv={identity["Wv"]}`'
+        f"`Ty={identity['Ty']}`, `Wf={identity['Wf']}`, `Wv={identity['Wv']}`"
         in audit_matrix
         for identity in required_identities.values()
     )
     checks = {
         "source_revision": {
-            "status": "PASS" if source_is_merge_parent and not runtime_changes else "FAIL",
+            "status": "PASS"
+            if source_is_merge_parent and not runtime_changes
+            else "FAIL",
             "canonical_main_ref_revision": main_revision,
             "selected_revision": revision,
             "selected_revision_timestamp": git_text(
@@ -504,7 +524,9 @@ def verify(
                 repo, "show", "-s", "--format=%cI", source_revision
             ).strip(),
             "audit_source_is_canonical_merge_parent": source_is_merge_parent,
-            "audit_board_snapshot_generated_at": upstream["board_snapshot_generated_at"],
+            "audit_board_snapshot_generated_at": upstream[
+                "board_snapshot_generated_at"
+            ],
             "changed_since_audit_source": changed_since_source,
             "production_runtime_changes_since_audit_source": runtime_changes,
             "audit_current_for_selected_main_revision": not runtime_changes,
