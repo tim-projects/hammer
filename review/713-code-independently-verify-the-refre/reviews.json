@@ -26,6 +26,15 @@
       "bytes": 24085,
       "ts": 1797440520.712282,
       "prev_hash": "d1da8c59538bd3e9c589519cd7e2a6c24e44b5133e2d492ee6af689ba8b24b3b"
+    },
+    {
+      "seq": 4,
+      "file": "scripts/verify_task_713_audit.py",
+      "patch": "scripts_verify_task_713_audit.py.patch",
+      "sha256": "79e5ec2790ffb7b7961d9866dc61bd9f779bf82fb6b69b5d7eac71ff28a5124b",
+      "bytes": 24640,
+      "ts": 1797440752.8254538,
+      "prev_hash": "c6a55950a4498b78e1ad1ccdee86c08db57fd637eea8e0740405dcd57cd035bd"
     }
   ]
 }
