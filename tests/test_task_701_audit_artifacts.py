@@ -154,6 +154,43 @@ class Task701AuditArtifactTests(unittest.TestCase):
             )
             self.assertFalse(manifest["contract"]["counts_are_migration_caps"])
 
+    def test_task_692_d01_d06_are_resolved_with_exact_evidence(self):
+        matrix = (AUDIT / "impact-matrix.md").read_text(encoding="utf-8")
+        verification = json.loads((AUDIT / "verification.json").read_text())
+        resolved = verification["checks"]["task_692_discrepancies"]["resolved"]
+
+        self.assertEqual({"D01", "D02", "D03", "D04", "D05", "D06"}, set(resolved))
+        self.assertIn("`tasks_ai/hooks.py:10-33`", matrix)
+        self.assertNotIn("`tasks_ai/hooks.py:10-34`", matrix)
+        self.assertTrue((AUDIT / "create-call-sites.txt").is_file())
+        self.assertIn("`ff1538fe33998884014853d6d9e26d7d88380f70`", matrix)
+        self.assertIn("`docs/TROUBLESHOOTING.md:38-110,171-198,307-329`", matrix)
+        self.assertIn(
+            "recompute the exact candidate set from each record's metadata",
+            matrix,
+        )
+
+        omitted_references = {
+            "tasks_ai/git_service.py:343-352",
+            "tasks_ai/utils.py:600-688",
+            "tasks_ai/task_id_allocator.py:11-29",
+            "tasks_ai/guard_engine.py:266-310",
+            "tasks_ai/audit.py:8-175",
+            "tasks_ai/review_paths.py:7-31",
+            "tasks_ai/cli_engine.py:91-99",
+            "tasks_ai/__init__.py:1",
+            "tasks_ai/cli.py:516-546",
+            "tasks_ai/cli.py:563-613",
+            "tasks_ai/cli.py:806-949",
+            "tasks_ai/cli.py:1132-1170",
+            "tasks_ai/cli.py:1222-1229",
+            "tasks_ai/cli.py:1410-1417",
+            "tasks_ai/cli.py:1459-1475",
+        }
+        for reference in omitted_references:
+            with self.subTest(reference=reference):
+                self.assertIn(f"`{reference}`", matrix)
+
     def test_matrix_has_no_missing_or_out_of_range_references(self):
         matrix = (AUDIT / "impact-matrix.md").read_text(encoding="utf-8")
         self.assertEqual([], matrix_reference_failures(matrix, ROOT))

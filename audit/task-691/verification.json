@@ -66,7 +66,7 @@
     "focused_registry_tests": {
       "status": "PASS",
       "command": "python3 -m unittest tests.test_task_701_audit_artifacts",
-      "tests_run": 7
+      "tests_run": 8
     },
     "diff_check": {
       "status": "PASS",
