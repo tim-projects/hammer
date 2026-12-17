@@ -1,0 +1,13 @@
+{
+  "Id": 722,
+  "Ti": "Write user tests for 721: Preserve configuration content during targeted edits",
+  "Ty": "task",
+  "Cr": "261217 23:17",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "722-PROGRESSING",
+  "Pt": 721,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
