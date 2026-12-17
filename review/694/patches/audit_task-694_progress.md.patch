@@ -1,9 +1,9 @@
 diff --git a/audit/task-694/progress.md b/audit/task-694/progress.md
 new file mode 100644
-index 00000000..0c2cab30
+index 00000000..2c3c3a2c
 --- /dev/null
 +++ b/audit/task-694/progress.md
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,33 @@
 +# Task 694 progress
 +
 +## 2026-12-16
@@ -33,5 +33,7 @@ index 00000000..0c2cab30
 +- Protected root `AGENTS.md` SHA-256 remained
 +  `e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e`.
 +
-+Full-repository validation was intentionally not started because validation is
-+serialized and the PM requested a follow-up first.
++The PM later released the exclusive full-validation slot. The task branch was
++reconciled with canonical main at `24e116e1`, the repository formatter was
++applied, and the complete task-local gate passed before promotion to
++`TESTING`.
