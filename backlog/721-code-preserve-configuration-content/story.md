@@ -1,0 +1,1 @@
+As a Hammer operator, I need configuration updates to edit only the requested value so unrelated settings, comments, schema shape, and permissions survive every supported config write.
