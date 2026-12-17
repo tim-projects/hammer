@@ -1,0 +1,13 @@
+{
+  "Id": 718,
+  "Ti": "Write user tests for 717: Audit one-worktree-per-task lifecycle and disk cleanup behavior",
+  "Ty": "task",
+  "Cr": "261217 03:01",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "718-PROGRESSING",
+  "Pt": 717,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
