@@ -18,5 +18,8 @@
       "ts": 1797467272.0985565,
       "prev_hash": "f781da4808b05ac4115256e5a2741c49a75c6eb8e3dac7c039426d174d4f368a"
     }
-  ]
+  ],
+  "summary": "Read both current patches after reconciling with canonical main 87f44c3a: the watcher path matches hammer-agent's common-directory hash contract with a non-git fallback, and the independent user suite covers every required lifecycle destination, no-op environments, failed transitions, PM task-id zero, canonical worktree publication, atomicity, best-effort failure, schema values, and secret exclusion.",
+  "summary_at": 1797467300.8955193,
+  "reviewed_at": 1797467300.89552
 }
