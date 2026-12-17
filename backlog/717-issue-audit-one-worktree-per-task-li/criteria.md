@@ -1,0 +1,9 @@
+- [ ] Every worktree creation, promotion, branch-switch, DONE, archival, cleanup, doctor, and reconcile path is inventoried with exact file/line references
+- [ ] The actual Git worktree registry is checked for duplicate task IDs, multiple paths per task, and stale entries
+- [ ] The filesystem under .task-worktrees is compared against the Git registry to identify orphan directories and disk consumers
+- [ ] Current behavior is explicitly classified as intended contract, implementation bug, stale cleanup policy, or migration debt
+- [ ] The root cause of retained worktrees after DONE and absent automatic cleanup is established with evidence
+- [ ] The required invariant of exactly one registered worktree per active task and cleanup after terminal completion is stated precisely
+- [ ] A safe atomic worktree promotion design is proposed, including branch/ref synchronization, lock ordering, failure rollback, and user-edit preservation
+- [ ] Disk impact and cleanup safety are quantified, with no destructive cleanup performed
+- [ ] Recommended implementation tasks, risks, and verification scenarios are documented

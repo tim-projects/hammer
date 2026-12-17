@@ -1,0 +1,1 @@
+As the repository owner, I need an evidence-backed audit of task worktree lifecycle behavior so we can determine whether multiple retained worktrees per task and missing cleanup are intentional, and define the safest atomic single-worktree model before changing disk-sensitive behavior.
