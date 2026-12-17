@@ -1,0 +1,45 @@
+{
+  "Id": 694,
+  "Ti": "Write user tests for 693: Implement the isolated legacy-task migration script",
+  "Ty": "task",
+  "Cr": "261214 17:38",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "694-PROGRESSING",
+  "Pt": 693,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797475622.749124,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "24e116e1c1749c91e75c519e5f63131ab18dd259",
+  "PatchFiles": [
+    {
+      "file": "audit/task-694/notes.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/694/patches/audit_task-694_notes.md.patch"
+    },
+    {
+      "file": "audit/task-694/progress.md",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/694/patches/audit_task-694_progress.md.patch"
+    },
+    {
+      "file": "tests/test_legacy_task_migration_user.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/694/patches/tests_test_legacy_task_migration_user.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "f611853528803d909698de2392159e68ed4b9e17",
+    "base": "24e116e1c1749c91e75c519e5f63131ab18dd259"
+  }
+}
