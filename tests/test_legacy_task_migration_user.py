@@ -127,9 +127,13 @@ class LegacyTaskMigrationUserTests(unittest.TestCase):
         self.assertEqual(first.stdout, second.stdout)
         report = json.loads(first.stdout)
         self.assertEqual(report["mode"], "dry-run")
-        self.assertEqual(report["counts"], {"candidate": 1, "untouched": 0, "rejected": 0})
+        self.assertEqual(
+            report["counts"], {"candidate": 1, "untouched": 0, "rejected": 0}
+        )
         self.assertEqual(report["candidates"][0]["path"], "backlog/1-task-example")
-        self.assertEqual(report["candidates"][0]["delta"]["Ty"], {"before": "task", "after": "code"})
+        self.assertEqual(
+            report["candidates"][0]["delta"]["Ty"], {"before": "task", "after": "code"}
+        )
         self.assertIn("after_sha256", report["candidates"][0])
         self.assertFalse(report["preservation_verified"])
         self.assertFalse(report["git_command_invoked"])
@@ -153,9 +157,7 @@ class LegacyTaskMigrationUserTests(unittest.TestCase):
         wrong = self.run_cli(
             "--board", self.board, "--apply", "--confirm", "wrong-token"
         )
-        confirm_only = self.run_cli(
-            "--board", self.board, "--confirm", CONFIRMATION
-        )
+        confirm_only = self.run_cli("--board", self.board, "--confirm", CONFIRMATION)
 
         self.assertEqual(missing.returncode, 2)
         self.assertIn("--apply requires --confirm", missing.stderr)
@@ -167,7 +169,9 @@ class LegacyTaskMigrationUserTests(unittest.TestCase):
 
     def test_candidate_counts_are_dynamic_and_have_no_fixed_cap(self):
         for record_id in range(1, 4):
-            self.add_record("backlog", f"{record_id}-task-example", self.metadata(record_id))
+            self.add_record(
+                "backlog", f"{record_id}-task-example", self.metadata(record_id)
+            )
         _, initial = self.run_json("--board", self.board)
         self.assertEqual(initial["counts"]["candidate"], 3)
 
@@ -194,13 +198,19 @@ class LegacyTaskMigrationUserTests(unittest.TestCase):
         obsolete_code = self.add_record(
             "progressing",
             "3-code-obsolete-workflow",
-            self.metadata(3, record_type="code", workflow="code-delivery-workflow", version=1),
+            self.metadata(
+                3, record_type="code", workflow="code-delivery-workflow", version=1
+            ),
         )
         final_task = self.add_record(
-            "done", "4-task-final", self.metadata(4, workflow="task-workflow", version=1)
+            "done",
+            "4-task-final",
+            self.metadata(4, workflow="task-workflow", version=1),
         )
         final_code = self.add_record(
-            "done", "5-code-final", self.metadata(5, record_type="code", workflow="code-workflow", version=1)
+            "done",
+            "5-code-final",
+            self.metadata(5, record_type="code", workflow="code-workflow", version=1),
         )
         issue = self.add_record(
             "done", "6-issue-unrelated", self.metadata(6, record_type="issue")
@@ -210,7 +220,8 @@ class LegacyTaskMigrationUserTests(unittest.TestCase):
             record: (record / "meta.json").read_bytes() for record in untouched_records
         }
         original_content = {
-            record: self.tree_snapshot(record) for record in (legacy, obsolete_task, obsolete_code)
+            record: self.tree_snapshot(record)
+            for record in (legacy, obsolete_task, obsolete_code)
         }
 
         _, plan = self.run_json("--board", self.board)
@@ -286,7 +297,9 @@ class LegacyTaskMigrationUserTests(unittest.TestCase):
             self.assertEqual(metadata["Pt"], metadata["Id"] + 100)
             self.assertEqual(metadata["Bl"], [f"{metadata['Id'] + 200}-task-blocked"])
             self.assertEqual(metadata["Unknown"], {"keep": "exactly"})
-            self.assertTrue(record.name.endswith("historical") or "obsolete" in record.name)
+            self.assertTrue(
+                record.name.endswith("historical") or "obsolete" in record.name
+            )
 
         for record, original in untouched_bytes.items():
             self.assertEqual((record / "meta.json").read_bytes(), original)
@@ -341,7 +354,9 @@ class LegacyTaskMigrationUserTests(unittest.TestCase):
 
         _, report = self.run_json("--board", self.board)
 
-        self.assertEqual(report["counts"], {"candidate": 0, "untouched": 0, "rejected": 8})
+        self.assertEqual(
+            report["counts"], {"candidate": 0, "untouched": 0, "rejected": 8}
+        )
         self.assertEqual(
             {row["classification"] for row in report["rejected"]},
             {
@@ -356,20 +371,22 @@ class LegacyTaskMigrationUserTests(unittest.TestCase):
             },
         )
         self.assertTrue(all(row["reason"] for row in report["rejected"]))
-        self.assertTrue(all(row["required_operator_action"] for row in report["rejected"]))
+        self.assertTrue(
+            all(row["required_operator_action"] for row in report["rejected"])
+        )
         for record, original in originals.items():
             self.assertEqual((record / "meta.json").read_bytes(), original)
 
     def test_second_dry_run_and_second_apply_are_idempotent(self):
         record = self.add_record("backlog", "1-task-example", self.metadata(1))
-        self.run_json(
-            "--board", self.board, "--apply", "--confirm", CONFIRMATION
-        )
+        self.run_json("--board", self.board, "--apply", "--confirm", CONFIRMATION)
         migrated = (record / "meta.json").read_bytes()
 
         _, dry_run = self.run_json("--board", self.board)
         self.assertEqual(dry_run["counts"]["candidate"], 0)
-        self.assertEqual(dry_run["untouched"][0]["classification"], "migrated_task_origin")
+        self.assertEqual(
+            dry_run["untouched"][0]["classification"], "migrated_task_origin"
+        )
 
         _, second_apply = self.run_json(
             "--board",
@@ -440,7 +457,9 @@ class LegacyTaskMigrationUserTests(unittest.TestCase):
         (first / "meta.json").write_bytes(externally_changed)
         refused = self.run_cli("--board", self.board, "--rollback", backup)
         self.assertEqual(refused.returncode, 1)
-        self.assertIn("refusing to overwrite externally changed metadata", refused.stderr)
+        self.assertIn(
+            "refusing to overwrite externally changed metadata", refused.stderr
+        )
         self.assertEqual((first / "meta.json").read_bytes(), externally_changed)
 
     def test_failed_atomic_write_rolls_back_all_candidates(self):
@@ -485,7 +504,7 @@ class LegacyTaskMigrationUserTests(unittest.TestCase):
         git_log = self.root / "git-calls.log"
         fake_git = fake_bin / "git"
         fake_git.write_text(
-            "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$GIT_CALL_LOG\"\nexit 99\n",
+            '#!/bin/sh\nprintf \'%s\\n\' "$*" >> "$GIT_CALL_LOG"\nexit 99\n',
             encoding="utf-8",
         )
         fake_git.chmod(0o755)
@@ -534,7 +553,16 @@ class LegacyTaskMigrationUserTests(unittest.TestCase):
         )
         worktree = self.root / "701-worktree"
         subprocess.run(
-            ["git", "-C", repository, "worktree", "add", "-q", worktree, "701-PROGRESSING"],
+            [
+                "git",
+                "-C",
+                repository,
+                "worktree",
+                "add",
+                "-q",
+                worktree,
+                "701-PROGRESSING",
+            ],
             check=True,
         )
         before_refs = subprocess.run(
@@ -556,12 +584,8 @@ class LegacyTaskMigrationUserTests(unittest.TestCase):
             check=True,
         ).stdout
 
-        record = self.add_record(
-            "progressing", "701-task-example", self.metadata(701)
-        )
-        self.run_json(
-            "--board", self.board, "--apply", "--confirm", CONFIRMATION
-        )
+        record = self.add_record("progressing", "701-task-example", self.metadata(701))
+        self.run_json("--board", self.board, "--apply", "--confirm", CONFIRMATION)
 
         after_refs = subprocess.run(
             ["git", "-C", repository, "show-ref"],
@@ -591,7 +615,9 @@ class LegacyTaskMigrationUserTests(unittest.TestCase):
 
     def test_candidates_are_discovered_in_every_board_state(self):
         for record_id, state in enumerate(BOARD_STATES, start=1):
-            self.add_record(state, f"{record_id}-task-example", self.metadata(record_id))
+            self.add_record(
+                state, f"{record_id}-task-example", self.metadata(record_id)
+            )
 
         _, report = self.run_json("--board", self.board)
 

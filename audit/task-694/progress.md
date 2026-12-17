@@ -22,6 +22,7 @@
 - `python3 -m pytest -q tests/test_legacy_task_migration.py tests/test_legacy_task_migration_user.py` — 32 passed, 4 subtests passed.
 - `python3 -m ruff check tests/test_legacy_task_migration_user.py` — passed.
 - `pyright tests/test_legacy_task_migration_user.py` — 0 errors, 0 warnings, 0 information messages.
+- `./hammer check all` — lint, test, typecheck, format, and debug all passed after applying the repository formatter.
 - `git diff --check` — passed.
 - Protected root `AGENTS.md` SHA-256 remained
   `e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e`.
