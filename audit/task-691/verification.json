@@ -1,25 +1,57 @@
 {
   "task_id": 691,
-  "audit_date": "2026-12-14",
-  "source_revision": "b5e742f73605192e37d6645384351dab0c618c68",
+  "audit_date": "2026-12-15",
+  "source_revision": "d31aa13f0b0ba27e2361ce2e2a0390f596575f42",
+  "board_snapshot_generated_at": "2026-12-16T05:21:30Z",
   "artifact": "audit/task-691/impact-matrix.md",
   "checks": {
     "impact_matrix_reference_ranges": {
       "status": "PASS",
-      "references_checked": 96,
+      "references_checked": 127,
       "missing_or_out_of_range": 0
     },
     "physical_board_records": {
       "status": "PASS",
-      "records": 581,
-      "cli_visible_non_archived_records": 429,
+      "evidence_kind": "timestamped_board_snapshot",
+      "generated_at": "2026-12-16T05:21:30Z",
+      "source_revision": "d31aa13f0b0ba27e2361ce2e2a0390f596575f42",
+      "records": 599,
+      "cli_visible_non_archived_records": 447,
+      "counts_are_invariant_totals": false,
+      "counts_are_migration_caps": false,
+      "migration_must_recompute_candidates_from_metadata_at_execution_time": true,
       "classifications": {
-        "legacy_task_candidate": 319,
-        "code_workflow_candidate": 2,
+        "legacy_task_candidate": 333,
+        "code_workflow_candidate": 4,
         "missing_type": 188,
-        "other_type_missing_workflow": 72
+        "other_type_missing_workflow": 72,
+        "other_type_with_workflow": 2
       },
-      "partial_or_invalid_task_code_records": 0
+      "legacy_task_candidate_breakdown": {
+        "task_with_both_workflow_fields_absent": 317,
+        "task_with_generic_task_workflow_at_version_1": 16
+      },
+      "partial_or_invalid_task_code_records": 0,
+      "branch_pattern_violations": 0,
+      "generator": "scripts/generate_task_code_audit.py"
+    },
+    "create_call_sites": {
+      "status": "PASS",
+      "artifact": "audit/task-691/create-call-sites.txt",
+      "python_create_or_create_task_calls": 123,
+      "cli_create_argument_sites": 121,
+      "total_exact_code_sites": 244
+    },
+    "task_692_discrepancies": {
+      "status": "PASS",
+      "resolved": {
+        "D01": "hooks.py range corrected to 10-33",
+        "D02": "create-call-sites.txt published",
+        "D03": "source revision and troubleshooting references refreshed",
+        "D04": "physical-board ledger and counts regenerated as timestamped evidence; migration recomputes candidates from metadata at execution time",
+        "D05": "all task-692 omitted production consumers and newly discovered current-main watch/whitelist consumers assigned exact dispositions K01-K17",
+        "D06": "tracked main-content and protected-root hashes published separately"
+      }
     },
     "production_legacy_workflow_literals": {
       "status": "PASS",
@@ -33,23 +65,34 @@
     },
     "focused_registry_tests": {
       "status": "PASS",
-      "command": "python3 -m unittest tests.test_workflow_registry tests.test_task_662_user_tests",
-      "tests_run": 11,
-      "duration_seconds": 554.327
+      "command": "python3 -m unittest tests.test_task_701_audit_artifacts",
+      "tests_run": 8
     },
     "diff_check": {
       "status": "PASS",
       "command": "git diff --check"
     },
-    "protected_source": {
+    "protected_files": {
       "status": "PASS",
-      "path": "AGENTS.md",
-      "expected_sha256": "694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85",
-      "observed_sha256": "694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85"
+      "tracked_main_content": {
+        "path": "AGENTS.md",
+        "sha256": "694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85"
+      },
+      "tracked_main_content_sha256": "694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85",
+      "protected_root": {
+        "path": "/home/vscode/git/tasks-ai/AGENTS.md",
+        "sha256": "e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e"
+      },
+      "protected_root_sha256": "e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e",
+      "protected_root_unchanged": true
     },
     "source_mutation": {
       "status": "PASS",
-      "changed_tracked_files_outside_audit_directory": 0,
+      "changed_tracked_files_outside_audit_directory": 2,
+      "audit_tooling_files": [
+        "scripts/generate_task_code_audit.py",
+        "tests/test_task_701_audit_artifacts.py"
+      ],
       "runtime_code_changed": false,
       "board_metadata_changed": false,
       "git_refs_changed": false,
