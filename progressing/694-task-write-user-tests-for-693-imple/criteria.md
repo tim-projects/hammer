@@ -1,10 +1,10 @@
-- [ ] The script is standalone, has no dependency on Hammer internals, and operates against an explicitly supplied board path
-- [ ] Dry-run is the default, application requires explicit authorization, and a deterministic plan identifies every candidate and rejection
-- [ ] Exact selection converts only legacy task records and obsolete code workflow identities; other types and already-final records are untouched
-- [ ] Partial, ambiguous, unknown, or mismatched metadata is rejected fail-closed and never guessed
-- [ ] The migration is idempotent and a second run reports no remaining candidates
-- [ ] Migration preserves historical directory and branch names, task content, evidence, relationships, and all Git refs and worktrees
-- [ ] The script performs no Git operations and never creates, renames, deletes, merges, or commits branches, refs, or worktrees
-- [ ] Application uses a board lock, atomic temporary writes, a rollback journal, before/after hashes, and a reviewable audit report
-- [ ] Migrated records carry an explicit compatibility marker that current tooling recognizes
-- [ ] Focused fixtures cover every state, both workflow transitions, malformed metadata, interruption/rollback, idempotency, and Git non-interference
+- [x] The script is standalone, has no dependency on Hammer internals, and operates against an explicitly supplied board path
+- [x] Dry-run is the default, application requires explicit authorization, and a deterministic plan identifies every candidate and rejection
+- [x] Exact selection converts only legacy task records and obsolete code workflow identities; other types and already-final records are untouched
+- [x] Partial, ambiguous, unknown, or mismatched metadata is rejected fail-closed and never guessed
+- [x] The migration is idempotent and a second run reports no remaining candidates
+- [x] Migration preserves historical directory and branch names, task content, evidence, relationships, and all Git refs and worktrees
+- [x] The script performs no Git operations and never creates, renames, deletes, merges, or commits branches, refs, or worktrees
+- [x] Application uses a board lock, atomic temporary writes, a rollback journal, before/after hashes, and a reviewable audit report
+- [x] Migrated records carry an explicit compatibility marker that current tooling recognizes
+- [x] Focused fixtures cover every state, both workflow transitions, malformed metadata, interruption/rollback, idempotency, and Git non-interference
