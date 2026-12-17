@@ -27,5 +27,8 @@
       "ts": 1797483490.8098176,
       "prev_hash": "f293368eae6ba7b9fa6ce9d9ea4c4db9549e8c42ccb20982bd23ad20bc82957c"
     }
-  ]
+  ],
+  "summary": "Read all three current task 694 patches: independent public-CLI migration coverage, task notes, and corrected full-validation progress record; no regressions found.",
+  "summary_at": 1797483531.685415,
+  "reviewed_at": 1797483531.6854162
 }
