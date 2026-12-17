@@ -17,6 +17,15 @@
       "bytes": 2060,
       "ts": 1797483471.386572,
       "prev_hash": "90157d75be0e68ef43b097b5258766776ca4e4a2f14531ac405b18abdad65cf4"
+    },
+    {
+      "seq": 3,
+      "file": "tests/test_legacy_task_migration_user.py",
+      "patch": "tests_test_legacy_task_migration_user.py.patch",
+      "sha256": "452546699f595875468483e7d2b6df24266d7637db70b37c98b55731b3c82444",
+      "bytes": 24248,
+      "ts": 1797483490.8098176,
+      "prev_hash": "f293368eae6ba7b9fa6ce9d9ea4c4db9549e8c42ccb20982bd23ad20bc82957c"
     }
   ]
 }
