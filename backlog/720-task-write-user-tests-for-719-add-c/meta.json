@@ -1,0 +1,13 @@
+{
+  "Id": 720,
+  "Ti": "Write user tests for 719: Add COO as a supported agent role",
+  "Ty": "task",
+  "Cr": "261217 22:28",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "720-PROGRESSING",
+  "Pt": 719,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}

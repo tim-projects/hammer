@@ -1,0 +1,1 @@
+As the automation owner, I need COO to be selectable as an explicit agent role so operational oversight can run through the same role-selection contract as PM, task, and bugfix agents.
