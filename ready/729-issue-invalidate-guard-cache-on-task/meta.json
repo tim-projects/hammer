@@ -4,7 +4,8 @@
   "Ty": "issue",
   "Cr": "261218 03:47",
   "Bl": [
-    "727-issue-make-interrupted-task-moves-cr"
+    "727-issue-make-interrupted-task-moves-cr",
+    "731-issue-repair-ambiguous-duplicate-tas"
   ],
   "Pr": 1,
   "Br": "729-PROGRESSING",
