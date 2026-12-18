@@ -1,0 +1,6 @@
+- [ ] Doctor or reconcile selects a canonical duplicate-state record only when metadata, folder state, history, and Git evidence agree.
+- [ ] Ambiguous duplicates fail closed without deleting or rewriting either record.
+- [ ] A proven stale copy is quarantined or removed without losing task history, refs, patches, or evidence.
+- [ ] Guard state is invalidated after repair so DUPLICATE_ID disappears without manual cache repair.
+- [ ] The live task 684 residue can be repaired through the supported command path.
+- [ ] Focused regression tests cover deterministic repair, ambiguity refusal, and preservation.
