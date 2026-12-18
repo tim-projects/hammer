@@ -1,0 +1,1 @@
+Companion to issue 729. The authoritative BUG-18 report contains exact reproductions, owning source paths, focused regression scenarios, and confirmed current behavior.

@@ -1,5 +1,4 @@
-- [ ] Guard scan reflects a task-state directory added or removed without any Git-ref change.
-- [ ] Removed duplicate findings disappear without hammer guard rebuild.
-- [ ] Added duplicate findings appear without hammer guard rebuild.
-- [ ] Existing Git-ref cache invalidation and rebuild behavior remain compatible.
-- [ ] Focused regression tests cover filesystem-only additions and removals.
+- [ ] Focused tests reproduce the defect without relying on live board state.
+- [ ] Tests prove the supported command path repairs or rejects the case correctly.
+- [ ] Unrelated task records, history, refs, and evidence remain unchanged.
+- [ ] The required repository validation gates pass.
