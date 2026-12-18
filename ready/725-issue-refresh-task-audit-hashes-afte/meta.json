@@ -3,7 +3,9 @@
   "Ti": "Refresh task audit hashes after proof changes",
   "Ty": "issue",
   "Cr": "261218 03:46",
-  "Bl": [],
+  "Bl": [
+    "727-issue-make-interrupted-task-moves-cr"
+  ],
   "Pr": 1,
   "Br": "725-PROGRESSING",
   "Pt": null,
