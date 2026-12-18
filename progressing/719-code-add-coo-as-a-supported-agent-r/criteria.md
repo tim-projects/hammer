@@ -1,1 +1,7 @@
-- [ ] The supported role set includes the exact value coo and maps to the canonical prompt filename COO.md - [ ] The tasks-ai role contract and executable prototype accept coo and reject unsupported role values - [ ] COO identity requirements are explicit and do not require a task worktree or positive task id - [ ] Existing pm, task, and bugfix role behavior remains backward compatible - [ ] Runtime ownership and verification requirements for hammer-agent and hammer-factory are recorded as separately authorized repository-scoped work - [ ] Focused contract tests and documentation are included - [ ] No task agent edits outside its assigned dedicated worktree
+- [x] The supported role set includes the exact value coo and maps to the canonical prompt filename COO.md
+- [x] The tasks-ai role contract and executable prototype accept coo and reject unsupported role values
+- [x] COO identity requirements are explicit and do not require a task worktree or positive task id
+- [x] Existing pm, task, and bugfix role behavior remains backward compatible
+- [x] Runtime ownership and verification requirements for hammer-agent and hammer-factory are recorded as separately authorized repository-scoped work
+- [x] Focused contract tests and documentation are included
+- [x] No task agent edits outside its assigned dedicated worktree
