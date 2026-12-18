@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 727: Make interrupted task moves crash atomic",
   "Ty": "task",
   "Cr": "261218 03:46",
-  "Bl": [],
+  "Bl": [
+    "727-issue-make-interrupted-task-moves-cr"
+  ],
   "Pr": 1,
   "Br": "728-PROGRESSING",
   "Pt": 727,
