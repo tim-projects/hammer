@@ -2,4 +2,4 @@
 Task: 727-issue-make-interrupted-task-moves-cr
 ---
 
-PM ownership under the authoritative BUG-18 report. Sequence: implement crash-atomic move publication/recovery first, then release independent user tests in task 728, then task 731 for safe historical/crash residue repair followed by task 732, then task 729 for general filesystem-aware guard cache freshness followed by task 730. Task 725/726 owns the separate audit-hash defect.
+Authoritative BUG-18 report reviewed. Root cause fixed in tasks_ai/commands/move.py via tasks_ai/move_recovery.py. Recovery commits a published destination and removes the source, or restores source and removes staging for an unpublished move. Task history is retained in the published copy. Existing caught enter-hook failure still restores the source. Known unrelated baseline issue: tests/test_move_state_consistency.py::test_duplicate_readers_prefer_matching_metadata_state already fails on main because tasks list does not deduplicate manually copied records. Validation blocker: configured secondary lint tool unref is not installed.
