@@ -1,1 +1,6 @@
-- [ ] Demoting a task to its current state reports the no-op and returns without clearing regression-check evidence - [ ] The task metadata file is not rewritten on the no-op path - [ ] Task state, Rc, and other metadata remain byte-for-byte unchanged - [ ] A real demotion to a different state still clears and rewrites metadata as expected - [ ] Focused regression tests cover both no-op and real demotion paths - [ ] Task-local validation passes
+- [x] Demoting a task to its current state reports the no-op and returns without clearing regression-check evidence
+- [x] The task metadata file is not rewritten on the no-op path
+- [x] Task state, Rc, and other metadata remain byte-for-byte unchanged
+- [x] A real demotion to a different state still clears and rewrites metadata as expected
+- [x] Focused regression tests cover both no-op and real demotion paths
+- [x] Task-local validation passes
