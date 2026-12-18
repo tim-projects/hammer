@@ -1,0 +1,1 @@
+Companion to implementation task 721. The authoritative BUG_CONFIG_OVERWRITE.md report enumerates writer inventory and focused preservation scenarios for flat, nested, mixed, malformed, unsupported, atomic-failure, permission, and concurrent-edit cases.
