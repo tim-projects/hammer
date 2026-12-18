@@ -1,1 +1,1 @@
-As a task operator, I need interrupted task moves to recover to one canonical record so board state and guard checks remain trustworthy after a process crash.
+As a tasks-ai user, I want regression coverage for task-state integrity so invalid records cannot block valid promotion.

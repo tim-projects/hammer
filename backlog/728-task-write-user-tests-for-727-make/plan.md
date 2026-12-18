@@ -1,5 +1,4 @@
-1. 1. Add focused reproduction for termination after destination commit.
-2. 2. Implement recoverable transaction metadata around destination publication and source cleanup.
-3. 3. Add deterministic startup or reconcile completion/rollback for abandoned transactions.
-4. 4. Preserve current caught-exception cleanup and task metadata semantics.
-5. 5. Run focused and required tasks-ai validation gates.
+1. 1. Derive black-box scenarios from the parent issue and authoritative report.
+2. Add focused regression coverage without changing production behavior.
+3. Run the focused and full validation gates.
+4. Report results and hand off to the PM.

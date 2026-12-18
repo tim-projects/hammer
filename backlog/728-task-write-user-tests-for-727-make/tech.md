@@ -1,1 +1,1 @@
-The BUG-18 researcher found that tasks_ai/commands/move.py commits the destination folder and deletes the source in separate filesystem operations. A hard stop between them leaves both folders visible. Evidence is in /home/vscode/git/hammer-factory/.tasks/logs/BUG_18_PIPELINE_INTEGRITY.md. The move path needs recoverable transaction semantics and deterministic startup or reconcile recovery.
+Independent user-level coverage for issue 727, derived from the completed BUG-18 researcher report.

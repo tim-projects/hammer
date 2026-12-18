@@ -1,5 +1,4 @@
-- [ ] A simulated hard stop between destination commit and source cleanup leaves a recoverable transaction marker rather than an ambiguous canonical state.
-- [ ] Startup or tasks reconcile completes or rolls back an abandoned move deterministically.
-- [ ] Recovery leaves exactly one canonical state folder and preserves task history.
-- [ ] Existing caught-hook failure behavior remains safe and compatible.
-- [ ] Focused regression tests cover the termination boundary and recovery.
+- [ ] Focused tests reproduce the defect without relying on live board state.
+- [ ] Tests prove the supported command path repairs or rejects the case correctly.
+- [ ] Unrelated task records, history, refs, and evidence remain unchanged.
+- [ ] The required repository validation gates pass.
