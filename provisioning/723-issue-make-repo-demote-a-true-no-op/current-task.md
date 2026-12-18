@@ -2,4 +2,4 @@
 Task: 723-issue-make-repo-demote-a-true-no-op
 ---
 
-PM ownership: implementation task for the cmd_demote no-op metadata mutation. Authoritative cross-board evidence is read-only research; implementation and validation remain exclusively in task 723's dedicated tasks-ai worktree. Commit 8ca466b3 implements the fix; focused and repository validation completed successfully in the worktree.
+PM ownership: source fix committed as 8ca466b3 and merged into provisioning. The first production check failed because unref was unavailable in the temporary production worktree, not because of task 723's code. Local blocker task 733 owns restoring supported unref resolution; task 723 must retry the supported DONE transition after 733 lands. Companion 724 remains linked for independent user tests.
