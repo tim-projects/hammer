@@ -1,0 +1,1 @@
+Focused task-local validation passed; same-state demotion preserves Rc and metadata bytes while real demotion retains expected behavior.
