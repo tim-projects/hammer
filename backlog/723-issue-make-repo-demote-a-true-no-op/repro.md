@@ -1,0 +1,1 @@
+1. 1. Place a task in a target state with non-empty Rc and known metadata bytes. 2. Run the repo demote command for that same state. 3. Observe that the command reports the task is already in the state but clears Rc and rewrites the task metadata file.
