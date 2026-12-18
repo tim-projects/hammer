@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 725: Refresh task audit hashes after proof changes",
   "Ty": "task",
   "Cr": "261218 03:46",
-  "Bl": [],
+  "Bl": [
+    "725-issue-refresh-task-audit-hashes-afte"
+  ],
   "Pr": 1,
   "Br": "726-PROGRESSING",
   "Pt": 725,
