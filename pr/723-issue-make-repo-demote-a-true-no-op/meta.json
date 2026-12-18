@@ -14,10 +14,13 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
-  "ApSha256": {},
-  "ApAt": null,
-  "ApBase": "",
+  "Ap": "APPROVED",
+  "ApSha256": {
+    "repo.py.patch": "dc056bcbdaf2b8a8279a1373cf42eef3c2343b2b1ecb9105c578e8815c223fb0",
+    "tests_test_repo_demote.py.patch": "52268d838dbce3302e210a1449bde839826b28cd35d98c7ff2d0595678a3a404"
+  },
+  "ApAt": 1797615481.9084923,
+  "ApBase": "8ca466b30f221758c8f25e05eae29308fed9ebfe",
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1797614913.31312,
