@@ -1,0 +1,1 @@
+Companion to task 733, which blocks task 723's production DONE retry. Independent tests must cover unref discovery in a fresh task worktree and temporary production-check worktree, preserving repo.lint_secondary and proving no manual PATH workaround is required.
