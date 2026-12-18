@@ -1,5 +1,4 @@
-- [ ] Verifying a patched task with RegressionCheck=PASSED refreshes the stored audit hash after proof changes.
-- [ ] Review receipt and regression-check changes that alter hashed inputs invalidate or refresh the hash before terminal promotion.
-- [ ] Tasks without patch artifacts retain the existing no-patch exemption.
-- [ ] Terminal promotion succeeds without demotion or force transitions.
-- [ ] Focused regression tests cover the historical Rc=PASSED path.
+- [ ] Focused tests reproduce the defect without relying on live board state.
+- [ ] Tests prove the supported command path repairs or rejects the case correctly.
+- [ ] Unrelated task records, history, refs, and evidence remain unchanged.
+- [ ] The required repository validation gates pass.

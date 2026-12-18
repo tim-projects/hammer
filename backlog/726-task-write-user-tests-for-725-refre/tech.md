@@ -1,1 +1,1 @@
-The BUG-18 researcher found that tasks_ai/commands/verify.py skips audit-hash refresh when RegressionCheck is already PASSED. Evidence and reproductions are in /home/vscode/git/hammer-factory/.tasks/logs/BUG_18_PIPELINE_INTEGRITY.md. The hash must be refreshed based on actual audit artifacts and changed proof/review inputs, not on the RegressionCheck flag.
+Independent user-level coverage for issue 725, derived from the completed BUG-18 researcher report.
