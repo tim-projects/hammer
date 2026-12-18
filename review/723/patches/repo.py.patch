@@ -1,0 +1,18 @@
+diff --git a/repo.py b/repo.py
+index 9e2b0fea..ce852de5 100755
+--- a/repo.py
++++ b/repo.py
+@@ -571,9 +571,12 @@ def cmd_demote(task_id_input, target_state):
+         else None
+     )
+     if cli:
+-        path, _ = cli.find_task(task_id)
++        path, current_state = cli.find_task(task_id)
+     else:
+         error("TasksCLI not initialized")
++    if current_state == target_state.upper():
++        cli.log(f"You are already on {target_state.upper()}")
++        return
+     task = FM.load(path)
+     branch = task.metadata.get("Br")
+     if not branch:
