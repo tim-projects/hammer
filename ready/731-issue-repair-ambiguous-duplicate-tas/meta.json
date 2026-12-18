@@ -3,7 +3,9 @@
   "Ti": "Repair ambiguous duplicate task state records safely",
   "Ty": "issue",
   "Cr": "261218 05:21",
-  "Bl": [],
+  "Bl": [
+    "727-issue-make-interrupted-task-moves-cr"
+  ],
   "Pr": 1,
   "Br": "731-PROGRESSING",
   "Pt": null,
