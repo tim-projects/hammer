@@ -274,6 +274,11 @@ class TasksCLI:
         if command and command not in VERSION_CHECK_EXEMPT_COMMANDS:
             self._check_store_version()
 
+        if os.path.exists(self.tasks_path) and command not in {"init", "restore"}:
+            from .move_recovery import recover_move_transactions
+
+            recover_move_transactions(self)
+
         if (
             os.path.exists(self.tasks_path)
             and command
@@ -1123,6 +1128,9 @@ class TasksCLI:
         unlink_cmd.run(self, filename, blocked_by)
 
     def reconcile(self, target=None, all=False, dry_run=False):
+        from .move_recovery import recover_move_transactions
+
+        recover_move_transactions(self)
         if target:
             self.require_current_record(target)
         if not target and not all:
