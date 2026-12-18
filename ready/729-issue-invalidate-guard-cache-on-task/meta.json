@@ -3,7 +3,9 @@
   "Ti": "Invalidate guard cache on task store changes",
   "Ty": "issue",
   "Cr": "261218 03:47",
-  "Bl": [],
+  "Bl": [
+    "727-issue-make-interrupted-task-moves-cr"
+  ],
   "Pr": 1,
   "Br": "729-PROGRESSING",
   "Pt": null,
