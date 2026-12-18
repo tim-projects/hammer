@@ -1,0 +1,1 @@
+Issue 731 is derived from the completed BUG-18 researcher report. The live task 684 residue has two state folders and doctor cannot choose safely; the companion must cover deterministic canonical selection, ambiguous refusal, preservation, and guard refresh.
