@@ -8,6 +8,15 @@
       "bytes": 556,
       "ts": 1797615052.0135806,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "tests/test_repo_demote.py",
+      "patch": "tests_test_repo_demote.py.patch",
+      "sha256": "52268d838dbce3302e210a1449bde839826b28cd35d98c7ff2d0595678a3a404",
+      "bytes": 3166,
+      "ts": 1797615157.0972917,
+      "prev_hash": "fa0096cea0e93ae80bd72e9bd5545464e244d7cef6c2c793936d6b09ba219f0c"
     }
   ]
 }
