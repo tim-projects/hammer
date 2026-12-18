@@ -1,0 +1,1 @@
+Companion to implementation task 723. Task 723's source fix is committed as 8ca466b3 and its task record has reached DONE, but the production check was still finalizing during monitoring. Task 724 must independently verify the public no-op demote behavior and must not duplicate implementation work.
