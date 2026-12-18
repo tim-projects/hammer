@@ -1,0 +1,4 @@
+
+[2026-12-18 06:26:59 UTC PM launch incident] Task 715 scope corrected to tasks-ai-only acceptance. Existing uncommitted implementation was independently verified in the dedicated worktree, but two supported pm-inject resume attempts returned HAMMER_UNAVAILABLE because the task list could not be read. The stopped agent was not modified directly and no lock file was removed.
+
+[2026-12-18 18:44:30 UTC PM validation incident] Task 715 full validation overlapped task 723 production validation and task 727 validation. Existing checks were preserved rather than killed. Any timing-sensitive failure from these runs must be rechecked in a serialized slot before promotion.
