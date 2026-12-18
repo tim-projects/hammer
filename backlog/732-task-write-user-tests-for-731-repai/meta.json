@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 731: Repair ambiguous duplicate task state records safely",
   "Ty": "task",
   "Cr": "261218 05:21",
-  "Bl": [],
+  "Bl": [
+    "731-issue-repair-ambiguous-duplicate-tas"
+  ],
   "Pr": 1,
   "Br": "732-PROGRESSING",
   "Pt": 731,
