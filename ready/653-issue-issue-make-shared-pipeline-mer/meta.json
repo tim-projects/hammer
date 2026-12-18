@@ -4,7 +4,8 @@
   "Ty": "issue",
   "Cr": "261211 05:17",
   "Bl": [
-    "647-issue-bug-fix-task-worktree-paths-so"
+    "647-issue-bug-fix-task-worktree-paths-so",
+    "723-issue-make-repo-demote-a-true-no-op"
   ],
   "Pr": 1,
   "Br": "653-PROGRESSING",
