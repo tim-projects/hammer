@@ -1,0 +1,13 @@
+{
+  "Id": 728,
+  "Ti": "Write user tests for 727: Make interrupted task moves crash atomic",
+  "Ty": "task",
+  "Cr": "261218 03:46",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "728-PROGRESSING",
+  "Pt": 727,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
