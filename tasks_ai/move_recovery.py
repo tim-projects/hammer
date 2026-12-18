@@ -178,6 +178,7 @@ def _recover_marker(cli, marker_path, commit=True):
 
     changed = False
     if published:
+        changed = True
         if os.path.exists(source):
             _remove_path(source)
             _fsync_directory(os.path.dirname(source))
