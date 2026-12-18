@@ -1,0 +1,1 @@
+As a pipeline operator, I need demoting a task to its current state to leave its regression evidence and metadata unchanged so an interrupted review cycle is not silently invalidated.

@@ -1,0 +1,13 @@
+{
+  "Id": 724,
+  "Ti": "Write user tests for 723: Make repo demote a true no-op in the target state",
+  "Ty": "task",
+  "Cr": "261218 00:30",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "724-PROGRESSING",
+  "Pt": 723,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
