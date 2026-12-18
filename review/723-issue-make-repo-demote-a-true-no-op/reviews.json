@@ -18,5 +18,8 @@
       "ts": 1797615157.0972917,
       "prev_hash": "fa0096cea0e93ae80bd72e9bd5545464e244d7cef6c2c793936d6b09ba219f0c"
     }
-  ]
+  ],
+  "summary": "Reviewed both task 723 patches: same-state demotion now returns before metadata writes, and focused tests cover no-op byte preservation plus real demotion behavior.",
+  "summary_at": 1797615211.5840023,
+  "reviewed_at": 1797615211.5840037
 }
