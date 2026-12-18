@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 733: Restore unref secondary lint availability for task validation",
   "Ty": "task",
   "Cr": "261218 07:05",
-  "Bl": [],
+  "Bl": [
+    "733-issue-restore-unref-secondary-lint-a"
+  ],
   "Pr": 1,
   "Br": "734-PROGRESSING",
   "Pt": 733,
