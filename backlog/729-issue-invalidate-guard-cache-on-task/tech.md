@@ -1,0 +1,1 @@
+The BUG-18 researcher found that tasks_ai/guard_engine.py caches duplicate-state findings using Git-ref signatures only. Adding or removing a task-state folder without changing refs leaves stale findings until hammer guard rebuild. Evidence is in /home/vscode/git/hammer-factory/.tasks/logs/BUG_18_PIPELINE_INTEGRITY.md. Cache freshness must include the task-store filesystem state.

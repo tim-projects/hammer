@@ -1,0 +1,13 @@
+{
+  "Id": 729,
+  "Ti": "Invalidate guard cache on task store changes",
+  "Ty": "issue",
+  "Cr": "261218 03:47",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "729-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Wf": "issue-resolution-workflow",
+  "Wv": 1
+}
