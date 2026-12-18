@@ -1,0 +1,9 @@
+{
+    "task_id": "723",
+    "patch_sha256": "30cb9c4ae4420b42a1a9546de49cc1b3971c2f74505060fdec7944840866425f",
+    "patch_files": [
+        "repo.py.patch",
+        "tests_test_repo_demote.py.patch"
+    ],
+    "status": "verified"
+}
