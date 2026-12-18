@@ -3,7 +3,9 @@
   "Ti": "Write user tests for 729: Invalidate guard cache on task store changes",
   "Ty": "task",
   "Cr": "261218 03:47",
-  "Bl": [],
+  "Bl": [
+    "729-issue-invalidate-guard-cache-on-task"
+  ],
   "Pr": 1,
   "Br": "730-PROGRESSING",
   "Pt": 729,
