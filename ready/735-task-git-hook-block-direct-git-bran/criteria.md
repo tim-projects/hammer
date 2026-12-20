@@ -1,5 +1,5 @@
 - [ ] Git hook installed and active in the repository
-- [ ] Direct 'git branch' / 'git checkout -b' commands are rejected without the internal env var
-- [ ] Hammer tool sets the internal env var before invoking git branch commands
-- [ ] Hook integrates with existing pipeline guard infrastructure
-- [ ] No branch can be created outside the hammer tool
+- [ ] Direct 'git branch' / 'git checkout -b' with non-conformant names are rejected
+- [ ] Hammer-created branches (conformant names) are allowed
+- [ ] Hook provides clear error message with naming convention guidance
+- [ ] No branch with unusable/non-conformant names can be created
