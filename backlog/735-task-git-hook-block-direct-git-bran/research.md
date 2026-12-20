@@ -1,0 +1,1 @@
+Git branch guard hook required. Need to: (1) inspect existing hook infrastructure in .git/hooks and hammer init-hooks, (2) identify internal env var hammer sets for git branch operations, (3) implement hook that rejects 'git branch'/'git checkout -b' without that env var, (4) integrate with pipeline guard system. No blockers. P1 priority.
