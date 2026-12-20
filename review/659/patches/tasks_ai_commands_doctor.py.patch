@@ -1,5 +1,5 @@
 diff --git a/tasks_ai/commands/doctor.py b/tasks_ai/commands/doctor.py
-index 04824c6f..c029f9f6 100644
+index 3ef44a47..1a805927 100644
 --- a/tasks_ai/commands/doctor.py
 +++ b/tasks_ai/commands/doctor.py
 @@ -1,7 +1,7 @@
@@ -11,7 +11,7 @@ index 04824c6f..c029f9f6 100644
  from ..file_manager import FM
  from ..guard_engine import GuardUnavailable
  from ..pipeline_hooks import get_guard_engine
-@@ -74,6 +74,10 @@ def run(cli, fix=False):
+@@ -100,6 +100,10 @@ def run(cli, fix=False):
  
      # Check each state folder for inconsistencies
      guard_tasks = []
@@ -22,7 +22,7 @@ index 04824c6f..c029f9f6 100644
      for state, folder in STATE_FOLDERS.items():
          state_path = os.path.join(cli.tasks_path, folder)
          if not os.path.exists(state_path):
-@@ -114,7 +118,7 @@ def run(cli, fix=False):
+@@ -140,7 +144,7 @@ def run(cli, fix=False):
              if correct_id is None:
                  continue
  
@@ -31,7 +31,7 @@ index 04824c6f..c029f9f6 100644
  
              # If fix_id is provided, only process that task
              if fix_id is not None and correct_id != fix_id:
-@@ -178,7 +182,7 @@ def run(cli, fix=False):
+@@ -220,7 +224,7 @@ def run(cli, fix=False):
  
              # The worktree directory must be the branch name, so no agent has to
              # guess which spelling resolves the task's path.
@@ -40,7 +40,7 @@ index 04824c6f..c029f9f6 100644
              expected_worktree_branch = expected_br
              if wt_path and not worktree_path_matches(
                  wt_path, cli.git.worktrees.worktrees_base, expected_worktree_branch
-@@ -289,18 +293,21 @@ def run(cli, fix=False):
+@@ -331,18 +335,21 @@ def run(cli, fix=False):
                      )
  
      # Guard anomalies are structural: the correct winner is ambiguous, so

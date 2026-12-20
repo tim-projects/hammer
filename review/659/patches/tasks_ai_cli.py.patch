@@ -1,8 +1,8 @@
 diff --git a/tasks_ai/cli.py b/tasks_ai/cli.py
-index b6235bb8..5dee2138 100644
+index ff00b6be..f5d48b4d 100644
 --- a/tasks_ai/cli.py
 +++ b/tasks_ai/cli.py
-@@ -1174,10 +1174,10 @@ class TasksCLI:
+@@ -1186,10 +1186,10 @@ class TasksCLI:
                          main_sha
                          and branch_sha
                          and self._run_git(
@@ -16,7 +16,7 @@ index b6235bb8..5dee2138 100644
                      ):
                          candidates.append(
                              {
-@@ -1233,17 +1233,17 @@ class TasksCLI:
+@@ -1245,17 +1245,17 @@ class TasksCLI:
                  if not default_branch:
                      print(f"⚠️ Skipping {branch}: no canonical 'main' branch found.")
                      continue

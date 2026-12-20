@@ -1,5 +1,5 @@
 diff --git a/tasks_ai/constants.py b/tasks_ai/constants.py
-index 221ac07c..eebc46c9 100644
+index dc161d7c..fb213ab2 100644
 --- a/tasks_ai/constants.py
 +++ b/tasks_ai/constants.py
 @@ -91,6 +91,15 @@ STATE_FOLDERS = {

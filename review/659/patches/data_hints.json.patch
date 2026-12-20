@@ -1,8 +1,8 @@
 diff --git a/data/hints.json b/data/hints.json
-index f903e716..ba3238a5 100644
+index 23d4beb2..6d20a8fa 100644
 --- a/data/hints.json
 +++ b/data/hints.json
-@@ -22,6 +22,7 @@
+@@ -23,6 +23,7 @@
    "PUSH_FAIL": "WHAT: Push fail: {stderr}.\nWHY: Git push blocked.\nHOW: Check network and git status.\nCONSEQUENCE: Work trapped. FIX PUSH.",
    "UNKNOWN_SECTION": "WHAT: Unknown section '{section}'.\nWHY: SECTION DISOBEDIENCE. HAMMER do not know '{section}'.\nHOW: Use: story, tech, criteria, plan, repro, notes, progress.\nCONSEQUENCE: Output remain EMPTY. FIX SECTION.",
    "BRANCH_NOT_MERGED": "WHAT: Task branch '{branch}' not merged to main.\nWHY: Integration rule broken.\nHOW: Run './hammer tasks move {task_id} DONE' (must be in STAGING).\nCONSEQUENCE: Integration halted. FIX SYNC.",

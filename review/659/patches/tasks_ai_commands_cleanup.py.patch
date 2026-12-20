@@ -1,8 +1,8 @@
 diff --git a/tasks_ai/commands/cleanup.py b/tasks_ai/commands/cleanup.py
-index 2b17b3e2..e005e388 100644
+index 51bb887b..347f458a 100644
 --- a/tasks_ai/commands/cleanup.py
 +++ b/tasks_ai/commands/cleanup.py
-@@ -37,53 +37,50 @@ def run(cli, dry_run=False, yes=False):
+@@ -52,53 +52,50 @@ def run(cli, dry_run=False, yes=False):
              cli.console("worktree", "pruned", f"task {task_id}")
          cleaned.append(f"worktree:{task_id}")
  

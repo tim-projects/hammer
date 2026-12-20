@@ -1,5 +1,5 @@
 diff --git a/tasks_ai/guard_engine.py b/tasks_ai/guard_engine.py
-index c0de3249..7e8cb307 100644
+index 753d56c8..ad545d12 100644
 --- a/tasks_ai/guard_engine.py
 +++ b/tasks_ai/guard_engine.py
 @@ -31,7 +31,7 @@ import sqlite3
@@ -11,7 +11,7 @@ index c0de3249..7e8cb307 100644
  from .file_manager import FM
  from .utils import audit_worktrees, duplicate_metadata_consistent
  
-@@ -47,7 +47,7 @@ BRANCH_CONVENTION_RE = re.compile(
+@@ -48,7 +48,7 @@ BRANCH_CONVENTION_RE = re.compile(
  STAGE_BRANCH_RE = re.compile(r"^\d+-(?:PROGRESSING|TESTING|STAGING|PR)$")
  LEADING_ID_RE = re.compile(r"^(\d+)-")
  
@@ -20,7 +20,7 @@ index c0de3249..7e8cb307 100644
  
  SEVERITY_REJECT = "REJECT"
  
-@@ -637,6 +637,27 @@ class GuardEngine:
+@@ -638,6 +638,27 @@ class GuardEngine:
          """Full anomaly report (read-only)."""
          return self._report()
  

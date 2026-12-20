@@ -1,8 +1,8 @@
 diff --git a/data/errors.json b/data/errors.json
-index c9633eea..c9b76a1c 100644
+index 00ac2a7e..77c09bb7 100644
 --- a/data/errors.json
 +++ b/data/errors.json
-@@ -22,6 +22,7 @@
+@@ -23,6 +23,7 @@
    "PUSH_FAIL": "Push fail: {stderr}",
    "UNKNOWN_SECTION": "Unknown section '{section}'.",
    "BRANCH_NOT_MERGED": "Task branch '{branch}' not merged to main.",

@@ -1,8 +1,8 @@
 diff --git a/tasks_ai/pipeline_hooks.py b/tasks_ai/pipeline_hooks.py
-index 2c8d5816..ba06198e 100644
+index f4d6ec72..c5692d1e 100644
 --- a/tasks_ai/pipeline_hooks.py
 +++ b/tasks_ai/pipeline_hooks.py
-@@ -610,7 +610,14 @@ class ArchivedCommitHook(PipelineHook):
+@@ -713,7 +713,14 @@ class ArchivedCommitHook(PipelineHook):
                  cli.error("BRANCH_NOT_MERGED", branch=branch)
  
              if cli.git.worktrees.has_worktree(task_id):
