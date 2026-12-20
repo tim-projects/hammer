@@ -1,0 +1,1 @@
+hammer tasks move can take a long time (git merges, worktree syncs, remote fetches) with no output, causing agents to think it hung. Need to add status echoing at each major stage of the move operation. No blockers.
