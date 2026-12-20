@@ -1,0 +1,13 @@
+{
+  "Id": 737,
+  "Ti": "Rename task worktree directory to match current task state on promotion",
+  "Ty": "task",
+  "Cr": "261220 04:43",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "737-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
