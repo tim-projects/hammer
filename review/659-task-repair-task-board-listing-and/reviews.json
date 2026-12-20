@@ -26,6 +26,15 @@
       "bytes": 1951,
       "ts": 1797728868.7039967,
       "prev_hash": "59653adeae3999660c64949ddc661ae50d8153a7be72d2ca4152596f60b4ce1e"
+    },
+    {
+      "seq": 4,
+      "file": "tasks_ai/commands/cleanup.py",
+      "patch": "tasks_ai_commands_cleanup.py.patch",
+      "sha256": "c0d32dae1f397b9f515601ec76ce261b64126c16b889f800fd95c72413a5b7af",
+      "bytes": 3837,
+      "ts": 1797728870.1141837,
+      "prev_hash": "5582a5ebb245d18ade6af8fcd047715f26f32f7348a4f8aef6939041a7033e7c"
     }
   ]
 }
