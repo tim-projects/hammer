@@ -117,6 +117,7 @@ BACKLOG → READY → PROGRESSING → TESTING → REVIEW → STAGING → PR → 
 ### Task Management
 ```bash
 hammer tasks init                    # HAMMER BUILD SYSTEM!
+hammer tasks status -j                # FAST NORMALIZED BOARD STATUS!
 hammer tasks list                     # SHOW ALL!
 hammer tasks create "SMASH BUG"       # NEW METAL!
 hammer tasks create "SHIP EPIC" --type epic  # ONE EPIC RECORD, NO PARTNER TEST!
@@ -129,6 +130,73 @@ Task types are `task`, `issue`, `docs`, and `epic`. Normal tasks and issues
 retain the automatic paired user-test task. An epic uses the same properties,
 parent-child links, blockers, state workflow, review pipeline, and promotion
 behavior as a task, but creates exactly one record with no partner test.
+
+### Board status for agents
+
+Use `hammer tasks status -j` for a fast, read-only board report. It performs one
+local store inventory and one local worktree lookup; it does not run validation,
+fetch, push, `doctor`, or `guard`. The default `actionable` scope counts every
+task by physical state but returns only READY-through-PROVISIONING tasks and
+records with local integrity issues. Use `--all` to return every canonical task.
+
+The JSON envelope has `data.schema_version`, `data.scope`, `data.summary`,
+`data.tasks`, and `data.issues`. Each task row contains its numeric ID, title,
+type, declared and folder states, priority, branch, parent, blockers and their
+states, criteria completion, pipeline gate flags, worktree path, integrity
+codes, and a concise next action. `data.issues` contains local record findings
+with the affected task ID, path, code, and message.
+
+```json
+{
+  "success": true,
+  "messages": [],
+  "data": {
+    "schema_version": 1,
+    "generated_at": "2026-12-11T06:00:00Z",
+    "scope": "actionable",
+    "summary": {
+      "task_count": 1,
+      "counts_by_state": {"PROGRESSING": 1},
+      "active_task_ids": [42],
+      "blocked_task_ids": [],
+      "issue_task_ids": []
+    },
+    "tasks": [],
+    "issues": []
+  }
+}
+```
+
+Use progressively deeper reports when needed:
+
+1. `hammer tasks status -j` — fast board facts and local record issues.
+2. `hammer tasks doctor -j` — task record diagnosis and repair details.
+3. `hammer guard scan -j` — branch, ref, and worktree integrity.
+
+### Explicit default-branch whitelist commits
+
+A repository can list exact default-branch paths that an operator may commit
+before a direct task merge. Configure them in the repository's
+`pyproject.toml`:
+
+```toml
+[tool.tasks_ai.repo]
+default_branch_commit_paths = ["AGENTS.md"]
+```
+
+Paths must be repository-relative exact file paths. Absolute paths, `..`
+escapes, patterns, directories, and duplicate normalized paths are rejected.
+From a checkout of the default branch, run:
+
+```bash
+hammer repo commit-whitelisted "docs: update AGENTS.md"
+```
+
+The command commits only changed configured paths. It never stages unrelated
+files and leaves every non-whitelisted working-tree byte and staged/unstaged
+index state unchanged. It does not push. Direct task merges still fail closed
+when non-whitelisted tracked files are dirty or when incoming changes overlap
+a dirty protected path.
 
 ### POUND THROUGH STAGES
 ```bash
@@ -172,6 +240,39 @@ User cannot login with special characters in password.
 2. Test unicode input
 3. Check error messages
 ```
+
+### 🔐 Secret scanning
+
+Hammer runs [Gitleaks](https://github.com/gitleaks/gitleaks) before two promotion points:
+
+- **STAGING → PR:** scans the task-introduced commit range (`main..<task-ref>`) in Git mode.
+- **PROVISIONING → DONE:** scans a detached snapshot of the accumulated `provisioning` tree in directory mode.
+
+When Gitleaks is installed, both gates fail closed when the scanner fails or a secret is detected. If the configured binary is missing, Hammer prints a warning, skips scanning, and continues the promotion; the absence is never treated as a clean scan. Findings are redacted (`--redact=100`); Hammer never writes a Gitleaks report and records only sanitized rule, file, line, and fingerprint metadata in the task record.
+
+**Supported version:** Gitleaks **8.30.1**. Install the release binary at the operator-managed path `~/tools/gitleaks/gitleaks`:
+
+```bash
+# Linux example; see the Gitleaks releases page for other platforms
+mkdir -p "$HOME/tools/gitleaks"
+curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+  | tar -xz -C "$HOME/tools/gitleaks" gitleaks
+chmod +x "$HOME/tools/gitleaks/gitleaks"
+"$HOME/tools/gitleaks/gitleaks" version  # must print 8.30.1
+```
+
+Repository policy is declared in `pyproject.toml`:
+
+```toml
+[tool.tasks_ai.gitleaks]
+version = "8.30.1"
+binary = "~/tools/gitleaks/gitleaks"
+config = ".gitleaks.toml"
+baseline = ".gitleaks-baseline.json"
+dir_baseline = ".gitleaks-baseline-dir.json"
+```
+
+Optional `.gitleaks.toml` rules and allowlists use Gitleaks' standard format. Use `useDefault = true` to extend the built-in rules instead of replacing them. Baselines must be generated by Gitleaks as JSON reports; keep the history baseline at `.gitleaks-baseline.json` and the directory baseline at `.gitleaks-baseline-dir.json`. Baseline changes are policy changes and require normal review.
 
 ## 🔧 HAMMER CONFIG
 ```bash
