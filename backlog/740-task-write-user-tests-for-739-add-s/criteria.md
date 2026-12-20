@@ -1,0 +1,5 @@
+- [ ] Status messages echoed during hammer tasks move
+- [ ] Progress updates appear at each major move stage (worktree sync, merge, metadata, commit)
+- [ ] No output suppression that hides progress
+- [ ] Updates are clear and human-readable
+- [ ] Does not interfere with -j/JSON output mode
