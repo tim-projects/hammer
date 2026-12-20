@@ -1,0 +1,1 @@
+Worktree directories are created once at PROGRESSING with the branch name as directory name (e.g., .task-worktrees/<id>-PROGRESSING) and never renamed when task state changes. Need to: (1) survey worktree_manager.py create_task_worktree and move.py, (2) implement rename on state transition, (3) update git worktree registry and .tasks metadata, (4) handle edge cases. No blockers.
