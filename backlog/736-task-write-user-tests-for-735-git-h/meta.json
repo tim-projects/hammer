@@ -1,0 +1,13 @@
+{
+  "Id": 736,
+  "Ti": "Write user tests for 735: Git hook: block direct git branch creation, require hammer internal env var",
+  "Ty": "task",
+  "Cr": "261220 03:27",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "736-PROGRESSING",
+  "Pt": 735,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
