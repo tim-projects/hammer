@@ -1,0 +1,1 @@
+As a repo operator, I want git branch creation to be blocked unless performed through the hammer tool, so all branch operations go through pipeline governance. The same internal environment variable that hammer applies when it runs git branch commands must be required for any git branch command to succeed.

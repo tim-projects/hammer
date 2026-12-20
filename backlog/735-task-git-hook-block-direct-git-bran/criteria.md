@@ -1,0 +1,5 @@
+- [ ] Git hook installed and active in the repository
+- [ ] Direct 'git branch' / 'git checkout -b' commands are rejected without the internal env var
+- [ ] Hammer tool sets the internal env var before invoking git branch commands
+- [ ] Hook integrates with existing pipeline guard infrastructure
+- [ ] No branch can be created outside the hammer tool
