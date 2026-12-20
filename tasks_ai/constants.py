@@ -75,8 +75,8 @@ TASKS_GITIGNORE_MANAGED_LINES = frozenset(
         "# User-authored entries",
     }
 )
-TASK_TYPES = ("task", "issue", "docs", "test", "epic")
-CLI_TASK_TYPES = ("task", "issue", "docs", "epic")
+TASK_TYPES = ("task", "code", "issue", "docs", "epic", "test", "cyber", "goal")
+CLI_TASK_TYPES = TASK_TYPES
 STATE_FOLDERS = {
     "BACKLOG": "backlog",
     "READY": "ready",

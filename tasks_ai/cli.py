@@ -43,6 +43,7 @@ from .pipeline_hooks import (
     ResearchGateHook,
     ReviewDiffHook,
     SaveProgressHook,
+    SecretScanHook,
     TaskRepairHook,
     TestingToReviewGateHook,
     ValidationHook,
@@ -130,6 +131,8 @@ class TasksCLI:
         )
         self.hook_registry.register_exit_hook("TESTING", TestingToReviewGateHook())
         self.hook_registry.register_exit_hook("STAGING", CleanWorkspaceHook())
+        self.hook_registry.register_exit_hook("STAGING", SecretScanHook())
+        self.hook_registry.register_exit_hook("PROVISIONING", SecretScanHook())
         self.hook_registry.register_enter_hook("PR", PRPatchRefreshHook())
 
         # Register ENTER hooks (Post-move actions)
@@ -271,7 +274,11 @@ class TasksCLI:
         if command and command not in VERSION_CHECK_EXEMPT_COMMANDS:
             self._check_store_version()
 
-        if os.path.exists(self.tasks_path) and command and command != "delete":
+        if (
+            os.path.exists(self.tasks_path)
+            and command
+            and command not in {"delete", "status"}
+        ):
             self._clear_delete_marks()
 
     def _check_store_version(self):
@@ -699,7 +706,7 @@ class TasksCLI:
         # pre-commit hook
         with open(os.path.join(hook_dir, "pre-commit"), "w") as f:
             f.write(
-                f'#!/bin/bash\n\ntarget_branch=$(git rev-parse --abbrev-ref HEAD)\n{default_branch_snippet}\n\n# Allow the default branch plus the pipeline branches\nif [[ "$target_branch" == "$default_branch" || "$target_branch" == "staging" || "$target_branch" == "testing" || "$target_branch" == "provisioning" ]]; then\n    exit 0\nfi\n\n# Block non-conformant branch names\n# Convention: <id>-<type>-<title> or <id>-<STAGE>\nif [[ ! "$target_branch" =~ ^[0-9]+-(task|issue|docs|epic)-[a-zA-Z0-9-]+$ && ! "$target_branch" =~ ^[0-9]+-(PROGRESSING|TESTING|STAGING|PR)$ ]]; then\n    echo "❌ Branch name \'$target_branch\' does not conform to convention: <id>-<type>-<title>."\n    echo "Use \'hammer tasks create\' to create a conformant feature branch."\n    exit 1\nfi'
+                f'#!/bin/bash\n\ntarget_branch=$(git rev-parse --abbrev-ref HEAD)\n{default_branch_snippet}\n\n# Allow the default branch plus the pipeline branches\nif [[ "$target_branch" == "$default_branch" || "$target_branch" == "staging" || "$target_branch" == "testing" || "$target_branch" == "provisioning" ]]; then\n    exit 0\nfi\n\n# Block non-conformant branch names\n# Convention: <id>-<type>-<title> or <id>-<STAGE>\nif [[ ! "$target_branch" =~ ^[0-9]+-(task|code|issue|docs|epic|test|cyber|goal)-[a-zA-Z0-9-]+$ && ! "$target_branch" =~ ^[0-9]+-(PROGRESSING|TESTING|STAGING|PR)$ ]]; then\n    echo "❌ Branch name \'$target_branch\' does not conform to convention: <id>-<type>-<title>."\n    echo "Use \'hammer tasks create\' to create a conformant feature branch."\n    exit 1\nfi'
             )
         os.chmod(os.path.join(hook_dir, "pre-commit"), 0o755)
 
@@ -1043,6 +1050,11 @@ class TasksCLI:
         if os.path.exists(self.tasks_path):
             self._auto_archive()
         list_cmd.run(self, show_all=show_all)
+
+    def status(self, show_all=False):
+        from .commands import status as status_cmd
+
+        status_cmd.run(self, show_all=show_all)
 
     def show(self, filename, section=None, show_all=False):
         from .commands import show as show_cmd
