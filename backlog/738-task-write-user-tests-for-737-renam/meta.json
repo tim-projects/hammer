@@ -1,0 +1,13 @@
+{
+  "Id": 738,
+  "Ti": "Write user tests for 737: Rename task worktree directory to match current task state on promotion",
+  "Ty": "task",
+  "Cr": "261220 04:43",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "738-PROGRESSING",
+  "Pt": 737,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}

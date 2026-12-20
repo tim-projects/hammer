@@ -1,0 +1,1 @@
+1. 1. Survey current worktree creation and move code to find where worktree paths are stored\n2. Implement worktree directory rename on state change in move logic\n3. Update git worktree registration after rename\n4. Update .tasks metadata with new path\n5. Test rename across multiple state transitions\n6. Handle edge cases (dirty worktree, missing worktree, concurrent access)
