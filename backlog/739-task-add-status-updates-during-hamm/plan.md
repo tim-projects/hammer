@@ -1,0 +1,1 @@
+1. 1. Survey the move code path in tasks_ai/commands/move.py and cli.py to identify long-running stages\n2. Add status echo/log statements at each major stage\n3. Ensure JSON mode (-j) still produces clean structured output\n4. Test move operations produce visible progress\n5. Document the progress output behavior

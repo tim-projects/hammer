@@ -1,0 +1,13 @@
+{
+  "Id": 739,
+  "Ti": "Add status updates during hammer tasks move operations",
+  "Ty": "task",
+  "Cr": "261220 06:21",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "739-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
