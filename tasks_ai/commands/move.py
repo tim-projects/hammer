@@ -16,6 +16,7 @@ from ..file_manager import FM
 from ..pipeline import PipelineError
 from ..review_paths import review_audit_path, review_patch_dir
 from ..utils import commit_task_paths, parse_filename, perform_move, store_lock
+from ..watch import notify_task_transition
 
 
 def run(cli, filename, new_status=None, yes=False, force=False):
@@ -115,7 +116,11 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
     task = FM.load(filepath_str)
     task_type, _ = parse_filename(os.path.basename(filepath_str))
     task_type = task.metadata.get("Ty") or task_type
-    allowed_transitions = cli.pipeline.get_allowed_transitions(task_type)
+    try:
+        allowed_transitions = cli.pipeline.get_allowed_transitions_for_task(task)
+    except PipelineError as exc:
+        cli.error("INVALID_WORKFLOW", detail=exc.kwargs.get("detail", str(exc)))
+        return False
 
     if force and current_state == "PR" and new_status == "PROVISIONING":
         try:
@@ -383,4 +388,5 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             patches_dir,
         )
 
+    notify_task_transition(cli, task, current_state, new_status)
     return True

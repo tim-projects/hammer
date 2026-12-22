@@ -145,6 +145,22 @@ class TestWorktreeSystem(unittest.TestCase):
                 with open(criteria, "w") as f:
                     f.write(content.replace("- [ ]", "- [x]"))
 
+    def track_tasks_as_gitlink(self, target=None):
+        """Make main track .tasks as a gitlink without replacing the live store."""
+        target = target or git(["rev-parse", "HEAD"], self.repo_dir).stdout.strip()
+        git(
+            [
+                "update-index",
+                "--add",
+                "--cacheinfo",
+                f"160000,{target},.tasks",
+            ],
+            self.repo_dir,
+            check=True,
+        )
+        git(["commit", "-m", "Track task store as gitlink"], self.repo_dir, check=True)
+        git(["push", "origin", "main"], self.repo_dir, check=True)
+
     def git_worktrees(self):
         listing = git(["worktree", "list", "--porcelain"], self.repo_dir).stdout
         worktrees = {}
@@ -259,6 +275,36 @@ class TestWorktreeSystem(unittest.TestCase):
         self.assertTrue(res["success"], f"mount failed: {res}")
         self.assertEqual(res["data"]["worktree_path"], worktree_path)
         self.assertTrue(os.path.isdir(worktree_path))
+
+    def test_mount_with_tracked_tasks_store_stays_tasks_free(self):
+        """A tracked store must not block mounting or later synchronization."""
+        data = self.create_task()
+        self.track_tasks_as_gitlink()
+
+        worktree_path = self.mount_task(data)
+
+        self.assertFalse(os.path.exists(os.path.join(worktree_path, ".tasks")))
+        self.assertEqual(
+            "",
+            git(
+                ["ls-tree", data["branch"], "--", ".tasks"], self.repo_dir
+            ).stdout.strip(),
+        )
+
+        # Removing and remounting uses the existing sanitized branch.
+        git(["worktree", "remove", worktree_path], self.repo_dir, check=True)
+        remounted_path = self.mount_task(data)
+        self.assertEqual(worktree_path, remounted_path)
+        self.assertFalse(os.path.exists(os.path.join(remounted_path, ".tasks")))
+
+        # Change the gitlink on main so a normal merge would report a
+        # modify/delete conflict. Synchronization must still succeed and keep
+        # the central store out of the task worktree.
+        target = git(["rev-parse", "HEAD"], self.repo_dir).stdout.strip()
+        self.track_tasks_as_gitlink(target)
+        res = self.run_cmd(["mount", str(data["id"])])
+        self.assertTrue(res["success"], f"sync mount failed: {res}")
+        self.assertFalse(os.path.exists(os.path.join(remounted_path, ".tasks")))
 
     def test_worktree_removed_on_archived(self):
         """Archiving a task removes its worktree, git registration and git worktree."""

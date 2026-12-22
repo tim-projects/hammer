@@ -1,5 +1,7 @@
 import os
+import shutil
 import subprocess
+import tempfile
 
 from .cli_errors import (
     PipelineBranchMissing,
@@ -43,15 +45,22 @@ class GitService:
         capture: bool = True,
         check: bool = False,
         log_success: bool = True,
+        env: dict[str, str] | None = None,
     ) -> subprocess.CompletedProcess:
         """Run a git command."""
         cwd = cwd or self.context.repo_root
-        env = os.environ.copy()
-        env["HAMMER_INTERNAL_CALL"] = (
+        command_env = os.environ.copy()
+        command_env["HAMMER_INTERNAL_CALL"] = (
             "1"  # exemption for hammer's own merge promotions (pre-merge-commit hook)
         )
+        if env:
+            command_env.update(env)
         result = subprocess.run(  # noqa: PLW1510
-            ["git"] + args, cwd=cwd, capture_output=capture, text=True, env=env
+            ["git"] + args,
+            cwd=cwd,
+            capture_output=capture,
+            text=True,
+            env=command_env,
         )
 
         if check and result.returncode != 0:
@@ -410,6 +419,47 @@ class GitService:
             )
         return findings
 
+    def _dirty_tracked_paths(self, repo_root: str) -> list[str]:
+        """Return tracked paths with staged or unstaged local changes."""
+        paths: set[str] = set()
+        for args in (
+            ["diff", "--name-only", "-z", "--no-renames"],
+            ["diff", "--cached", "--name-only", "-z", "--no-renames"],
+        ):
+            result = self.run([*args, "--"], cwd=repo_root, check=False)
+            if result.returncode == 0:
+                paths.update(path for path in result.stdout.split("\0") if path)
+        return sorted(paths)
+
+    def _default_branch_commit_paths(
+        self, repo_root: str, config_ref: str | None = None
+    ) -> list[str]:
+        """Load configured paths that may be explicitly committed before merge."""
+        from .commit_whitelist import (
+            WhitelistConfigError,
+            load_default_branch_commit_paths,
+        )
+
+        try:
+            return load_default_branch_commit_paths(repo_root, config_ref)
+        except WhitelistConfigError as exc:
+            from .cli_errors import PipelineMergeConflict
+
+            raise PipelineMergeConflict("default-branch", "main", [str(exc)]) from exc
+
+    def _incoming_merge_paths(
+        self, src: str, target: str, repo_root: str
+    ) -> list[str] | None:
+        """Return source-side paths that the merge into target would introduce."""
+        result = self.run(
+            ["diff", "--name-only", "-z", "--no-renames", f"{target}...{src}"],
+            cwd=repo_root,
+            check=False,
+        )
+        if result.returncode != 0:
+            return None
+        return [path for path in result.stdout.split("\0") if path]
+
     def merge_branches(
         self,
         src: str,
@@ -458,19 +508,47 @@ class GitService:
         if not self.branch_exists(target, repo_root):
             raise PipelineBranchMissing(target)
 
-        # 2. Refuse to merge over tracked work in a shared checkout. A later
-        # push rollback must be able to reset the target without destroying it.
+        # 2. A shared checkout may contain tracked edits. Only configured
+        # default-branch paths may remain dirty; all other paths fail closed.
+        preserve_dirty_target = False
+        dirty_paths: list[str] = []
+        incoming_paths: list[str] = []
         if os.path.realpath(repo_root) == os.path.realpath(self.context.main_repo_root):
-            status = self.run(
-                ["status", "--porcelain", "--untracked-files=no"], cwd=repo_root
-            )
-            if status.stdout.strip():
-                paths = [
-                    line[3:] for line in status.stdout.splitlines() if len(line) > 3
-                ]
-                from .cli_errors import PipelineDirtyTarget
+            dirty_paths = self._dirty_tracked_paths(repo_root)
+            if dirty_paths:
+                whitelist = set(self._default_branch_commit_paths(repo_root))
+                whitelist.update(
+                    self._default_branch_commit_paths(repo_root, config_ref=src)
+                )
+                non_whitelisted = sorted(set(dirty_paths) - whitelist)
+                if non_whitelisted:
+                    from .cli_errors import PipelineDirtyTarget
 
-                raise PipelineDirtyTarget(target, paths)
+                    raise PipelineDirtyTarget(target, non_whitelisted)
+                current = self.run(
+                    ["rev-parse", "--abbrev-ref", "HEAD"], cwd=repo_root
+                ).stdout.strip()
+                preserve_dirty_target = (
+                    src == "provisioning"
+                    and target == self.get_default_branch()
+                    and current == target
+                    and not pull
+                )
+                if not preserve_dirty_target:
+                    from .cli_errors import PipelineDirtyTarget
+
+                    raise PipelineDirtyTarget(target, dirty_paths)
+                incoming = self._incoming_merge_paths(src, target, repo_root)
+                if incoming is None:
+                    from .cli_errors import PipelineMergeConflict
+
+                    raise PipelineMergeConflict(src, target)
+                incoming_paths = incoming
+                overlap = sorted(set(dirty_paths).intersection(incoming_paths))
+                if overlap:
+                    from .cli_errors import PipelineDirtyTarget
+
+                    raise PipelineDirtyTarget(target, overlap)
 
         # 3. Checkout target
         checkout = self.run(["checkout", target], cwd=repo_root)
@@ -507,21 +585,64 @@ class GitService:
         # 6. Merge
         msg = message or f"merge: {src} into {target}"
         self.log(f"Merging {src} -> {target}...")
-        merge_res = self.run(
-            ["merge", "--no-ff", src, "-m", msg],
-            cwd=repo_root,
-            log_success=False,
-        )
+        merge_env = None
+        temporary_index_dir = None
+        try:
+            if preserve_dirty_target:
+                temporary_index_dir = tempfile.mkdtemp(prefix="hammer-merge-index-")
+                temporary_index = os.path.join(temporary_index_dir, "index")
+                read_tree = self.run(
+                    ["read-tree", target],
+                    cwd=repo_root,
+                    env={"GIT_INDEX_FILE": temporary_index},
+                    check=False,
+                )
+                if read_tree.returncode != 0:
+                    from .cli_errors import PipelineMergeConflict
 
-        if merge_res.returncode != 0:
-            # Abort leaves no conflict markers and no in-progress merge for the
-            # next command to trip over, then the caller reports MERGE_CONFLICT.
-            self.run(["merge", "--abort"], cwd=repo_root, check=False)
-            from .cli_errors import PipelineMergeConflict
+                    raise PipelineMergeConflict(src, target)
+                merge_env = {"GIT_INDEX_FILE": temporary_index}
+            merge_res = self.run(
+                ["merge", "--no-ff", src, "-m", msg],
+                cwd=repo_root,
+                env=merge_env,
+                log_success=False,
+            )
 
-            raise PipelineMergeConflict(src, target)
+            if merge_res.returncode != 0:
+                # Abort leaves no conflict markers and no in-progress merge for the
+                # next command to trip over, then the caller reports MERGE_CONFLICT.
+                self.run(
+                    ["merge", "--abort"],
+                    cwd=repo_root,
+                    env=merge_env,
+                    check=False,
+                )
+                from .cli_errors import PipelineMergeConflict
 
-        after = self.run(["rev-parse", target], cwd=repo_root).stdout.strip()
+                raise PipelineMergeConflict(src, target)
+
+            after = self.run(["rev-parse", target], cwd=repo_root).stdout.strip()
+            if preserve_dirty_target and after != before:
+                # The temporary-index merge updated the branch but not the user's
+                # real index. Synchronize only incoming paths; dirty paths remain
+                # staged or unstaged exactly as the user left them.
+                sync_paths = [
+                    path for path in incoming_paths if path not in dirty_paths
+                ]
+                if sync_paths:
+                    reset = self.run(
+                        ["reset", "--quiet", target, "--", *sync_paths],
+                        cwd=repo_root,
+                        check=False,
+                    )
+                    if reset.returncode != 0:
+                        from .cli_errors import PipelineMergeConflict
+
+                        raise PipelineMergeConflict(src, target)
+        finally:
+            if temporary_index_dir:
+                shutil.rmtree(temporary_index_dir, ignore_errors=True)
         created_commit = before != after
         if created_commit:
             self.log(f"Git: Merged '{src}' into '{target}'")
@@ -577,6 +698,84 @@ class GitService:
             self.run(["rev-parse", "--verify", name], cwd=cwd, check=False).returncode
             == 0
         )
+
+    def ref_tracks_tasks(self, ref: str) -> bool:
+        """True when a ref's tree contains the central task store."""
+        result = self.run(
+            ["ls-tree", "-r", "--name-only", ref, "--", ".tasks"],
+            cwd=self.context.main_repo_root,
+            check=False,
+        )
+        return result.returncode == 0 and bool(result.stdout.strip())
+
+    def tasks_free_commit(
+        self, base_ref: str, message: str = "hammer: exclude task store"
+    ) -> str | None:
+        """Return a commit with .tasks removed, or the base when it is clean."""
+        base = self.run(
+            ["rev-parse", f"{base_ref}^{{commit}}"],
+            cwd=self.context.main_repo_root,
+            check=False,
+        )
+        if base.returncode != 0:
+            return None
+        base_commit = base.stdout.strip()
+        if not self.ref_tracks_tasks(base_commit):
+            return base_commit
+
+        with tempfile.TemporaryDirectory(prefix="hammer-tasks-index-") as temp_dir:
+            index_path = os.path.join(temp_dir, "index")
+            env = {"GIT_INDEX_FILE": index_path}
+            read = self.run(
+                ["read-tree", base_commit],
+                cwd=self.context.main_repo_root,
+                env=env,
+                check=False,
+            )
+            if read.returncode != 0:
+                return None
+            paths = self.run(
+                ["ls-files", "-z", "--", ".tasks"],
+                cwd=self.context.main_repo_root,
+                env=env,
+                check=False,
+            )
+            if paths.returncode != 0:
+                return None
+            tracked_paths = [path for path in paths.stdout.split("\0") if path]
+            if tracked_paths:
+                remove = self.run(
+                    ["update-index", "--force-remove", "--", *tracked_paths],
+                    cwd=self.context.main_repo_root,
+                    env=env,
+                    check=False,
+                )
+                if remove.returncode != 0:
+                    return None
+            tree = self.run(
+                ["write-tree"],
+                cwd=self.context.main_repo_root,
+                env=env,
+                check=False,
+            )
+            if tree.returncode != 0:
+                return None
+            commit = self.run(
+                [
+                    "commit-tree",
+                    tree.stdout.strip(),
+                    "-p",
+                    base_commit,
+                    "-m",
+                    message,
+                ],
+                cwd=self.context.main_repo_root,
+                env=env,
+                check=False,
+            )
+            if commit.returncode != 0:
+                return None
+            return commit.stdout.strip()
 
     def trees_equal(self, source: str, target: str) -> bool:
         """True when two refs resolve to the same tree object."""
@@ -798,7 +997,10 @@ class GitService:
         source = merge_source or self.resolve_merge_source(default_branch)
         if not source:
             return None
-        merge = self.run(["merge", source], cwd=worktree_path)
+        clean_source = self.tasks_free_commit(source)
+        if not clean_source:
+            return None
+        merge = self.run(["merge", clean_source], cwd=worktree_path)
         if merge.returncode != 0:
             self.run(["merge", "--abort"], cwd=worktree_path)
             from .cli_errors import PipelineMergeConflict
