@@ -9,9 +9,9 @@
   "Pt": null,
   "Rv": 2,
   "Rr": true,
-  "St": "PROGRESSING",
+  "St": "TESTING",
   "Rc": "",
-  "Vp": false,
+  "Vp": true,
   "Ap": "",
   "ApSha256": {},
   "ApAt": null,
@@ -20,5 +20,6 @@
   "AuditPassed": false,
   "PatchGenTime": null,
   "DoneAt": null,
-  "Tp": true
+  "Tp": false,
+  "TpBase": ""
 }
