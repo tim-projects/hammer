@@ -1,0 +1,60 @@
+diff --git a/tests/test_tasks.py b/tests/test_tasks.py
+index 48788ee5..e0984347 100755
+--- a/tests/test_tasks.py
++++ b/tests/test_tasks.py
+@@ -658,25 +658,29 @@ class TestTasksAI(unittest.TestCase):
+         self.enter_progressing(file)
+ 
+         branch = res["data"]["branch"]
+-        worktree_path = self.get_worktree_path(task_id)
+-        wt = (
+-            worktree_path
+-            if worktree_path and os.path.exists(worktree_path)
+-            else self.repo_dir
+-        )
++        mounted = self.run_cmd(["mount", str(task_id)])
++        self.assertTrue(mounted["success"], mounted)
++        wt = mounted["data"]["worktree_path"]
++        active_branch = mounted["data"]["worktree_branch"]
++        self.assertEqual(active_branch, branch)
+ 
+-        subprocess.run(["git", "checkout", branch], cwd=wt, capture_output=True)  # noqa: PLW1510
+         with open(os.path.join(wt, "code.txt"), "w") as f:
+             f.write("code")
+         subprocess.run(["git", "add", "code.txt"], cwd=wt, capture_output=True)  # noqa: PLW1510
+         subprocess.run(["git", "commit", "-m", "Work"], cwd=wt, capture_output=True)  # noqa: PLW1510
+-        subprocess.run(["git", "checkout", branch], cwd=wt, capture_output=True)  # noqa: PLW1510
+         # Rebase or merge main into the branch to avoid conflicts
+         subprocess.run(["git", "merge", "main"], cwd=wt, capture_output=True)  # noqa: PLW1510
+         self.git_checkout_main()
+ 
++        previous_path = wt
+         for state in ["TESTING", "REVIEW", "STAGING", "DONE"]:
+-            subprocess.run(["git", "checkout", branch], cwd=wt, capture_output=True)  # noqa: PLW1510
++            mounted = self.run_cmd(["mount", str(task_id)])
++            self.assertTrue(mounted["success"], mounted)
++            wt = mounted["data"]["worktree_path"]
++            active_branch = mounted["data"]["worktree_branch"]
++            self.assertTrue(os.path.isdir(wt))
++            if previous_path != wt:
++                self.assertFalse(os.path.exists(previous_path))
+             # Simulate pipeline merges to satisfy enforcement
+             if state == "REVIEW":
+                 self.run_cmd(["modify", file, "--tests-passed"])
+@@ -687,7 +691,7 @@ class TestTasksAI(unittest.TestCase):
+                     check=False,
+                 )
+                 subprocess.run(
+-                    ["git", "merge", branch],
++                    ["git", "merge", active_branch],
+                     cwd=self.dev_repo_dir,
+                     capture_output=True,
+                     check=False,
+@@ -708,6 +712,7 @@ class TestTasksAI(unittest.TestCase):
+                 move_args.append("-y")
+             res = self.run_cmd(move_args)
+             self.assertTrue(res["success"], f"Failed move to {state}: {res}")
++            previous_path = wt
+ 
+         # Backdate log
+         log_path = os.path.join(self.dev_tasks_dir, "done", file, "activity.log")

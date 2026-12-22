@@ -1,0 +1,31 @@
+diff --git a/tasks_ai/pipeline_hooks.py b/tasks_ai/pipeline_hooks.py
+index f4d6ec72..584b8a17 100644
+--- a/tasks_ai/pipeline_hooks.py
++++ b/tasks_ai/pipeline_hooks.py
+@@ -706,14 +706,15 @@ class ArchivedCommitHook(PipelineHook):
+             except Exception:  # noqa: BLE001, S110
+                 pass
+ 
+-            # Finalize: confirm worktree branch is merged to main before cleanup
+-            branch = _task_branch(task, filepath)
++            # Finalize: confirm the active stage branch is merged to main before cleanup
++            branch = task.metadata.get("Wb") or _task_branch(task, filepath)
+             default_branch = cli.git.get_default_branch()
+             if branch and not cli.git.is_merged(branch, default_branch):
+                 cli.error("BRANCH_NOT_MERGED", branch=branch)
+ 
+             if cli.git.worktrees.has_worktree(task_id):
+                 cli.git.worktrees.remove_task_worktree(task_id, force=True)
++                cli.git.worktrees.remove_task_branches(task_id, force=True)
+                 cli.console("worktree", "remove", f"task {task_id}")
+             else:
+                 cli.console("worktree", "skip", f"no worktree for task {task_id}")
+@@ -792,6 +793,8 @@ class WorktreeSyncHook(PipelineHook):
+         task_id = str(task.metadata.get("Id", ""))
+         branch = _task_branch(task, filepath)
+         worktree_path = self.ensure_worktree(cli, task_id, branch)
++        task.metadata.update(cli.git.worktrees.task_metadata(task_id))
++        cli._atomic_write(filepath, task)
+         self.synchronize(cli, task_id, branch, worktree_path)
+ 
+     def ensure_worktree(self, cli, task_id, branch):

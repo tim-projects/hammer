@@ -1,0 +1,20 @@
+diff --git a/tasks_ai/cli_errors.py b/tasks_ai/cli_errors.py
+index 0d4ee9ab..b470a0e7 100644
+--- a/tasks_ai/cli_errors.py
++++ b/tasks_ai/cli_errors.py
+@@ -29,6 +29,15 @@ class PipelineDirtyWorktree(Exception):
+         )
+ 
+ 
++class PipelineWorktreeConflict(Exception):
++    """Raised when a stage worktree cannot be relocated safely."""
++
++    def __init__(self, task_id, detail):
++        self.task_id = task_id
++        self.detail = detail
++        super().__init__(f"Task {task_id} worktree conflict: {detail}")
++
++
+ class PipelineBranchMissing(Exception):
+     """Raised when a required pipeline branch cannot be restored."""
+ 

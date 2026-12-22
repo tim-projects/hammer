@@ -1,0 +1,13 @@
+diff --git a/tasks_ai/utils.py b/tasks_ai/utils.py
+index ebbc72ed..62756b36 100644
+--- a/tasks_ai/utils.py
++++ b/tasks_ai/utils.py
+@@ -215,7 +215,7 @@ def audit_worktrees(worktrees, worktrees_base, expected_branches=None):
+                     f"worktree for task {task_id} contains a local store: {local_store}",
+                 )
+             )
+-        expected_branch = expected_branches.get(task_id) or f"{task_id}-PROGRESSING"
++        expected_branch = expected_branches.get(task_id) or branch
+         expected = os.path.join(worktrees_base, expected_branch)
+         if abs_path != expected:
+             findings.append(

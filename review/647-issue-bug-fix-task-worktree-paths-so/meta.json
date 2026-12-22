@@ -1,0 +1,99 @@
+{
+  "Id": 647,
+  "Ti": "Bug: Fix task worktree paths so directory, checked-out stage branch, and pipeline state stay synchronized",
+  "Ty": "issue",
+  "Cr": "261209 21:34",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "647-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797917960.846015,
+  "DoneAt": null,
+  "Tp": false,
+  "TpBase": "",
+  "PatchFiles": [
+    {
+      "file": "data/errors.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/data_errors.json.patch"
+    },
+    {
+      "file": "data/hints.json",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/data_hints.json.patch"
+    },
+    {
+      "file": "tasks_ai/cli_errors.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tasks_ai_cli_errors.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/cleanup.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tasks_ai_commands_cleanup.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/current.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tasks_ai_commands_current.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/mount.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tasks_ai_commands_mount.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/move.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tasks_ai_commands_move.py.patch"
+    },
+    {
+      "file": "tasks_ai/constants.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tasks_ai_constants.py.patch"
+    },
+    {
+      "file": "tasks_ai/git_service.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tasks_ai_git_service.py.patch"
+    },
+    {
+      "file": "tasks_ai/pipeline_hooks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tasks_ai_pipeline_hooks.py.patch"
+    },
+    {
+      "file": "tasks_ai/utils.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tasks_ai_utils.py.patch"
+    },
+    {
+      "file": "tasks_ai/worktree_manager.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tasks_ai_worktree_manager.py.patch"
+    },
+    {
+      "file": "tests/test_pr_provisioning_states.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tests_test_pr_provisioning_states.py.patch"
+    },
+    {
+      "file": "tests/test_stage_worktree_relocation.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tests_test_stage_worktree_relocation.py.patch"
+    },
+    {
+      "file": "tests/test_tasks.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tests_test_tasks.py.patch"
+    },
+    {
+      "file": "tests/test_worktree_local_promotion.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tests_test_worktree_local_promotion.py.patch"
+    },
+    {
+      "file": "tests/test_worktree_system.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/647/patches/tests_test_worktree_system.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "ad9d229d29d48cceccbde72eaf950e2983d39165",
+    "base": "8b5e0e39ffde6ca203568db9a57df50ced38cd8c"
+  }
+}
