@@ -1,1 +1,4 @@
-- [ ] validate_pr_exit checks existing Tp and TpBase metadata before running tests - [ ] Skip full test suite when Tp is true and TpBase matches current base - [ ] Invalidate cache when base commit changes - [ ] All pipeline gate tests pass
+- [x] validate_pr_exit checks existing Tp and TpBase metadata before running tests
+- [x] Skip full test suite when Tp is true and TpBase matches current base
+- [x] Invalidate cache when base commit changes
+- [x] All pipeline gate tests pass
