@@ -214,6 +214,28 @@ class PRMergeViabilityTest(unittest.TestCase):
             metadata["TpBase"],
         )
 
+    def test_matching_validation_base_skips_test_rerun(self):
+        git("branch", "9002-PR", cwd=self.repo)
+        git("branch", "provisioning", cwd=self.repo)
+        task_path, metadata = self.make_task(task_id="9002")
+        base = git("rev-parse", "origin/main", cwd=self.repo).stdout.strip()
+        metadata.update({"Tp": True, "TpBase": base})
+        with open(
+            os.path.join(task_path, "meta.json"), "w", encoding="utf-8"
+        ) as handle:
+            json.dump(metadata, handle)
+
+        pipeline = PipelineService(self.git, logger=self.cli)
+        with self.assertRaises(PipelineError) as raised:
+            pipeline.validate_pr_exit(
+                self.cli, SimpleNamespace(metadata=metadata), task_path
+            )
+
+        self.assertEqual("PR_APPROVAL_REQUIRED", raised.exception.code)
+        self.assertEqual([], self.cli.validations)
+        self.assertEqual([], self.cli.writes)
+        self.assertEqual(base, metadata["TpBase"])
+
     def test_pr_patches_match_task_owned_default_branch_diff(self):
         git("branch", "9001-PR", cwd=self.repo)
         git("branch", "provisioning", cwd=self.repo)
