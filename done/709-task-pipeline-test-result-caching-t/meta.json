@@ -11,7 +11,7 @@
   "Wf": "generic-task-workflow",
   "Wv": 1,
   "Rr": true,
-  "St": "STAGING",
+  "St": "DONE",
   "Rc": "",
   "Vp": true,
   "Ap": "",
@@ -21,7 +21,7 @@
   "Reviewed": false,
   "AuditPassed": false,
   "PatchGenTime": 1797915776.34436,
-  "DoneAt": null,
+  "DoneAt": 1797915806.988396,
   "PatchFiles": [
     {
       "file": "tests/test_pr_merge_viability.py",
