@@ -1,0 +1,35 @@
+{
+  "Id": 709,
+  "Ti": "Pipeline test result caching to skip re-runs on unchanged base",
+  "Ty": "task",
+  "Cr": "261215 19:07",
+  "Bl": [],
+  "Pr": 2,
+  "Br": "709-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1797915776.34436,
+  "DoneAt": null,
+  "PatchFiles": [
+    {
+      "file": "tests/test_pr_merge_viability.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/709/patches/tests_test_pr_merge_viability.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "733902871c111b14a691c2632faaf9b8d5b5cf4d",
+    "base": "8b5e0e39ffde6ca203568db9a57df50ced38cd8c"
+  }
+}
