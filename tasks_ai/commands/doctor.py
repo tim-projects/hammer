@@ -13,9 +13,35 @@ from ..utils import (
     worktree_path_matches,
 )
 from ..version import RECORD_VERSION, record_version
+from ..workflows import WorkflowError, workflow_for_metadata
 
 # Every guard anomaly is structural: none are repaired by doctor.
 REPAIRABLE_GUARD_CODES = frozenset()
+LEGACY_TASK_ORIGIN = {"Type": "task", "Workflow": "generic-task-workflow"}
+LEGACY_CODE_ORIGIN = {"Type": "code", "Workflow": "code-delivery-workflow"}
+
+
+def is_valid_legacy_origin(metadata):
+    """Return whether the exact compatibility marker matches final code metadata."""
+    marker = metadata.get("LegacyOrigin")
+    if marker is None:
+        return True
+    return (
+        metadata.get("Ty") == "code"
+        and metadata.get("Wf") == "code-workflow"
+        and metadata.get("Wv") == 1
+        and marker in (LEGACY_TASK_ORIGIN, LEGACY_CODE_ORIGIN)
+    )
+
+
+def is_historical_task_origin(metadata):
+    """Return whether metadata proves a preserved legacy task folder."""
+    return (
+        metadata.get("Ty") == "code"
+        and metadata.get("Wf") == "code-workflow"
+        and metadata.get("Wv") == 1
+        and metadata.get("LegacyOrigin") == LEGACY_TASK_ORIGIN
+    )
 
 
 def extract_id_from_string(s):
@@ -123,6 +149,11 @@ def run(cli, fix=False):
             # Check for inconsistencies
             inconsistencies = []
 
+            if not is_valid_legacy_origin(task.metadata):
+                inconsistencies.append(
+                    ("LegacyOrigin", task.metadata.get("LegacyOrigin"), "exact marker")
+                )
+
             # Check metadata.Id
             if not (
                 metadata_id
@@ -148,9 +179,15 @@ def run(cli, fix=False):
             expected_br = derive_task_id(correct_id, task_type, title_for_branch)
             expected_dir = derive_task_folder(correct_id, task_type, title_for_branch)
             if task_type != folder_type:
-                expected_dir = derive_task_folder(
-                    correct_id, folder_type, title_for_branch
-                )
+                if is_historical_task_origin(task.metadata):
+                    expected_dir = item
+                else:
+                    inconsistencies.append(
+                        ("metadata/folder type", task_type, folder_type)
+                    )
+                    expected_dir = derive_task_folder(
+                        correct_id, folder_type, title_for_branch
+                    )
 
             if not (
                 branch_from_metadata
@@ -175,6 +212,11 @@ def run(cli, fix=False):
             # Check directory name
             if item != expected_dir:
                 inconsistencies.append(("directory name", item, expected_dir))
+
+            try:
+                workflow_for_metadata(task.metadata)
+            except WorkflowError as error:
+                inconsistencies.append(("workflow metadata", str(error), "valid Wf/Wv"))
 
             # The worktree directory must be the branch name, so no agent has to
             # guess which spelling resolves the task's path.
