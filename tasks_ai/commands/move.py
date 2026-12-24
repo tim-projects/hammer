@@ -115,6 +115,8 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
     task = FM.load(filepath_str)
     task_type, _ = parse_filename(os.path.basename(filepath_str))
     task_type = task.metadata.get("Ty") or task_type
+    task_id = str(task.metadata.get("Id", "unknown"))
+    cli.log(f"Move [{task_id}] {task_type}: {current_state} -> {new_status}")
     try:
         allowed_transitions = cli.pipeline.get_allowed_transitions_for_task(task)
     except PipelineError as exc:
@@ -224,6 +226,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             cli.log(f"Warning: Stage ref creation skipped under --force: {e}")
 
     if sync and not force:
+        cli.log(f"Move [{task_id}]: syncing worktree and merging pipeline branches...")
         try:
             cli._git_merge_transition(task, new_status, yes=yes)
         except PipelineMergeConflict as e:
@@ -278,6 +281,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
     os.makedirs(staging_path, exist_ok=True)
     staged_task_path = os.path.join(staging_path, os.path.basename(filepath_str))
 
+    cli.log(f"Move [{task_id}]: updating task metadata and staging transition...")
     with store_lock(cli):
         original_state = FM.load(filepath_str).metadata.get("St")
         source_task = None
@@ -358,6 +362,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
         # it. Those deletions must land in this move's commit, not sit pending in
         # the shared store for another agent's commit to sweep up.
         patches_dir = review_patch_dir(cli, new_filepath)
+        cli.log(f"Move [{task_id}]: committing move to task store...")
         commit_task_paths(
             cli,
             new_filepath,
