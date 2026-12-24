@@ -1,3 +1,6 @@
+from ..store_inventory import inventory_store
+
+
 def run(cli, dry_run=False, yes=False):
     """Execution logic for 'tasks cleanup' - removes stale worktrees and merged branches."""
     current_branch = cli.git.get_current_branch()
@@ -18,6 +21,18 @@ def run(cli, dry_run=False, yes=False):
                 default_branch=default_branch,
                 current_branch=current_branch,
             )
+        return
+
+    invalid_workflows = [
+        record.id
+        for record in inventory_store(cli.tasks_path).records
+        if "INVALID_WORKFLOW" in record.codes
+    ]
+    if invalid_workflows:
+        cli.error(
+            "INVALID_WORKFLOW",
+            detail=f"invalid workflow metadata on task IDs {invalid_workflows}",
+        )
         return
 
     main_sha = cli.git.run(["rev-parse", default_branch]).stdout.strip()

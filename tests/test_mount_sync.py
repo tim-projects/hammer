@@ -124,6 +124,9 @@ class FakeGit:
     def resolve_merge_source(self, default_branch):
         return default_branch
 
+    def tasks_free_commit(self, base_ref):
+        return base_ref
+
     def main_branch_divergence(self, default_branch):
         return ("local-sha", "remote-sha", self.diverged)
 

@@ -8,6 +8,7 @@ Commands:
   demote <task-id> <state>  Demote a task to an earlier state (exit 0 = demoted)
   sync                      Sync provisioning -> default branch (exit 0 = synced)
   commit <message>          Validate, commit, and optionally push (exit 0 = committed)
+  commit-whitelisted <msg>  Commit only configured default-branch paths
   git <args>                Forward <args> to git
   status                    Show git status (read-only)
   check-merged <branch>     Exit 0 if <branch> reached provisioning (read-only)
@@ -35,11 +36,16 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.append(os.getcwd())
 from tasks_ai.cli_errors import PipelineGuardRejected
 from tasks_ai.cli_io import NextStepArgumentParser, configure_sigpipe
+from tasks_ai.commit_whitelist import (
+    WhitelistConfigError,
+    load_default_branch_commit_paths,
+)
 from tasks_ai.constants import DEFAULT_BRANCH
 from tasks_ai.utils import merge_lock
 
@@ -456,6 +462,105 @@ def cmd_commit(message):
         warn("No changes to commit")
 
 
+def _changed_whitelisted_paths(root, paths):
+    """Return configured paths with tracked or untracked changes."""
+    changed = []
+    for path in paths:
+        tracked = run(
+            [
+                "git",
+                "--literal-pathspecs",
+                "diff",
+                "--name-only",
+                "-z",
+                "HEAD",
+                "--",
+                path,
+            ],
+            capture=True,
+            cwd=root,
+        ).stdout.split("\0")
+        untracked = run(
+            [
+                "git",
+                "--literal-pathspecs",
+                "ls-files",
+                "--others",
+                "--exclude-standard",
+                "-z",
+                "--",
+                path,
+            ],
+            capture=True,
+            cwd=root,
+        ).stdout.split("\0")
+        if path in tracked or path in untracked:
+            changed.append(path)
+    return changed
+
+
+def cmd_commit_whitelisted(message):
+    """Commit only configured paths without changing unrelated index state."""
+    if not message:
+        error("commit-whitelisted: message required")
+    root = repo_root()
+    default_branch = get_default_branch()
+    current = get_current_branch()
+    if current != default_branch:
+        error(
+            f"commit-whitelisted must run on the default branch '{default_branch}'.",
+            hint=f"Run it from a checkout of '{default_branch}'.",
+            error_code="NOT_DEFAULT_BRANCH",
+        )
+
+    try:
+        paths = load_default_branch_commit_paths(root)
+    except WhitelistConfigError as exc:
+        error(str(exc), error_code="INVALID_WHITELIST_PATH")
+    changed = _changed_whitelisted_paths(root, paths)
+    if not changed:
+        error(
+            "No configured whitelist paths have changes.",
+            error_code="NO_WHITELISTED_CHANGES",
+        )
+
+    with tempfile.TemporaryDirectory(prefix="hammer-whitelist-index-") as temp_dir:
+        index_path = os.path.join(temp_dir, "index")
+        env = {"GIT_INDEX_FILE": index_path}
+        run(["git", "read-tree", "HEAD"], cwd=root, env=env)
+        run(
+            ["git", "--literal-pathspecs", "add", "-A", "--", *changed],
+            cwd=root,
+            env=env,
+        )
+        committed_paths = run(
+            ["git", "diff", "--cached", "--name-only", "-z"],
+            cwd=root,
+            env=env,
+            capture=True,
+        ).stdout.split("\0")
+        if any(path not in changed for path in committed_paths if path):
+            error(
+                "Refusing commit because the temporary index contains non-whitelisted paths.",
+                error_code="INVALID_WHITELIST_PATH",
+            )
+        run(["git", "commit", "-m", message], cwd=root, env=env)
+
+    # The real index was never staged. Reconcile only the committed paths so
+    # they do not appear as reverse changes against the new HEAD.
+    run(
+        ["git", "--literal-pathspecs", "reset", "--quiet", "HEAD", "--", *changed],
+        cwd=root,
+    )
+    payload = {"committed_paths": changed, "branch": current}
+    if FLAGS["json"]:
+        print(json.dumps({"success": True, "data": payload}))
+    else:
+        log(
+            f"✅ Committed whitelisted paths on {current.upper()}: {', '.join(changed)}"
+        )
+
+
 def cmd_demote(task_id_input, target_state):
     from tasks_ai.file_manager import FM
 
@@ -624,6 +729,13 @@ def build_parser():
     )
     commit.add_argument("message", nargs="+", help="Commit message.")
 
+    commit_whitelisted = sub.add_parser(
+        "commit-whitelisted",
+        parents=[global_flags()],
+        help="Commit only configured default-branch paths.",
+    )
+    commit_whitelisted.add_argument("message", nargs="+", help="Commit message.")
+
     git = sub.add_parser(
         "git", parents=[global_flags()], help="Forward remaining args to git."
     )
@@ -695,6 +807,8 @@ def main():
         cmd_merge("provisioning", get_default_branch())
     elif args.command == "commit":
         cmd_commit(" ".join(args.message))
+    elif args.command == "commit-whitelisted":
+        cmd_commit_whitelisted(" ".join(args.message))
     elif args.command == "git":
         run(["git"] + args.git_args)
     elif args.command == "status":
