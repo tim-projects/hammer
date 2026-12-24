@@ -539,13 +539,61 @@ class ProdReadyCheckHook(PipelineHook):
                     check=False,
                 )
                 if merge.returncode != 0:
-                    cli.git.run(["merge", "--abort"], cwd=worktree_path, check=False)
-                    cli.next_step(
-                        "PROD_CHECK_FAILED",
-                        task_id=task_id,
-                        detail=merge.stderr.strip() or "Provisioning merge failed",
+                    if cli.git.resolve_tasks_gitlink_conflict(worktree_path):
+                        cli.log("Prod check: resolved .tasks gitlink conflict")
+                        commit = cli.git.run(
+                            ["commit", "--no-edit"],
+                            cwd=worktree_path,
+                            check=False,
+                        )
+                        if commit.returncode == 0:
+                            merge = commit
+                    if merge.returncode != 0:
+                        cli.git.run(
+                            ["merge", "--abort"], cwd=worktree_path, check=False
+                        )
+                        cli.next_step(
+                            "PROD_CHECK_FAILED",
+                            task_id=task_id,
+                            detail=merge.stderr.strip() or "Provisioning merge failed",
+                        )
+                        return
+
+                source_node_modules = os.path.join(repo_root, "node_modules")
+                check_node_modules = os.path.join(worktree_path, "node_modules")
+                if os.path.isdir(source_node_modules) and not os.path.lexists(
+                    check_node_modules
+                ):
+                    os.symlink(
+                        source_node_modules,
+                        check_node_modules,
+                        target_is_directory=True,
                     )
-                    return
+                    common_dir = cli.git.run(
+                        ["rev-parse", "--git-common-dir"],
+                        cwd=repo_root,
+                        check=False,
+                    ).stdout.strip()
+                    if common_dir:
+                        if not os.path.isabs(common_dir):
+                            common_dir = os.path.join(repo_root, common_dir)
+                        exclude_path = os.path.join(
+                            os.path.abspath(common_dir), "info", "exclude"
+                        )
+                        os.makedirs(os.path.dirname(exclude_path), exist_ok=True)
+                        existing = ""
+                        if os.path.exists(exclude_path):
+                            with open(exclude_path, encoding="utf-8") as f:
+                                existing = f.read()
+                        if "node_modules" not in existing.splitlines():
+                            with open(exclude_path, "a", encoding="utf-8") as f:
+                                if existing and not existing.endswith("\n"):
+                                    f.write("\n")
+                                f.write("node_modules\n")
+                    cli.log(
+                        f"Prod check dependencies: {check_node_modules} -> "
+                        f"{source_node_modules}"
+                    )
 
                 result = cli.run_tool(
                     "all",
@@ -591,6 +639,7 @@ class ProdReadyCheckHook(PipelineHook):
                         pull=False,
                         expected_source=provisioning_sha,
                         expected_target=base,
+                        tolerate_tasks_gitlink_conflict=True,
                     )
                 except PipelineDirtyTarget as exc:
                     cli.next_step(
