@@ -1,1 +1,1 @@
-All 13 patches reviewed individually; focused diagnostics tests passed 8/8; doctor/guard/worktree compatibility passed 52/52; targeted cleanup/reconcile passed 4/4; Pyright passed; final hammer check all passed lint, 149 tests, typecheck, format, and debug.
+All 13 patches reviewed, focused diagnostics suite passed 8 tests, doctor/guard/worktree compatibility suite passed 52 tests, targeted cleanup/reconcile suite passed 4 tests, Pyright 0 errors, hammer check all passed lint/test/typecheck/format/debug
