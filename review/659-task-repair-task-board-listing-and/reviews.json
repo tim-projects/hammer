@@ -80,6 +80,15 @@
       "bytes": 983,
       "ts": 1798104608.3720944,
       "prev_hash": "c34a111b99a05a88fc290a6d26fdb4020daba3d647e97f39a16b3ebd59a2acbd"
+    },
+    {
+      "seq": 10,
+      "file": "tasks_ai/worktree_manager.py",
+      "patch": "tasks_ai_worktree_manager.py.patch",
+      "sha256": "1022aeba5635a93540b677ed2b4ba46803d8fefa8bbd13bd1ac3f55909376aad",
+      "bytes": 1699,
+      "ts": 1798104623.5895624,
+      "prev_hash": "2e6c6b7f884f36de9c97ce9938433afad57d2556e3ee3ded2b3ece2503550fdc"
     }
   ]
 }
