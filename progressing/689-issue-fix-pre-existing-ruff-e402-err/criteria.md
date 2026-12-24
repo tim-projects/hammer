@@ -1,1 +1,1 @@
-- [ ] Ruff check passes for the whole repository without unrelated errors.
+- [x] Ruff check passes for the whole repository without unrelated errors.
