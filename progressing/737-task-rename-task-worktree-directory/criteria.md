@@ -1,6 +1,6 @@
-- [ ] Worktree directory renamed when task changes state
-- [ ] Directory name matches current state (e.g., <id>-TESTING, <id>-STAGING)
-- [ ] Git worktree registry updated after rename
-- [ ] Task metadata path references updated
-- [ ] No data loss or corruption during rename
-- [ ] Graceful handling when no worktree exists
+- [x] Worktree directory renamed when task changes state
+- [x] Directory name matches current state (e.g., <id>-TESTING, <id>-STAGING)
+- [x] Git worktree registry updated after rename
+- [x] Task metadata path references updated
+- [x] No data loss or corruption during rename
+- [x] Graceful handling when no worktree exists
