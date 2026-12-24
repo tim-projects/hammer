@@ -117,5 +117,8 @@
       "ts": 1798104665.2839944,
       "prev_hash": "4ca2bccc0776233e390ace41d3b7c4c099791217121eae764c0fda0bd6f09b75"
     }
-  ]
+  ],
+  "summary": "Reviewed all 13 patches for task board listing and lifecycle diagnostics: doctor, list, guard engine, pipeline hooks, worktree manager, cli, constants, tests. Changes look correct with no regressions.",
+  "summary_at": 1798104725.6614976,
+  "reviewed_at": 1798104725.6614995
 }
