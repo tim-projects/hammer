@@ -1,0 +1,9 @@
+{
+    "task_id": "689",
+    "patch_sha256": "fc6e907d856adbf54b79b9a3c8fb872f33c7f9d5cb01c6e8cd9458befb7e8298",
+    "patch_files": [
+        "guard.py.patch",
+        "tests_test_repository_check_commands.py.patch"
+    ],
+    "status": "verified"
+}
