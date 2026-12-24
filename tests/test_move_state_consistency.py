@@ -194,6 +194,108 @@ class TestMoveStateConsistency(unittest.TestCase):
             self.assertTrue(os.path.isdir(destination))
             self.assertFalse(os.path.exists(source))
 
+    def test_worktree_renamed_to_active_state_on_promotion(self):
+        from unittest.mock import patch
+
+        from tasks_ai.commands.move import move_logic
+
+        # Put the task in PROGRESSING with a real mounted worktree.
+        source = self.task_path
+        progressing = os.path.join(
+            self.cli.tasks_path,
+            STATE_FOLDERS["PROGRESSING"],
+            os.path.basename(source),
+        )
+        shutil.move(source, progressing)
+        task = FM.load(progressing)
+        task.metadata["St"] = "PROGRESSING"
+        FM.dump(task, progressing)
+        self.task_path = progressing
+
+        base = self.cli.context.main_repo_root
+        subprocess.run(
+            ["git", "-c", "core.hooksPath=/nonexistent", "branch", "main"],
+            cwd=base,
+            check=True,
+            capture_output=True,
+        )
+        os.makedirs(os.path.join(base, ".task-worktrees"), exist_ok=True)
+        wt_path = os.path.join(base, ".task-worktrees", "1-PROGRESSING")
+        subprocess.run(
+            ["git", "worktree", "add", "-b", "1-PROGRESSING", wt_path, "HEAD"],
+            cwd=base,
+            check=True,
+            capture_output=True,
+        )
+
+        with (
+            patch.object(self.cli.hook_registry, "run_exit_hooks"),
+            patch.object(self.cli, "_validate_pipeline_gate"),
+            patch.object(self.cli, "_git_merge_transition"),
+            patch.object(self.cli.hook_registry, "run_enter_hooks"),
+        ):
+            self.assertTrue(move_logic(self.cli, self.task_id, "TESTING"))
+
+        # Directory renamed to the active stage.
+        new_dir = os.path.join(base, ".task-worktrees", "1-TESTING")
+        self.assertTrue(os.path.isdir(new_dir))
+        self.assertFalse(os.path.exists(wt_path))
+        # Git worktree registry updated.
+        registered = self.cli.git.worktrees.get_worktree_path("1")
+        self.assertEqual(os.path.realpath(registered), os.path.realpath(new_dir))
+        # Stored path reference updated.
+        filepath, state = self.cli.find_task(self.task_id)
+        self.assertEqual(state, "TESTING")
+        self.assertEqual(FM.load(filepath).metadata["Br"], "1-TESTING")
+
+    def test_worktree_renamed_back_on_demotion(self):
+        from unittest.mock import patch
+
+        from tasks_ai.commands.move import move_logic
+
+        source = self.task_path
+        testing = os.path.join(
+            self.cli.tasks_path, STATE_FOLDERS["TESTING"], os.path.basename(source)
+        )
+        shutil.move(source, testing)
+        task = FM.load(testing)
+        task.metadata["St"] = "TESTING"
+        task.metadata["Br"] = "1-TESTING"
+        FM.dump(task, testing)
+        self.task_path = testing
+
+        base = self.cli.context.main_repo_root
+        subprocess.run(
+            ["git", "-c", "core.hooksPath=/nonexistent", "branch", "main"],
+            cwd=base,
+            check=True,
+            capture_output=True,
+        )
+        wt_path = os.path.join(base, ".task-worktrees", "1-TESTING")
+        subprocess.run(
+            ["git", "worktree", "add", "-b", "1-TESTING", wt_path, "HEAD"],
+            cwd=base,
+            check=True,
+            capture_output=True,
+        )
+
+        with (
+            patch.object(self.cli.hook_registry, "run_exit_hooks"),
+            patch.object(self.cli, "_validate_pipeline_gate"),
+            patch.object(self.cli, "_git_merge_transition"),
+            patch.object(self.cli.hook_registry, "run_enter_hooks"),
+        ):
+            self.assertTrue(move_logic(self.cli, self.task_id, "PROGRESSING"))
+
+        new_dir = os.path.join(base, ".task-worktrees", "1-PROGRESSING")
+        self.assertTrue(os.path.isdir(new_dir))
+        self.assertFalse(os.path.exists(wt_path))
+        registered = self.cli.git.worktrees.get_worktree_path("1")
+        self.assertEqual(os.path.realpath(registered), os.path.realpath(new_dir))
+        filepath, state = self.cli.find_task(self.task_id)
+        self.assertEqual(state, "PROGRESSING")
+        self.assertEqual(FM.load(filepath).metadata["Br"], "1-PROGRESSING")
+
 
 if __name__ == "__main__":
     unittest.main()

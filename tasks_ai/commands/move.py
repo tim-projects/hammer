@@ -310,6 +310,10 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
                 cli, new_task, current_state, new_status, staged_task_path
             )
             new_task.metadata["St"] = new_status
+            # Br is the stored path reference: the worktree directory is
+            # derived from it, so it must track the active stage so the guard
+            # engine's expected worktree path stays in sync after the rename.
+            new_task.metadata["Br"] = f"{new_task.metadata.get('Id')}-{new_status}"
             FM.dump(new_task, staged_task_path)
 
             # Commit: Physical move
@@ -367,6 +371,31 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             audit_sibling,
             patches_dir,
         )
+
+        # Rename the task worktree directory so it always reflects the active
+        # stage. `git worktree move` updates Git's registry atomically; Br
+        # (updated above) is the stored path reference the guard validates.
+        task_id = str(new_task.metadata.get("Id", ""))
+        worktrees = cli.git.worktrees
+        old_path = worktrees.get_worktree_path(task_id)
+        if old_path and os.path.exists(old_path):
+            new_dir = os.path.join(worktrees.worktrees_base, f"{task_id}-{new_status}")
+            if os.path.abspath(old_path) != os.path.abspath(new_dir):
+                if os.path.lexists(new_dir):
+                    cli.log(
+                        f"Worktree for task {task_id} not renamed: "
+                        f"{new_dir} already exists"
+                    )
+                else:
+                    result = cli.git.run(
+                        ["worktree", "move", old_path, new_dir],
+                        cwd=cli.context.main_repo_root,
+                    )
+                    if result.returncode != 0:
+                        raise RuntimeError(
+                            f"Failed to rename worktree for task {task_id}: "
+                            f"{result.stderr.strip()}"
+                        )
 
     notify_task_transition(cli, task, current_state, new_status)
     return True
