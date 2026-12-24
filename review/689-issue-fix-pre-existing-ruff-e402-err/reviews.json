@@ -18,5 +18,8 @@
       "ts": 1798134535.4782,
       "prev_hash": "0f92086c6e80275f035a5055396019cdd886c62e6511fe4ab4d2c4a74da93612"
     }
-  ]
+  ],
+  "summary": "Reviewed both patches: guard.py and test file import reordering to place imports before sys.path.insert; E402-compliant, no behavior change, ruff check . passes with 0 errors.",
+  "summary_at": 1798134544.9756014,
+  "reviewed_at": 1798134544.9756021
 }
