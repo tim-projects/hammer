@@ -1,0 +1,1 @@
+Reviewed both patches (guard.py, tests/test_repository_check_commands.py): import reordering to satisfy ruff E402; ruff check . passes with 0 errors; import check verified importable; pre-existing yaml/pytest env issues unchanged by edit.
