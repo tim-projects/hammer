@@ -1,0 +1,10 @@
+{
+    "task_id": "733",
+    "patch_sha256": "5ec4079bd018babd59179eefb6acdf45cc7ce0ac7070c58c873ec040b2afb0c2",
+    "patch_files": [
+        "check.py.patch",
+        "tasks_ai_validator.py.patch",
+        "tests_test_unref_lint.py.patch"
+    ],
+    "status": "verified"
+}
