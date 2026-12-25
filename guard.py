@@ -18,10 +18,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-# The package lives next to this script; cwd may be a task worktree without it.
-sys.path.insert(0, str(SCRIPT_DIR))
-
 from tasks_ai.cli_io import NextStepArgumentParser, configure_sigpipe
 from tasks_ai.constants import STATE_FOLDERS, load_config
 from tasks_ai.guard_engine import (
@@ -30,6 +26,10 @@ from tasks_ai.guard_engine import (
     task_id_of,
 )
 from tasks_ai.help_text import agent_epilog
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+# The package lives next to this script; cwd may be a task worktree without it.
+sys.path.insert(0, str(SCRIPT_DIR))
 
 RED = "\033[0;31m"
 GREEN = "\033[0;32m"
