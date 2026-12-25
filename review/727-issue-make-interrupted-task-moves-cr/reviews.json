@@ -36,5 +36,8 @@
       "ts": 1798182812.4773283,
       "prev_hash": "7d9c90fdf158b8a371e82a26df54318f20034f9ad242774a161f47b4d62335cd"
     }
-  ]
+  ],
+  "summary": "Reviewed all 4 patches: cli.py, commands/move.py, move_recovery.py, test_move_state_consistency.py. Crash atomicity for interrupted moves. All clean, no regressions.",
+  "summary_at": 1798182818.161977,
+  "reviewed_at": 1798182818.161979
 }
