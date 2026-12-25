@@ -9,8 +9,8 @@ from tasks_ai.commands.doctor import run
 
 
 class FakeWorktrees:
-    def get_worktree_path(self, task_id):
-        return None
+    def list_worktrees(self):
+        return []
 
 
 class FakeGit:

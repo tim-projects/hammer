@@ -27,15 +27,6 @@ class StoreRecord:
     blocker_refs: list = field(default_factory=list)
     codes: list[str] = field(default_factory=list)
 
-    @property
-    def corrupt(self):
-        return bool(
-            not self.metadata_present
-            or not self.metadata_valid
-            or "MISSING_ID" in self.codes
-            or "MISSING_BRANCH" in self.codes
-        )
-
 
 @dataclass
 class StoreInventory:
