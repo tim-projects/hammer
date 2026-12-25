@@ -27,5 +27,8 @@
       "ts": 1798181233.268885,
       "prev_hash": "47827c9926e2875a1e1a532068faa1151de9cb87c19f882f682c759f2842baeb"
     }
-  ]
+  ],
+  "summary": "Reviewed all 3 patches: check.py uses resolve_secondary_lint_tool, validator.py adds resolve_secondary_lint_tool (PATH → venv → uv tool dir), test_unref_lint.py regression tests. All clean, no regressions.",
+  "summary_at": 1798181239.3736427,
+  "reviewed_at": 1798181239.3736439
 }
