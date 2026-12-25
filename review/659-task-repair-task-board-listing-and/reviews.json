@@ -153,5 +153,8 @@
       "ts": 1798160763.855632,
       "prev_hash": "182dfd494198cb561b794719057450423e877b3c8912173648ed4d2fd143a795"
     }
-  ]
+  ],
+  "summary": "Reviewed all 17 patches: 659's original board listing/lifecycle fixes plus added fixes - Task.corrupted property (models.py), E402 import reorder (guard.py, test_repository_check_commands.py), removed dead corrupt method (store_inventory.py). All patches clean, no regressions.",
+  "summary_at": 1798160772.1835098,
+  "reviewed_at": 1798160772.1835108
 }
