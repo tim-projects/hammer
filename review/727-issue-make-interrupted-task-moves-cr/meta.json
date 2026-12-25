@@ -1,0 +1,49 @@
+{
+  "Id": 727,
+  "Ti": "Make interrupted task moves crash atomic",
+  "Ty": "issue",
+  "Cr": "261218 03:46",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "727-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Wf": "issue-resolution-workflow",
+  "Wv": 1,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1798182800.900723,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "4df04bd9808c760af8eb32538567c16ef6ddec32",
+  "PatchFiles": [
+    {
+      "file": "tasks_ai/cli.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/727/patches/tasks_ai_cli.py.patch"
+    },
+    {
+      "file": "tasks_ai/commands/move.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/727/patches/tasks_ai_commands_move.py.patch"
+    },
+    {
+      "file": "tasks_ai/move_recovery.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/727/patches/tasks_ai_move_recovery.py.patch"
+    },
+    {
+      "file": "tests/test_move_state_consistency.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/727/patches/tests_test_move_state_consistency.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "36b538fd4bdb9888a2a301d115656c9264e54e9b",
+    "base": "4df04bd9808c760af8eb32538567c16ef6ddec32"
+  }
+}

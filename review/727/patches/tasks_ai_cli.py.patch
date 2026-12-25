@@ -1,0 +1,66 @@
+diff --git a/tasks_ai/cli.py b/tasks_ai/cli.py
+index f5d48b4d..2ff12ed2 100644
+--- a/tasks_ai/cli.py
++++ b/tasks_ai/cli.py
+@@ -274,6 +274,11 @@ class TasksCLI:
+         if command and command not in VERSION_CHECK_EXEMPT_COMMANDS:
+             self._check_store_version()
+ 
++        if os.path.exists(self.tasks_path) and command not in {"init", "restore"}:
++            from .move_recovery import recover_move_transactions
++
++            recover_move_transactions(self)
++
+         if (
+             os.path.exists(self.tasks_path)
+             and command
+@@ -1123,6 +1128,9 @@ class TasksCLI:
+         unlink_cmd.run(self, filename, blocked_by)
+ 
+     def reconcile(self, target=None, all=False, dry_run=False):
++        from .move_recovery import recover_move_transactions
++
++        recover_move_transactions(self)
+         if target:
+             self.require_current_record(target)
+         if not target and not all:
+@@ -1186,10 +1194,10 @@ class TasksCLI:
+                         main_sha
+                         and branch_sha
+                         and self._run_git(
+-                            ["merge-base", "--is-ancestor", branch_sha, default_branch],
++                            ["merge-base", branch_sha, default_branch],
+                             cwd=self.context.main_repo_root,
+-                        ).returncode
+-                        == 0
++                        ).stdout.strip()
++                        == main_sha
+                     ):
+                         candidates.append(
+                             {
+@@ -1245,17 +1253,17 @@ class TasksCLI:
+                 if not default_branch:
+                     print(f"⚠️ Skipping {branch}: no canonical 'main' branch found.")
+                     continue
++                main_sha = self._run_git(
++                    ["rev-parse", default_branch], cwd=self.root
++                ).stdout.strip()
+                 branch_sha = self._run_git(
+                     ["rev-parse", branch], cwd=self.context.main_repo_root
+                 ).stdout.strip()
+-                merged = (
+-                    self._run_git(
+-                        ["merge-base", "--is-ancestor", branch_sha, default_branch],
+-                        cwd=self.context.main_repo_root,
+-                    ).returncode
+-                    == 0
+-                )
+-                if merged:
++                merge_base = self._run_git(
++                    ["merge-base", branch_sha, default_branch],
++                    cwd=self.context.main_repo_root,
++                ).stdout.strip()
++                if merge_base == main_sha:
+                     candidates.append(item)
+                 else:
+                     print(f"⚠️ Skipping {branch}: Not fully merged.")

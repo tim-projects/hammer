@@ -1,0 +1,131 @@
+diff --git a/tests/test_move_state_consistency.py b/tests/test_move_state_consistency.py
+index c060e40f..f9cbb8b4 100644
+--- a/tests/test_move_state_consistency.py
++++ b/tests/test_move_state_consistency.py
+@@ -153,6 +153,126 @@ class TestMoveStateConsistency(unittest.TestCase):
+             )
+         )
+ 
++    def _state_copies(self, task_name):
++        return [
++            os.path.join(self.cli.tasks_path, folder, task_name)
++            for folder in STATE_FOLDERS.values()
++            if os.path.isdir(os.path.join(self.cli.tasks_path, folder, task_name))
++        ]
++
++    def _run_move_in_crashing_child(self, target_state, crash_point):
++        from tasks_ai.commands.move import move_logic
++
++        child_pid = os.fork()
++        if child_pid == 0:
++            try:
++                with (
++                    patch.object(self.cli.hook_registry, "run_exit_hooks"),
++                    patch.object(self.cli, "_validate_pipeline_gate"),
++                    patch.object(self.cli, "_git_merge_transition"),
++                ):
++                    if crash_point == "before_publish":
++                        real_rename = os.rename
++                        destination = os.path.join(
++                            self.cli.tasks_path,
++                            STATE_FOLDERS[target_state],
++                            os.path.basename(self.task_path),
++                        )
++
++                        def crash_before_publish(source, target):
++                            if target == destination:
++                                os._exit(91)
++                            return real_rename(source, target)
++
++                        with patch(
++                            "tasks_ai.commands.move.os.rename",
++                            side_effect=crash_before_publish,
++                        ):
++                            move_logic(self.cli, self.task_id, target_state)
++                    else:
++                        source = self.task_path
++                        real_rmtree = shutil.rmtree
++
++                        def crash_after_publish(path, *args, **kwargs):
++                            if path == source:
++                                os._exit(92)
++                            return real_rmtree(path, *args, **kwargs)
++
++                        with patch(
++                            "tasks_ai.commands.move.shutil.rmtree",
++                            side_effect=crash_after_publish,
++                        ):
++                            move_logic(self.cli, self.task_id, target_state)
++            except Exception:  # noqa: BLE001
++                os._exit(93)
++            os._exit(94)
++
++        _, status = os.waitpid(child_pid, 0)
++        expected_code = 91 if crash_point == "before_publish" else 92
++        self.assertEqual(os.waitstatus_to_exitcode(status), expected_code)
++
++    def test_interrupted_move_after_publication_recovers_to_one_canonical_folder(self):
++        self._run_move_in_crashing_child("READY", "after_publish")
++        source = self.task_path
++        destination = os.path.join(
++            self.cli.tasks_path, STATE_FOLDERS["READY"], os.path.basename(source)
++        )
++        marker = os.path.join(
++            self.cli.tasks_path,
++            ".ops",
++            "transactions",
++            f"{os.path.basename(source)}.json",
++        )
++        self.assertTrue(os.path.isdir(source))
++        self.assertTrue(os.path.isdir(destination))
++        self.assertTrue(os.path.isfile(marker))
++
++        from tasks_ai.cli import TasksCLI
++
++        TasksCLI(command="list")
++
++        self.assertFalse(os.path.exists(source))
++        self.assertTrue(os.path.isdir(destination))
++        self.assertFalse(os.path.exists(marker))
++        self.assertEqual(
++            self._state_copies(os.path.basename(source)),
++            [destination],
++        )
++        task = FM.load(destination)
++        self.assertEqual(task.metadata["St"], "READY")
++        self.assertEqual(task.parts["story"], self.task.parts["story"])
++
++    def test_interrupted_move_before_publication_rolls_back_to_source(self):
++        self._run_move_in_crashing_child("READY", "before_publish")
++        source = self.task_path
++        destination = os.path.join(
++            self.cli.tasks_path, STATE_FOLDERS["READY"], os.path.basename(source)
++        )
++        marker = os.path.join(
++            self.cli.tasks_path,
++            ".ops",
++            "transactions",
++            f"{os.path.basename(source)}.json",
++        )
++        self.assertTrue(os.path.isdir(source))
++        self.assertFalse(os.path.exists(destination))
++        self.assertTrue(os.path.isfile(marker))
++
++        from tasks_ai.cli import TasksCLI
++
++        TasksCLI(command="list")
++
++        self.assertTrue(os.path.isdir(source))
++        self.assertFalse(os.path.exists(destination))
++        self.assertFalse(os.path.exists(marker))
++        self.assertEqual(
++            self._state_copies(os.path.basename(source)),
++            [source],
++        )
++        task = FM.load(source)
++        self.assertEqual(task.metadata.get("St"), self.task.metadata.get("St"))
++        self.assertEqual(task.parts["story"], self.task.parts["story"])
++
+     def test_locked_move_blocks_list_until_destination_is_complete(self):
+         source = self.task_path
+         destination = os.path.join(
