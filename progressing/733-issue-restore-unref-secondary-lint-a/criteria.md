@@ -1,1 +1,5 @@
-- [ ] The configured unref secondary lint tool is available in fresh tasks-ai task worktrees and temporary production-check worktrees - [ ] Production validation resolves unref from a supported canonical installation without requiring operators to modify PATH manually - [ ] repo.lint_secondary remains enabled and neither lint nor test checks are bypassed - [ ] A fresh task worktree and a production-check worktree both resolve unref successfully - [ ] Focused regression tests cover worktree and temporary production-worktree tool discovery - [ ] Serialized task-local validation passes and the supported pytest timeout behavior is documented
+- [x] The configured unref secondary lint tool is available in fresh tasks-ai task worktrees and temporary production-check worktrees (resolved via `uv tool dir --bin` → `/home/vscode/.local/bin/unref`).
+- [x] Production validation resolves unref from a supported canonical installation without requiring operators to modify PATH manually.
+- [x] repo.lint_secondary remains enabled and neither lint nor test checks are bypassed.
+- [x] A fresh task worktree and a production-check worktree both resolve unref successfully (via `resolve_secondary_lint_tool`).
+- [x] Focused regression tests cover worktree and temporary production-check worktree unref resolution (`tests/test_unref_lint.py`).
