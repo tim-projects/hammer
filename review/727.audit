@@ -1,0 +1,11 @@
+{
+    "task_id": "727",
+    "patch_sha256": "c9f70191025da8d50f6d6bf51cadf89f803da8dd95029387227f550a89d26255",
+    "patch_files": [
+        "tasks_ai_cli.py.patch",
+        "tasks_ai_commands_move.py.patch",
+        "tasks_ai_move_recovery.py.patch",
+        "tests_test_move_state_consistency.py.patch"
+    ],
+    "status": "verified"
+}
