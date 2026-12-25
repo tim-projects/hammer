@@ -1,0 +1,16 @@
+diff --git a/tasks_ai/models.py b/tasks_ai/models.py
+index 180321de..357e83df 100644
+--- a/tasks_ai/models.py
++++ b/tasks_ai/models.py
+@@ -12,6 +12,11 @@ class Task:
+     def get(self, key, default=None):
+         return self.metadata.get(key, default)
+ 
++    @property
++    def corrupted(self):
++        # True when metadata is empty/unparseable (the task record is corrupted).
++        return not self.metadata
++
+     @property
+     def content(self):
+         lines = [self.metadata.get("Ti", "")]

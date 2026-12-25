@@ -9,7 +9,7 @@
   "Pt": null,
   "Rv": 2,
   "Rr": true,
-  "St": "TESTING",
+  "St": "REVIEW",
   "Rc": "",
   "Vp": true,
   "Ap": "",
@@ -18,7 +18,7 @@
   "ApBase": "",
   "Reviewed": false,
   "AuditPassed": false,
-  "PatchGenTime": null,
+  "PatchGenTime": 1798160715.498827,
   "DoneAt": null,
   "Tp": true,
   "TpBase": "8b5e0e39ffde6ca203568db9a57df50ced38cd8c",
@@ -30,6 +30,10 @@
     {
       "file": "data/hints.json",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/659/patches/data_hints.json.patch"
+    },
+    {
+      "file": "guard.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/659/patches/guard.py.patch"
     },
     {
       "file": "tasks_ai/cli.py",
@@ -56,8 +60,16 @@
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/659/patches/tasks_ai_guard_engine.py.patch"
     },
     {
+      "file": "tasks_ai/models.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/659/patches/tasks_ai_models.py.patch"
+    },
+    {
       "file": "tasks_ai/pipeline_hooks.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/659/patches/tasks_ai_pipeline_hooks.py.patch"
+    },
+    {
+      "file": "tasks_ai/store_inventory.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/659/patches/tasks_ai_store_inventory.py.patch"
     },
     {
       "file": "tasks_ai/worktree_manager.py",
@@ -72,12 +84,16 @@
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/659/patches/tests_test_doctor_review_patch_storage.py.patch"
     },
     {
+      "file": "tests/test_repository_check_commands.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/659/patches/tests_test_repository_check_commands.py.patch"
+    },
+    {
       "file": "tests/test_task_board_diagnostics_user.py",
       "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/659/patches/tests_test_task_board_diagnostics_user.py.patch"
     }
   ],
   "PatchSnapshot": {
-    "head": "b74653387f2dc161c1da472cf9f4059d2892f633",
+    "head": "3efa36a4e803d6545b48c62f68af3f2e82ec9b92",
     "base": "8b5e0e39ffde6ca203568db9a57df50ced38cd8c"
   }
 }

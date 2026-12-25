@@ -1,0 +1,18 @@
+diff --git a/tests/test_repository_check_commands.py b/tests/test_repository_check_commands.py
+index 74219794..0e019852 100644
+--- a/tests/test_repository_check_commands.py
++++ b/tests/test_repository_check_commands.py
+@@ -8,11 +8,11 @@ import tempfile
+ import unittest
+ from pathlib import Path
+ 
++import check
++
+ PROJECT_ROOT = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(PROJECT_ROOT))
+ 
+-import check
+-
+ 
+ class TestRepositoryCommandSelection(unittest.TestCase):
+     def test_matching_package_scripts_are_selected(self):
