@@ -1,0 +1,19 @@
+diff --git a/check.py b/check.py
+index 5965351e..94af61f6 100755
+--- a/check.py
++++ b/check.py
+@@ -367,11 +367,9 @@ def run_secondary_lint(config, project_root, primary_tool):
+             "exit_code": 2,
+         }
+ 
+-    cmd0 = shutil.which("unref")
+-    if not cmd0:
+-        venv_bin = os.path.join(project_root, "venv", "bin", "unref")
+-        if os.path.exists(venv_bin):
+-            cmd0 = venv_bin
++    from tasks_ai.validator import resolve_secondary_lint_tool
++
++    cmd0 = resolve_secondary_lint_tool(project_root)
+     if not cmd0:
+         return {
+             "success": False,

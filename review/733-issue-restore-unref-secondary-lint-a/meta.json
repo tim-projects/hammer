@@ -1,0 +1,45 @@
+{
+  "Id": 733,
+  "Ti": "Restore unref secondary lint availability for task validation",
+  "Ty": "issue",
+  "Cr": "261218 07:05",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "733-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Wf": "issue-resolution-workflow",
+  "Wv": 1,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1798181223.457578,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "0b8c2ff1e6dfcce992e8e5c54649f0df264653e5",
+  "PatchFiles": [
+    {
+      "file": "check.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/733/patches/check.py.patch"
+    },
+    {
+      "file": "tasks_ai/validator.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/733/patches/tasks_ai_validator.py.patch"
+    },
+    {
+      "file": "tests/test_unref_lint.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/733/patches/tests_test_unref_lint.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "a52616771dd52c3065701418a01c2fd7b1b95e8c",
+    "base": "0b8c2ff1e6dfcce992e8e5c54649f0df264653e5"
+  }
+}

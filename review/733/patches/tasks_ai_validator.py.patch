@@ -1,0 +1,50 @@
+diff --git a/tasks_ai/validator.py b/tasks_ai/validator.py
+index 586521e5..81f36667 100644
+--- a/tasks_ai/validator.py
++++ b/tasks_ai/validator.py
+@@ -105,6 +105,32 @@ def existing_pinned_pytest_args(project_root: str | Path) -> list[str]:
+     return [path for path in PINNED_PYTEST_ARGS if (root / path).is_file()]
+ 
+ 
++def resolve_secondary_lint_tool(project_root: str | Path) -> str | None:
++    """Resolve unref from PATH, the project venv, or a canonical uv tool."""
++    cmd0 = shutil.which("unref")
++    if cmd0:
++        return cmd0
++
++    venv_bin = Path(project_root) / "venv" / "bin" / "unref"
++    if venv_bin.exists():
++        return str(venv_bin)
++
++    uv = shutil.which("uv")
++    if not uv:
++        return None
++    try:
++        tool_bin = subprocess.check_output(
++            [uv, "tool", "dir", "--bin"],
++            text=True,
++            stderr=subprocess.DEVNULL,
++            timeout=10,
++        ).strip()
++    except (OSError, subprocess.SubprocessError):
++        return None
++    uv_bin = Path(tool_bin) / "unref"
++    return str(uv_bin) if uv_bin.exists() else None
++
++
+ class Validator:
+     def __init__(self, project_root: str, dev: bool = False):
+         self.project_root = Path(project_root).resolve()
+@@ -266,11 +292,7 @@ class Validator:
+                 "repo.lint_secondary requires repo.lint to be set to 'ruff'."
+             )
+ 
+-        cmd0 = shutil.which("unref")
+-        if not cmd0:
+-            venv_bin = Path(self.project_root) / "venv" / "bin" / "unref"
+-            if venv_bin.exists():
+-                cmd0 = str(venv_bin)
++        cmd0 = resolve_secondary_lint_tool(self.project_root)
+         if not cmd0:
+             return {
+                 "success": False,
