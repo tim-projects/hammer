@@ -1,0 +1,1 @@
+All 3 patches reviewed. unref resolves via uv tool dir without PATH modification. Lint passes on 733 worktree.
