@@ -27,6 +27,7 @@ class StoreRecord:
     blocker_refs: list = field(default_factory=list)
     codes: list[str] = field(default_factory=list)
 
+
 @dataclass
 class StoreInventory:
     records: list[StoreRecord]
