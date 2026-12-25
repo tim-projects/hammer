@@ -26,6 +26,15 @@
       "bytes": 8331,
       "ts": 1798182811.2463212,
       "prev_hash": "a93f01509f0124a82af14ff91a980c1d443e0e8d1dd496c34070b2d6d41cda6e"
+    },
+    {
+      "seq": 4,
+      "file": "tests/test_move_state_consistency.py",
+      "patch": "tests_test_move_state_consistency.py.patch",
+      "sha256": "dc3bf54a0a4052a1545f5dbd95b2868f762b396dd62aba1bafeb66355b213d22",
+      "bytes": 5361,
+      "ts": 1798182812.4773283,
+      "prev_hash": "7d9c90fdf158b8a371e82a26df54318f20034f9ad242774a161f47b4d62335cd"
     }
   ]
 }
