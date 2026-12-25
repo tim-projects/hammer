@@ -17,6 +17,15 @@
       "bytes": 4080,
       "ts": 1798182809.8697615,
       "prev_hash": "ce6bc104b06da68c8d9d9834a06672991aeecc5fc32212ea5593630c8eb4305b"
+    },
+    {
+      "seq": 3,
+      "file": "tasks_ai/move_recovery.py",
+      "patch": "tasks_ai_move_recovery.py.patch",
+      "sha256": "16ca8184ce9121e6fbaf7d88e3cfd7cc699b5b4ec9f909228c7f59aea302b7c1",
+      "bytes": 8331,
+      "ts": 1798182811.2463212,
+      "prev_hash": "a93f01509f0124a82af14ff91a980c1d443e0e8d1dd496c34070b2d6d41cda6e"
     }
   ]
 }
