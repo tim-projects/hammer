@@ -163,3 +163,57 @@ def test_restore_and_undo(setup_tasks):
 
     task = FM.load(path)
     assert task.metadata.get("Ti") == "Task to Undo/Restore"
+
+
+def test_find_task_resolves_truncated_blocker_dir_name(setup_tasks):
+    """find_task resolves a blocker whose stored name is a truncated copy of
+    the on-disk dir name (filename-length truncation at link/move time).
+
+    Regression for task 9005: a blocker string like
+    '524-task-write-user-tests-for-523-defin' no longer exactly matches its
+    dir '524-task-write-user-tests-for-523-vnext', so the old exact-name
+    lookup returned (None, None) and the blocker was treated as incomplete.
+    The leading numeric id prefix '<bid>-' must still resolve it.
+    """
+    cli = setup_tasks
+
+    cli.create(
+        "A blocker task with a very long title that exceeds the slug cap",
+        story="As a user I want a blocker task.",
+        tech="Python implementation details here.",
+        criteria="Task is created.",
+        plan="1. Create the task",
+    )
+    blocker_path, state = cli.find_task("1")
+    assert state == "BACKLOG"
+    blocker_dir = os.path.basename(blocker_path)
+    assert blocker_dir.startswith("1-")
+
+    # Stored blocker string is a truncated prefix of the on-disk dir name.
+    truncated = blocker_dir[:-6]
+    assert truncated != blocker_dir
+
+    path, state = cli.find_task(truncated)
+    assert path == blocker_path
+    assert state == "BACKLOG"
+
+
+def test_find_task_fails_closed_on_ambiguous_numeric_prefix(setup_tasks):
+    """find_task returns (None, None) when several dirs share the blocker's
+    numeric prefix, rather than resolving the wrong blocker."""
+    cli = setup_tasks
+
+    cli.create(
+        "Blocker alpha task",
+        story="As a user I want a blocker task.",
+        tech="Python implementation details here.",
+        criteria="Task is created.",
+        plan="1. Create the task",
+    )
+    # Plant a second dir with the same leading numeric id as blocker id "1".
+    state_dir = os.path.join(cli.tasks_path, "backlog")
+    os.makedirs(os.path.join(state_dir, "1-ambiguous-twin"), exist_ok=True)
+
+    path, state = cli.find_task("1-anything-at-all")
+    assert path is None
+    assert state is None
