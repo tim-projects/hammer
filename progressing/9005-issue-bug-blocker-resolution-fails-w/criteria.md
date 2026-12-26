@@ -1,5 +1,5 @@
-- [ ] Confirm .tasks/done/524-* actual directory name vs task 522's Bl entry "524-task-write-user-tests-for-523-defin".
-- [ ] Scan every task's Bl metadata against actual directory names in all .tasks state folders; list all mismatches.
-- [ ] Identify where truncation occurs (create / link / move / other).
-- [ ] Create a recommended fix (e.g. find_task prefix-matches by leading numeric ID, or link stores canonical IDs).
-- [ ] Verify task 522 and epic 521 can enter PROGRESSING after fix.
+- [x] Confirm .tasks/done/524-* actual directory name vs task 522's Bl entry "524-task-write-user-tests-for-523-defin".
+- [x] Scan every task's Bl metadata against actual directory names in all .tasks state folders; list all mismatches.
+- [x] Identify where truncation occurs (create / link / move / other).
+- [x] Create a recommended fix (e.g. find_task prefix-matches by leading numeric ID, or link stores canonical IDs).
+- [x] Verify task 522 and epic 521 can enter PROGRESSING after fix.
