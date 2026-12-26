@@ -9,5 +9,8 @@
       "ts": 1798261380.8768394,
       "prev_hash": null
     }
-  ]
+  ],
+  "summary": "724 adds user tests for demote no-op fix; clean patch, no regressions",
+  "summary_at": 1798261386.6761312,
+  "reviewed_at": 1798261386.6761327
 }
