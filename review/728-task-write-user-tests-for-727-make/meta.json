@@ -13,7 +13,7 @@
   "Wf": "generic-task-workflow",
   "Wv": 1,
   "Rr": true,
-  "St": "TESTING",
+  "St": "REVIEW",
   "Rc": "",
   "Vp": true,
   "Ap": "",
@@ -22,8 +22,18 @@
   "ApBase": "",
   "Reviewed": false,
   "AuditPassed": false,
-  "PatchGenTime": null,
+  "PatchGenTime": 1798263196.754497,
   "DoneAt": null,
   "Tp": true,
-  "TpBase": "88be25cc722eb956b8c01cba3179209a84cc3950"
+  "TpBase": "88be25cc722eb956b8c01cba3179209a84cc3950",
+  "PatchFiles": [
+    {
+      "file": "tests/test_task_728_user_tests.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/728/patches/tests_test_task_728_user_tests.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "2c62f3e9d8b64bda79b45590f353bcfb1502855e",
+    "base": "88be25cc722eb956b8c01cba3179209a84cc3950"
+  }
 }
