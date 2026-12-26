@@ -1,4 +1,5 @@
 import os
+import re
 
 from .constants import STATE_FOLDERS
 from .file_manager import FM
@@ -33,6 +34,25 @@ class TaskService:
                 direct_path = os.path.join(state_dir, task_id)
                 if os.path.isdir(direct_path):
                     matches.append((direct_path, state))
+        if not matches and not task_id.isdigit():
+            # Bl stores the full on-disk dir name; if that dir was later
+            # truncated (filename-length limit), the exact name no longer
+            # matches any dir. Resolve by the leading numeric id prefix
+            # '<bid>-' instead, failing closed on ambiguity.
+            bid = re.match(r"^(\d+)", task_id)
+            if bid:
+                prefix = f"{bid.group(1)}-"
+                for state, folder in STATE_FOLDERS.items():
+                    state_dir = os.path.join(self.cli.tasks_path, folder)
+                    if not os.path.exists(state_dir):
+                        continue
+                    for item in os.listdir(state_dir):
+                        if item.startswith(prefix):
+                            path = os.path.join(state_dir, item)
+                            if os.path.isdir(path):
+                                matches.append((path, state))
+                if len(matches) > 1:
+                    return (None, None)
         if not matches and task_id.isdigit():
             for state, folder in STATE_FOLDERS.items():
                 fp = os.path.join(self.cli.tasks_path, folder)
