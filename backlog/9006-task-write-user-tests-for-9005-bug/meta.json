@@ -1,0 +1,13 @@
+{
+  "Id": 9006,
+  "Ti": "Write user tests for 9005: Bug: Blocker resolution fails when blocker dir name is truncated (blocks epic 521 via task 522)",
+  "Ty": "task",
+  "Cr": "261226 06:48",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "9006-PROGRESSING",
+  "Pt": 9005,
+  "Rv": 2,
+  "Wf": "generic-task-workflow",
+  "Wv": 1
+}
