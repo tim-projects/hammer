@@ -13,11 +13,15 @@
   "Wf": "generic-task-workflow",
   "Wv": 1,
   "Rr": true,
-  "St": "READY",
+  "St": "PROGRESSING",
   "Rc": "",
   "Vp": false,
   "Ap": "",
   "ApSha256": {},
   "ApAt": null,
-  "ApBase": ""
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": null,
+  "DoneAt": null
 }
