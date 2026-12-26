@@ -1,0 +1,1 @@
+58c3b547 Add user tests for demote no-op fix (task 724)
