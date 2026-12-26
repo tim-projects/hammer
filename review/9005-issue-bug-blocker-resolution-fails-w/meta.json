@@ -1,0 +1,41 @@
+{
+  "Id": 9005,
+  "Ti": "Bug: Blocker resolution fails when blocker dir name is truncated (blocks epic 521 via task 522)",
+  "Ty": "issue",
+  "Cr": "261226 06:48",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "9005-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Wf": "issue-resolution-workflow",
+  "Wv": 1,
+  "Rr": true,
+  "St": "REVIEW",
+  "Rc": "",
+  "Vp": true,
+  "Ap": "",
+  "ApSha256": {},
+  "ApAt": null,
+  "ApBase": "",
+  "Reviewed": false,
+  "AuditPassed": false,
+  "PatchGenTime": 1798298211.252768,
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "b5c489b81384032e2eab9e77dd95560ef0804a08",
+  "PatchFiles": [
+    {
+      "file": "tasks_ai/task_service.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/9005/patches/tasks_ai_task_service.py.patch"
+    },
+    {
+      "file": "tests/test_tasks_modular.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/9005/patches/tests_test_tasks_modular.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "56e277417ac6981d4bcdf2d4df185a829098c509",
+    "base": "b5c489b81384032e2eab9e77dd95560ef0804a08"
+  }
+}
