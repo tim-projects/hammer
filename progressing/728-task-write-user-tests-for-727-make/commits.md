@@ -1,0 +1,1 @@
+61fda1573 [728] Add CLI-level user tests for crash-atomic task moves
