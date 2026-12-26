@@ -1,4 +1,4 @@
-- [ ] Focused tests reproduce the defect without relying on live board state.
-- [ ] Tests prove the supported command path repairs or rejects the case correctly.
-- [ ] Unrelated task records, history, refs, and evidence remain unchanged.
-- [ ] The required repository validation gates pass.
+- [x] Focused tests reproduce the defect without relying on live board state.
+- [x] Tests prove the supported command path repairs or rejects the case correctly.
+- [x] Unrelated task records, history, refs, and evidence remain unchanged.
+- [x] The required repository validation gates pass.
