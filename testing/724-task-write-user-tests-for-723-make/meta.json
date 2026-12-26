@@ -13,9 +13,9 @@
   "Wf": "generic-task-workflow",
   "Wv": 1,
   "Rr": true,
-  "St": "PROGRESSING",
+  "St": "TESTING",
   "Rc": "",
-  "Vp": false,
+  "Vp": true,
   "Ap": "",
   "ApSha256": {},
   "ApAt": null,
@@ -23,5 +23,7 @@
   "Reviewed": false,
   "AuditPassed": false,
   "PatchGenTime": null,
-  "DoneAt": null
+  "DoneAt": null,
+  "Tp": true,
+  "TpBase": "c92d5b9929e383ddcf9038b2fd3bdabac169c14d"
 }
