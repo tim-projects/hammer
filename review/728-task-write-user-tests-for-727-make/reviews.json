@@ -9,5 +9,8 @@
       "ts": 1798263207.1751626,
       "prev_hash": null
     }
-  ]
+  ],
+  "summary": "728 adds user tests for crash-atomic task moves; clean patch, no regressions",
+  "summary_at": 1798263212.2855923,
+  "reviewed_at": 1798263212.2855935
 }
