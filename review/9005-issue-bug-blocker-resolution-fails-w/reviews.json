@@ -8,6 +8,15 @@
       "bytes": 1689,
       "ts": 1798298237.3457289,
       "prev_hash": null
+    },
+    {
+      "seq": 2,
+      "file": "tests/test_tasks_modular.py",
+      "patch": "tests_test_tasks_modular.py.patch",
+      "sha256": "42b10758b4db081e28007a11113dd8591d8ac8b4b9e74fa99db9bbf996357152",
+      "bytes": 2437,
+      "ts": 1798298256.877576,
+      "prev_hash": "3956011333cd07d2f24d866677f043ac205225e02561843cd363ef8a3b9709de"
     }
   ]
 }
