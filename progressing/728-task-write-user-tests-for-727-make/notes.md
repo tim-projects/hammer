@@ -1,3 +1,3 @@
-- Progress: Implemented tests/test_task_728_user_tests.py: 3 CLI-level regression tests for crash-atomic moves (normal move lands in one state folder; post-publication crash recovered by CLI startup to exactly one canonical record; pre-publication crash rolled back to source; unrelated task record left byte-identical). All 3 tests pass. hammer check all: lint PASS, test PASS, typecheck PASS, format PASS, debug PASS. Ready to commit.
+- Progress: Done. Committed 61fda157 '[728] Add CLI-level user tests for crash-atomic task moves' (tests/test_task_728_user_tests.py) on branch 728-PROGRESSING. 3 tests pass: normal CLI move lands one record; post-publication crash recovered by CLI startup to exactly one canonical record with unrelated record byte-identical; pre-publication crash rolled back to source. hammer check all: lint PASS, test PASS, typecheck PASS, format PASS, debug PASS.
 - Findings: 
 - Mitigations: 
