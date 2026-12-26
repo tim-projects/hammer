@@ -18,5 +18,8 @@
       "ts": 1798298256.877576,
       "prev_hash": "3956011333cd07d2f24d866677f043ac205225e02561843cd363ef8a3b9709de"
     }
-  ]
+  ],
+  "summary": "9005 fixes find_task() blocker resolution for truncated dir names; 2 patches (fix + regression test), all checked green",
+  "summary_at": 1798298278.5588381,
+  "reviewed_at": 1798298278.5588388
 }
