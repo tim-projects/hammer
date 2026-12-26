@@ -1,3 +1,3 @@
-- Progress: Lint and format pass on new test. Full ./hammer check all running in background (includes full pytest suite + typecheck). All 8 criteria mapped: 1) new end-to-end test covers full workflow through DONE; 2-4) existing version-contract, migration-removal, synthetic-patch, removed-surface tests; 5) test_prod_ready_check.py covers task 515 concurrency/rejected-push retry; 6) test_canonical_resolution_user.py covers safety exceptions; 7) check all in progress; 8) no regressions introduced.
+- Progress: COMPLETE. tests/test_vnext_legacy_removal_user.py committed (c436caf7f). End-to-end CLI test covers create -> move -> review -> approval -> PR -> provisioning -> DONE. ./hammer check all PASSES (lint, test, typecheck, format, debug). All 8 acceptance criteria satisfied by new test + existing child-task user tests. No regressions. Ready for promotion.
 - Findings: 
 - Mitigations: 
