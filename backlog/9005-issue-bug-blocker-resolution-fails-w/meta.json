@@ -1,0 +1,13 @@
+{
+  "Id": 9005,
+  "Ti": "Bug: Blocker resolution fails when blocker dir name is truncated (blocks epic 521 via task 522)",
+  "Ty": "issue",
+  "Cr": "261226 06:48",
+  "Bl": [],
+  "Pr": 1,
+  "Br": "9005-PROGRESSING",
+  "Pt": null,
+  "Rv": 2,
+  "Wf": "issue-resolution-workflow",
+  "Wv": 1
+}
