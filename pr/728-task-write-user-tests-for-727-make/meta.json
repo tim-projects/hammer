@@ -16,10 +16,12 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
-  "ApSha256": {},
-  "ApAt": null,
-  "ApBase": "",
+  "Ap": "APPROVED",
+  "ApSha256": {
+    "tests_test_task_728_user_tests.py.patch": "966317e27b1e95cfc68db6bfcee5f51ff492129aa9b2aae74d4a4363382fcd63"
+  },
+  "ApAt": 1798263271.8689952,
+  "ApBase": "2c62f3e9d8b64bda79b45590f353bcfb1502855e",
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1798263196.754497,
