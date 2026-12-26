@@ -1,1 +1,6 @@
-- [ ] Public no-op demotion preserves task state, Rc, and metadata bytes - [ ] No-op demotion does not rewrite the metadata file - [ ] Real demotion still performs the expected state and evidence transition - [ ] Focused independent regression coverage passes - [ ] The tasks-ai repository validation gate passes in the serialized validation slot - [ ] Unrelated task records, history, refs, and evidence remain unchanged
+- [x] Public no-op demotion preserves task state, Rc, and metadata bytes
+- [x] No-op demotion does not rewrite the metadata file
+- [x] Real demotion still performs the expected state and evidence transition
+- [x] Focused independent regression coverage passes
+- [x] The tasks-ai repository validation gate passes in the serialized validation slot
+- [x] Unrelated task records, history, refs, and evidence remain unchanged
