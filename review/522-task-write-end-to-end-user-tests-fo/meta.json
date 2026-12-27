@@ -19,7 +19,7 @@
   "Pt": 521,
   "Tp": true,
   "Rr": true,
-  "St": "TESTING",
+  "St": "REVIEW",
   "Rc": "",
   "Vp": true,
   "Ap": "",
@@ -30,7 +30,17 @@
   "ApSha256": {},
   "Reviewed": false,
   "AuditPassed": false,
-  "PatchGenTime": null,
+  "PatchGenTime": 1798355578.038424,
   "DoneAt": null,
-  "TpBase": "9f44d70fd33a80229b2041822ddda4cc7b963571"
+  "TpBase": "9f44d70fd33a80229b2041822ddda4cc7b963571",
+  "PatchFiles": [
+    {
+      "file": "tests/test_vnext_legacy_removal_user.py",
+      "patch_path": "/home/vscode/git/tasks-ai/.tasks/review/522/patches/tests_test_vnext_legacy_removal_user.py.patch"
+    }
+  ],
+  "PatchSnapshot": {
+    "head": "c436caf7fe715a9b93b7bbf0793736f3efa2bf38",
+    "base": "9f44d70fd33a80229b2041822ddda4cc7b963571"
+  }
 }
