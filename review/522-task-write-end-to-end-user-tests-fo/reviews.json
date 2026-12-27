@@ -1,0 +1,13 @@
+{
+  "reviews": [
+    {
+      "seq": 1,
+      "file": "tests/test_vnext_legacy_removal_user.py",
+      "patch": "tests_test_vnext_legacy_removal_user.py.patch",
+      "sha256": "ed3a93e3ce38086540d1dc8c10acbe7f24d9f70a20d0ca59966ef10359c05c24",
+      "bytes": 7840,
+      "ts": 1798355585.7719424,
+      "prev_hash": null
+    }
+  ]
+}
