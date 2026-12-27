@@ -1,0 +1,8 @@
+{
+    "task_id": "522",
+    "patch_sha256": "ed3a93e3ce38086540d1dc8c10acbe7f24d9f70a20d0ca59966ef10359c05c24",
+    "patch_files": [
+        "tests_test_vnext_legacy_removal_user.py.patch"
+    ],
+    "status": "verified"
+}
