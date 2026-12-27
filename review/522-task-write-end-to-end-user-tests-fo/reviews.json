@@ -9,5 +9,8 @@
       "ts": 1798355585.7719424,
       "prev_hash": null
     }
-  ]
+  ],
+  "summary": "522 adds end-to-end user tests for epic 521 vNext legacy removal; clean patch, check all green",
+  "summary_at": 1798355591.5738544,
+  "reviewed_at": 1798355591.5738564
 }
