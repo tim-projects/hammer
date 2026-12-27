@@ -1,11 +1,11 @@
-- [ ] Public `tasks create --type` and `tasks modify --type` accept exactly task, code, issue, docs, epic, test, cyber, and goal
-- [ ] Each of the eight types resolves to a distinct, named, versioned workflow definition; no type aliases or silently falls back to code
-- [ ] The code workflow is named `code-workflow`, preserves the current implementation pipeline, and is selected only for code records
-- [ ] The task workflow is named `task-workflow`, provides a separate time-management lifecycle, and does not inherit code-only PR/provisioning gates
-- [ ] Legacy task records are unambiguously distinguishable from new time-management task records by persisted metadata, and fail closed until migrated
-- [ ] The issue workflow supports its own triage, investigation, reproduction, resolution, and verification semantics
-- [ ] The docs, epic, test, cyber, and goal workflows each have explicit stages, legal transitions, required artifacts, gates, and completion semantics
-- [ ] New and converted tasks record their type and selected workflow identity/version consistently
+- [x] Public `tasks create --type` and `tasks modify --type` accept exactly task, code, issue, docs, epic, test, cyber, and goal
+- [x] Each of the eight types resolves to a distinct, named, versioned workflow definition; no type aliases or silently falls back to code
+- [x] The code workflow is named `code-workflow`, preserves the current implementation pipeline, and is selected only for code records
+- [x] The task workflow is named `task-workflow`, provides a separate time-management lifecycle, and does not inherit code-only PR/provisioning gates
+- [x] Legacy task records are unambiguously distinguishable from new time-management task records by persisted metadata, and fail closed until migrated
+- [x] The issue workflow supports its own triage, investigation, reproduction, resolution, and verification semantics
+- [x] The docs, epic, test, cyber, and goal workflows each have explicit stages, legal transitions, required artifacts, gates, and completion semantics
+- [x] New and converted tasks record their type and selected workflow identity/version consistently
 - [ ] Create, modify, list, show, doctor, guard, cleanup, branch/worktree naming, review artifacts, and pipeline dispatch all honor type-specific workflow routing
 - [ ] Existing executable legacy task records are migrated to `Ty=code`, `Wf=code-workflow`, `Wv=1` by an isolated, idempotent, backup-first migration script that performs no Git operations and does not rename branches, move worktrees, rewrite history, or commit
 - [ ] Migrated records retain historical directory and branch names where necessary and carry an explicit compatibility marker understood by current tooling
