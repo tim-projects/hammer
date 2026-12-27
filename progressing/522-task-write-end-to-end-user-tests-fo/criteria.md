@@ -1,8 +1,8 @@
-- [ ] A clean vNext store completes create, move, review, approval, PR, provisioning, and DONE workflows
-- [ ] Old store and record versions are rejected with actionable errors and no mutation
-- [ ] MD5-only metadata is rejected rather than accepted or migrated
-- [ ] Legacy LIVE state, slug branches, synthetic patches, and removed commands are rejected or absent
-- [ ] Task 515 concurrent merge and rejected-push retry behavior remains green
-- [ ] Only the explicitly approved safety exceptions remain reachable
-- [ ] The complete pytest suite and `./hammer check all` pass
-- [ ] Any regression is fixed in the owning implementation child before this task passes
+- [x] A clean vNext store completes create, move, review, approval, PR, provisioning, and DONE workflows
+- [x] Old store and record versions are rejected with actionable errors and no mutation
+- [x] MD5-only metadata is rejected rather than accepted or migrated
+- [x] Legacy LIVE state, slug branches, synthetic patches, and removed commands are rejected or absent
+- [x] Task 515 concurrent merge and rejected-push retry behavior remains green
+- [x] Only the explicitly approved safety exceptions remain reachable
+- [x] The complete pytest suite and `./hammer check all` pass
+- [x] Any regression is fixed in the owning implementation child before this task passes
