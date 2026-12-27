@@ -60,7 +60,6 @@ class FM:
 
         meta = {}
         meta_path = os.path.join(path, "meta.json")
-        corrupted = False
         if os.path.exists(meta_path):
             try:
                 with open(meta_path, "r") as f:
@@ -68,7 +67,7 @@ class FM:
                     if content:
                         meta = json.loads(content)
             except (json.JSONDecodeError, OSError):
-                corrupted = True
+                pass
 
         parts = {}
         for f in os.listdir(path):
@@ -79,7 +78,7 @@ class FM:
             elif f in ["verification_proof.log", ".audit_hash"]:
                 with open(os.path.join(path, f), "r") as file:
                     parts[f] = file.read()
-        return Task(metadata=meta, parts=parts, corrupted=corrupted)
+        return Task(metadata=meta, parts=parts)
 
     @staticmethod
     def dump(task, path):

@@ -10,11 +10,19 @@ from ..cli_errors import (
     PipelineMergeConflict,
     PipelinePushError,
 )
-from ..constants import STATE_FOLDERS
+from ..constants import AUTO_CLEANUP_GRACE_PERIOD_SECONDS, STATE_FOLDERS
 from ..file_manager import FM
+from ..move_recovery import (
+    abort_move_transaction,
+    complete_move_transaction,
+    start_move_transaction,
+    sync_directory,
+    update_move_transaction,
+)
 from ..pipeline import PipelineError
 from ..review_paths import review_audit_path, review_patch_dir
 from ..utils import commit_task_paths, parse_filename, perform_move, store_lock
+from ..watch import notify_task_transition
 
 
 def run(cli, filename, new_status=None, yes=False, force=False):
@@ -32,30 +40,28 @@ def run(cli, filename, new_status=None, yes=False, force=False):
             cli.log(f"Task {filename} is already in terminal state {current_state}.")
             return
 
-        # Special case: DONE -> ARCHIVED requires 7-day grace period
         if current_state == "DONE" and new_status == "ARCHIVED":
-            done_at = task.metadata.get("DoneAt")
-            if done_at:
-                elapsed = datetime.now().timestamp() - done_at  # noqa: DTZ005
-                grace_period = 7 * 24 * 60 * 60
-                if elapsed < grace_period:
-                    days_left = round((grace_period - elapsed) / (24 * 3600), 1)
-                    cli.log(
-                        f"Task {filename} is DONE. Auto-archiving in {days_left} days."
-                    )
-                    return
-            else:
-                # If DoneAt is missing, set it now and wait 7 days
-                task.metadata["DoneAt"] = datetime.now().timestamp()  # noqa: DTZ005
-                cli._atomic_write(filepath, task)
-                cli.log(
-                    f"Task {filename} marked as DONE today. Auto-archiving in 7 days."
-                )
-                return
+            cli.log(
+                f"Task {filename} is DONE. Automatic archiving is handled after the "
+                f"{AUTO_CLEANUP_GRACE_PERIOD_SECONDS // (24 * 3600)}-day grace period."
+            )
+            cli.finish(
+                {
+                    "id": task.metadata.get("Id", filename),
+                    "status": current_state,
+                }
+            )
+            return
 
     # 2. Support comma-separated state chains
     if isinstance(new_status, str) and "," in new_status:
         states = [s.strip().upper() for s in new_status.split(",") if s.strip()]
+        if "ARCHIVED" in states:
+            cli.error(
+                "MANUAL_ARCHIVE_FORBIDDEN",
+                task_id=task.metadata.get("Id", filename),
+                grace_period_days=AUTO_CLEANUP_GRACE_PERIOD_SECONDS // (24 * 3600),
+            )
         for state in states:
             try:
                 success = move_logic(cli, filename, state, yes=yes, force=force)
@@ -80,6 +86,12 @@ def run(cli, filename, new_status=None, yes=False, force=False):
 
     # 3. Execute transition atomically
     # Perform physical move and run ALL enter/exit hooks
+    if isinstance(new_status, str) and new_status.upper() == "ARCHIVED":
+        cli.error(
+            "MANUAL_ARCHIVE_FORBIDDEN",
+            task_id=task.metadata.get("Id", filename),
+            grace_period_days=AUTO_CLEANUP_GRACE_PERIOD_SECONDS // (24 * 3600),
+        )
     success = move_logic(cli, filename, new_status, yes=yes, force=force)
 
     # 4. If everything succeeded, perform success reporting only now
@@ -114,7 +126,11 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
     task = FM.load(filepath_str)
     task_type, _ = parse_filename(os.path.basename(filepath_str))
     task_type = task.metadata.get("Ty") or task_type
-    allowed_transitions = cli.pipeline.get_allowed_transitions(task_type)
+    try:
+        allowed_transitions = cli.pipeline.get_allowed_transitions_for_task(task)
+    except PipelineError as exc:
+        cli.error("INVALID_WORKFLOW", detail=exc.kwargs.get("detail", str(exc)))
+        return False
 
     if force and current_state == "PR" and new_status == "PROVISIONING":
         try:
@@ -276,6 +292,13 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
     with store_lock(cli):
         original_state = FM.load(filepath_str).metadata.get("St")
         source_task = None
+        transaction = start_move_transaction(
+            cli,
+            os.path.basename(filepath_str),
+            current_state,
+            new_status,
+            original_state,
+        )
         try:
             # Both records declare the destination state while the move is in
             # flight, so readers can reject the stale source copy deterministically.
@@ -307,19 +330,31 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             new_task.metadata["St"] = new_status
             FM.dump(new_task, staged_task_path)
 
-            # Commit: Physical move
+            # Publish through a durable transaction. A process termination after
+            # the destination rename is recovered by completing source cleanup;
+            # a termination before publication is recovered by restoring source.
+            update_move_transaction(cli, transaction, "publishing")
             os.makedirs(os.path.dirname(new_filepath), exist_ok=True)
             if os.path.exists(new_filepath):
+                shutil.copytree(
+                    new_filepath, transaction["publish"], dirs_exist_ok=True
+                )
                 for item in os.listdir(staged_task_path):
                     src = os.path.join(staged_task_path, item)
-                    dst = os.path.join(new_filepath, item)
+                    dst = os.path.join(transaction["publish"], item)
                     if os.path.isdir(src):
                         shutil.copytree(src, dst, dirs_exist_ok=True)
                     else:
                         shutil.copy2(src, dst)
                 shutil.rmtree(staged_task_path)
+                os.rename(new_filepath, transaction["backup"])
+                sync_directory(os.path.dirname(transaction["backup"]))
+                os.rename(transaction["publish"], new_filepath)
+                sync_directory(os.path.dirname(transaction["publish"]))
             else:
                 os.rename(staged_task_path, new_filepath)
+            sync_directory(os.path.dirname(new_filepath))
+            update_move_transaction(cli, transaction, "published")
 
             # Cleanup original
             if os.path.exists(filepath_str):
@@ -327,10 +362,19 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
                     shutil.rmtree(filepath_str)
                 else:
                     os.remove(filepath_str)
+
+            activity_path = os.path.join(new_filepath, "activity.log")
+            with open(activity_path, "a", encoding="utf-8") as handle:
+                handle.write(
+                    f"[{datetime.now().isoformat(sep=' ', timespec='seconds')}] "  # noqa: DTZ005
+                    f"{current_state}->{new_status}\n"
+                )
+            sync_directory(os.path.dirname(filepath_str))
         except BaseException:
             # Cleanup staging on failure, including a hook's expected exit.
             if os.path.exists(staged_task_path):
                 shutil.rmtree(staged_task_path)
+            abort_move_transaction(cli, transaction)
             if os.path.exists(filepath_str):
                 if source_task is None:
                     source_task = FM.load(filepath_str)
@@ -362,5 +406,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             audit_sibling,
             patches_dir,
         )
+        complete_move_transaction(cli, transaction)
 
+    notify_task_transition(cli, task, current_state, new_status)
     return True

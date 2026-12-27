@@ -29,6 +29,8 @@ def run(cli, show_all=False):
             path = os.path.join(fp, item)
             if not os.path.isdir(path):
                 continue
+            if state == "REVIEW" and item.isdigit():
+                continue
 
             try:
                 task = FM.load(path)
@@ -94,6 +96,8 @@ def run(cli, show_all=False):
                 continue
             path = os.path.join(fp, item)
             if not os.path.isdir(path):
+                continue
+            if state == "REVIEW" and item.isdigit():
                 continue
             try:
                 task = FM.load(path)

@@ -82,6 +82,7 @@ COMMAND_TO_TOOL = {
     "merge": "repo",
     "sync": "repo",
     "commit": "repo",
+    "commit-whitelisted": "repo",
     "git": "repo",
     "status": "repo",
     "check-merged": "repo",
