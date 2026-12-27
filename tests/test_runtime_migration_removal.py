@@ -144,11 +144,12 @@ class RuntimeMigrationRemovalTest(HammerTestBase):
         task_id = created["data"]["id"]
         marked = json.loads(self.run_tasks(["delete", str(task_id)]).stdout)
         code = marked["data"]["delete_code"]
+        # Permanent deletion is refused by task 378: confirmation is automation-only.
         deleted = json.loads(
             self.run_tasks(["delete", str(task_id), "--confirm", code]).stdout
         )
-        self.assertTrue(deleted["success"], deleted)
-        self.assertEqual(deleted["data"]["state"], "DELETED")
+        self.assertFalse(deleted["success"], deleted)
+        self.assertEqual(deleted["error_code"], "MANUAL_DELETE_FORBIDDEN")
 
 
 if __name__ == "__main__":

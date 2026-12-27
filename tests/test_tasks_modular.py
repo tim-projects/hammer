@@ -104,9 +104,14 @@ def test_move_and_delete(setup_tasks):
     assert "DeleteCode" in task.metadata
 
     code = task.metadata["DeleteCode"]
-    cli.delete(task_id, confirm=code)
+
+    # Permanent deletion is blocked by task 378: confirmation raises
+    # MANUAL_DELETE_FORBIDDEN and the record is NOT removed.
+    with pytest.raises(SystemExit):
+        cli.delete(task_id, confirm=code)
+
     path, _ = cli.find_task(task_id)
-    assert path is None
+    assert path is not None
 
 
 def test_link_tasks(setup_tasks):
