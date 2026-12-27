@@ -984,12 +984,16 @@ class TestStoreCommitsAreScopedPerCommand(unittest.TestCase):
         self.write_part(file_b, "story", b_edit)
         marked = self.run_cmd(["delete", file_a])
         self.assertTrue(marked["success"], marked)
+        self.assertEqual(marked["data"]["state"], "REJECTED", marked)
         code = marked["data"]["delete_code"]
 
+        # Confirmation is refused: permanent deletion is automation-only (task 378).
         res = self.run_cmd(["delete", file_a, "--confirm", code])
-        self.assertTrue(res["success"], res)
+        self.assertFalse(res["success"], res)
+        self.assertEqual(res["error_code"], "MANUAL_DELETE_FORBIDDEN", res)
 
-        self.assertEqual(self.commit_subject(), f"Del {file_a}")
+        # The delete (reject-move) commit touched only task A's paths, not B's.
+        self.assertEqual(self.commit_subject(), f"Mv {file_a} -> REJECTED")
         self.assert_own_paths_only("HEAD", file_a, file_b)
         pending = self.pending_lines()
         self.assertTrue(
