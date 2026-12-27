@@ -14,8 +14,8 @@ PLAN = "Sufficiently long planning details here to pass validation"
 REPRO = "Sufficiently long reproduction details here to pass validation"
 
 EXPECTED_WORKFLOWS = {
-    "task": "generic-task-workflow",
-    "code": "code-delivery-workflow",
+    "task": "task-workflow",
+    "code": "code-workflow",
     "issue": "issue-resolution-workflow",
     "docs": "documentation-workflow",
     "epic": "epic-delivery-workflow",
@@ -120,7 +120,7 @@ class Task662UserTests(HammerTestBase):
         invalid_variants = (
             {**original, "Wf": "missing-workflow"},
             {**original, "Wv": 99},
-            {**original, "Wf": "code-delivery-workflow"},
+            {**original, "Wf": "code-workflow"},
             {key: value for key, value in original.items() if key != "Wv"},
         )
 
