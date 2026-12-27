@@ -75,8 +75,8 @@ TASKS_GITIGNORE_MANAGED_LINES = frozenset(
         "# User-authored entries",
     }
 )
-TASK_TYPES = ("task", "issue", "docs", "test", "epic")
-CLI_TASK_TYPES = ("task", "issue", "docs", "epic")
+TASK_TYPES = ("task", "code", "issue", "docs", "epic", "test", "cyber", "goal")
+CLI_TASK_TYPES = TASK_TYPES
 STATE_FOLDERS = {
     "BACKLOG": "backlog",
     "READY": "ready",
@@ -91,6 +91,15 @@ STATE_FOLDERS = {
     "REJECTED": "rejected",
     "BLOCKED": "blocked",
 }
+BRANCH_REQUIRED_TRANSITIONS = {
+    "PROGRESSING": "TESTING",
+    "TESTING": "REVIEW",
+    "REVIEW": "STAGING",
+    "STAGING": "PR",
+    "PR": "PROVISIONING",
+    "PROVISIONING": "DONE",
+}
+BRANCH_REQUIRED_STATES = tuple(BRANCH_REQUIRED_TRANSITIONS)
 PIPELINE_STAGES = [
     "BACKLOG",
     "READY",

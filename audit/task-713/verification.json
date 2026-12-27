@@ -1,0 +1,1007 @@
+{
+  "schema_version": 1,
+  "task_id": 713,
+  "verdict": "PASS",
+  "generated_at": "2026-12-16T14:17:21+00:00",
+  "inputs": {
+    "canonical_repository": "/home/vscode/git/tasks-ai",
+    "verification_worktree": "/home/vscode/git/tasks-ai/.task-worktrees/713-PROGRESSING",
+    "canonical_main_ref_revision": "aec0c004fc934534a1baa1f79ddbf52275b37684",
+    "selected_revision": "ec19d3ecc092952e9e514c0263b810268defa498",
+    "physical_board_path": "/home/vscode/git/tasks-ai/.tasks",
+    "protected_root_agents_path": "/home/vscode/git/tasks-ai/AGENTS.md",
+    "other_task_branches_or_worktrees_read": false,
+    "working_input_scope": [
+      "canonical main revision",
+      "task 713 dedicated worktree",
+      "current canonical physical board (read-only)"
+    ]
+  },
+  "checks": {
+    "source_revision": {
+      "status": "PASS",
+      "canonical_main_ref_revision": "aec0c004fc934534a1baa1f79ddbf52275b37684",
+      "selected_revision": "ec19d3ecc092952e9e514c0263b810268defa498",
+      "selected_revision_timestamp": "2026-12-16T09:58:13Z",
+      "audit_source_revision": "d31aa13f0b0ba27e2361ce2e2a0390f596575f42",
+      "audit_source_revision_timestamp": "2026-12-16T04:20:59Z",
+      "audit_source_is_canonical_merge_parent": true,
+      "audit_board_snapshot_generated_at": "2026-12-16T05:21:30Z",
+      "changed_since_audit_source": [
+        "audit/task-691/board-inventory.jsonl",
+        "audit/task-691/board-snapshot.json",
+        "audit/task-691/create-call-sites.txt",
+        "audit/task-691/impact-matrix.md",
+        "audit/task-691/verification.json",
+        "scripts/generate_task_code_audit.py",
+        "tests/test_task_701_audit_artifacts.py"
+      ],
+      "production_runtime_changes_since_audit_source": [],
+      "audit_current_for_selected_main_revision": true
+    },
+    "current_physical_board": {
+      "status": "PASS",
+      "physical_records": 601,
+      "non_archived_records": 449,
+      "classifications": {
+        "code_workflow_candidate": 5,
+        "legacy_task_candidate": 334,
+        "missing_type": 188,
+        "other_type_missing_workflow": 72,
+        "other_type_with_workflow": 2
+      },
+      "legacy_task_candidate_breakdown": {
+        "task_with_both_workflow_fields_absent": 317,
+        "task_with_generic_task_workflow_at_version_1": 17
+      },
+      "legacy_task_candidate_ids": [
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        239,
+        240,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        250,
+        313,
+        315,
+        316,
+        317,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323,
+        325,
+        327,
+        328,
+        329,
+        331,
+        333,
+        335,
+        336,
+        337,
+        339,
+        341,
+        342,
+        343,
+        344,
+        345,
+        347,
+        349,
+        351,
+        352,
+        353,
+        354,
+        355,
+        357,
+        359,
+        361,
+        363,
+        365,
+        366,
+        367,
+        368,
+        369,
+        370,
+        371,
+        372,
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386,
+        387,
+        388,
+        389,
+        390,
+        391,
+        392,
+        393,
+        394,
+        395,
+        396,
+        397,
+        398,
+        399,
+        400,
+        401,
+        402,
+        403,
+        404,
+        406,
+        410,
+        411,
+        412,
+        414,
+        415,
+        416,
+        417,
+        418,
+        419,
+        420,
+        421,
+        422,
+        424,
+        426,
+        427,
+        428,
+        430,
+        431,
+        432,
+        433,
+        434,
+        435,
+        436,
+        437,
+        438,
+        439,
+        440,
+        441,
+        442,
+        444,
+        445,
+        446,
+        448,
+        450,
+        452,
+        453,
+        454,
+        455,
+        456,
+        457,
+        458,
+        459,
+        460,
+        461,
+        462,
+        464,
+        465,
+        466,
+        467,
+        468,
+        470,
+        471,
+        472,
+        474,
+        475,
+        476,
+        477,
+        478,
+        479,
+        480,
+        481,
+        482,
+        483,
+        484,
+        485,
+        486,
+        487,
+        488,
+        489,
+        490,
+        491,
+        492,
+        493,
+        494,
+        495,
+        496,
+        497,
+        498,
+        499,
+        500,
+        501,
+        502,
+        503,
+        504,
+        505,
+        506,
+        507,
+        508,
+        509,
+        510,
+        511,
+        512,
+        513,
+        514,
+        515,
+        516,
+        517,
+        518,
+        519,
+        520,
+        522,
+        523,
+        524,
+        525,
+        526,
+        527,
+        528,
+        529,
+        530,
+        531,
+        532,
+        533,
+        534,
+        535,
+        536,
+        537,
+        538,
+        539,
+        540,
+        541,
+        542,
+        543,
+        544,
+        545,
+        546,
+        547,
+        548,
+        549,
+        550,
+        551,
+        552,
+        554,
+        556,
+        557,
+        558,
+        560,
+        562,
+        564,
+        565,
+        566,
+        567,
+        568,
+        569,
+        570,
+        572,
+        574,
+        575,
+        576,
+        578,
+        580,
+        582,
+        583,
+        584,
+        585,
+        586,
+        587,
+        588,
+        589,
+        590,
+        591,
+        592,
+        594,
+        595,
+        596,
+        597,
+        598,
+        605,
+        607,
+        609,
+        611,
+        613,
+        615,
+        617,
+        620,
+        622,
+        624,
+        626,
+        628,
+        630,
+        632,
+        634,
+        636,
+        638,
+        640,
+        641,
+        642,
+        643,
+        644,
+        648,
+        649,
+        650,
+        652,
+        654,
+        656,
+        657,
+        658,
+        659,
+        660,
+        661,
+        662,
+        663,
+        664,
+        665,
+        666,
+        667,
+        668,
+        669,
+        670,
+        671,
+        672,
+        673,
+        674,
+        675,
+        676,
+        677,
+        678,
+        679,
+        680,
+        681,
+        682,
+        683,
+        684,
+        686,
+        688,
+        690,
+        692,
+        694,
+        696,
+        698,
+        700,
+        702,
+        703,
+        704,
+        705,
+        706,
+        707,
+        708,
+        709,
+        710,
+        711,
+        712,
+        714
+      ],
+      "code_workflow_candidate_ids": [
+        691,
+        693,
+        699,
+        701,
+        713
+      ],
+      "final_task_ids": [],
+      "final_code_ids": [],
+      "partial_or_invalid_task_code_ids": [],
+      "branch_pattern_violations": [],
+      "malformed_records": [],
+      "snapshot_counts_are_timestamps_not_caps": true,
+      "recomputed_at": "2026-12-16T14:17:21+00:00"
+    },
+    "matrix_reference_ranges": {
+      "status": "PASS",
+      "references_checked": 133,
+      "unique_references_checked": 127,
+      "missing_or_out_of_range": 0,
+      "failures": [],
+      "count_note": "references_checked counts occurrences; unique_references_checked counts distinct path/range pairs. The upstream regex checks only the first two ranges in a token, while this verifier checks every listed range."
+    },
+    "referenced_artifacts": {
+      "status": "PASS",
+      "artifacts_checked": 85,
+      "missing": [],
+      "artifacts": [
+        {
+          "path": "AGENTS.md",
+          "present": true
+        },
+        {
+          "path": "README.md",
+          "present": true
+        },
+        {
+          "path": "audit/task-587/*",
+          "present": true
+        },
+        {
+          "path": "audit/task-588/*",
+          "present": true
+        },
+        {
+          "path": "audit/task-589/*",
+          "present": true
+        },
+        {
+          "path": "audit/task-681/*",
+          "present": true
+        },
+        {
+          "path": "audit/task-691/board-inventory.jsonl",
+          "present": true
+        },
+        {
+          "path": "audit/task-691/board-snapshot.json",
+          "present": true
+        },
+        {
+          "path": "audit/task-691/create-call-sites.txt",
+          "present": true
+        },
+        {
+          "path": "audit/task-691/verification.json",
+          "present": true
+        },
+        {
+          "path": "create-call-sites.txt",
+          "present": true
+        },
+        {
+          "path": "docs/TROUBLESHOOTING.md",
+          "present": true
+        },
+        {
+          "path": "docs/VNEXT_MIGRATION.md",
+          "present": true
+        },
+        {
+          "path": "docs/spec-worktrees.md",
+          "present": true
+        },
+        {
+          "path": "list.json",
+          "present": true
+        },
+        {
+          "path": "meta.json",
+          "present": true
+        },
+        {
+          "path": "repo.py",
+          "present": true
+        },
+        {
+          "path": "scripts/generate_dependency_audit.py",
+          "present": true
+        },
+        {
+          "path": "scripts/generate_task_inventory.py",
+          "present": true
+        },
+        {
+          "path": "tasks.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/__init__.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/approval.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/audit.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/cli.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/cli_engine.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/audit.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/checkpoint.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/cleanup.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/create.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/current.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/delete.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/doctor.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/link.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/list.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/modify.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/mount.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/move.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/review.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/show.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/status.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/unarchive.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/unlink.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commands/verify.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/commit_whitelist.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/constants.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/git_service.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/guard_engine.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/help_text.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/hooks.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/pipeline.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/pipeline_hooks.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/review_paths.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/store_inventory.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/task_id_allocator.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/task_service.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/utils.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/watch.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/workflows.py",
+          "present": true
+        },
+        {
+          "path": "tasks_ai/worktree_manager.py",
+          "present": true
+        },
+        {
+          "path": "test_create_logic.py",
+          "present": true
+        },
+        {
+          "path": "test_pairing_logic.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_all_transitions.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_backlog_to_rejected.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_cli_endpoints.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_cli_robustness.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_dev_isolation.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_epic_task_type.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_error_reporting.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_generate_dependency_audit.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_generate_task_inventory.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_lazy_task_creation.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_pairing.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_repo_provisioning.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_robustness.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_show_all.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_show_complete.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_status_reporting.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_synthetic_audit_patch_removal_user.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_task_662_user_tests.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_task_naming_user.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_tasks.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_usage_next_steps.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_vnext_migration_guide_user.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_workflow_registry.py",
+          "present": true
+        },
+        {
+          "path": "tests/test_worktree_system.py",
+          "present": true
+        }
+      ]
+    },
+    "create_call_sites": {
+      "status": "PASS",
+      "independent": {
+        "python_create_or_create_task_calls": 123,
+        "cli_create_argument_sites": 121,
+        "total_exact_code_sites": 244
+      },
+      "published_counts": {
+        "python_create_or_create_task_calls": 123,
+        "cli_create_argument_sites": 121,
+        "total_exact_code_sites": 244
+      },
+      "exact_site_sets_match": true
+    },
+    "task_692_discrepancies": {
+      "status": "PASS",
+      "resolved": {
+        "D01": true,
+        "D02": true,
+        "D03": true,
+        "D04": true,
+        "D05": true,
+        "D06": true
+      },
+      "published_resolutions": {
+        "D01": "hooks.py range corrected to 10-33",
+        "D02": "create-call-sites.txt published",
+        "D03": "source revision and troubleshooting references refreshed",
+        "D04": "physical-board ledger and counts regenerated as timestamped evidence; migration recomputes candidates from metadata at execution time",
+        "D05": "all task-692 omitted production consumers and newly discovered current-main watch/whitelist consumers assigned exact dispositions K01-K17",
+        "D06": "tracked main-content and protected-root hashes published separately"
+      },
+      "d01_hook_registry_range": {
+        "status": "PASS",
+        "class": "HookRegistry",
+        "start_line": 10,
+        "end_line": 33,
+        "expected_range": [
+          10,
+          33
+        ]
+      }
+    },
+    "omitted_production_consumers": {
+      "status": "PASS",
+      "matrix_ids": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09",
+        "K10",
+        "K11",
+        "K12",
+        "K13",
+        "K14",
+        "K15",
+        "K16",
+        "K17"
+      ],
+      "count": 17,
+      "rows": [
+        {
+          "id": "K01",
+          "path": "tasks_ai/git_service.py",
+          "expected_symbol": "get_next_logical_state",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K02",
+          "path": "tasks_ai/utils.py",
+          "expected_symbol": "perform_move",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K03",
+          "path": "tasks_ai/task_id_allocator.py",
+          "expected_symbol": "STATE_FOLDERS",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K04",
+          "path": "tasks_ai/guard_engine.py",
+          "expected_symbol": "STATE_FOLDERS",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K05",
+          "path": "tasks_ai/audit.py",
+          "expected_symbol": "patch",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K06",
+          "path": "tasks_ai/review_paths.py",
+          "expected_symbol": "review",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K07",
+          "path": "tasks_ai/cli_engine.py",
+          "expected_symbol": "find_task",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K08",
+          "path": "tasks_ai/__init__.py",
+          "expected_symbol": "TasksCLI",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K09",
+          "path": "tasks_ai/cli.py",
+          "expected_symbol": "_clear_delete_marks",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K10",
+          "path": "tasks_ai/cli.py",
+          "expected_symbol": "_auto_archive",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K11",
+          "path": "tasks_ai/cli.py",
+          "expected_symbol": "STATE_FOLDERS",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K12",
+          "path": "tasks_ai/cli.py",
+          "expected_symbol": "reconcile",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K13",
+          "path": "tasks_ai/cli.py",
+          "expected_symbol": "archive",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K14",
+          "path": "tasks_ai/cli.py",
+          "expected_symbol": "undo",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K15",
+          "path": "tasks_ai/cli.py",
+          "expected_symbol": "STATE_FOLDERS",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K16",
+          "path": "tasks_ai/watch.py",
+          "expected_symbol": "publish",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        },
+        {
+          "id": "K17",
+          "path": "tasks_ai/commit_whitelist.py",
+          "expected_symbol": "commit",
+          "matrix_disposition_present": true,
+          "source_symbol_present": true,
+          "status": "PASS"
+        }
+      ],
+      "failures": []
+    },
+    "final_workflow_identities": {
+      "status": "PASS",
+      "required_final_identities": {
+        "task": {
+          "Ty": "task",
+          "Wf": "task-workflow",
+          "Wv": 1
+        },
+        "code": {
+          "Ty": "code",
+          "Wf": "code-workflow",
+          "Wv": 1
+        }
+      },
+      "required_identities_documented": true,
+      "current_registry_literal_counts": {
+        "generic-task-workflow": 1,
+        "code-delivery-workflow": 1,
+        "task-workflow": 0,
+        "code-workflow": 0
+      },
+      "obsolete_identities_must_be_absent_after_migration": true
+    },
+    "protected_hashes": {
+      "status": "PASS",
+      "tracked_main_content": {
+        "path": "AGENTS.md",
+        "sha256": "694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85"
+      },
+      "protected_root": {
+        "path": "/home/vscode/git/tasks-ai/AGENTS.md",
+        "sha256": "e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e"
+      },
+      "protected_root_expected_sha256": "e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e",
+      "protected_root_unchanged": true,
+      "hashes_are_separate_scopes": true
+    }
+  },
+  "discrepancies": []
+}

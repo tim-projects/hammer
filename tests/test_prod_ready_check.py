@@ -87,7 +87,17 @@ class ProdReadyCheckTest(unittest.TestCase):
             f.write("base\n")
         with open(os.path.join(self.seed, "check.py"), "w", encoding="utf-8") as f:
             f.write("print('ok')\n")
-        git("add", "README.md", "check.py", cwd=self.seed)
+        with open(os.path.join(self.seed, "AGENTS.md"), "w", encoding="utf-8") as f:
+            f.write("base agents\n")
+        with open(
+            os.path.join(self.seed, "pyproject.toml"), "w", encoding="utf-8"
+        ) as f:
+            f.write(
+                '[tool.tasks_ai.repo]\ndefault_branch_commit_paths = ["AGENTS.md"]\n'
+            )
+        git(
+            "add", "README.md", "check.py", "AGENTS.md", "pyproject.toml", cwd=self.seed
+        )
         git("commit", "-m", "base", cwd=self.seed)
         git("init", "--bare", self.remote, cwd=self.seed)
         git("remote", "add", "origin", self.remote, cwd=self.seed)
@@ -222,22 +232,127 @@ class ProdReadyCheckTest(unittest.TestCase):
             any("hammer-prod-check-" in path for path in self.temp_worktrees())
         )
 
-    def test_dirty_shared_target_reports_required_cleanup(self):
+    def test_dirty_non_whitelisted_shared_target_fails_closed(self):
         self.add_provisioning_change()
+        dirty_path = os.path.join(self.repo, "README.md")
+        original = b"base\nlocal work\n"
+        with open(dirty_path, "wb") as f:
+            f.write(original)
         before = git("rev-parse", "main", cwd=self.repo).stdout.strip()
-        with open(os.path.join(self.repo, "README.md"), "a") as f:
-            f.write("local work\n")
-        cli = FakeCLI(self.git)
 
         with self.assertRaises(RuntimeError) as caught:
             ProdReadyCheckHook().execute(
-                cli, self.task, "PROVISIONING", "DONE", "/tmp/task"
+                FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
             )
 
         self.assertEqual("LOCAL_CHANGES_PRESENT", caught.exception.args[0])
         self.assertEqual(before, git("rev-parse", "main", cwd=self.repo).stdout.strip())
-        with open(os.path.join(self.repo, "README.md")) as f:
-            self.assertIn("local work", f.read())
+        with open(dirty_path, "rb") as f:
+            self.assertEqual(original, f.read())
+        self.assertEqual(
+            " M README.md\n",
+            git("status", "--porcelain", "--untracked-files=no", cwd=self.repo).stdout,
+        )
+
+    def test_dirty_whitelisted_shared_target_preserves_user_bytes(self):
+        self.add_provisioning_change()
+        dirty_path = os.path.join(self.repo, "AGENTS.md")
+        original = b"base agents\nlocal work\n"
+        with open(dirty_path, "wb") as f:
+            f.write(original)
+
+        ProdReadyCheckHook().execute(
+            FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
+        )
+
+        with open(dirty_path, "rb") as f:
+            self.assertEqual(original, f.read())
+        self.assertEqual(
+            " M AGENTS.md\n",
+            git("status", "--porcelain", "--untracked-files=no", cwd=self.repo).stdout,
+        )
+        self.assertEqual(
+            "base agents\n",
+            git("show", "main:AGENTS.md", cwd=self.repo).stdout,
+        )
+        self.assertNotEqual(
+            git("rev-parse", "main^", cwd=self.repo).stdout.strip(),
+            git("rev-parse", "main", cwd=self.repo).stdout.strip(),
+        )
+
+    def test_incoming_whitelist_allows_first_promotion_with_protected_dirt(self):
+        with open(
+            os.path.join(self.repo, "pyproject.toml"), "w", encoding="utf-8"
+        ) as f:
+            f.write("[tool.ruff]\n")
+        git("add", "pyproject.toml", cwd=self.repo)
+        git("commit", "-m", "remove bootstrap config", cwd=self.repo)
+        git("push", "origin", "main", cwd=self.repo)
+        self.add_provisioning_change()
+        git("checkout", "provisioning", cwd=self.repo)
+        with open(
+            os.path.join(self.repo, "pyproject.toml"), "w", encoding="utf-8"
+        ) as f:
+            f.write(
+                '[tool.tasks_ai.repo]\ndefault_branch_commit_paths = ["AGENTS.md"]\n'
+            )
+        git("add", "pyproject.toml", cwd=self.repo)
+        git("commit", "-m", "configure whitelist", cwd=self.repo)
+        git("checkout", "main", cwd=self.repo)
+        dirty_path = os.path.join(self.repo, "AGENTS.md")
+        original = b"base agents\nprotected local work\n"
+        with open(dirty_path, "wb") as f:
+            f.write(original)
+
+        ProdReadyCheckHook().execute(
+            FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
+        )
+
+        with open(dirty_path, "rb") as f:
+            self.assertEqual(original, f.read())
+        self.assertEqual(
+            " M AGENTS.md\n",
+            git("status", "--porcelain", "--untracked-files=no", cwd=self.repo).stdout,
+        )
+        self.assertEqual(
+            "base agents\n",
+            git("show", "main:AGENTS.md", cwd=self.repo).stdout,
+        )
+        self.assertIn(
+            "default_branch_commit_paths",
+            git("show", "main:pyproject.toml", cwd=self.repo).stdout,
+        )
+
+    def test_dirty_overlapping_shared_target_fails_before_history_change(self):
+        self.add_provisioning_change()
+        git("checkout", "provisioning", cwd=self.repo)
+        with open(os.path.join(self.repo, "AGENTS.md"), "a") as f:
+            f.write("provisioning change\n")
+        git("add", "AGENTS.md", cwd=self.repo)
+        git("commit", "-m", "overlap", cwd=self.repo)
+        git("checkout", "main", cwd=self.repo)
+        dirty_path = os.path.join(self.repo, "AGENTS.md")
+        original = b"base agents\nlocal work\n"
+        with open(dirty_path, "wb") as f:
+            f.write(original)
+        before = git("rev-parse", "main", cwd=self.repo).stdout.strip()
+
+        with self.assertRaises(RuntimeError) as caught:
+            ProdReadyCheckHook().execute(
+                FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
+            )
+
+        self.assertEqual("LOCAL_CHANGES_PRESENT", caught.exception.args[0])
+        self.assertEqual(before, git("rev-parse", "main", cwd=self.repo).stdout.strip())
+        self.assertEqual(
+            before, git("rev-parse", "origin/main", cwd=self.repo).stdout.strip()
+        )
+        with open(dirty_path, "rb") as f:
+            self.assertEqual(original, f.read())
+        self.assertEqual(
+            " M AGENTS.md\n",
+            git("status", "--porcelain", "--untracked-files=no", cwd=self.repo).stdout,
+        )
 
     def test_concurrent_merge_completes_while_production_check_runs(self):
         self.add_provisioning_change()
@@ -575,7 +690,7 @@ class FakeMoveCLI:
         self.tasks_path = tasks_path
         self.task_path = task_path
         self.pipeline = SimpleNamespace(
-            get_allowed_transitions=lambda _task_type: {"PROVISIONING": ["DONE"]},
+            get_allowed_transitions_for_task=lambda _task: {"PROVISIONING": ["DONE"]},
             validate_gate=lambda *args: True,
             git_merge_transition=lambda *args, **kwargs: None,
         )

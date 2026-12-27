@@ -12,9 +12,17 @@ from ..cli_errors import (
 )
 from ..constants import AUTO_CLEANUP_GRACE_PERIOD_SECONDS, STATE_FOLDERS
 from ..file_manager import FM
+from ..move_recovery import (
+    abort_move_transaction,
+    complete_move_transaction,
+    start_move_transaction,
+    sync_directory,
+    update_move_transaction,
+)
 from ..pipeline import PipelineError
 from ..review_paths import review_audit_path, review_patch_dir
 from ..utils import commit_task_paths, parse_filename, perform_move, store_lock
+from ..watch import notify_task_transition
 
 
 def run(cli, filename, new_status=None, yes=False, force=False):
@@ -118,7 +126,11 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
     task = FM.load(filepath_str)
     task_type, _ = parse_filename(os.path.basename(filepath_str))
     task_type = task.metadata.get("Ty") or task_type
-    allowed_transitions = cli.pipeline.get_allowed_transitions(task_type)
+    try:
+        allowed_transitions = cli.pipeline.get_allowed_transitions_for_task(task)
+    except PipelineError as exc:
+        cli.error("INVALID_WORKFLOW", detail=exc.kwargs.get("detail", str(exc)))
+        return False
 
     if force and current_state == "PR" and new_status == "PROVISIONING":
         try:
@@ -280,6 +292,13 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
     with store_lock(cli):
         original_state = FM.load(filepath_str).metadata.get("St")
         source_task = None
+        transaction = start_move_transaction(
+            cli,
+            os.path.basename(filepath_str),
+            current_state,
+            new_status,
+            original_state,
+        )
         try:
             # Both records declare the destination state while the move is in
             # flight, so readers can reject the stale source copy deterministically.
@@ -311,19 +330,31 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             new_task.metadata["St"] = new_status
             FM.dump(new_task, staged_task_path)
 
-            # Commit: Physical move
+            # Publish through a durable transaction. A process termination after
+            # the destination rename is recovered by completing source cleanup;
+            # a termination before publication is recovered by restoring source.
+            update_move_transaction(cli, transaction, "publishing")
             os.makedirs(os.path.dirname(new_filepath), exist_ok=True)
             if os.path.exists(new_filepath):
+                shutil.copytree(
+                    new_filepath, transaction["publish"], dirs_exist_ok=True
+                )
                 for item in os.listdir(staged_task_path):
                     src = os.path.join(staged_task_path, item)
-                    dst = os.path.join(new_filepath, item)
+                    dst = os.path.join(transaction["publish"], item)
                     if os.path.isdir(src):
                         shutil.copytree(src, dst, dirs_exist_ok=True)
                     else:
                         shutil.copy2(src, dst)
                 shutil.rmtree(staged_task_path)
+                os.rename(new_filepath, transaction["backup"])
+                sync_directory(os.path.dirname(transaction["backup"]))
+                os.rename(transaction["publish"], new_filepath)
+                sync_directory(os.path.dirname(transaction["publish"]))
             else:
                 os.rename(staged_task_path, new_filepath)
+            sync_directory(os.path.dirname(new_filepath))
+            update_move_transaction(cli, transaction, "published")
 
             # Cleanup original
             if os.path.exists(filepath_str):
@@ -338,10 +369,12 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
                     f"[{datetime.now().isoformat(sep=' ', timespec='seconds')}] "  # noqa: DTZ005
                     f"{current_state}->{new_status}\n"
                 )
+            sync_directory(os.path.dirname(filepath_str))
         except BaseException:
             # Cleanup staging on failure, including a hook's expected exit.
             if os.path.exists(staged_task_path):
                 shutil.rmtree(staged_task_path)
+            abort_move_transaction(cli, transaction)
             if os.path.exists(filepath_str):
                 if source_task is None:
                     source_task = FM.load(filepath_str)
@@ -373,5 +406,7 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
             audit_sibling,
             patches_dir,
         )
+        complete_move_transaction(cli, transaction)
 
+    notify_task_transition(cli, task, current_state, new_status)
     return True

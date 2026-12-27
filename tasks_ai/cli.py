@@ -44,6 +44,7 @@ from .pipeline_hooks import (
     ResearchGateHook,
     ReviewDiffHook,
     SaveProgressHook,
+    SecretScanHook,
     TaskRepairHook,
     TestingToReviewGateHook,
     ValidationHook,
@@ -131,6 +132,8 @@ class TasksCLI:
         )
         self.hook_registry.register_exit_hook("TESTING", TestingToReviewGateHook())
         self.hook_registry.register_exit_hook("STAGING", CleanWorkspaceHook())
+        self.hook_registry.register_exit_hook("STAGING", SecretScanHook())
+        self.hook_registry.register_exit_hook("PROVISIONING", SecretScanHook())
         self.hook_registry.register_enter_hook("PR", PRPatchRefreshHook())
 
         # Register ENTER hooks (Post-move actions)
@@ -271,6 +274,11 @@ class TasksCLI:
         # task up; its mutations run through a real command and are gated there.
         if command and command not in VERSION_CHECK_EXEMPT_COMMANDS:
             self._check_store_version()
+
+        if os.path.exists(self.tasks_path) and command not in {"init", "restore"}:
+            from .move_recovery import recover_move_transactions
+
+            recover_move_transactions(self)
 
         if (
             os.path.exists(self.tasks_path)
@@ -736,7 +744,7 @@ class TasksCLI:
         # pre-commit hook
         with open(os.path.join(hook_dir, "pre-commit"), "w") as f:
             f.write(
-                f'#!/bin/bash\n\ntarget_branch=$(git rev-parse --abbrev-ref HEAD)\n{default_branch_snippet}\n\n# Allow the default branch plus the pipeline branches\nif [[ "$target_branch" == "$default_branch" || "$target_branch" == "staging" || "$target_branch" == "testing" || "$target_branch" == "provisioning" ]]; then\n    exit 0\nfi\n\n# Block non-conformant branch names\n# Convention: <id>-<type>-<title> or <id>-<STAGE>\nif [[ ! "$target_branch" =~ ^[0-9]+-(task|issue|docs|epic)-[a-zA-Z0-9-]+$ && ! "$target_branch" =~ ^[0-9]+-(PROGRESSING|TESTING|STAGING|PR)$ ]]; then\n    echo "❌ Branch name \'$target_branch\' does not conform to convention: <id>-<type>-<title>."\n    echo "Use \'hammer tasks create\' to create a conformant feature branch."\n    exit 1\nfi'
+                f'#!/bin/bash\n\ntarget_branch=$(git rev-parse --abbrev-ref HEAD)\n{default_branch_snippet}\n\n# Allow the default branch plus the pipeline branches\nif [[ "$target_branch" == "$default_branch" || "$target_branch" == "staging" || "$target_branch" == "testing" || "$target_branch" == "provisioning" ]]; then\n    exit 0\nfi\n\n# Block non-conformant branch names\n# Convention: <id>-<type>-<title> or <id>-<STAGE>\nif [[ ! "$target_branch" =~ ^[0-9]+-(task|code|issue|docs|epic|test|cyber|goal)-[a-zA-Z0-9-]+$ && ! "$target_branch" =~ ^[0-9]+-(PROGRESSING|TESTING|STAGING|PR)$ ]]; then\n    echo "❌ Branch name \'$target_branch\' does not conform to convention: <id>-<type>-<title>."\n    echo "Use \'hammer tasks create\' to create a conformant feature branch."\n    exit 1\nfi'
             )
         os.chmod(os.path.join(hook_dir, "pre-commit"), 0o755)
 
@@ -1153,6 +1161,9 @@ class TasksCLI:
         unlink_cmd.run(self, filename, blocked_by)
 
     def reconcile(self, target=None, all=False, dry_run=False):
+        from .move_recovery import recover_move_transactions
+
+        recover_move_transactions(self)
         if target:
             self.require_current_record(target)
         if not target and not all:
@@ -1216,10 +1227,10 @@ class TasksCLI:
                         main_sha
                         and branch_sha
                         and self._run_git(
-                            ["merge-base", branch_sha, default_branch],
+                            ["merge-base", "--is-ancestor", branch_sha, default_branch],
                             cwd=self.context.main_repo_root,
-                        ).stdout.strip()
-                        == main_sha
+                        ).returncode
+                        == 0
                     ):
                         candidates.append(
                             {
@@ -1275,17 +1286,17 @@ class TasksCLI:
                 if not default_branch:
                     print(f"⚠️ Skipping {branch}: no canonical 'main' branch found.")
                     continue
-                main_sha = self._run_git(
-                    ["rev-parse", default_branch], cwd=self.root
-                ).stdout.strip()
                 branch_sha = self._run_git(
                     ["rev-parse", branch], cwd=self.context.main_repo_root
                 ).stdout.strip()
-                merge_base = self._run_git(
-                    ["merge-base", branch_sha, default_branch],
-                    cwd=self.context.main_repo_root,
-                ).stdout.strip()
-                if merge_base == main_sha:
+                merged = (
+                    self._run_git(
+                        ["merge-base", "--is-ancestor", branch_sha, default_branch],
+                        cwd=self.context.main_repo_root,
+                    ).returncode
+                    == 0
+                )
+                if merged:
                     candidates.append(item)
                 else:
                     print(f"⚠️ Skipping {branch}: Not fully merged.")

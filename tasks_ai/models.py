@@ -13,6 +13,11 @@ class Task:
         return self.metadata.get(key, default)
 
     @property
+    def corrupted(self):
+        # True when metadata is empty/unparseable (the task record is corrupted).
+        return not self.metadata
+
+    @property
     def content(self):
         lines = [self.metadata.get("Ti", "")]
         parts_order = [
