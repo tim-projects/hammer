@@ -594,9 +594,9 @@ class TasksCLI:
                 path = os.path.join(target_dir, item)
                 if os.path.isdir(path):
                     done_date = self._transition_datetime(path, "DONE")
-                    if done_date and (
-                        now - done_date
-                    ) > timedelta(seconds=AUTO_CLEANUP_GRACE_PERIOD_SECONDS):
+                    if done_date and (now - done_date) > timedelta(
+                        seconds=AUTO_CLEANUP_GRACE_PERIOD_SECONDS
+                    ):
                         self.log(f"Auto-archiving: {item}")
                         self._move_logic(item, "ARCHIVED", force=True, yes=False)
 

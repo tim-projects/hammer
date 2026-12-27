@@ -102,7 +102,11 @@ def test_sweep_deletes_only_aged_archived_and_rejected_records(tmp_path, monkeyp
     (fresh / "activity.log").write_text(f"[{current}] DONE->ARCHIVED\n")
 
     committed = []
-    monkeypatch.setattr(cli_module, "commit_task_paths", lambda _cli, path, message: committed.append((path, message)))
+    monkeypatch.setattr(
+        cli_module,
+        "commit_task_paths",
+        lambda _cli, path, message: committed.append((path, message)),
+    )
     cli = FakeCLI(tmp_path, "DONE")
     cli.tasks_path = str(tmp_path)
     cli.log = cli.messages.append
