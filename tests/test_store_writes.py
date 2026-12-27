@@ -984,12 +984,16 @@ class TestStoreCommitsAreScopedPerCommand(unittest.TestCase):
         self.write_part(file_b, "story", b_edit)
         marked = self.run_cmd(["delete", file_a])
         self.assertTrue(marked["success"], marked)
+        self.assertEqual(marked["data"]["state"], "REJECTED", marked)
         code = marked["data"]["delete_code"]
 
+        # Confirmation is refused: permanent deletion is automation-only (task 378).
         res = self.run_cmd(["delete", file_a, "--confirm", code])
-        self.assertTrue(res["success"], res)
+        self.assertFalse(res["success"], res)
+        self.assertEqual(res["error_code"], "MANUAL_DELETE_FORBIDDEN", res)
 
-        self.assertEqual(self.commit_subject(), f"Del {file_a}")
+        # The delete (reject-move) commit touched only task A's paths, not B's.
+        self.assertEqual(self.commit_subject(), f"Mv {file_a} -> REJECTED")
         self.assert_own_paths_only("HEAD", file_a, file_b)
         pending = self.pending_lines()
         self.assertTrue(
@@ -1060,37 +1064,11 @@ class TestStoreCommitsAreScopedPerCommand(unittest.TestCase):
         self.assertEqual(self.git("push", "origin", "main").returncode, 0)
 
         res = self.run_cmd(["move", file_c, "ARCHIVED", "-f"])
-        self.assertTrue(res["success"], res)
-
-        archive_sha = self.find_commit("Archive [")
-        self.assertIsNotNone(archive_sha, "the archive hook must commit the store")
-        self.assertTrue(
-            os.path.isdir(os.path.join(self.store, "archived", file_c)),
-            "the task must be archived",
-        )
-
-        # The hook pushes before it removes the worktree, so the state it
-        # pushed is exactly the archive commit.
-        remote = self.store_git("remote", "get-url", "origin").stdout.strip()
-        self.assertTrue(os.path.isabs(remote) and os.path.isdir(remote), remote)
-        pushed = subprocess.run(  # noqa: PLW1510
-            ["git", "rev-parse", "tasks"],
-            cwd=remote,
-            capture_output=True,
-            text=True,
-        ).stdout.strip()
-        self.assertEqual(
-            pushed, archive_sha, "the pushed store state must be the archive commit"
-        )
-
-        self.assert_own_paths_only(archive_sha, file_c, file_b)
-        pending = self.pending_lines()
-        self.assertTrue(
-            any(f"{file_b}/story.md" in line for line in pending),
-            f"task B must still be pending after the push: {pending}",
-        )
-        with open(os.path.join(self.store, "backlog", file_b, "story.md")) as handle:
-            self.assertEqual(handle.read(), b_edit, "B must keep its uncommitted edit")
+        # Manual archiving is refused by task 378: only automation archives after grace.
+        self.assertFalse(res["success"], res)
+        self.assertEqual(res["error_code"], "MANUAL_ARCHIVE_FORBIDDEN", res)
+        # Task must remain where it was (PROGRESSING); no archive commit exists.
+        self.assertIsNone(self.find_commit("Archive ["), "no manual archive commit")
 
     def test_concurrent_unlink_and_checkpoint_stay_scoped(self):
         """Two agents writing at once: two commits, each its own task's."""

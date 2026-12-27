@@ -234,11 +234,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Bypass exit gates (validation, guard). The bypass is recorded by the post-move hook and surfaces in `guard scan`.",
     )
-    del_p = subparsers.add_parser(
-        "delete", help="Permanently remove a task and its logs."
-    )
+    del_p = subparsers.add_parser("delete", help="Reject a task for automatic cleanup.")
     del_p.add_argument("filename")
-    del_p.add_argument("--confirm", help="Confirmation code.")
+    del_p.add_argument(
+        "--confirm", help="Refused: permanent deletion is automation-only."
+    )
     mnt_p = subparsers.add_parser("mount", help="Mount (create/open) a task worktree.")
     mnt_p.add_argument("id", help="Task Id.")
     rec_p = subparsers.add_parser(
