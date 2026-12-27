@@ -22,12 +22,14 @@
   "St": "PR",
   "Rc": "PASSED",
   "Vp": true,
-  "Ap": "",
+  "Ap": "APPROVED",
   "ApMd5": {},
-  "ApAt": null,
-  "ApBase": "",
+  "ApAt": 1798355659.473634,
+  "ApBase": "c436caf7fe715a9b93b7bbf0793736f3efa2bf38",
   "Rv": 2,
-  "ApSha256": {},
+  "ApSha256": {
+    "tests_test_vnext_legacy_removal_user.py.patch": "ed3a93e3ce38086540d1dc8c10acbe7f24d9f70a20d0ca59966ef10359c05c24"
+  },
   "Reviewed": true,
   "AuditPassed": false,
   "PatchGenTime": 1798355578.038424,
