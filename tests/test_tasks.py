@@ -379,13 +379,14 @@ class TestTasksAI(unittest.TestCase):
             res = self.run_cmd(move_args)
             self.assertTrue(res["success"], f"Failed move to {state}: {res}")
 
-        # Archive (Needs branch merged to main and -y)
+        # Manual archiving is refused (task 378): only automation archives after grace.
         self.git_checkout_main()
         subprocess.run(  # noqa: PLW1510
             ["git", "merge", branch], cwd=self.dev_repo_dir, capture_output=True
         )
         res = self.run_cmd(["move", issue_file, "ARCHIVED", "-y"])
-        self.assertTrue(res["success"], res)
+        self.assertFalse(res["success"], res)
+        self.assertEqual(res["error_code"], "MANUAL_ARCHIVE_FORBIDDEN")
 
         # Now unblocked - verify PROGRESSING -> READY is forbidden
         res = self.run_cmd(["move", task_file, "READY"])
