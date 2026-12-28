@@ -1120,6 +1120,10 @@ class TasksCLI:
         checkpoint_cmd.run(self, filename)
 
     def create(self, title, task_type="task", priority=None, **kwargs):
+        # The task ID allocator is the sole source of truth for task IDs: a
+        # caller must never be able to supply a custom/numeric ID at creation.
+        if "id" in kwargs:
+            self.error("CUSTOM_TASK_ID_NOT_ALLOWED")
         from .commands import create as create_cmd
 
         create_cmd.run(self, title, task_type=task_type, priority=priority, **kwargs)
