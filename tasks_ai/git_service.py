@@ -457,6 +457,56 @@ class GitService:
             return None
         return [path for path in result.stdout.split("\0") if path]
 
+    def resolve_tasks_gitlink_conflict(
+        self, worktree_path: str, env: dict[str, str] | None = None
+    ) -> bool:
+        """Resolve a sole .tasks gitlink conflict in favor of the target side."""
+        conflicts = self.run(
+            ["diff", "--name-only", "--diff-filter=U", "-z"],
+            cwd=worktree_path,
+            env=env,
+            check=False,
+        )
+        if conflicts.returncode != 0:
+            return False
+        paths = [path for path in conflicts.stdout.split("\0") if path]
+        if paths != [".tasks"]:
+            return False
+
+        unmerged = self.run(
+            ["ls-files", "-u", "-z", "--", ".tasks"],
+            cwd=worktree_path,
+            env=env,
+            check=False,
+        )
+        if unmerged.returncode != 0:
+            return False
+        ours = None
+        for entry in unmerged.stdout.split("\0"):
+            if not entry:
+                continue
+            metadata, path = entry.split("\t", 1)
+            mode, _sha, stage = metadata.split()
+            if path != ".tasks":
+                return False
+            if stage == "2":
+                if mode != "160000":
+                    return False
+                ours = _sha
+        if ours is None:
+            return False
+
+        resolved = self.run(
+            ["update-index", "--cacheinfo", f"160000,{ours},.tasks"],
+            cwd=worktree_path,
+            env=env,
+            check=False,
+        )
+        if resolved.returncode != 0:
+            return False
+        self.log("Resolved .tasks gitlink conflict from the target side")
+        return True
+
     def merge_branches(
         self,
         src: str,
@@ -467,6 +517,7 @@ class GitService:
         pull: bool = True,
         expected_source: str | None = None,
         expected_target: str | None = None,
+        tolerate_tasks_gitlink_conflict: bool = False,
     ):
         """Robustly merge one branch into another with pull/push orchestration.
 
@@ -484,6 +535,7 @@ class GitService:
                 pull,
                 expected_source,
                 expected_target,
+                tolerate_tasks_gitlink_conflict,
             )
 
     def _merge_branches_locked(
@@ -496,6 +548,7 @@ class GitService:
         pull: bool = True,
         expected_source: str | None = None,
         expected_target: str | None = None,
+        tolerate_tasks_gitlink_conflict: bool = False,
     ):
         repo_root = cwd or self.context.main_repo_root
 
@@ -508,17 +561,28 @@ class GitService:
         # 2. A shared checkout may contain tracked edits. Only configured
         # default-branch paths may remain dirty; all other paths fail closed.
         preserve_dirty_target = False
+        preserve_tasks_gitlink = False
         dirty_paths: list[str] = []
         incoming_paths: list[str] = []
         if os.path.realpath(repo_root) == os.path.realpath(self.context.main_repo_root):
             dirty_paths = self._dirty_tracked_paths(repo_root)
             if dirty_paths:
+                if tolerate_tasks_gitlink_conflict and dirty_paths == [".tasks"]:
+                    index_entry = self.run(
+                        ["ls-files", "-s", "--", ".tasks"],
+                        cwd=repo_root,
+                        check=False,
+                    )
+                    preserve_tasks_gitlink = index_entry.returncode == 0 and any(
+                        line.startswith("160000 ")
+                        for line in index_entry.stdout.splitlines()
+                    )
                 whitelist = set(self._default_branch_commit_paths(repo_root))
                 whitelist.update(
                     self._default_branch_commit_paths(repo_root, config_ref=src)
                 )
                 non_whitelisted = sorted(set(dirty_paths) - whitelist)
-                if non_whitelisted:
+                if non_whitelisted and not preserve_tasks_gitlink:
                     from .cli_errors import PipelineDirtyTarget
 
                     raise PipelineDirtyTarget(target, non_whitelisted)
@@ -542,7 +606,7 @@ class GitService:
                     raise PipelineMergeConflict(src, target)
                 incoming_paths = incoming
                 overlap = sorted(set(dirty_paths).intersection(incoming_paths))
-                if overlap:
+                if overlap and not preserve_tasks_gitlink:
                     from .cli_errors import PipelineDirtyTarget
 
                     raise PipelineDirtyTarget(target, overlap)
@@ -607,17 +671,30 @@ class GitService:
             )
 
             if merge_res.returncode != 0:
-                # Abort leaves no conflict markers and no in-progress merge for the
-                # next command to trip over, then the caller reports MERGE_CONFLICT.
-                self.run(
-                    ["merge", "--abort"],
-                    cwd=repo_root,
-                    env=merge_env,
-                    check=False,
-                )
-                from .cli_errors import PipelineMergeConflict
+                if (
+                    tolerate_tasks_gitlink_conflict
+                    and self.resolve_tasks_gitlink_conflict(repo_root, env=merge_env)
+                ):
+                    commit = self.run(
+                        ["commit", "--no-edit"],
+                        cwd=repo_root,
+                        env=merge_env,
+                        log_success=False,
+                    )
+                    if commit.returncode == 0:
+                        merge_res = commit
+                if merge_res.returncode != 0:
+                    # Abort leaves no conflict markers and no in-progress merge for the
+                    # next command to trip over, then the caller reports MERGE_CONFLICT.
+                    self.run(
+                        ["merge", "--abort"],
+                        cwd=repo_root,
+                        env=merge_env,
+                        check=False,
+                    )
+                    from .cli_errors import PipelineMergeConflict
 
-                raise PipelineMergeConflict(src, target)
+                    raise PipelineMergeConflict(src, target)
 
             after = self.run(["rev-parse", target], cwd=repo_root).stdout.strip()
             if preserve_dirty_target and after != before:
@@ -627,6 +704,8 @@ class GitService:
                 sync_paths = [
                     path for path in incoming_paths if path not in dirty_paths
                 ]
+                if preserve_tasks_gitlink:
+                    sync_paths.append(".tasks")
                 if sync_paths:
                     reset = self.run(
                         ["reset", "--quiet", target, "--", *sync_paths],

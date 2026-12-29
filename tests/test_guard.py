@@ -477,6 +477,56 @@ class TestGuardCache(GuardTestBase):
         self.assertLess(elapsed, 1.0, f"guard verdict took {elapsed:.2f}s")
 
 
+class TestGuardStoreFreshness(GuardTestBase):
+    """Filesystem-only task-store changes must invalidate the guard cache.
+
+    Git refs do not change when a task-state folder is added or removed, so a
+    warm cache must go stale on the next scan without `hammer guard rebuild`.
+    """
+
+    def _add_duplicate(self, task_id, folder):
+        """Copy a task folder into another state folder (no git ref change)."""
+        src = self.task_path(task_id, "backlog", folder)
+        dst = os.path.join(self.dev_tasks_dir, "progressing", folder)
+        shutil.copytree(src, dst)
+        return dst
+
+    def _refs(self):
+        return self.git(["for-each-ref", "--format=%(refname)"]).stdout
+
+    def test_added_duplicate_appears_without_rebuild(self):
+        folder = self.create_task(counter_value=BASE_ID - 1)
+        before_refs = self._refs()
+        # Warm the cache with a single state folder present.
+        self.assertNotIn(("GUARD_STATE_DUPLICATE", BASE_ID), self.codes_for(BASE_ID))
+        # Filesystem-only addition: no git ref changes.
+        self._add_duplicate(BASE_ID, folder)
+        self.assertEqual(before_refs, self._refs())
+        # A plain scan (no rebuild) must now report the duplicate.
+        self.assertIn(("GUARD_STATE_DUPLICATE", BASE_ID), self.codes_for(BASE_ID))
+
+    def test_removed_duplicate_disappears_without_rebuild(self):
+        folder = self.create_task(counter_value=BASE_ID - 1)
+        dst = self._add_duplicate(BASE_ID, folder)
+        self.assertIn(("GUARD_STATE_DUPLICATE", BASE_ID), self.codes_for(BASE_ID))
+        # Filesystem-only removal: no git ref changes.
+        before_refs = self._refs()
+        shutil.rmtree(dst)
+        self.assertEqual(before_refs, self._refs())
+        # A plain scan (no rebuild) must no longer report the duplicate.
+        self.assertNotIn(("GUARD_STATE_DUPLICATE", BASE_ID), self.codes_for(BASE_ID))
+
+    def test_ref_change_still_invalidates_cache(self):
+        """Git-ref invalidation remains compatible with the new fingerprint."""
+        self.create_task(counter_value=BASE_ID - 1)
+        base = self.codes_for(BASE_ID)
+        self.git(["branch", f"{BASE_ID}-issue-collision"])
+        after = self.codes_for(BASE_ID)
+        # Re-scanning after the ref change adds the duplicate-id finding.
+        self.assertEqual(after - base, {("GUARD_DUPLICATE_ID", BASE_ID)})
+        self.assertEqual(base - after, set())
+
+
 class TestGuardIntegration(GuardTestBase):
     """Git hooks and the hammer dispatcher."""
 

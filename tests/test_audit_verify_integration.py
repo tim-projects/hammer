@@ -905,6 +905,56 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         self.assertTrue(res["success"], res)
         self.assertEqual(self.get_meta(task_file).get("Rc"), "PASSED")
 
+    def test_verify_refreshes_audit_hash_for_rc_passed_patched_task(self):
+        """A patched task with Rc=PASSED refreshes its audit hash on re-verify.
+
+        Regression: verify previously skipped update_audit_hash whenever
+        RegressionCheck=PASSED, so a changed proof left .audit_hash stale and
+        terminal promotion failed with INTEGRITY_MISMATCH.
+        """
+        task_file = self.create_and_reach_review(
+            "Hash Refresh Rc Passed Task", "code.py"
+        )
+        self.complete_review_gate(task_file)
+        self.assertEqual(self.get_meta(task_file).get("Rc"), "PASSED")
+
+        task_path = os.path.join(self.dev_tasks_dir, "review", task_file)
+        hash_path = os.path.join(task_path, ".audit_hash")
+        self.assertTrue(os.path.exists(hash_path), "audit hash must exist after verify")
+
+        with open(hash_path) as f:
+            hash_before = f.read().strip()
+
+        # Re-verify with a new proof while Rc stays PASSED.
+        res = self.run_cmd(
+            [
+                "verify",
+                task_file,
+                "--proof",
+                "Second proof after regression check passed.",
+            ]
+        )
+        self.assertTrue(res["success"], f"re-verify failed: {res}")
+
+        with open(hash_path) as f:
+            hash_after = f.read().strip()
+
+        self.assertNotEqual(
+            hash_before, hash_after, "audit hash must refresh after proof change"
+        )
+
+        # Terminal integrity must pass without demotion or force transitions.
+        import types
+
+        from tasks_ai.pipeline import PipelineService
+
+        pipeline = PipelineService(types.SimpleNamespace(tasks_path=self.dev_tasks_dir))
+        pipeline.check_audit_integrity(
+            types.SimpleNamespace(tasks_path=self.dev_tasks_dir),
+            str(self.get_meta(task_file).get("Id")),
+            task_path,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
