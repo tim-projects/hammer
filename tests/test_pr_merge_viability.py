@@ -39,10 +39,21 @@ def git(*args, cwd, check=True):
 
 
 class FakeWorktrees:
-    def __init__(self, path):
+    def __init__(self, git_service, path):
+        self.git = git_service
         self.path = path
 
     def get_worktree_path(self, task_id):
+        return self.path
+
+    def ensure_shared_worktree(self, branch, base_ref=None):
+        # Reuse a worktree Git already registers for the branch (e.g. a
+        # provisioning worktree registered outside .task-worktrees), mirroring
+        # WorktreeManager.ensure_shared_worktree, before falling back to the
+        # repo's own checkout.
+        existing = self.git.worktree_path_for_branch(branch)
+        if existing:
+            return existing
         return self.path
 
 
@@ -90,7 +101,7 @@ class PRMergeViabilityTest(unittest.TestCase):
             dev=False,
         )
         self.git = GitService(context)
-        self.git._worktree_manager = FakeWorktrees(self.repo)
+        self.git._worktree_manager = FakeWorktrees(self.git, self.repo)
         self.cli = FakeCLI(self.git, self.tasks)
 
     def tearDown(self):

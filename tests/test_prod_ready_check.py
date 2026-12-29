@@ -245,7 +245,7 @@ class ProdReadyCheckTest(unittest.TestCase):
                 FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
             )
 
-        self.assertEqual("LOCAL_CHANGES_PRESENT", caught.exception.args[0])
+        self.assertEqual("DIRTY_MERGE_TARGET", caught.exception.args[0])
         self.assertEqual(before, git("rev-parse", "main", cwd=self.repo).stdout.strip())
         with open(dirty_path, "rb") as f:
             self.assertEqual(original, f.read())

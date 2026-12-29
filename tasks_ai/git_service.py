@@ -5,6 +5,7 @@ import tempfile
 
 from .cli_errors import (
     PipelineBranchMissing,
+    PipelineDirtyTarget,
     PipelineDirtyWorktree,
     PipelineMergeConflict,
 )
@@ -955,9 +956,18 @@ class GitService:
         conflicts = self.merge_tree_conflicts(pr_ref, "provisioning")
         if conflicts:
             raise PipelineMergeConflict(pr_ref, "provisioning", conflicts)
-        target_cwd = (
-            self.worktree_path_for_branch("provisioning") or self.context.main_repo_root
+        default_branch = self.get_default_branch()
+        # The provisioning funnel is a shared target: it is always merged
+        # through its explicitly owned dedicated worktree, never through the
+        # main checkout. Create it idempotently when missing.
+        target_cwd = self.worktrees.ensure_shared_worktree(
+            "provisioning", base_ref=default_branch
         )
+        if not target_cwd:
+            raise PipelineBranchMissing("provisioning")
+        dirty = self._dirty_tracked_paths(target_cwd)
+        if dirty:
+            raise PipelineDirtyTarget("provisioning", dirty)
         return self.merge_branches(
             pr_ref,
             "provisioning",
@@ -1060,6 +1070,7 @@ class GitService:
         task_id = require_task_metadata(task, "Id")
         branch = require_task_metadata(task, "Br")
         repo_root = self.context.main_repo_root
+        from .cli_errors import PipelineBranchMissing
 
         # Refuse dirty task worktrees before creating refs or merging anything.
         wt_path = self.worktrees.get_worktree_path(str(task_id))
@@ -1122,6 +1133,18 @@ class GitService:
                         f"Branch {src_branch} does not exist locally. Skipping merge."
                     )
                     return
+                cwd = repo_root
+                if target_branch == default_branch:
+                    # The default branch is a shared target: promote through its
+                    # explicitly owned dedicated worktree so the main checkout
+                    # (and any unrelated work left in it) is never touched.
+                    target_wt = self.worktrees.ensure_shared_worktree(default_branch)
+                    if not target_wt:
+                        raise PipelineBranchMissing(default_branch)
+                    dirty = self._dirty_tracked_paths(target_wt)
+                    if dirty:
+                        raise PipelineDirtyTarget(default_branch, dirty)
+                    cwd = target_wt
                 self.log(
                     f"Performing pipeline promotion: {src_branch} -> {target_branch}"
                 )
@@ -1130,6 +1153,7 @@ class GitService:
                     target_branch,
                     message=f"[{task_id}] merge: {src_branch} into {target_branch}",
                     yes=True,
+                    cwd=cwd,
                 )
 
         # Auto-save .tasks after successful DONE promotion
