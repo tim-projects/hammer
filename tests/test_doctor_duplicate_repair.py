@@ -13,9 +13,6 @@ import subprocess
 
 from tests.hammer_test_base import HammerTestBase, dev_repo_path
 
-TECH = "Sufficiently long technical description here to pass validation"
-CRITERIA = "Sufficiently long acceptance criteria here to pass validation"
-PLAN = "Sufficiently long planning details here to pass validation"
 TITLE = "Duplicate State Record Probe"
 BASE_ID = 9100
 
