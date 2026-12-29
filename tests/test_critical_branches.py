@@ -140,6 +140,9 @@ class CriticalBranchTestCase(unittest.TestCase):
             def get_worktree_path(self, task_id):
                 return worktree
 
+            def ensure_shared_worktree(self, branch, base_ref=None):
+                return worktree
+
         context = types.SimpleNamespace(
             repo_root=self.repo_dir,
             main_repo_root=self.repo_dir,
@@ -183,6 +186,9 @@ class CriticalBranchTestCase(unittest.TestCase):
             def get_worktree_path(self, task_id):
                 return None
 
+            def ensure_shared_worktree(self, branch, base_ref=None):
+                return None
+
         git(["branch", "-D", "testing"], self.repo_dir)
         git(["branch", "-D", "staging"], self.repo_dir)
         context = types.SimpleNamespace(
@@ -192,7 +198,9 @@ class CriticalBranchTestCase(unittest.TestCase):
             dev=False,
         )
         service = GitService(context)
-        service._worktree_manager = Worktrees()
+        wt = Worktrees()
+        wt.ensure_shared_worktree = lambda branch, base_ref=None: self.repo_dir if branch == "main" else None
+        service._worktree_manager = wt
         task = types.SimpleNamespace(
             metadata={"Br": "449-task-critical-branches", "Id": "449"}
         )
