@@ -97,6 +97,8 @@ class FM:
             _atomic_write(path, content)
             return
 
+        if os.path.isfile(path):
+            os.remove(path)
         os.makedirs(path, exist_ok=True)
         meta_path = os.path.join(path, "meta.json")
         _atomic_write(
