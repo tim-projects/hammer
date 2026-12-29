@@ -393,125 +393,125 @@ def run(cli, fix=False):
                     )
                 )
 
-        # Shared pipeline targets own dedicated worktrees named after the
-        # branch: provisioning and the default branch must never drift from
-        # their directory name, checked-out branch, or reported path.
-        default_branch = cli.git.get_default_branch()
-        shared_branches = {b for b in ("provisioning", default_branch) if b}
-        for entry in cli.git.worktrees.managed_worktrees():
-            branch = entry.get("branch")
-            path = entry.get("path")
-            if (
-                branch in shared_branches
-                and path
-                and not worktree_path_matches(
-                    path, cli.git.worktrees.worktrees_base, branch
-                )
+        # If there are inconsistencies and fix is enabled, repair them
+        if inconsistencies and fix:
+            # Determine the correct directory name
+            correct_dir_name = expected_dir
+
+            # Determine target state folder based on metadata state or current folder
+            target_state = task.metadata.get("St", state)
+            target_folder = STATE_FOLDERS.get(target_state, state)
+            target_path = os.path.join(
+                cli.tasks_path, target_folder, correct_dir_name
+            )
+
+            # Only move if directory name is wrong or state folder is wrong
+            if item != correct_dir_name or state != target_state:
+                # Ensure target doesn't already exist
+                if not os.path.exists(target_path):
+                    # Move the directory to the correct state folder
+                    shutil.move(item_path, target_path)
+                    item_path = target_path  # Update path for subsequent operations
+
+                    # Log the move
+                    cli.log(
+                        f"Moved task directory: {item} [{state}] -> {correct_dir_name} [{target_state}]"
+                    )
+                else:
+                    cli.log(
+                        f"Cannot move {item} to {target_path}: target already exists"
+                    )
+                    # Skip fixing if target exists to avoid data loss
+                    inconsistencies = [
+                        (
+                            "state-mismatch",
+                            f"{item} in {state}",
+                            f"{correct_dir_name} in {target_state}",
+                        )
+                    ]
+
+            # Fix metadata.Id if wrong
+            id_changed = False
+            if not (
+                metadata_id
+                and str(metadata_id).isdigit()
+                and int(metadata_id) == correct_id
             ):
+                task.metadata["Id"] = correct_id
+                id_changed = True
+
+            # Fix metadata.Br if wrong (independent of Id fix)
+            if not (
+                branch_from_metadata
+                and isinstance(branch_from_metadata, str)
+                and branch_from_metadata == expected_br
+            ):
+                task.metadata["Br"] = expected_br
+                id_changed = True
+
+            # Fix state mismatch if needed
+            if metadata_state and metadata_state != target_state:
+                task.metadata["St"] = target_state
+                id_changed = True
+
+            if id_changed:
+                # Save the fixed metadata
+                FM.dump(task, item_path)
+                cli.log(
+                    f"Fixed metadata for task {item_path}: Id={correct_id}, Br={expected_br}, St={target_state}"
+                )
+
+            # If we moved the directory, we need to reload the task for git operations
+            if item != correct_dir_name or state != target_state:
+                task = FM.load(item_path)
+
+            # Git operations to record the fixes. Scoped to this task's
+            # old and new paths: the store-wide add this replaces committed
+            # every other agent's pending work as 'Doctor: fixed...'.
+            commit_task_paths(
+                cli,
+                item_path,
+                f"Doctor: fixed task inconsistencies for {correct_dir_name}",
+                os.path.join(state_path, item),
+            )
+
+        # Report bugs (whether fixed or not)
+        if inconsistencies:
+            for field, actual, expected in inconsistencies:
                 bugs.append(
                     {
-                        "id": f"shared-worktree-{branch}",
-                        "title": f"Shared worktree branch mismatch: {branch}",
-                        "repro": "Run 'hammer tasks doctor' to see shared worktree mismatches",
-                        "expected": f"worktree directory for {branch} is '{branch}'",
-                        "actual": f"worktree directory is '{os.path.basename(path or '')}'",
+                        "id": f"{state}-{item}-{field}",
+                        "title": f"Task {field} mismatch: {item}",
+                        "repro": "Run 'hammer tasks list' to see task ID/branch mismatches",
+                        "expected": f"{field} should be '{expected}'",
+                        "actual": f"{field} is '{actual}'",
                     }
                 )
 
-            # If there are inconsistencies and fix is enabled, repair them
-            if inconsistencies and fix:
-                # Determine the correct directory name
-                correct_dir_name = expected_dir
-
-                # Determine target state folder based on metadata state or current folder
-                target_state = task.metadata.get("St", state)
-                target_folder = STATE_FOLDERS.get(target_state, state)
-                target_path = os.path.join(
-                    cli.tasks_path, target_folder, correct_dir_name
-                )
-
-                # Only move if directory name is wrong or state folder is wrong
-                if item != correct_dir_name or state != target_state:
-                    # Ensure target doesn't already exist
-                    if not os.path.exists(target_path):
-                        # Move the directory to the correct state folder
-                        shutil.move(item_path, target_path)
-                        item_path = target_path  # Update path for subsequent operations
-
-                        # Log the move
-                        cli.log(
-                            f"Moved task directory: {item} [{state}] -> {correct_dir_name} [{target_state}]"
-                        )
-                    else:
-                        cli.log(
-                            f"Cannot move {item} to {target_path}: target already exists"
-                        )
-                        # Skip fixing if target exists to avoid data loss
-                        inconsistencies = [
-                            (
-                                "state-mismatch",
-                                f"{item} in {state}",
-                                f"{correct_dir_name} in {target_state}",
-                            )
-                        ]
-
-                # Fix metadata.Id if wrong
-                id_changed = False
-                if not (
-                    metadata_id
-                    and str(metadata_id).isdigit()
-                    and int(metadata_id) == correct_id
-                ):
-                    task.metadata["Id"] = correct_id
-                    id_changed = True
-
-                # Fix metadata.Br if wrong (independent of Id fix)
-                if not (
-                    branch_from_metadata
-                    and isinstance(branch_from_metadata, str)
-                    and branch_from_metadata == expected_br
-                ):
-                    task.metadata["Br"] = expected_br
-                    id_changed = True
-
-                # Fix state mismatch if needed
-                if metadata_state and metadata_state != target_state:
-                    task.metadata["St"] = target_state
-                    id_changed = True
-
-                if id_changed:
-                    # Save the fixed metadata
-                    FM.dump(task, item_path)
-                    cli.log(
-                        f"Fixed metadata for task {item_path}: Id={correct_id}, Br={expected_br}, St={target_state}"
-                    )
-
-                # If we moved the directory, we need to reload the task for git operations
-                if item != correct_dir_name or state != target_state:
-                    task = FM.load(item_path)
-
-                # Git operations to record the fixes. Scoped to this task's
-                # old and new paths: the store-wide add this replaces committed
-                # every other agent's pending work as 'Doctor: fixed...'.
-                commit_task_paths(
-                    cli,
-                    item_path,
-                    f"Doctor: fixed task inconsistencies for {correct_dir_name}",
-                    os.path.join(state_path, item),
-                )
-
-            # Report bugs (whether fixed or not)
-            if inconsistencies:
-                for field, actual, expected in inconsistencies:
-                    bugs.append(
-                        {
-                            "id": f"{state}-{item}-{field}",
-                            "title": f"Task {field} mismatch: {item}",
-                            "repro": "Run 'hammer tasks list' to see task ID/branch mismatches",
-                            "expected": f"{field} should be '{expected}'",
-                            "actual": f"{field} is '{actual}'",
-                        }
-                    )
+    # Shared pipeline targets own dedicated worktrees named after the
+    # branch: provisioning and the default branch must never drift from
+    # their directory name, checked-out branch, or reported path.
+    default_branch = cli.git.get_default_branch()
+    shared_branches = {b for b in ("provisioning", default_branch) if b}
+    for entry in cli.git.worktrees.managed_worktrees():
+        branch = entry.get("branch")
+        path = entry.get("path")
+        if (
+            branch in shared_branches
+            and path
+            and not worktree_path_matches(
+                path, cli.git.worktrees.worktrees_base, branch
+            )
+        ):
+            bugs.append(
+                {
+                    "id": f"shared-worktree-{branch}",
+                    "title": f"Shared worktree branch mismatch: {branch}",
+                    "repro": "Run 'hammer tasks doctor' to see shared worktree mismatches",
+                    "expected": f"worktree directory for {branch} is '{branch}'",
+                    "actual": f"worktree directory is '{os.path.basename(path or '')}'",
+                }
+            )
 
     # Duplicate state records: the same task id in more than one state folder.
     # Select the canonical record from metadata, folder state, history and Git
