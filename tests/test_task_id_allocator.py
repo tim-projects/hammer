@@ -1,11 +1,14 @@
 import json
 import os
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+from tasks_ai.cli import TasksCLI
 from tasks_ai.guard_engine import GuardEngine
 from tasks_ai.task_id_allocator import allocate_task_id
 from tasks_ai.utils import store_lock
@@ -222,6 +225,89 @@ class ConcurrentTaskIdAllocatorTest(HammerTestBase):
         )
         next_id = json.loads(next_created.stdout)["data"]["id"]
         self.assertGreater(next_id, rejected_id)
+
+
+class CustomTaskIdRejectedTest(unittest.TestCase):
+    """Creation must always use allocator-assigned IDs and reject custom IDs."""
+
+    STORY = "Sufficiently long story content here to pass validation"
+    TECH = "Sufficiently long technical description here to pass validation"
+    CRITERIA = "Sufficiently long acceptance criteria here to pass validation"
+    PLAN = "Sufficiently long planning details here to pass validation"
+
+    def setUp(self):
+        if not hasattr(sys, "_called_from_test"):
+            sys._called_from_test = True  # type: ignore[attr-defined]
+        self.test_dir = tempfile.mkdtemp(prefix="hammer_custom_id_")
+        self.repo_dir = os.path.join(self.test_dir, "repo")
+        os.makedirs(self.repo_dir)
+        subprocess.run(
+            ["git", "init"], cwd=self.repo_dir, capture_output=True, check=True
+        )
+        subprocess.run(
+            ["git", "config", "user.email", "test@example.com"],
+            cwd=self.repo_dir,
+            capture_output=True,
+            check=True,
+        )
+        subprocess.run(
+            ["git", "config", "user.name", "Test User"],
+            cwd=self.repo_dir,
+            capture_output=True,
+            check=True,
+        )
+        self.old_cwd = os.getcwd()
+        os.chdir(self.repo_dir)
+        self.cli = TasksCLI()
+        self.cli.init()
+
+    def tearDown(self):
+        os.chdir(self.old_cwd)
+        shutil.rmtree(self.test_dir, ignore_errors=True)
+        if hasattr(sys, "_called_from_test"):
+            del sys._called_from_test  # type: ignore[attr-defined]
+
+    def _create(self, title, **kwargs):
+        self.cli.create(
+            title,
+            story=self.STORY,
+            tech=self.TECH,
+            criteria=self.CRITERIA,
+            plan=self.PLAN,
+            **kwargs,
+        )
+
+    def test_creation_always_receives_allocator_assigned_ids(self):
+        # Fresh store: the allocator starts at high_water_mark + 1 == 1 and no
+        # caller-supplied ID is accepted anywhere in the creation path.
+        self._create("First allocator-assigned task")
+        path, state = self.cli.find_task("1")
+        self.assertIsNotNone(path)
+        self.assertEqual(state, "BACKLOG")
+
+        self._create("Second allocator-assigned task")
+        path, state = self.cli.find_task("2")
+        self.assertIsNotNone(path)
+        self.assertEqual(state, "BACKLOG")
+
+    def test_creation_rejects_a_custom_task_id(self):
+        self._create("A normally created task")
+        with self.assertRaises(SystemExit):
+            self.cli.create(
+                "Custom ID attempt",
+                story=self.STORY,
+                tech=self.TECH,
+                criteria=self.CRITERIA,
+                plan=self.PLAN,
+                id=42,
+            )
+
+        # The allocator still advances normally: rejected custom input never
+        # leaks into an assigned ID.
+        self._create("Task after rejected custom ID")
+        path, state = self.cli.find_task("2")
+        self.assertIsNotNone(path)
+        self.assertEqual(state, "BACKLOG")
 
 
 if __name__ == "__main__":
