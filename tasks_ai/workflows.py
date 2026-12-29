@@ -96,20 +96,20 @@ def _definition(
 
 _WORKFLOW_DEFINITIONS = (
     _definition(
-        "generic-task-workflow",
+        "task-workflow",
         "task",
         (
-            _code_stage("planning", "BACKLOG", ("story", "plan")),
-            _code_stage("execution", "PROGRESSING", ("progress", "criteria")),
-            _code_stage("evidence-review", "REVIEW", ("evidence",)),
-            _code_stage("completion", "DONE", ("acceptance",)),
+            _code_stage("defined", "BACKLOG", ("story", "plan")),
+            _code_stage("scheduled", "PROGRESSING", ("progress", "criteria")),
+            _code_stage("reviewed", "REVIEW", ("evidence",)),
+            _code_stage("completed", "DONE", ("acceptance",)),
         ),
         ("owner", "reviewer"),
         ("criteria-complete", "evidence-reviewed"),
         ("retain-record",),
     ),
     _definition(
-        "code-delivery-workflow",
+        "code-workflow",
         "code",
         (
             _code_stage("implementation", "PROGRESSING", ("plan", "progress")),
