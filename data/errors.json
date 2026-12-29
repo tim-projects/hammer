@@ -93,5 +93,6 @@
   "LEGACY_RECORD_UNSUPPORTED": "Task record {task_id} uses the legacy branch '{branch}'.",
   "LEGACY_STORE_LAYOUT_UNSUPPORTED": "Task store '{store_path}' uses the legacy '{layout}' layout.",
   "TASK_METADATA_INVALID": "Task {task_id} is missing required canonical metadata '{field}'.",
+  "DUPLICATE_REPAIR_CONFLICT": "Duplicate repair for task {task_id} cannot proceed: {detail}.",
   "CUSTOM_TASK_ID_NOT_ALLOWED": "Custom task IDs are not allowed. Task IDs are assigned exclusively by the task ID allocator."
 }
