@@ -13,7 +13,6 @@ import subprocess
 
 from tests.hammer_test_base import HammerTestBase, dev_repo_path
 
-STORY = "Sufficiently long story content here to pass validation"
 TECH = "Sufficiently long technical description here to pass validation"
 CRITERIA = "Sufficiently long acceptance criteria here to pass validation"
 PLAN = "Sufficiently long planning details here to pass validation"
