@@ -123,8 +123,6 @@ class FakeGit:
 
 
 
-    def main_branch_divergence(self, default_branch):
-        return ("local-sha", "remote-sha", self.diverged)
 
     def conflicting_files(self, worktree_path, merge_source):
         return self.conflicts
