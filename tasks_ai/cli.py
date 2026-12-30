@@ -1002,9 +1002,12 @@ class TasksCLI:
                 if key in ("lint", "test", "type_check", "format") and value
             }
             if detected:
-                body = "".join(f"  {key}: {value}\n" for key, value in detected.items())
-                with open(config_file, "w") as f:
-                    f.write("repo:\n" + body)
+                from .config import set_config_values
+
+                set_config_values(
+                    self.tasks_path,
+                    {f"repo.{key}": value for key, value in detected.items()},
+                )
                 self._run_git(["add", "config.yaml"], cwd=self.tasks_path)
                 self._run_git(
                     ["commit", "-m", "Init default config"], cwd=self.tasks_path
