@@ -111,11 +111,9 @@ class FakeWorktrees:
 
 
 class FakeGit:
-    def __init__(self, conflicts=None, local_paths=None, diverged=False):
+    def __init__(self, conflicts=None, local_paths=None):
         self.worktrees = FakeWorktrees()
         self.conflicts = conflicts or []
-        self.local_paths = local_paths or []
-        self.diverged = diverged
         self.merged = []
 
     def get_default_branch(self):
@@ -126,9 +124,6 @@ class FakeGit:
 
     def conflicting_files(self, worktree_path, merge_source):
         return self.conflicts
-
-    def uncommitted_files(self, worktree_path):
-        return self.local_paths
 
     def run(self, args, cwd=None, check=False):
         return FakeResult("local-sha\n")
@@ -202,7 +197,7 @@ class WorktreeSyncHookTest(unittest.TestCase):
         self.assertEqual([], git.merged)
 
     def test_main_divergence_is_an_actionable_blocker(self):
-        git = FakeGit(diverged=True)
+        git = FakeGit()
         cli = FakeCLI(git)
 
         with self.assertRaises(SystemExit):
@@ -221,7 +216,7 @@ class WorktreeSyncHookTest(unittest.TestCase):
         self.assertEqual([], git.merged)
 
     def test_dev_mode_uses_diverged_local_main(self):
-        git = FakeGit(diverged=True)
+        git = FakeGit()
         cli = FakeCLI(git)
         cli.dev = True
 

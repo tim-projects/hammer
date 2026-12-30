@@ -115,9 +115,6 @@ class FakeGuardEngine:
     def scan(self):
         return []
 
-    def report_with_verdicts(self, requests):
-        self.verdict_calls.extend(requests)
-        return []
 
 
 class DoctorWorktrees:
