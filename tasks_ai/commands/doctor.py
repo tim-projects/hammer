@@ -488,6 +488,31 @@ def run(cli, fix=False):
                         }
                     )
 
+    # Shared pipeline targets own dedicated worktrees named after the
+    # branch: provisioning and the default branch must never drift from
+    # their directory name, checked-out branch, or reported path.
+    default_branch = cli.git.get_default_branch()
+    shared_branches = {b for b in ("provisioning", default_branch) if b}
+    for entry in cli.git.worktrees.managed_worktrees():
+        branch = entry.get("branch")
+        path = entry.get("path")
+        if (
+            branch in shared_branches
+            and path
+            and not worktree_path_matches(
+                path, cli.git.worktrees.worktrees_base, branch
+            )
+        ):
+            bugs.append(
+                {
+                    "id": f"shared-worktree-{branch}",
+                    "title": f"Shared worktree branch mismatch: {branch}",
+                    "repro": "Run 'hammer tasks doctor' to see shared worktree mismatches",
+                    "expected": f"worktree directory for {branch} is '{branch}'",
+                    "actual": f"worktree directory is '{os.path.basename(path or '')}'",
+                }
+            )
+
     # Duplicate state records: the same task id in more than one state folder.
     # Select the canonical record from metadata, folder state, history and Git
     # evidence; ambiguous duplicates fail closed (nothing is deleted or

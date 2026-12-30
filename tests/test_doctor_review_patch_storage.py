@@ -12,6 +12,9 @@ class FakeWorktrees:
     def list_worktrees(self):
         return []
 
+    def managed_worktrees(self):
+        return []
+
 
 class FakeGit:
     def __init__(self, root):

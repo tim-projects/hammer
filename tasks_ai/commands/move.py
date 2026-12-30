@@ -159,6 +159,14 @@ def move_logic(cli, filename, new_status, force=False, yes=False, sync=True):
                     hint="Commit the changes with './hammer repo commit \"<message>\"', then retry.",
                 )
                 return False
+            except PipelineDirtyTarget as e:
+                cli.error(
+                    "LOCAL_CHANGES_PRESENT",
+                    branch=e.branch,
+                    paths=", ".join(e.paths),
+                    hint="Commit or stash the tracked changes in the target worktree, then retry.",
+                )
+                return False
 
     if not force:
         if new_status in ("DONE", "ARCHIVED") and not cli.git.get_default_branch():
