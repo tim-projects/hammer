@@ -10,26 +10,30 @@ real patch changes:
   real patch changes.
 * The full audit -> verify -> --reviewed -> --regression-check -> STAGING
   flow succeeds.
-* A patch tampered with after review makes --regression-check fail (md5
+* A patch tampered with after review makes --regression-check fail (SHA-256
   mismatch) and blocks STAGING.
 """
 
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 
 from tasks_ai.file_manager import FM
-from tests.hammer_test_base import ensure_dev_repo
+from tests.hammer_test_base import cleanup_dev_store, cleanup_path, ensure_dev_repo
 
 
 class ReviewGateIntegrationTest(unittest.TestCase):
     def setUp(self):
         self.test_dir = tempfile.mkdtemp()
+        self.addCleanup(cleanup_path, self.test_dir)
         self.dev_tasks_dir = tempfile.mkdtemp(prefix="hammer_tasks_")
+        self.addCleanup(cleanup_dev_store, self.dev_tasks_dir)
         # Restore the variable even if setUp fails later: this file runs before
         # tests that issue non-dev commands, and a leaked value pointing at a
         # deleted store silently redirects their store (task 364).
@@ -83,14 +87,10 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         # Manually initialize dev tasks dir (init in dev mode tries to clone 'tasks' branch which doesn't exist)
         from tasks_ai.constants import STATE_FOLDERS
 
-        counter_file = os.path.join(self.dev_tasks_dir, ".task_counter")
         os.makedirs(self.dev_tasks_dir, exist_ok=True)
         for folder in STATE_FOLDERS.values():
             os.makedirs(os.path.join(self.dev_tasks_dir, folder), exist_ok=True)
             open(os.path.join(self.dev_tasks_dir, folder, ".gitkeep"), "w").close()
-        if not os.path.exists(counter_file):
-            with open(counter_file, "w") as f:
-                f.write("0")
         # Write config so validation passes
         config_data = {
             "repo": {
@@ -98,14 +98,11 @@ class ReviewGateIntegrationTest(unittest.TestCase):
                 "test": "noop",
                 "type_check": "noop",
                 "format": "ruff",
-            }
+            },
+            "store_version": 1,
         }
         with open(os.path.join(self.dev_tasks_dir, "config.yaml"), "w") as f:
             json.dump(config_data, f)
-
-    def tearDown(self):
-        shutil.rmtree(self.test_dir, ignore_errors=True)
-        shutil.rmtree(self.dev_tasks_dir, ignore_errors=True)
 
     # --- helpers (mirror tests/test_tasks.py proven patterns) ---
     def run_cmd(self, args):
@@ -131,6 +128,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
                 print(f"CMD FAILED: tasks {' '.join(args)}", file=sys.stderr)
                 print(f"STDOUT: {result.stdout}", file=sys.stderr)
                 print(f"STDERR: {result.stderr}", file=sys.stderr)
+            data["_returncode"] = result.returncode
             return data
         except json.JSONDecodeError:
             print(f"JSON ERROR: tasks {' '.join(args)}", file=sys.stderr)
@@ -143,16 +141,32 @@ class ReviewGateIntegrationTest(unittest.TestCase):
                 "stderr": result.stderr,
             }
 
+    def review_every_patch(self, file):
+        """Read each review patch in turn via 'tasks review' until none remain."""
+        while True:
+            res = self.run_cmd(["review", file])
+            self.assertTrue(res["success"], f"review failed for {file}: {res}")
+            if not res["data"]["remaining"]:
+                return
+
     def complete_review_gate(self, file):
-        """audit -> verify -> --reviewed -> --regression-check."""
+        """audit -> review every patch -> --reviewed summary -> verify -> --regression-check."""
         res = self.run_cmd(["audit", file])
         self.assertTrue(res["success"], f"audit failed for {file}: {res}")
+        self.review_every_patch(file)
+        res = self.run_cmd(
+            [
+                "modify",
+                file,
+                "--reviewed",
+                "Read every patch: the fix is scoped and the tests cover it.",
+            ]
+        )
+        self.assertTrue(res["success"], f"--reviewed failed for {file}: {res}")
         res = self.run_cmd(
             ["verify", file, "--proof", "Reviewed patches and criteria pass."]
         )
         self.assertTrue(res["success"], f"verify failed for {file}: {res}")
-        res = self.run_cmd(["modify", file, "--reviewed"])
-        self.assertTrue(res["success"], f"--reviewed failed for {file}: {res}")
         res = self.run_cmd(["modify", file, "--regression-check"])
         self.assertTrue(res["success"], f"--regression-check failed for {file}: {res}")
 
@@ -178,13 +192,8 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         task_file = res["data"]["file"]
-        branch = task_file  # branch name equals task filename
-        worktree_path = res["data"].get("worktree", "")
+        branch = res["data"]["branch"]
 
-        self.run_cmd(["move", task_file, "READY"])
-        # READY -> PROGRESSING now requires a recorded research pass (task 386).
-        # Without it the task never leaves READY and every downstream gate
-        # assertion degrades to a vacuous pass.
         self.run_cmd(
             [
                 "modify",
@@ -193,14 +202,13 @@ class ReviewGateIntegrationTest(unittest.TestCase):
                 "Read pipeline_hooks.py and audit.py to trace the review gate.",
             ]
         )
-        self.run_cmd(["move", task_file, "PROGRESSING"])
+        self.run_cmd(["move", task_file, "READY"])
+        progressing = self.run_cmd(["move", task_file, "PROGRESSING"])
+        self.assertTrue(progressing["success"], progressing)
+        worktree_path = self.get_worktree(task_file)
 
         # Commit real work in the worktree (not main repo) so the branch gets the commit
-        work_dir = (
-            worktree_path
-            if worktree_path and os.path.exists(worktree_path)
-            else self.repo_dir
-        )
+        work_dir = worktree_path
         subprocess.run(["git", "checkout", branch], cwd=work_dir, capture_output=True)  # noqa: PLW1510
         work_files = [work_file] if isinstance(work_file, str) else work_file
         for filename in work_files:
@@ -263,12 +271,15 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         with open(meta_path) as f:
             return json.load(f)
 
+    def patches_dir(self, task_file):
+        task_id = self.get_meta(task_file).get("Id")
+        return os.path.join(self.dev_tasks_dir, "review", str(task_id), "patches")
+
     def get_worktree(self, task_file):
-        manifest_path = os.path.join(self.dev_tasks_dir, "worktrees.json")
-        with open(manifest_path) as f:
-            manifest = json.load(f)
         task_id = task_file.split("-", 1)[0]
-        return manifest["worktrees"][task_id]["path"]
+        mounted = self.run_cmd(["mount", task_id])
+        self.assertTrue(mounted["success"], mounted)
+        return mounted["data"]["worktree_path"]
 
     def reenter_review(self, task_file):
         self.complete_current_criteria(task_file)
@@ -288,8 +299,38 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         self.assertFalse(res["success"], res)
         self.assertIn(
             "regression",
-            res.get("error", "").lower() + " " + res.get("hint", "").lower(),
+            res.get("next_step", "").lower() + " " + res.get("hint", "").lower(),
         )
+
+    def test_missing_proof_returns_next_step_with_hash_guidance(self):
+        task_file = self.create_and_reach_review(
+            "Missing Proof Action Required Test", "code.py"
+        )
+        self.review_every_patch(task_file)
+        res = self.run_cmd(
+            [
+                "modify",
+                task_file,
+                "--reviewed",
+                "Read every patch: the fix is scoped and the tests cover it.",
+            ]
+        )
+        self.assertTrue(res["success"], res)
+        res = self.run_cmd(["audit", task_file])
+        self.assertTrue(res["success"], res)
+
+        res = self.run_cmd(["modify", task_file, "--regression-check"])
+        self.assertEqual(res.get("status"), "next_step", res)
+        self.assertNotIn("error", res)
+        self.assertNotIn("error_code", res)
+        self.assertNotEqual(res.get("_returncode"), 0, res)
+        self.assertNotEqual(self.get_meta(task_file).get("Rc"), "PASSED")
+        hint = res.get("hint", "")
+        task_id = str(self.get_meta(task_file).get("Id"))
+        self.assertIn(f"./hammer tasks review {task_id}", hint)
+        self.assertIn(f"./hammer tasks modify {task_id} --reviewed", hint)
+        self.assertIn(f"./hammer tasks verify {task_id} --proof", hint)
+        self.assertIn(f"./hammer tasks modify {task_id} --regression-check", hint)
 
     def test_regression_check_requires_reviewed(self):
         task_file = self.create_and_reach_review(
@@ -304,7 +345,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         self.assertFalse(res["success"], res)
         self.assertIn(
             "regression",
-            res.get("error", "").lower() + " " + res.get("hint", "").lower(),
+            res.get("next_step", "").lower() + " " + res.get("hint", "").lower(),
         )
         # Rc must NOT have been flipped to PASSED.
         self.assertNotEqual(self.get_meta(task_file).get("Rc"), "PASSED")
@@ -327,7 +368,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         )
         self.complete_review_gate(task_file)
         # Full gate passed; now corrupt a patch and re-run regression-check.
-        patches_dir = os.path.join(self.dev_tasks_dir, "review", task_file, "patches")
+        patches_dir = self.patches_dir(task_file)
         patches = [f for f in os.listdir(patches_dir) if f.endswith(".patch")]
         self.assertTrue(patches, "expected generated patches")
         with open(os.path.join(patches_dir, patches[0]), "a") as f:
@@ -335,19 +376,78 @@ class ReviewGateIntegrationTest(unittest.TestCase):
 
         res = self.run_cmd(["modify", task_file, "--regression-check"])
         self.assertFalse(res["success"], res)
-        low = res.get("error", "").lower() + " " + res.get("hint", "").lower()
-        self.assertIn("mismatch", low)
+        low = res.get("next_step", "").lower() + " " + res.get("hint", "").lower()
+        self.assertIn("do not cover", low)
+
+    def test_cli_audit_uses_sha256_and_rejects_tampered_patch(self):
+        task_file = self.create_and_reach_review(
+            "SHA-256 Audit Artifact Test Task", "code.py"
+        )
+        res = self.run_cmd(["audit", task_file])
+        self.assertTrue(res["success"], res)
+
+        task_id = str(self.get_meta(task_file).get("Id"))
+        audit_path = os.path.join(self.dev_tasks_dir, "review", f"{task_id}.audit")
+        with open(audit_path) as f:
+            audit = json.load(f)
+        self.assertEqual(len(audit["patch_sha256"]), 64)
+        self.assertNotIn("patch_hash", audit)
+        self.assertNotIn("md5", audit)
+
+        patch_path = os.path.join(self.patches_dir(task_file), "code.py.patch")
+        with open(patch_path, "a") as f:
+            f.write("\n+ tampered line\n")
+        res = self.run_cmd(
+            ["verify", task_file, "--proof", "Reviewed patches and criteria pass."]
+        )
+        self.assertFalse(res["success"], res)
+        self.assertEqual(res.get("status"), "next_step")
+        self.assertIn("audit mismatch", res.get("hint", "").lower())
+
+    def test_cli_approval_uses_sha256_and_tampering_blocks_promotion(self):
+        task_file = self.create_and_reach_review(
+            "SHA-256 Approval Metadata Test Task", "code.py"
+        )
+        task_id = str(self.get_meta(task_file).get("Id"))
+        self.complete_review_gate(task_file)
+        res = self.run_cmd(["move", task_file, "STAGING"])
+        self.assertTrue(res["success"], res)
+        res = self.run_cmd(["move", task_file, "PR"])
+        self.assertTrue(res["success"], res)
+
+        res = self.run_cmd(["modify", task_file, "--approve"])
+        self.assertTrue(res["success"], res)
+
+        pr_dir = os.path.join(self.dev_tasks_dir, "pr", task_file)
+        with open(os.path.join(pr_dir, "meta.json")) as f:
+            metadata = json.load(f)
+        self.assertNotIn("ApMd5", metadata)
+        hashes = metadata["ApSha256"]
+        self.assertTrue(hashes)
+        patches_dir = os.path.join(self.dev_tasks_dir, "review", task_id, "patches")
+        for patch_name, digest in hashes.items():
+            self.assertEqual(len(digest), 64)
+            with open(os.path.join(patches_dir, patch_name), "rb") as f:
+                self.assertEqual(hashlib.sha256(f.read()).hexdigest(), digest)
+
+        patch_path = os.path.join(patches_dir, "code.py.patch")
+        with open(patch_path, "a") as f:
+            f.write("\n+ tampered line\n")
+        res = self.run_cmd(["move", task_file, "PROVISIONING", "--force"])
+        self.assertFalse(res["success"], res)
+        self.assertEqual(res.get("status"), "next_step")
+        self.assertIn("no current explicit approval", res.get("hint", "").lower())
 
     def test_audit_refreshes_stale_patches_without_round_trip(self):
         """A stale or missing patch set must be regenerated by audit alone.
 
         Regression: patches kept stale base content while --reviewed/audit
-        md5s bound over them, and audit skipped regeneration whenever
+        SHA-256 hashes bound over them, and audit skipped regeneration whenever
         Rc == PASSED, so the stale set could not self-heal.
         """
         task_file = self.create_and_reach_review("Stale Patch Task", "work.py")
-        branch = task_file
-        patches_dir = os.path.join(self.dev_tasks_dir, "review", task_file, "patches")
+        branch = self.get_meta(task_file).get("Br")
+        patches_dir = self.patches_dir(task_file)
 
         dev_repo = ensure_dev_repo(self.dev_tasks_dir)
         res = subprocess.run(
@@ -397,6 +497,29 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         with open(os.path.join(patches_dir, target)) as f:
             self.assertNotIn("stale content", f.read())
 
+    def test_non_empty_task_with_missing_patch_set_cannot_use_empty_shortcut(self):
+        task_file = self.create_and_reach_review(
+            "Missing Patch Enforcement Test Task", "code.py"
+        )
+        self.complete_review_gate(task_file)
+        patches_dir = self.patches_dir(task_file)
+        for patch in os.listdir(patches_dir):
+            os.remove(os.path.join(patches_dir, patch))
+
+        self.assertTrue(self.get_meta(task_file).get("PatchFiles"))
+        from tasks_ai.pipeline import PipelineError, PipelineService
+
+        task_path = os.path.join(self.dev_tasks_dir, "review", task_file)
+        pipeline = PipelineService(types.SimpleNamespace(tasks_path=self.dev_tasks_dir))
+        with self.assertRaises(PipelineError) as raised:
+            pipeline.check_audit_integrity(
+                types.SimpleNamespace(tasks_path=self.dev_tasks_dir),
+                task_file.split("-", 1)[0],
+                task_path,
+            )
+
+        self.assertEqual("AUDIT_PATCH_MISSING", raised.exception.code)
+
     def test_review_reentry_refreshes_branch_changes_and_invalidates_receipts(self):
         task_file = self.create_and_reach_review(
             "Review Reentry Refresh Task", "code.py"
@@ -417,16 +540,15 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         self.reenter_review(task_file)
 
         dev_repo = ensure_dev_repo(self.dev_tasks_dir)
+        branch = self.get_meta(task_file).get("Br")
         expected = subprocess.run(
-            ["git", "diff", f"main..{task_file}", "--", "code.py"],
+            ["git", "diff", f"main..{branch}", "--", "code.py"],
             cwd=dev_repo,
             capture_output=True,
             text=True,
             check=False,
         ).stdout
-        patch_path = os.path.join(
-            self.dev_tasks_dir, "review", task_file, "patches", "code.py.patch"
-        )
+        patch_path = os.path.join(self.patches_dir(task_file), "code.py.patch")
         with open(patch_path) as f:
             self.assertEqual(f.read(), expected)
         meta = self.get_meta(task_file)
@@ -460,7 +582,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
 
         self.reenter_review(task_file)
 
-        patches_dir = os.path.join(self.dev_tasks_dir, "review", task_file, "patches")
+        patches_dir = self.patches_dir(task_file)
         patch_names = {
             name for name in os.listdir(patches_dir) if name.endswith(".patch")
         }
@@ -488,22 +610,32 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         self.reenter_review(task_file)
 
         merged = subprocess.run(
-            ["git", "merge-base", "--is-ancestor", "main", task_file],
+            [
+                "git",
+                "merge-base",
+                "--is-ancestor",
+                "main",
+                self.get_meta(task_file).get("Br"),
+            ],
             cwd=dev_repo,
             capture_output=True,
             check=False,
         )
         self.assertEqual(merged.returncode, 0, "task branch did not sync main")
         expected = subprocess.run(
-            ["git", "diff", f"main..{task_file}", "--", "code.py"],
+            [
+                "git",
+                "diff",
+                f"main..{self.get_meta(task_file).get('Br')}",
+                "--",
+                "code.py",
+            ],
             cwd=dev_repo,
             capture_output=True,
             text=True,
             check=False,
         ).stdout
-        patch_path = os.path.join(
-            self.dev_tasks_dir, "review", task_file, "patches", "code.py.patch"
-        )
+        patch_path = os.path.join(self.patches_dir(task_file), "code.py.patch")
         with open(patch_path) as f:
             self.assertEqual(f.read(), expected)
         self.assertFalse(self.get_meta(task_file).get("Reviewed"))
@@ -527,7 +659,7 @@ class ReviewGateIntegrationTest(unittest.TestCase):
 
         res = self.run_cmd(["audit", task_file])
         self.assertTrue(res["success"], res)
-        patches_dir = os.path.join(self.dev_tasks_dir, "review", task_file, "patches")
+        patches_dir = self.patches_dir(task_file)
         self.assertTrue(
             os.path.exists(os.path.join(patches_dir, "new.py.patch")),
             "audit did not add the new branch file",
@@ -555,9 +687,199 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         res = self.run_cmd(["modify", task_file, "--regression-check"])
         self.assertFalse(res["success"], res)
         self.assertIn(
-            "mismatch",
-            res.get("error", "").lower() + " " + res.get("hint", "").lower(),
+            "do not cover",
+            res.get("next_step", "").lower() + " " + res.get("hint", "").lower(),
         )
+
+    # --- per-file review flow (task 376) ---
+    def _patches(self, task_file):
+        patches_dir = self.patches_dir(task_file)
+        return sorted(f for f in os.listdir(patches_dir) if f.endswith(".patch"))
+
+    def _reviews(self, task_file):
+        with open(
+            os.path.join(self.dev_tasks_dir, "review", task_file, "reviews.json")
+        ) as f:
+            return json.load(f)
+
+    def _add_patch(self, task_file, name, content):
+        """Materialize an extra patch file and register it in PatchFiles."""
+        patches_dir = self.patches_dir(task_file)
+        with open(os.path.join(patches_dir, f"{name}.patch"), "w") as f:
+            f.write(content)
+        review_dir = os.path.join(self.dev_tasks_dir, "review", task_file)
+        task = FM.load(review_dir)
+        task.metadata["PatchFiles"].append(
+            {"file": name, "patch_path": os.path.join(patches_dir, f"{name}.patch")}
+        )
+        FM.dump(task, review_dir)
+
+    def test_review_reads_one_patch_and_records_a_receipt(self):
+        task_file = self.create_and_reach_review(
+            "Review One Patch Test Task", "code.py"
+        )
+        patches = self._patches(task_file)
+        self.assertTrue(patches, "expected generated patches")
+
+        res = self.run_cmd(["review", task_file])
+        self.assertTrue(res["success"], res)
+        self.assertEqual(res["data"]["reviewed"], 1)
+        self.assertEqual(res["data"]["total"], len(patches))
+        self.assertEqual(res["data"]["remaining"], [])
+        self.assertEqual(res["data"]["patch"], patches[0])
+        self.assertIn("diff", res["data"]["content"])
+
+        reviews = self._reviews(task_file)
+        receipt = reviews["reviews"][0]
+        self.assertEqual(receipt["patch"], patches[0])
+        self.assertEqual(receipt["seq"], 1)
+        self.assertIsNone(receipt["prev_hash"])
+        with open(os.path.join(self.patches_dir(task_file), patches[0]), "rb") as f:
+            patch_bytes = f.read()
+        self.assertEqual(receipt["bytes"], len(patch_bytes))
+        self.assertEqual(receipt["sha256"], hashlib.sha256(patch_bytes).hexdigest())
+        self.assertNotIn("md5", receipt)
+
+    def test_review_is_repeatable_and_reports_finalize(self):
+        task_file = self.create_and_reach_review("Repeat Review Report Task", "code.py")
+        self.review_every_patch(task_file)
+        text = subprocess.run(  # noqa: PLW1510
+            [self.script_path, "tasks", "--dev", "review", task_file],
+            cwd=self.repo_dir,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(text.returncode, 0, text.stderr)
+        self.assertIn("already reviewed", text.stdout)
+        self.assertIn("Finalize the review", text.stdout)
+
+    def test_review_reports_what_is_left_and_refuses_unknown_patches(self):
+        task_file = self.create_and_reach_review(
+            "Review Remaining Test Task", "code.py"
+        )
+        res = self.run_cmd(["review", task_file, "not_a_patch.patch"])
+        self.assertFalse(res["success"], res)
+
+    def test_finalize_refused_until_every_patch_is_read(self):
+        task_file = self.create_and_reach_review("Review Coverage Test Task", "code.py")
+        self._add_patch(
+            task_file, "extra.py", "diff --git a/extra.py b/extra.py\n+second file\n"
+        )
+        self.run_cmd(["review", task_file])  # first patch only
+
+        res = self.run_cmd(
+            [
+                "modify",
+                task_file,
+                "--reviewed",
+                "Read the first patch carefully and nothing else yet.",
+            ]
+        )
+        self.assertFalse(res["success"], res)
+        low = res.get("next_step", "").lower() + " " + res.get("hint", "").lower()
+        self.assertIn("extra.py.patch", low, f"the unread patch must be named: {res}")
+
+    def test_incidental_open_does_not_satisfy_the_review(self):
+        task_file = self.create_and_reach_review("Incidental Open Test Task", "code.py")
+        # Every tool that merely opens the file: not a review.
+        for patch in self._patches(task_file):
+            with open(os.path.join(self.patches_dir(task_file), patch)) as f:
+                f.read()
+
+        res = self.run_cmd(
+            [
+                "modify",
+                task_file,
+                "--reviewed",
+                "I never ran tasks review, only opened the files.",
+            ]
+        )
+        self.assertFalse(res["success"], res)
+        self.assertIn("review the remaining", res.get("next_step", "").lower(), res)
+
+    def test_finalize_requires_a_substantive_summary(self):
+        task_file = self.create_and_reach_review("Review Summary Test Task", "code.py")
+        self.review_every_patch(task_file)
+
+        bare = self.run_cmd(["modify", task_file, "--reviewed"])
+        self.assertFalse(bare["success"], bare)
+        short = self.run_cmd(["modify", task_file, "--reviewed", "looks fine"])
+        self.assertFalse(short["success"], short)
+
+        res = self.run_cmd(
+            [
+                "modify",
+                task_file,
+                "--reviewed",
+                "Read every patch: the fix is scoped and the tests cover it.",
+            ]
+        )
+        self.assertTrue(res["success"], res)
+        self.assertTrue(self.get_meta(task_file).get("Reviewed"))
+        self.assertIn("summary", self._reviews(task_file))
+
+    def test_repeating_review_keeps_the_summary(self):
+        task_file = self.create_and_reach_review("Repeat Review Test Task", "code.py")
+        self.review_every_patch(task_file)
+        res = self.run_cmd(
+            [
+                "modify",
+                task_file,
+                "--reviewed",
+                "Read every patch: the fix is scoped and the tests cover it.",
+            ]
+        )
+        self.assertTrue(res["success"], res)
+
+        res = self.run_cmd(["review", task_file])
+        self.assertTrue(res["success"], res)
+        self.assertEqual(res["data"]["remaining"], [])
+        self.assertIn("summary", self._reviews(task_file))
+
+    def test_tampered_review_record_fails_integrity(self):
+        task_file = self.create_and_reach_review(
+            "Tampered Review Record Task", "code.py"
+        )
+        self.review_every_patch(task_file)
+        res = self.run_cmd(
+            [
+                "modify",
+                task_file,
+                "--reviewed",
+                "Read every patch: the fix is scoped and the tests cover it.",
+            ]
+        )
+        self.assertTrue(res["success"], res)
+        self.run_cmd(["audit", task_file])
+        res = self.run_cmd(
+            ["verify", task_file, "--proof", "Reviewed patches and criteria pass."]
+        )
+        self.assertTrue(res["success"], res)
+
+        reviews_path = os.path.join(
+            self.dev_tasks_dir, "review", task_file, "reviews.json"
+        )
+        with open(reviews_path) as f:
+            data = json.load(f)
+        data["summary"] = "Rewritten after the fact to dodge the review."
+        with open(reviews_path, "w") as f:
+            json.dump(data, f)
+
+        res = self.run_cmd(["modify", task_file, "--regression-check"])
+        self.assertFalse(res["success"], res)
+        self.assertIn(
+            "integrity", (res.get("next_step", "") + res.get("hint", "")).lower(), res
+        )
+
+    def test_review_rejects_unknown_patch_and_non_review_state(self):
+        task_file = self.create_and_reach_review("Review Unknown Patch Task", "code.py")
+        res = self.run_cmd(["review", task_file, "not_a_patch.patch"])
+        self.assertFalse(res["success"], res)
+
+        back = self.run_cmd(["move", task_file, "TESTING"])
+        self.assertTrue(back["success"], back)
+        res = self.run_cmd(["review", task_file])
+        self.assertFalse(res["success"], res)
 
     def test_empty_diff_auto_passes_regression_check(self):
         task_file = self.create_and_reach_review(
@@ -567,8 +889,9 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         # reset Reviewed/Rc. The gate must auto-pass without a review record.
         review_dir = os.path.join(self.dev_tasks_dir, "review", task_file)
         patches_dir = os.path.join(review_dir, "patches")
-        audit_path = os.path.join(self.dev_tasks_dir, "review", f"{task_file}.audit")
         task = FM.load(review_dir)
+        task_id = str(task.metadata["Id"])
+        audit_path = os.path.join(self.dev_tasks_dir, "review", f"{task_id}.audit")
         task.metadata["PatchFiles"] = []
         task.metadata["Reviewed"] = False
         task.metadata["Rc"] = ""
@@ -581,6 +904,56 @@ class ReviewGateIntegrationTest(unittest.TestCase):
         res = self.run_cmd(["modify", task_file, "--regression-check"])
         self.assertTrue(res["success"], res)
         self.assertEqual(self.get_meta(task_file).get("Rc"), "PASSED")
+
+    def test_verify_refreshes_audit_hash_for_rc_passed_patched_task(self):
+        """A patched task with Rc=PASSED refreshes its audit hash on re-verify.
+
+        Regression: verify previously skipped update_audit_hash whenever
+        RegressionCheck=PASSED, so a changed proof left .audit_hash stale and
+        terminal promotion failed with INTEGRITY_MISMATCH.
+        """
+        task_file = self.create_and_reach_review(
+            "Hash Refresh Rc Passed Task", "code.py"
+        )
+        self.complete_review_gate(task_file)
+        self.assertEqual(self.get_meta(task_file).get("Rc"), "PASSED")
+
+        task_path = os.path.join(self.dev_tasks_dir, "review", task_file)
+        hash_path = os.path.join(task_path, ".audit_hash")
+        self.assertTrue(os.path.exists(hash_path), "audit hash must exist after verify")
+
+        with open(hash_path) as f:
+            hash_before = f.read().strip()
+
+        # Re-verify with a new proof while Rc stays PASSED.
+        res = self.run_cmd(
+            [
+                "verify",
+                task_file,
+                "--proof",
+                "Second proof after regression check passed.",
+            ]
+        )
+        self.assertTrue(res["success"], f"re-verify failed: {res}")
+
+        with open(hash_path) as f:
+            hash_after = f.read().strip()
+
+        self.assertNotEqual(
+            hash_before, hash_after, "audit hash must refresh after proof change"
+        )
+
+        # Terminal integrity must pass without demotion or force transitions.
+        import types
+
+        from tasks_ai.pipeline import PipelineService
+
+        pipeline = PipelineService(types.SimpleNamespace(tasks_path=self.dev_tasks_dir))
+        pipeline.check_audit_integrity(
+            types.SimpleNamespace(tasks_path=self.dev_tasks_dir),
+            str(self.get_meta(task_file).get("Id")),
+            task_path,
+        )
 
 
 if __name__ == "__main__":

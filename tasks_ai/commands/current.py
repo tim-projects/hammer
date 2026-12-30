@@ -10,14 +10,17 @@ def run(cli, filename=None):
     filepath, task = cli.get_active_task(filename)
     if not filepath or not task:
         candidates = cli.processing_candidates()
-        cli.error(
+        cli.next_step(
             "NO_ACTIVE_TASK",
             usage="./hammer tasks current <id>",
             candidates=", ".join(candidates) if candidates else "none",
         )
     filepath_str = str(filepath)
+    cli.require_current_record(os.path.basename(filepath_str))
     tn = os.path.basename(filepath_str)
-    tt, br = parse_filename(tn)
+    tt, _ = parse_filename(tn)
+    tt = task.metadata.get("Ty") or tt
+    br = task.metadata["Br"]
     data = {
         "file": os.path.relpath(filepath_str, cli.root),
         "name": tn,

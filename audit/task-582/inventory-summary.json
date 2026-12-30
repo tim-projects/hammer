@@ -1,0 +1,25 @@
+{
+  "discovery_method": "raw filesystem scan of every canonical state directory plus root doctor anomaly files; Git refs and worktrees matched by exact numeric ID prefix",
+  "doctor_anomaly_record_count": 171,
+  "duplicate_task_id_count": 0,
+  "malformed_record_count": 171,
+  "malformed_task_record_count": 0,
+  "physical_task_record_count": 500,
+  "read_only": true,
+  "row_count": 671,
+  "source_states": [
+    "BACKLOG",
+    "READY",
+    "PROGRESSING",
+    "TESTING",
+    "REVIEW",
+    "STAGING",
+    "PR",
+    "PROVISIONING",
+    "DONE",
+    "ARCHIVED",
+    "REJECTED",
+    "BLOCKED"
+  ],
+  "task_count": 500
+}

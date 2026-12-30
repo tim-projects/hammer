@@ -45,7 +45,6 @@ POSITIONAL_SAMPLE = {
     ("tasks", "verify"): ["999999"],
     ("tasks", "config"): ["get", "lint"],
     ("repo", "merge"): ["zzz-no-such-branch", "testing"],
-    ("repo", "promote"): ["zzz-no-such-branch"],
     ("repo", "demote"): ["999999", "PROGRESSING"],
     ("repo", "commit"): ["zzz-no-changes"],
     ("repo", "check-merged"): ["zzz-no-such-branch"],

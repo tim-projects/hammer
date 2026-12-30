@@ -1,0 +1,618 @@
+{
+  "schema_version": 1,
+  "task_id": 589,
+  "status": "proposal_requires_explicit_owner_approval",
+  "mutation_executed": false,
+  "evidence_sources": [
+    {
+      "path": "audit/task-584/validated-classifications.jsonl",
+      "sha256": "16e004531570264a3f29c13a8d868d8d63f320fcb90bbc8de73cba39f7def68c"
+    },
+    {
+      "path": "audit/task-584/summary.json",
+      "sha256": "0f463ca636f44c5838e17bc9e5de02689c67d113e725c5f8bc8a3c1d8e3533df"
+    },
+    {
+      "path": "audit/task-586/validation-findings.jsonl",
+      "sha256": "a5c4abe184548b70d5ce9d30bd291851ce3eb6d5a0057478dcfd040613b46081"
+    },
+    {
+      "path": "audit/task-586/corrected-removal-recommendations.json",
+      "sha256": "d84623385b889ae47796518e1903c9f1fc262e58079bf57406113334cf858bc2"
+    },
+    {
+      "path": "audit/task-588/disposition-validation.jsonl",
+      "sha256": "feb8e39bc46423732414c767b64cda41d6ef5a70da95559b7f9a4237e6e6a29d"
+    },
+    {
+      "path": "audit/task-588/corrected-retained-work-map.json",
+      "sha256": "5c7c90d45a737286ca27e8f3404a5bc3bdd325433403a9ca3439ab06b8930300"
+    },
+    {
+      "path": "audit/task-588/relationship-validation.json",
+      "sha256": "574ca78f2fcfe3ef4afc2aac33a0947e30068dbe4511645acfc92e18a60bbb32"
+    },
+    {
+      "path": "audit/task-588/verification.json",
+      "sha256": "df8ff9a295a2fcf0d003e611f468e8ee9e87a31a52bd759eb33254f2740a7ff6"
+    }
+  ],
+  "epics": [
+    {
+      "id": "board-governance-cleanup",
+      "title": "Approve and safely execute legacy-board cleanup",
+      "priority": 1,
+      "outcome": "The owner approves one evidence-backed board cleanup, every active retained obligation has one accountable epic, and no source record changes before approval.",
+      "record_ids": [
+        581,
+        586,
+        588,
+        589,
+        590
+      ],
+      "dependencies": [
+        {
+          "type": "evidence_complete",
+          "ids": [
+            584,
+            586,
+            588
+          ]
+        },
+        {
+          "type": "sequence",
+          "ids": [
+            589,
+            590
+          ]
+        }
+      ],
+      "child_tasks": [
+        581,
+        586,
+        588,
+        589,
+        590
+      ],
+      "exclusions": [
+        "No archive, supersede, remove, unlink, or relationship mutation is authorized by this proposal.",
+        "Terminal audit records 583, 584, 585, 591, and 592 are evidence, not active work."
+      ],
+      "acceptance_criteria": [
+        "Task 590 independently verifies one-to-one retained-record coverage and all cleanup safety conditions.",
+        "The owner records explicit approval for each cleanup batch.",
+        "The pre-cleanup task-store, refs, worktrees, and backup snapshots are captured before mutation."
+      ],
+      "validation": [
+        "Focused task-589 artifact tests pass.",
+        "Task 590 performs the independent cross-check against tasks 584, 586, and 588."
+      ],
+      "rationale": "Task 588 identifies the board-audit obligation and task 590 as the independent gate immediately after this proposal."
+    },
+    {
+      "id": "shared-store-worktree-safety",
+      "title": "Make shared-store and worktree operations safe",
+      "priority": 1,
+      "outcome": "Concurrent store readers observe committed state, doctor repairs only targeted stale worktrees, and promotion refuses dirty worktrees.",
+      "record_ids": [
+        362,
+        363,
+        431,
+        432,
+        494
+      ],
+      "dependencies": [
+        {
+          "type": "sequence",
+          "ids": [
+            590,
+            431
+          ],
+          "note": "Keep the existing 431 blocker until task 590 completes; task 588 separately identifies it as an unrelated blocker for later repair."
+        }
+      ],
+      "child_tasks": [
+        362,
+        363,
+        431,
+        432,
+        494
+      ],
+      "exclusions": [
+        "Task 493 is DONE and remains historical evidence, not retained active work.",
+        "Do not broaden doctor repair beyond task 431 criteria."
+      ],
+      "acceptance_criteria": [
+        "Readers block during writes and never observe torn records.",
+        "Targeted doctor repair preserves unrelated manifest entries and branches.",
+        "Dirty worktrees are refused without auto-committing their changes."
+      ],
+      "validation": [
+        "Focused store-concurrency, doctor-worktree, and dirty-promotion tests pass.",
+        "Standard validation runs only when the exclusive full-suite slot is free."
+      ],
+      "rationale": "These five records share one outcome: safe shared-store and worktree lifecycle behavior."
+    },
+    {
+      "id": "release-validation-contract",
+      "title": "Close the vNext release and validation contract",
+      "priority": 1,
+      "outcome": "The vNext release matrix, native validation path, pinned-timeout contract, and complete suite are green under one release contract.",
+      "record_ids": [
+        521,
+        522,
+        537,
+        605,
+        608,
+        609,
+        613
+      ],
+      "dependencies": [
+        {
+          "type": "completed_evidence",
+          "ids": [
+            523,
+            524,
+            525,
+            526,
+            527,
+            528,
+            529,
+            530,
+            531,
+            532,
+            533,
+            534,
+            535,
+            536,
+            538,
+            539,
+            549,
+            551,
+            604,
+            606,
+            612
+          ]
+        },
+        {
+          "type": "sequence",
+          "ids": [
+            537,
+            522
+          ],
+          "note": "Task 522 remains retained until task 537 is DONE, then becomes an owner-approved supersede candidate."
+        }
+      ],
+      "child_tasks": [
+        521,
+        522,
+        537,
+        605,
+        608,
+        609,
+        613
+      ],
+      "exclusions": [
+        "Completed child tasks are evidence and are not recreated as active work.",
+        "Do not start the deferred type-contract migration as a release prerequisite."
+      ],
+      "acceptance_criteria": [
+        "The complete vNext workflow and release matrix pass without skipped safety regressions.",
+        "Native project validation, pinned pytest filtering, and the timeout assertion agree on one contract.",
+        "The full suite and standard project checks pass."
+      ],
+      "validation": [
+        "Focused release, native-validation, pinned-filter, and timeout tests pass.",
+        "The tasks-ai full suite runs only after the exclusive validation slot is free."
+      ],
+      "rationale": "Task 586 requires task 537 to close before cleanup of task 522; task 588 retains the release and validation obligations together."
+    },
+    {
+      "id": "automation-only-lifecycle",
+      "title": "Make record archival and deletion automation-only",
+      "priority": 1,
+      "outcome": "Users cannot bypass the pipeline with manual archive/delete actions while automated grace-period cleanup remains operational.",
+      "record_ids": [
+        378,
+        379
+      ],
+      "dependencies": [],
+      "child_tasks": [
+        378,
+        379
+      ],
+      "exclusions": [
+        "This epic does not authorize cleanup of any task record.",
+        "Cleanup mutations remain subject to owner approval in board-governance-cleanup."
+      ],
+      "acceptance_criteria": [
+        "Manual ARCHIVED and permanent-delete operations are refused at their command choke points.",
+        "Automated archive and aged-record cleanup still run.",
+        "One shared grace-period constant governs cleanup."
+      ],
+      "validation": [
+        "Focused move/delete/auto-cleanup tests pass.",
+        "Standard validation runs only when the exclusive full-suite slot is free."
+      ],
+      "rationale": "Tasks 378 and 379 form one independently coherent lifecycle-safety obligation."
+    },
+    {
+      "id": "maintenance-hygiene",
+      "title": "Reduce repository noise and dead code safely",
+      "priority": 2,
+      "outcome": "The wrapper is lint-clean, approved scratch artifacts are removed group-by-group, and unreferenced internal/test code is removed without behavior loss.",
+      "record_ids": [
+        318,
+        319,
+        368,
+        369,
+        565,
+        566,
+        569,
+        570
+      ],
+      "dependencies": [],
+      "child_tasks": [
+        318,
+        319,
+        368,
+        369,
+        565,
+        566,
+        569,
+        570
+      ],
+      "exclusions": [
+        "Task 368 protects docs/HAMMER_VOICE.md and requires per-group owner approval for its six deletion groups.",
+        "Do not remove .tasks, .tasks.backup, or .task-worktrees.",
+        "Task 567/568 public-API compatibility remains a separate needs-decision item."
+      ],
+      "acceptance_criteria": [
+        "Ruff reports no wrapper errors.",
+        "Every scratch deletion group receives its own explicit approval and exact path list.",
+        "Dead-code removal preserves all supported behavior and narrows the unref baseline."
+      ],
+      "validation": [
+        "Focused lint, scratch-cleanup, dead-code, and unref checks pass.",
+        "Standard validation runs only when the exclusive full-suite slot is free."
+      ],
+      "rationale": "These records form one bounded maintenance-hygiene outcome without overlapping another retained obligation."
+    },
+    {
+      "id": "weekly-session-review",
+      "title": "Deliver privacy-conscious weekly workflow review",
+      "priority": 2,
+      "outcome": "A weekly, undo-aware, minimized session review reports reproducible workflow evidence without leaking raw private session content.",
+      "record_ids": [
+        575,
+        576
+      ],
+      "dependencies": [],
+      "child_tasks": [
+        575,
+        576
+      ],
+      "exclusions": [
+        "No global HTTP tracing is required.",
+        "Raw prompts, arguments, outputs, credentials, and identifiers are not persisted in reports or state."
+      ],
+      "acceptance_criteria": [
+        "Weekly selection is idempotent and does not double-count sessions.",
+        "Reports include provenance and evidence-linked findings.",
+        "State and reports use owner-only permissions and minimized content."
+      ],
+      "validation": [
+        "Focused weekly-review tests pass.",
+        "The safe pilot runs without raw session content in persisted output."
+      ],
+      "rationale": "Task 588 retains this as one distinct product obligation, not a repository-maintenance child."
+    },
+    {
+      "id": "type-contract-migration",
+      "title": "Rename the implementation type to code and migrate safely",
+      "priority": 3,
+      "outcome": "The supported implementation type is code, epic/issue/docs behavior remains intact, and records, branches, guard cache, and documentation migrate without stale assumptions.",
+      "record_ids": [
+        593,
+        594,
+        595,
+        596,
+        597,
+        598
+      ],
+      "dependencies": [
+        {
+          "type": "completed_evidence",
+          "ids": [
+            591,
+            592
+          ]
+        },
+        {
+          "type": "sequence",
+          "ids": [
+            589,
+            595
+          ]
+        },
+        {
+          "type": "proposal_order",
+          "ids": [
+            594,
+            595,
+            597,
+            596,
+            598
+          ]
+        }
+      ],
+      "child_tasks": [
+        593,
+        594,
+        595,
+        596,
+        597,
+        598
+      ],
+      "exclusions": [
+        "Owner notes explicitly defer this breaking migration; keep the epic visible but do not start it or use it as a prerequisite for the current board cleanup.",
+        "Tasks 591 and 592 are DONE evidence, not active retained work."
+      ],
+      "acceptance_criteria": [
+        "The supported type set and CLI help match the final contract.",
+        "Record and branch migration is reversible and validated.",
+        "The guard cache is rebuilt and its final contract is verified."
+      ],
+      "validation": [
+        "Focused migration, guard-cache, and CLI tests pass.",
+        "The breaking change receives separate owner approval before activation."
+      ],
+      "rationale": "Task 588 retains this as one dependency-ordered migration epic; task 593 records its explicit owner deferral."
+    }
+  ],
+  "retained_record_coverage": {
+    "record_ids": [
+      318,
+      319,
+      362,
+      363,
+      368,
+      369,
+      378,
+      379,
+      431,
+      432,
+      494,
+      521,
+      522,
+      537,
+      565,
+      566,
+      569,
+      570,
+      575,
+      576,
+      581,
+      586,
+      588,
+      589,
+      590,
+      593,
+      594,
+      595,
+      596,
+      597,
+      598,
+      605,
+      608,
+      609,
+      613
+    ],
+    "count": 35,
+    "exactly_once": true,
+    "missing": [],
+    "duplicates": []
+  },
+  "explicit_exclusions": {
+    "terminal_active_map_exclusions": [
+      {
+        "id": 493,
+        "group_id": "dirty-worktree-refusal",
+        "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
+      },
+      {
+        "id": 583,
+        "group_id": "board-audit",
+        "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
+      },
+      {
+        "id": 584,
+        "group_id": "board-audit",
+        "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
+      },
+      {
+        "id": 585,
+        "group_id": "board-audit",
+        "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
+      },
+      {
+        "id": 591,
+        "group_id": "epic-task-type",
+        "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
+      },
+      {
+        "id": 592,
+        "group_id": "epic-task-type",
+        "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
+      },
+      {
+        "id": 604,
+        "group_id": "native-validation",
+        "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
+      },
+      {
+        "id": 606,
+        "group_id": "pinned-test-filtering",
+        "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
+      },
+      {
+        "id": 607,
+        "group_id": "pinned-test-filtering",
+        "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
+      },
+      {
+        "id": 612,
+        "group_id": "full-suite-green",
+        "reason": "The record is no longer active; its completed or rejected state remains historical evidence, not retained future work."
+      }
+    ],
+    "needs_decision": [
+      {
+        "id": 567,
+        "reason": "Public API keep/retire decisions require explicit compatibility judgment before the obligation can be retained."
+      },
+      {
+        "id": 568,
+        "reason": "User-test companion follows the unresolved compatibility decision for task 567."
+      }
+    ],
+    "current_active_outside_baseline": {
+      "ids": [
+        615,
+        617,
+        620,
+        622,
+        624,
+        626,
+        628,
+        630,
+        632,
+        634,
+        636,
+        638,
+        640,
+        642,
+        643,
+        644,
+        645,
+        646,
+        647,
+        648,
+        649,
+        650,
+        652,
+        653,
+        654
+      ],
+      "reason": "Task 588 explicitly did not classify current records created after the task-582 baseline; they require a later audited disposition before cleanup."
+    },
+    "structural_needs_decision": "Task 584 validated 355 structural rows as needs decision; no heuristic cleanup is proposed for them.",
+    "owner_deferred": {
+      "ids": [
+        593,
+        594,
+        595,
+        596,
+        597,
+        598
+      ],
+      "reason": "Task 593 notes explicitly defer the breaking type migration for the current board organization and cleanup effort."
+    },
+    "protected_documentation": [
+      "docs/HAMMER_VOICE.md",
+      "all files under docs/"
+    ],
+    "preserve_completed_evidence": [
+      {
+        "id": 523,
+        "source": "task-586",
+        "reason": "The version contract is current and fail closed."
+      },
+      {
+        "id": 524,
+        "source": "task-586",
+        "reason": "The version contract has black-box coverage."
+      },
+      {
+        "id": 525,
+        "source": "task-586",
+        "reason": "SHA-256-only integrity is current."
+      },
+      {
+        "id": 526,
+        "source": "task-586",
+        "reason": "SHA-256-only integrity has black-box coverage."
+      },
+      {
+        "id": 527,
+        "source": "task-586",
+        "reason": "Runtime migration and legacy interpretation are removed."
+      },
+      {
+        "id": 528,
+        "source": "task-586",
+        "reason": "Runtime migration removal has black-box coverage."
+      },
+      {
+        "id": 529,
+        "source": "task-586",
+        "reason": "Synthetic task-store patch fallbacks are removed."
+      },
+      {
+        "id": 530,
+        "source": "task-586",
+        "reason": "Synthetic patch removal has black-box coverage."
+      },
+      {
+        "id": 531,
+        "source": "task-586",
+        "reason": "Canonical resolution and approved exceptions are current."
+      },
+      {
+        "id": 532,
+        "source": "task-586",
+        "reason": "Canonical resolution has black-box coverage."
+      },
+      {
+        "id": 533,
+        "source": "task-586",
+        "reason": "Deprecated commands, duplicate entrypoints, and dead files are removed."
+      },
+      {
+        "id": 534,
+        "source": "task-586",
+        "reason": "Removed public surfaces have black-box coverage."
+      },
+      {
+        "id": 535,
+        "source": "task-586",
+        "reason": "The manual migration guide is published and executable."
+      },
+      {
+        "id": 536,
+        "source": "task-586",
+        "reason": "The manual migration guide has black-box coverage."
+      },
+      {
+        "id": 538,
+        "source": "task-586",
+        "reason": "The release matrix, checklist, and migration execution are complete evidence."
+      },
+      {
+        "id": 539,
+        "source": "task-586",
+        "reason": "Move staging scratch is ignored and reconciled."
+      },
+      {
+        "id": 549,
+        "source": "task-586",
+        "reason": "The active-pipeline migration batch is complete and recorded."
+      },
+      {
+        "id": 551,
+        "source": "task-586",
+        "reason": "The DONE transition now commits review-artifact deletions in the same scoped store transaction, with regression coverage."
+      }
+    ]
+  }
+}

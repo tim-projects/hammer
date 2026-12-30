@@ -18,6 +18,7 @@ Options:
 """
 
 import argparse
+import importlib.util
 import json
 import os
 import shutil
@@ -160,7 +161,36 @@ def is_noop_tool(tool):
     return text == "true" or os.path.basename(text) == "true"
 
 
-def get_commands(fix=False):
+def get_native_command(tool):
+    """Return an explicitly configured shell command, if any."""
+    if not isinstance(tool, str) or not tool.strip().startswith("shell:"):
+        return None
+    return tool.strip()[len("shell:") :].strip()
+
+
+def get_repository_command(tool_type, project_root, config):
+    """Return a repository package-script command when one matches the check."""
+    package_manager = config.get("package_manager")
+    if package_manager is None:
+        package_manager = config.get("repo", {}).get("package_manager")
+    if package_manager != "npm":
+        return None
+
+    package_json = os.path.join(project_root, "package.json")
+    if not os.path.exists(package_json):
+        return None
+
+    try:
+        with open(package_json, "r") as handle:
+            scripts = json.load(handle).get("scripts", {})
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return None
+
+    script = scripts.get(tool_type)
+    return ["npm", "run", tool_type] if script else None
+
+
+def get_commands(fix=False, auto_fix_ruff=False):
     return {
         "lint": {
             "ruff": [
@@ -169,7 +199,7 @@ def get_commands(fix=False):
                 ".",
                 "--output-format=json",
             ]
-            + (["--fix"] if fix else []),
+            + (["--fix"] if fix or auto_fix_ruff else []),
             "pylint": ["pylint", "."],
             "eslint": ["npx", "eslint", "."] + (["--fix"] if fix else []),
             "oxlint": ["npx", "oxlint", "."] + (["--fix"] if fix else []),
@@ -254,7 +284,7 @@ def run_debug_check(fix=False, as_json=False, dev=False):
                 json.dumps(
                     {
                         "success": result.returncode == 0,
-                        "status": "pass" if result.returncode == 0 else "blocker",
+                        "status": "pass" if result.returncode == 0 else "next_step",
                         "tool": "debug",
                         "configured": "internal",
                         "stdout": result.stdout,
@@ -282,15 +312,15 @@ def run_debug_check(fix=False, as_json=False, dev=False):
                 json.dumps(
                     {
                         "success": False,
-                        "status": "blocker",
+                        "status": "next_step",
                         "tool": "debug",
-                        "error": msg,
+                        "next_step": msg,
                         "configured": "internal",
                     }
                 )
             )
         else:
-            print(f"BLOCKER: {msg}")
+            print(f"NEXT STEP: {msg}")
         return 1
     except Exception as e:  # noqa: BLE001
         msg = f"Failed to run debug check: {e!s}"
@@ -299,19 +329,81 @@ def run_debug_check(fix=False, as_json=False, dev=False):
                 json.dumps(
                     {
                         "success": False,
-                        "status": "blocker",
+                        "status": "next_step",
                         "tool": "debug",
-                        "error": msg,
+                        "next_step": msg,
                         "configured": "internal",
                     }
                 )
             )
         else:
-            print(f"BLOCKER: {msg}")
+            print(f"NEXT STEP: {msg}")
         return 1
 
 
-def run_check(tool_type, fix=False, as_json=False, dev=False):
+def get_secondary_lint_tool(config):
+    tool = config.get("repo.lint_secondary")
+    if tool is None:
+        tool = config.get("repo", {}).get("lint_secondary")
+    return tool
+
+
+def run_secondary_lint(config, project_root, primary_tool):
+    tool = get_secondary_lint_tool(config)
+    if not tool:
+        return None
+    if tool != "unref":
+        return {
+            "success": False,
+            "stdout": f"Unsupported secondary lint tool '{tool}'. Only 'unref' is supported.",
+            "stderr": "",
+            "exit_code": 2,
+        }
+    if primary_tool != "ruff":
+        return {
+            "success": False,
+            "stdout": "repo.lint_secondary requires repo.lint to be set to 'ruff'.",
+            "stderr": "",
+            "exit_code": 2,
+        }
+
+    from tasks_ai.validator import resolve_secondary_lint_tool
+
+    cmd0 = resolve_secondary_lint_tool(project_root)
+    if not cmd0:
+        return {
+            "success": False,
+            "stdout": "Tool 'unref' not found in PATH or venv. Install it or disable repo.lint_secondary.",
+            "stderr": "",
+            "exit_code": 127,
+        }
+
+    try:
+        result = subprocess.run(
+            [cmd0],
+            cwd=project_root,
+            capture_output=True,
+            text=True,
+            timeout=1800,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return {
+            "success": False,
+            "stdout": "Tool 'unref' timed out after 30 minutes.",
+            "stderr": "",
+            "exit_code": 124,
+        }
+
+    return {
+        "success": result.returncode == 0,
+        "stdout": result.stdout,
+        "stderr": result.stderr,
+        "exit_code": result.returncode,
+    }
+
+
+def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=False):
     sys.stderr.flush()
     config = load_config(dev)
     sys.stderr.flush()
@@ -327,7 +419,33 @@ def run_check(tool_type, fix=False, as_json=False, dev=False):
     tool = config.get(config_key)
     if tool is None:
         tool = config.get("repo", {}).get(config_key.replace("repo.", ""))
+    command_type = tool_type
+    if tool in ("lint", "test"):
+        command_type = tool
+        alias = tool
+        tool = config.get(f"repo.{alias}")
+        if tool is None:
+            tool = config.get("repo", {}).get(alias)
     sys.stderr.flush()
+
+    native_command = get_native_command(tool)
+    if native_command is not None and is_noop_tool(native_command):
+        msg = f"Native command for {config_key} is a no-op and would skip the check."
+        if as_json:
+            print(
+                json.dumps(
+                    {
+                        "success": False,
+                        "status": "next_step",
+                        "tool": tool_type,
+                        "next_step": msg,
+                        "configured": tool,
+                    }
+                )
+            )
+        else:
+            print(f"NEXT STEP: {msg}")
+        return 1
 
     if is_noop_tool(tool):
         msg = f"❌ NO {tool_type.upper()} TOOL CONFIGURED! ({config_key} IS SET TO THE NO-OP '{tool}', WHICH SKIPS THE CHECK)! RUN 'tasks config detect --save' OR SET MANUALLY: tasks config set {config_key} <tool>! 🔨"
@@ -336,112 +454,178 @@ def run_check(tool_type, fix=False, as_json=False, dev=False):
                 json.dumps(
                     {
                         "success": False,
-                        "status": "blocker",
+                        "status": "next_step",
                         "tool": tool_type,
-                        "error": msg,
+                        "next_step": msg,
                         "configured": tool,
                     }
                 )
             )
         else:
-            print(f"BLOCKER: {msg}")
+            print(f"NEXT STEP: {msg}")
         return 1
 
-    commands = get_commands(fix).get(tool_type, {})
-    sys.stderr.flush()
-
-    tool_basename = os.path.basename(tool) if tool else None
-    lookup_key = tool_basename if (tool and tool_basename in commands) else tool
-
-    # Also check if tool itself (the string) is in commands
-    if tool and tool in commands:
-        lookup_key = tool
-
-    if not tool or lookup_key not in commands:
-        # Try auto-detecting once if tool is missing
-        project_root = find_project_root()
-        tasks_py = os.path.join(project_root, "tasks.py")
-        if os.path.exists(tasks_py):
-            if not as_json:
-                print(
-                    f"⚠️ NO {tool_type.upper()} CONFIGURED! ATTEMPTING AUTO-DETECTION... 🔨"
-                )
-
-            subprocess.run(
-                [sys.executable, tasks_py, "config", "detect", "--save"],
-                cwd=project_root,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            # Reload config and try again
-            config = load_config(dev)
-            tool = config.get(config_key)
-            tool_basename = os.path.basename(tool) if tool else None
-            lookup_key = tool_basename if (tool and tool_basename in commands) else tool
-
-        if not tool or lookup_key not in commands:
-            msg = f"❌ NO {tool_type.upper()} TOOL CONFIGURED! (EXPECTED KEY: {config_key})! RUN 'tasks config detect' OR SET MANUALLY: tasks config set {config_key} <tool>! 🔨"
-            if as_json:
-                print(
-                    json.dumps(
-                        {
-                            "success": False,
-                            "status": "blocker",
-                            "tool": tool_type,
-                            "error": msg,
-                            "configured": tool,
-                        }
-                    )
-                )
-            else:
-                print(f"BLOCKER: {msg}")
-            return 1
-
-    cmd = commands[lookup_key].copy()
-
-    # Path discovery
-    project_root = find_project_root()
-    cmd0 = shutil.which(cmd[0])
-    if not cmd0:
-        venv_bin = os.path.join(project_root, "venv", "bin", cmd[0])
-        if os.path.exists(venv_bin):
-            cmd0 = venv_bin
-
-    if not cmd0:
-        msg = f"Tool '{cmd[0]}' not found in PATH. Install it or check configuration."
+    if native_command is not None and not native_command:
+        msg = f"Native command for {config_key} cannot be empty."
         if as_json:
             print(
                 json.dumps(
                     {
                         "success": False,
-                        "status": "blocker",
+                        "status": "next_step",
                         "tool": tool_type,
-                        "error": msg,
+                        "next_step": msg,
                         "configured": tool,
                     }
                 )
             )
         else:
-            print(f"BLOCKER: {msg}")
+            print(f"NEXT STEP: {msg}")
         return 1
 
-    cmd[0] = cmd0
+    project_root = find_project_root()
+    repository_command = get_repository_command(tool_type, project_root, config)
+    use_shell = native_command is not None
+    if use_shell:
+        cmd_to_run = native_command
+    elif repository_command is not None:
+        cmd = repository_command
+        cmd0 = shutil.which(cmd[0])
+        if not cmd0:
+            venv_bin = os.path.join(project_root, "venv", "bin", cmd[0])
+            if os.path.exists(venv_bin):
+                cmd0 = venv_bin
+
+        if not cmd0:
+            msg = (
+                f"Tool '{cmd[0]}' not found in PATH. Install it or check configuration."
+            )
+            if as_json:
+                print(
+                    json.dumps(
+                        {
+                            "success": False,
+                            "status": "next_step",
+                            "tool": tool_type,
+                            "next_step": msg,
+                            "configured": tool,
+                        }
+                    )
+                )
+            else:
+                print(f"NEXT STEP: {msg}")
+            return 1
+
+        cmd[0] = cmd0
+        cmd_to_run = cmd.copy()
+    else:
+        commands = get_commands(fix, auto_fix_ruff=auto_fix_ruff).get(command_type, {})
+        sys.stderr.flush()
+
+        tool_basename = os.path.basename(tool) if tool else None
+        lookup_key = tool_basename if (tool and tool_basename in commands) else tool
+
+        # Also check if tool itself (the string) is in commands
+        if tool and tool in commands:
+            lookup_key = tool
+
+        if not tool or lookup_key not in commands:
+            # Try auto-detecting once if tool is missing
+            tasks_py = os.path.join(project_root, "tasks.py")
+            if os.path.exists(tasks_py):
+                if not as_json:
+                    print(
+                        f"⚠️ NO {tool_type.upper()} CONFIGURED! ATTEMPTING AUTO-DETECTION... 🔨"
+                    )
+
+                subprocess.run(
+                    [sys.executable, tasks_py, "config", "detect", "--save"],
+                    cwd=project_root,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                # Reload config and try again
+                config = load_config(dev)
+                tool = config.get(config_key)
+                tool_basename = os.path.basename(tool) if tool else None
+                lookup_key = (
+                    tool_basename if (tool and tool_basename in commands) else tool
+                )
+
+            if not tool or lookup_key not in commands:
+                msg = f"❌ NO {tool_type.upper()} TOOL CONFIGURED! (EXPECTED KEY: {config_key})! RUN 'tasks config detect' OR SET MANUALLY: tasks config set {config_key} <tool>! 🔨"
+                if as_json:
+                    print(
+                        json.dumps(
+                            {
+                                "success": False,
+                                "status": "next_step",
+                                "tool": tool_type,
+                                "next_step": msg,
+                                "configured": tool,
+                            }
+                        )
+                    )
+                else:
+                    print(f"NEXT STEP: {msg}")
+                return 1
+
+        cmd = commands[lookup_key].copy()
+
+        # Path discovery
+        cmd0 = shutil.which(cmd[0])
+        if not cmd0:
+            venv_bin = os.path.join(project_root, "venv", "bin", cmd[0])
+            if os.path.exists(venv_bin):
+                cmd0 = venv_bin
+
+        if (
+            not cmd0
+            and cmd[0] == "ruff"
+            and importlib.util.find_spec("ruff") is not None
+        ):
+            cmd = [sys.executable, "-m", "ruff", *cmd[1:]]
+            cmd0 = cmd[0]
+
+        if not cmd0:
+            msg = (
+                f"Tool '{cmd[0]}' not found in PATH. Install it or check configuration."
+            )
+            if as_json:
+                print(
+                    json.dumps(
+                        {
+                            "success": False,
+                            "status": "next_step",
+                            "tool": tool_type,
+                            "next_step": msg,
+                            "configured": tool,
+                        }
+                    )
+                )
+            else:
+                print(f"NEXT STEP: {msg}")
+            return 1
+
+        cmd[0] = cmd0
+        cmd_to_run = cmd.copy()
 
     # Run pytest with explicit test files to avoid test discovery issues
-    cmd_to_run = cmd.copy()
     env = os.environ.copy()
-    if tool == "pytest":
-        # Same list Validator runs: appending project_root here as well once made
-        # pytest collect the whole tree on top of it and blew the 300s timeout.
+    if tool == "pytest" and repository_command is None:
+        # Same list Validator runs, restricted to files in the target repo:
+        # appending project_root here as well once made pytest collect the whole
+        # tree on top of it and blew the 300s timeout.
         # Local import keeps check.py standalone-runnable outside a checkout.
-        from tasks_ai.validator import PINNED_PYTEST_ARGS
+        from tasks_ai.validator import existing_pinned_pytest_args
 
-        cmd_to_run.extend(PINNED_PYTEST_ARGS)
+        cmd_to_run.extend(existing_pinned_pytest_args(project_root))
         # Add PYTHONPATH so tests can import tasks_ai modules
         env["PYTHONPATH"] = project_root
 
     # Execute the command
+    timeout = 5400 if command_type == "test" else 1800
     if not as_json:
         print(f"Running {tool} ({tool_type})...")
 
@@ -457,10 +641,11 @@ def run_check(tool_type, fix=False, as_json=False, dev=False):
                     cwd=project_root,
                     stdout=stdout_file,
                     stderr=stderr_file,
-                    # The pinned pytest list includes the slow pipeline suites
-                    # (test_robustness, test_store_writes); they run in ~8 min.
-                    timeout=900,
+                    # The pinned pytest list includes slow pipeline suites and
+                    # can exceed 30 minutes under full validation load.
+                    timeout=timeout,
                     env=env,
+                    shell=use_shell,
                     check=False,
                 )
                 stdout_file.seek(0)
@@ -478,45 +663,63 @@ def run_check(tool_type, fix=False, as_json=False, dev=False):
             result = subprocess.run(
                 cmd_to_run,
                 cwd=project_root,
-                timeout=900,
+                timeout=timeout,
                 env=env,
+                shell=use_shell,
                 check=False,
             )
             stdout_content = ""
             stderr_content = ""
     except subprocess.TimeoutExpired:
-        msg = f"Tool '{tool}' timed out after 5 minutes."
+        minutes = timeout // 60
+        msg = f"Tool '{tool}' timed out after {minutes} minutes."
         if as_json:
             print(
                 json.dumps(
                     {
                         "success": False,
-                        "status": "blocker",
+                        "status": "next_step",
                         "tool": tool_type,
-                        "error": msg,
+                        "next_step": msg,
                         "configured": tool,
                     }
                 )
             )
         else:
-            print(f"BLOCKER: {msg}")
+            print(f"NEXT STEP: {msg}")
         return 1
 
     # Attach captured output to result for unified handling
     result.stdout = stdout_content
     result.stderr = stderr_content
 
+    secondary = (
+        run_secondary_lint(config, project_root, tool) if tool_type == "lint" else None
+    )
+    success = result.returncode == 0
+    exit_code = result.returncode
+    secondary_stdout = ""
+    secondary_stderr = ""
+    if secondary is not None:
+        secondary_stdout = secondary["stdout"]
+        secondary_stderr = secondary["stderr"]
+        success = success and secondary["success"]
+        if not secondary["success"]:
+            exit_code = secondary["exit_code"]
+
     if as_json:
         print(
             json.dumps(
                 {
-                    "success": result.returncode == 0,
-                    "status": "pass" if result.returncode == 0 else "blocker",
+                    "success": success,
+                    "status": "pass" if success else "next_step",
                     "tool": tool_type,
                     "configured": tool,
                     "stdout": result.stdout,
                     "stderr": result.stderr,
-                    "exit_code": result.returncode,
+                    "secondary_stdout": secondary_stdout,
+                    "secondary_stderr": secondary_stderr,
+                    "exit_code": exit_code,
                 }
             )
         )
@@ -525,8 +728,12 @@ def run_check(tool_type, fix=False, as_json=False, dev=False):
             print(result.stdout)
         if result.stderr:
             print(result.stderr, file=sys.stderr)
+        if secondary_stdout:
+            print(f"unref:\n{secondary_stdout}")
+        if secondary_stderr:
+            print(f"unref:\n{secondary_stderr}", file=sys.stderr)
 
-        if result.returncode == 0:
+        if success:
             print(f"✅ {tool} passed")
         else:
             print(f"❌ {tool} failed")
@@ -534,7 +741,7 @@ def run_check(tool_type, fix=False, as_json=False, dev=False):
                 "\n⚠️ Do not bypass the tool - fix the actual code issues, not the validation config."
             )
 
-    return result.returncode
+    return exit_code
 
 
 def run_all(fix=False, as_json=False, dev=False, force=False):
@@ -544,7 +751,13 @@ def run_all(fix=False, as_json=False, dev=False, force=False):
         if check == "debug":
             code = run_debug_check(fix, as_json, dev)
         else:
-            code = run_check(check, fix, as_json, dev)
+            code = run_check(
+                check,
+                fix,
+                as_json,
+                dev,
+                auto_fix_ruff=check == "lint",
+            )
         results[check] = code
         if code != 0:
             total_code = 1
@@ -572,6 +785,12 @@ def main():
     parser = argparse.ArgumentParser(
         prog="check",
         description="Run validation and quality checks on the codebase",
+        epilog=(
+            "IMPORTANT: Always use -j for JSON output "
+            "(machine-parseable for agents).\n"
+            "For help on any command, use check <command> -h"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "command",

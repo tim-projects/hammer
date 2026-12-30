@@ -7,7 +7,6 @@ reports where the worktree is, and that `tasks doctor` flags a worktree that is
 registered at a path which is not <worktrees_base>/<branch>.
 """
 
-import hashlib
 import json
 import os
 import subprocess
@@ -43,17 +42,8 @@ class NamingTestBase(HammerTestBase):
             check=False,
         )
 
-    def seed_counter(self, value):
-        with open(os.path.join(self.dev_tasks_dir, ".task_counter"), "w") as handle:
-            handle.write(str(value))
-        digest = hashlib.md5(str(value).encode()).hexdigest()
-        with open(
-            os.path.join(self.dev_tasks_dir, ".task_counter.hash"), "w"
-        ) as handle:
-            handle.write(digest)
-
     def create_task(self, title=LONG_TITLE, counter=BASE_ID):
-        self.seed_counter(counter - 1)
+        self.seed_task_id_floor(counter - 1)
         result = self.run_tasks(
             [
                 "create",
@@ -75,37 +65,43 @@ class NamingTestBase(HammerTestBase):
 class TestDerivedNamesMatchEverywhere(NamingTestBase):
     """Branch, task folder, worktree directory and printed path are one name."""
 
-    def test_branch_folder_and_worktree_share_one_name(self):
+    def mount_task(self, payload):
+        result = self.run_tasks(["mount", str(payload["id"])])
+        self.assertEqual(result.returncode, 0, result.stdout)
+        return json.loads(result.stdout)["data"]["worktree_path"]
+
+    def test_branch_and_worktree_use_the_task_local_stage_name(self):
         payload = self.create_task()["data"]
         name = payload["file"]
+        branch = payload["branch"]
+        worktree = self.mount_task(payload)
 
-        # the folder hammer created in the store
+        # the folder hammer created in the store keeps the descriptive name
         self.assertTrue(
             os.path.isdir(os.path.join(self.dev_tasks_dir, "backlog", name))
         )
-        # the branch in the throwaway repo
+        # the branch in the throwaway repo is task-local
         branches = self.git(["branch", "--list"], cwd=self.dev_repo_dir).stdout
-        self.assertIn(name, branches)
-        # the worktree directory, which must be that same branch name
-        expected_wt = os.path.join(self.dev_repo_dir, ".task-worktrees", name)
+        self.assertIn(branch, branches)
+        # the worktree directory follows the branch name
+        expected_wt = os.path.join(self.dev_repo_dir, ".task-worktrees", branch)
         self.assertTrue(os.path.isdir(expected_wt))
         self.assertIn(
             expected_wt,
             self.git(["worktree", "list"], cwd=self.dev_repo_dir).stdout,
         )
-        self.assertEqual(payload["branch"], name)
-        self.assertEqual(payload["worktree"], expected_wt)
+        self.assertEqual(branch, f"{BASE_ID}-PROGRESSING")
+        self.assertEqual(worktree, expected_wt)
 
     def test_a_long_title_is_cut_the_same_way_everywhere(self):
         payload = self.create_task()["data"]
         name = payload["file"]
-        # 30-char slug cap: the last words of the title are gone everywhere,
-        # so no consumer ever sees two spellings.
+        # 30-char slug cap: the last words of the title are gone from the folder.
         self.assertTrue(name.startswith(f"{BASE_ID}-task-"))
         self.assertLessEqual(len(name.split("-", 2)[2]), 30)
-        self.assertEqual(name, os.path.basename(payload["worktree"]).rstrip("/"), name)
+        self.assertEqual(payload["branch"], f"{BASE_ID}-PROGRESSING")
 
-    def test_create_prints_the_worktree_path(self):
+    def test_create_prints_the_planned_branch(self):
         text_out = subprocess.run(
             [
                 os.path.join(self.repo_path, "hammer"),
@@ -129,39 +125,29 @@ class TestDerivedNamesMatchEverywhere(NamingTestBase):
         )
         self.assertEqual(text_out.returncode, 0, text_out.stderr)
         text = text_out.stdout + text_out.stderr
-        printed = [
-            line.split("Worktree path:", 1)[1].strip()
+        planned = [
+            line.split("Planned branch:", 1)[1].strip()
             for line in text.splitlines()
-            if "Worktree path:" in line
+            if "Planned branch:" in line
         ]
-        self.assertEqual(len(printed), 1)
-        expected_base = os.path.join(self.dev_repo_dir, ".task-worktrees")
-        self.assertTrue(
-            printed[0].startswith(expected_base + os.sep),
-            f"printed path {printed[0]} is not under {expected_base}",
-        )
-        # and it is the same name as the branch hammer printed on the next line
-        branch_lines = [
-            line.split("Worktree branch:", 1)[1].split("|", 1)[0].strip()
-            for line in text.splitlines()
-            if "Worktree branch:" in line
-        ]
-        self.assertTrue(branch_lines)
-        self.assertEqual(os.path.basename(printed[0]), branch_lines[0])
-        self.assertTrue(
-            os.path.isdir(printed[0]), f"printed path does not exist: {printed[0]}"
-        )
+        self.assertGreaterEqual(len(planned), 1)
+        self.assertNotIn("Worktree path:", text)
+        self.assertNotIn("Worktree branch:", text)
+        self.assertIn("will be created", text)
 
 
 class TestCurrentReportsTheWorktree(NamingTestBase):
     def test_current_shows_the_worktree_path_in_json_and_text(self):
         payload = self.create_task()["data"]
         task_id = payload["id"]
+        mount = self.run_tasks(["mount", str(task_id)])
+        self.assertEqual(mount.returncode, 0, mount.stdout)
+        worktree = json.loads(mount.stdout)["data"]["worktree_path"]
 
         json_out = self.run_tasks(["current", str(task_id)])
         self.assertEqual(json_out.returncode, 0, json_out.stdout)
         data = json.loads(json_out.stdout)["data"]
-        self.assertEqual(data["worktree_path"], payload["worktree"])
+        self.assertEqual(data["worktree_path"], worktree)
 
         text_out = subprocess.run(
             [
@@ -176,7 +162,7 @@ class TestCurrentReportsTheWorktree(NamingTestBase):
             text=True,
             check=False,
         )
-        self.assertIn(payload["worktree"], text_out.stdout + text_out.stderr)
+        self.assertIn(worktree, text_out.stdout + text_out.stderr)
 
 
 class TestDoctorFlagsWorktreePathDrift(NamingTestBase):
@@ -186,17 +172,14 @@ class TestDoctorFlagsWorktreePathDrift(NamingTestBase):
         payload = self.create_task()["data"]
         name = payload["file"]
         task_id = payload["id"]
+        mount = self.run_tasks(["mount", str(task_id)])
+        self.assertEqual(mount.returncode, 0, mount.stdout)
+        worktree = json.loads(mount.stdout)["data"]["worktree_path"]
 
         # Move the registered worktree to a path that is not the branch name,
         # the exact drift that used to go unnoticed.
         drifted = os.path.join(self.dev_repo_dir, ".task-worktrees", name + "-drifted")
-        os.rename(payload["worktree"], drifted)
-        manifest = os.path.join(self.dev_tasks_dir, "worktrees.json")
-        with open(manifest) as handle:
-            data = json.load(handle)
-        data["worktrees"][str(task_id)]["path"] = drifted
-        with open(manifest, "w") as handle:
-            json.dump(data, handle)
+        self.git(["worktree", "move", worktree, drifted], cwd=self.dev_repo_dir)
 
         result = self.run_tasks(["doctor"])
         self.assertEqual(result.returncode, 0, result.stdout)

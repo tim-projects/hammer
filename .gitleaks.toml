@@ -1,0 +1,4 @@
+title = "tasks-ai Gitleaks configuration"
+
+[extend]
+useDefault = true

@@ -13,10 +13,11 @@ refused.
 
 import json
 import os
-import shutil
 import subprocess
 import tempfile
 import unittest
+
+from tests.hammer_test_base import cleanup_path
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -34,6 +35,7 @@ PLAN = "Sufficiently long planning details here to pass validation"
 class TestDevWriteAudit(unittest.TestCase):
     def setUp(self):
         self.test_dir = tempfile.mkdtemp(prefix="hammer_dev_audit_")
+        self.addCleanup(cleanup_path, self.test_dir)
         self.prod = os.path.join(self.test_dir, "prod")
         os.makedirs(self.prod)
         for args in (
@@ -63,9 +65,6 @@ class TestDevWriteAudit(unittest.TestCase):
         self.dev_repo = self.store + "-repo"
         self.env = dict(os.environ, HAMMER_DEV_TASKS_DIR=self.store)
         self.script_path = os.path.join(PROJECT_ROOT, "hammer")
-
-    def tearDown(self):
-        shutil.rmtree(self.test_dir, ignore_errors=True)
 
     def git(self, *args, cwd=None):
         return subprocess.run(  # noqa: PLW1510
@@ -132,14 +131,12 @@ class TestDevWriteAudit(unittest.TestCase):
         id_b, file_b = self.make_task("Beta dev audit task")
         for task_file in (file_a, file_b):
             self.assertTrue(
-                self.payload(self.run_dev(["move", task_file, "READY"]))["success"]
-            )
-        # The READY exit gate demands a recorded research pass before PROGRESSING.
-        for task_file in (file_a, file_b):
-            self.assertTrue(
                 self.payload(
                     self.run_dev(["modify", task_file, "--research", RESEARCH])
                 )["success"]
+            )
+            self.assertTrue(
+                self.payload(self.run_dev(["move", task_file, "READY"]))["success"]
             )
         for task_file in (file_a, file_b):
             self.assertTrue(
@@ -204,16 +201,26 @@ class TestDevWriteAudit(unittest.TestCase):
     def test_dev_artifacts_live_under_the_dev_roots(self):
         self.assertTrue(self.payload(self.run_dev(["init"]))["success"])
         _, file_a = self.make_task("Alpha dev roots probe task")
-        moved = self.payload(self.run_dev(["move", file_a, "READY"]))
-        self.assertTrue(moved["success"], moved)
         recorded = self.payload(
             self.run_dev(["modify", file_a, "--research", RESEARCH])
         )
         self.assertTrue(recorded["success"], recorded)
+        moved = self.payload(self.run_dev(["move", file_a, "READY"]))
+        self.assertTrue(moved["success"], moved)
         moved = self.payload(self.run_dev(["move", file_a, "PROGRESSING"]))
         self.assertTrue(moved["success"], moved)
-        with open(os.path.join(self.store, "worktrees.json")) as handle:
-            paths = [entry["path"] for entry in json.load(handle)["worktrees"].values()]
+        listing = subprocess.run(
+            ["git", "worktree", "list", "--porcelain"],
+            cwd=self.dev_repo,
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout
+        paths = [
+            line.removeprefix("worktree ")
+            for line in listing.splitlines()
+            if line.startswith("worktree ")
+        ]
         self.assertTrue(paths, "the task must have a worktree")
         for path in paths:
             self.assertTrue(

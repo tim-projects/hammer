@@ -2,10 +2,19 @@ import os
 import re
 from datetime import datetime, timezone
 
-from ..constants import STATE_FOLDERS
+from ..constants import STATE_FOLDERS, TASK_TYPES
 from ..file_manager import FM
 from ..models import Task
-from ..utils import derive_task_id, resolve_content, store_is_git
+from ..task_id_allocator import allocate_task_id
+from ..utils import (
+    derive_task_folder,
+    derive_task_id,
+    resolve_content,
+    store_is_git,
+    store_lock,
+)
+from ..version import RECORD_VERSION, RECORD_VERSION_KEY
+from ..workflows import workflow_metadata
 
 
 def run(
@@ -29,7 +38,7 @@ def run(
     if len(title) < 10:
         cli.error("TITLE_TOO_VAGUE")
 
-    if task_type not in ["task", "issue", "docs", "test"]:
+    if task_type not in TASK_TYPES:
         cli.error("INVALID_TASK_TYPE", task_type=task_type)
 
     if branch:
@@ -57,7 +66,7 @@ def run(
         missing.append("--repro")
 
     if missing:
-        cli.error(
+        cli.next_step(
             "MISSING_PARTS",
             missing_parts=", ".join(missing),
             issue_repro=" --repro <repro>" if task_type == "issue" else "",
@@ -86,7 +95,7 @@ def run(
             too_short.append(f"--repro (min {MIN_LEN} chars)")
 
     if too_short:
-        cli.error("TOO_SHORT", too_short=", ".join(too_short))
+        cli.next_step("TOO_SHORT", too_short=", ".join(too_short))
 
     if priority is not None:
         try:
@@ -96,19 +105,50 @@ def run(
         except (ValueError, TypeError):
             cli.error("PRIORITY_INVALID")
 
-    numeric_id = cli._get_next_id()
-    task_id = derive_task_id(numeric_id, task_type, title)
-    task_dir = os.path.join(cli.tasks_path, STATE_FOLDERS["BACKLOG"], task_id)
+    with store_lock(cli):
+        return _create_locked(
+            cli,
+            title,
+            task_type,
+            priority,
+            parent,
+            story,
+            tech,
+            criteria,
+            plan,
+            repro,
+        )
 
-    if cli.find_task(task_id)[0]:
-        cli.error("TASK_EXISTS", task_id=task_id)
+
+def _create_locked(
+    cli,
+    title,
+    task_type,
+    priority,
+    parent,
+    story,
+    tech,
+    criteria,
+    plan,
+    repro,
+):
+    """Allocate and write the parent and paired child under one store lock."""
+    allocated_ids = allocate_task_id(cli, 1 if task_type == "epic" else 2)
+    numeric_id = allocated_ids[0]
+    pair_numeric_id = allocated_ids[1] if len(allocated_ids) > 1 else None
+    task_id = derive_task_id(numeric_id, task_type, title)
+    task_folder = derive_task_folder(numeric_id, task_type, title)
+    task_dir = os.path.join(cli.tasks_path, STATE_FOLDERS["BACKLOG"], task_folder)
+
+    if cli.find_task(task_folder)[0]:
+        cli.error("TASK_EXISTS", task_id=task_folder)
 
     for state, folder in STATE_FOLDERS.items():
         fp = os.path.join(cli.tasks_path, folder)
         if not os.path.exists(fp):
             continue
         for item in os.listdir(fp):
-            if item in (".gitkeep", ".task_counter", "task_counter"):
+            if item == ".gitkeep":
                 continue
             path = os.path.join(fp, item)
             try:
@@ -136,6 +176,8 @@ def run(
             "Pr": priority or (1 if task_type == "issue" else 2),
             "Br": task_id,
             "Pt": parent_id,
+            RECORD_VERSION_KEY: RECORD_VERSION,
+            **workflow_metadata(task_type),
         },
         parts={
             "story": story or "",
@@ -187,34 +229,52 @@ def run(
                 cwd=cli.tasks_path,
             )
 
-        cli.git.worktrees.create_task_worktree(str(numeric_id), task_id)
-
         current_branch = cli._run_git(
             ["rev-parse", "--abbrev-ref", "HEAD"]
         ).stdout.strip()
         cli.log(f"Created: [{numeric_id}] {task_type} | {title}")
-        cli.log(f"Worktree branch: {task_id} | Now on: {current_branch}")
+        cli.log(f"Planned branch: {task_id}")
         cli.log(
-            f"Worktree path: {os.path.join(cli.git.worktrees.worktrees_base, task_id)}"
+            "The worktree will be created when the task enters PROGRESSING "
+            "or when 'tasks mount' is requested."
         )
-        cli.log(f"Run 'tasks mount {numeric_id}' to open the task worktree.")
 
-        pair_numeric_id = cli._get_next_id()
+        response_data = {
+            "id": numeric_id,
+            "task_id": task_id,
+            "title": title,
+            "file": task_folder,
+            "type": task_type,
+            # A dev store lives outside the repo the CLI acts on, so a
+            # repo-relative path would point nowhere: absolute there.
+            "path": task_dir if cli.dev else os.path.relpath(task_dir, cli.root),
+            "branch": task_id,
+            "worktree": None,
+            "current_branch": current_branch,
+        }
+        if pair_numeric_id is None:
+            cli.log(
+                f"💡 HINT: Populate the task in full and then do 'hammer tasks move {numeric_id} READY'"
+            )
+            cli.finish(response_data)
+            return
+
         pair_title = f"Write user tests for {numeric_id}: {title}"
         pair_task_id = derive_task_id(pair_numeric_id, "task", pair_title)
+        pair_task_folder = derive_task_folder(pair_numeric_id, "task", pair_title)
         pair_task_dir = os.path.join(
-            cli.tasks_path, STATE_FOLDERS["BACKLOG"], pair_task_id
+            cli.tasks_path, STATE_FOLDERS["BACKLOG"], pair_task_folder
         )
 
-        if cli.find_task(pair_task_id)[0]:
-            cli.error("TASK_EXISTS", task_id=pair_task_id)
+        if cli.find_task(pair_task_folder)[0]:
+            cli.error("TASK_EXISTS", task_id=pair_task_folder)
 
         for state, folder in STATE_FOLDERS.items():
             fp = os.path.join(cli.tasks_path, folder)
             if not os.path.exists(fp):
                 continue
             for item in os.listdir(fp):
-                if item in (".gitkeep", ".task_counter", "task_counter"):
+                if item == ".gitkeep":
                     continue
                 path = os.path.join(fp, item)
                 try:
@@ -234,6 +294,8 @@ def run(
                 "Pr": priority or 2,
                 "Br": pair_task_id,
                 "Pt": numeric_id,
+                RECORD_VERSION_KEY: RECORD_VERSION,
+                **workflow_metadata("task"),
             },
             parts={
                 "story": story or "",
@@ -271,30 +333,17 @@ def run(
                 cwd=cli.tasks_path,
             )
 
-        cli.git.worktrees.create_task_worktree(str(pair_numeric_id), pair_task_id)
-
-        pair_branch = pair_task_id
         cli.log(f"Created: [{pair_numeric_id}] task | {pair_title}")
-        cli.log(f"Worktree branch: {pair_task_id} | Now on: {pair_branch}")
-        cli.log(f"Run 'tasks mount {pair_numeric_id}' to open the task worktree.")
+        cli.log(f"Planned branch: {pair_task_id}")
+        cli.log(
+            "The worktree will be created when the task enters PROGRESSING "
+            "or when 'tasks mount' is requested."
+        )
 
         cli.log(
             f"💡 HINT: Populate the task in full and then do 'hammer tasks move {numeric_id} READY'"
         )
 
-        cli.finish(
-            {
-                "id": numeric_id,
-                "task_id": task_id,
-                "title": title,
-                "file": task_id,
-                # A dev store lives outside the repo the CLI acts on, so a
-                # repo-relative path would point nowhere: absolute there.
-                "path": task_dir if cli.dev else os.path.relpath(task_dir, cli.root),
-                "branch": task_id,
-                "worktree": cli.git.worktrees.get_worktree_path(str(numeric_id)),
-                "current_branch": current_branch,
-            }
-        )
+        cli.finish(response_data)
     except Exception as e:  # noqa: BLE001
-        cli.error(str(e))
+        cli.error("INTERNAL_ERROR", detail=str(e))

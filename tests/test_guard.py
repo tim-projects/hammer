@@ -17,7 +17,6 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 import tempfile
 import time
 import unittest
@@ -27,31 +26,9 @@ from tests.hammer_test_base import HammerTestBase, ensure_dev_repo
 
 
 def load_guard_engine():
-    """Import the engine from THIS repo (not a fixture clone).
-
-    Other test modules import `tasks_ai` from fixture clones, which can leave a
-    stale entry in `sys.modules`. Load `tasks_ai` from this repo explicitly.
-    """
+    """Import the guard engine without replacing the shared package modules."""
     import importlib
 
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for name in [
-        n for n in sys.modules if n == "tasks_ai" or n.startswith("tasks_ai.")
-    ]:
-        paths = list(getattr(sys.modules[name], "__path__", []))
-        if not paths or not str(paths[0]).startswith(root):
-            del sys.modules[name]
-    if root not in sys.path:
-        sys.path.insert(0, root)
-    # Load the package itself first so relative imports resolve.
-    spec = importlib.util.spec_from_file_location(
-        "tasks_ai",
-        os.path.join(root, "tasks_ai", "__init__.py"),
-        submodule_search_locations=[os.path.join(root, "tasks_ai")],
-    )
-    package = importlib.util.module_from_spec(spec)
-    sys.modules["tasks_ai"] = package
-    spec.loader.exec_module(package)
     return importlib.import_module("tasks_ai.guard_engine")
 
 
@@ -114,17 +91,10 @@ class GuardTestBase(HammerTestBase):
             check=False,
         )
 
-    def seed_counter(self, value):
-        counter = os.path.join(self.dev_tasks_dir, ".task_counter")
-        if os.path.exists(counter):
-            os.remove(counter)
-        with open(counter, "w") as handle:
-            handle.write(str(value))
-
     def create_task(self, counter_value=None, title=TITLE):
-        """Create a task with a predictable Id (counter -> counter + 1)."""
+        """Create a task with a predictable Id (ref floor -> floor + 1)."""
         if counter_value is not None:
-            self.seed_counter(counter_value)
+            self.seed_task_id_floor(counter_value)
         result = self.run_tasks(
             [
                 "create",
@@ -174,6 +144,21 @@ class GuardTestBase(HammerTestBase):
 
 class TestGuardScan(GuardTestBase):
     """Read-only reporting: the triage list, not a wall."""
+
+    def test_stage_refs_for_multiple_tasks_are_clean(self):
+        for task_id in (BASE_ID, BASE_ID + 1):
+            for stage in ("PROGRESSING", "TESTING", "STAGING", "PR"):
+                self.git(["branch", f"{task_id}-{stage}"])
+
+        data = self.scan_json()
+        self.assertEqual(
+            [
+                anomaly
+                for anomaly in data["anomalies"]
+                if anomaly["task_id"] in (BASE_ID, BASE_ID + 1)
+            ],
+            [],
+        )
 
     def test_scan_reports_duplicate_id(self):
         self.git(["branch", f"{BASE_ID}-task-alpha"])
@@ -263,17 +248,13 @@ class TestGuardGate(GuardTestBase):
 
     def test_clean_task_passes_gates(self):
         folder = self.create_task(counter_value=BASE_ID - 1)
+        research = self.run_tasks(["modify", str(BASE_ID), "--research", RESEARCH])
+        self.assertEqual(
+            research.returncode,
+            0,
+            f"research record failed: {research.stdout} {research.stderr}",
+        )
         for target in ("READY", "PROGRESSING"):
-            if target == "PROGRESSING":
-                # The READY exit gate demands a recorded research pass first.
-                research = self.run_tasks(
-                    ["modify", str(BASE_ID), "--research", RESEARCH]
-                )
-                self.assertEqual(
-                    research.returncode,
-                    0,
-                    f"research record failed: {research.stdout} {research.stderr}",
-                )
             result = self.run_tasks(["move", str(BASE_ID), target])
             self.assertEqual(
                 result.returncode,
@@ -281,6 +262,91 @@ class TestGuardGate(GuardTestBase):
                 f"clean task blocked at {target}: {result.stdout} {result.stderr}",
             )
         self.assertTrue(os.path.isdir(self.task_path(BASE_ID, "progressing", folder)))
+
+    def test_branchless_backlog_and_ready_have_no_remote_divergence(self):
+        """Early task states do not require Git state that is not created yet."""
+        self.create_task(counter_value=BASE_ID - 1)
+        research = self.run_tasks(["modify", str(BASE_ID), "--research", RESEARCH])
+        self.assertEqual(research.returncode, 0, research.stdout)
+
+        self.assertNotIn(
+            ("GUARD_REMOTE_DIVERGENCE", BASE_ID),
+            self.codes_for(BASE_ID),
+        )
+        result = self.run_tasks(["move", str(BASE_ID), "READY"])
+        self.assertEqual(
+            result.returncode,
+            0,
+            f"branchless task blocked at READY: {result.stdout} {result.stderr}",
+        )
+        self.assertNotIn(
+            ("GUARD_REMOTE_DIVERGENCE", BASE_ID),
+            self.codes_for(BASE_ID),
+        )
+
+    def test_branchless_ready_creates_branch_when_progressing(self):
+        """The PROGRESSING sync hook supplies branch state after the READY gate."""
+        self.create_task(counter_value=BASE_ID - 1)
+        branch = f"{BASE_ID}-PROGRESSING"
+        research = self.run_tasks(["modify", str(BASE_ID), "--research", RESEARCH])
+        self.assertEqual(research.returncode, 0, research.stdout)
+        ready = self.run_tasks(["move", str(BASE_ID), "READY"])
+        self.assertEqual(ready.returncode, 0, ready.stdout)
+
+        result = self.run_tasks(["move", str(BASE_ID), "PROGRESSING"])
+        self.assertEqual(
+            result.returncode,
+            0,
+            f"branchless task blocked at PROGRESSING: {result.stdout} {result.stderr}",
+        )
+        self.assertEqual(
+            self.git(["rev-parse", "--verify", branch]).returncode,
+            0,
+            "PROGRESSING transition did not create the task branch",
+        )
+
+    def test_genuine_remote_branch_without_local_branch_is_divergence(self):
+        """A live remote task branch is the evidence the finding requires."""
+        self.create_task(counter_value=BASE_ID - 1)
+        head = self.git(["rev-parse", "HEAD"]).stdout.strip()
+        self.git(
+            [
+                "update-ref",
+                f"refs/remotes/origin/{BASE_ID}-task-remote",
+                head,
+            ]
+        )
+
+        engine = load_guard_engine().GuardEngine(
+            repo_root=self.dev_repo_dir,
+            tasks_path=self.dev_tasks_dir,
+            dev=True,
+            cwd=self.dev_repo_dir,
+        )
+        findings = engine.scan()
+        self.assertIn(
+            "GUARD_REMOTE_DIVERGENCE",
+            {finding["code"] for finding in findings},
+        )
+
+    def test_promoted_state_still_requires_local_branch(self):
+        """Remote divergence is not a substitute for the promoted-state gate."""
+        self.create_task(counter_value=BASE_ID - 1)
+        branch = self._find_folder(BASE_ID, "backlog")
+        engine = load_guard_engine().GuardEngine(
+            repo_root=self.dev_repo_dir,
+            tasks_path=self.dev_tasks_dir,
+            dev=True,
+            cwd=self.dev_repo_dir,
+        )
+        findings = engine.verdict(
+            BASE_ID,
+            "PROGRESSING",
+            "TESTING",
+            branch,
+        )
+        codes = {finding["code"] for finding in findings}
+        self.assertIn("GUARD_BRANCH_MISSING", codes)
 
     def test_remote_duplicate_blocks(self):
         """A remote duplicate is an integrity violation, not a note."""
@@ -311,6 +377,8 @@ class TestGuardCache(GuardTestBase):
 
     def test_corrupt_cache_self_heals(self):
         self.create_task(counter_value=BASE_ID - 1)
+        result = self.run_tasks(["mount", str(BASE_ID)])
+        self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(self.run_guard(["scan", "--dev"]).returncode, 0)
         self.assertTrue(os.path.exists(self.guard_db))
         with open(self.guard_db, "wb") as handle:
@@ -367,7 +435,9 @@ class TestGuardCache(GuardTestBase):
 
     def test_cache_survives_in_common_dir_from_worktree(self):
         self.create_task(counter_value=BASE_ID - 1)
-        branch = self._find_folder(BASE_ID, "backlog")
+        branch = f"{BASE_ID}-PROGRESSING"
+        result = self.run_tasks(["mount", str(BASE_ID)])
+        self.assertEqual(result.returncode, 0, result.stdout)
         worktree_path = os.path.join(self.dev_repo_dir, ".task-worktrees", branch)
         self.assertTrue(os.path.isdir(worktree_path), f"no worktree for {branch}")
         self.git(["branch", f"{BASE_ID}-issue-collision"])
@@ -379,6 +449,8 @@ class TestGuardCache(GuardTestBase):
 
     def test_duplicate_worktree_for_one_task_is_reported(self):
         self.create_task(counter_value=BASE_ID - 1)
+        result = self.run_tasks(["mount", str(BASE_ID)])
+        self.assertEqual(result.returncode, 0, result.stdout)
         second = os.path.join(
             self.dev_repo_dir, ".task-worktrees", f"{BASE_ID}-issue-second"
         )
@@ -405,12 +477,64 @@ class TestGuardCache(GuardTestBase):
         self.assertLess(elapsed, 1.0, f"guard verdict took {elapsed:.2f}s")
 
 
+class TestGuardStoreFreshness(GuardTestBase):
+    """Filesystem-only task-store changes must invalidate the guard cache.
+
+    Git refs do not change when a task-state folder is added or removed, so a
+    warm cache must go stale on the next scan without `hammer guard rebuild`.
+    """
+
+    def _add_duplicate(self, task_id, folder):
+        """Copy a task folder into another state folder (no git ref change)."""
+        src = self.task_path(task_id, "backlog", folder)
+        dst = os.path.join(self.dev_tasks_dir, "progressing", folder)
+        shutil.copytree(src, dst)
+        return dst
+
+    def _refs(self):
+        return self.git(["for-each-ref", "--format=%(refname)"]).stdout
+
+    def test_added_duplicate_appears_without_rebuild(self):
+        folder = self.create_task(counter_value=BASE_ID - 1)
+        before_refs = self._refs()
+        # Warm the cache with a single state folder present.
+        self.assertNotIn(("GUARD_STATE_DUPLICATE", BASE_ID), self.codes_for(BASE_ID))
+        # Filesystem-only addition: no git ref changes.
+        self._add_duplicate(BASE_ID, folder)
+        self.assertEqual(before_refs, self._refs())
+        # A plain scan (no rebuild) must now report the duplicate.
+        self.assertIn(("GUARD_STATE_DUPLICATE", BASE_ID), self.codes_for(BASE_ID))
+
+    def test_removed_duplicate_disappears_without_rebuild(self):
+        folder = self.create_task(counter_value=BASE_ID - 1)
+        dst = self._add_duplicate(BASE_ID, folder)
+        self.assertIn(("GUARD_STATE_DUPLICATE", BASE_ID), self.codes_for(BASE_ID))
+        # Filesystem-only removal: no git ref changes.
+        before_refs = self._refs()
+        shutil.rmtree(dst)
+        self.assertEqual(before_refs, self._refs())
+        # A plain scan (no rebuild) must no longer report the duplicate.
+        self.assertNotIn(("GUARD_STATE_DUPLICATE", BASE_ID), self.codes_for(BASE_ID))
+
+    def test_ref_change_still_invalidates_cache(self):
+        """Git-ref invalidation remains compatible with the new fingerprint."""
+        self.create_task(counter_value=BASE_ID - 1)
+        base = self.codes_for(BASE_ID)
+        self.git(["branch", f"{BASE_ID}-issue-collision"])
+        after = self.codes_for(BASE_ID)
+        # Re-scanning after the ref change adds the duplicate-id finding.
+        self.assertEqual(after - base, {("GUARD_DUPLICATE_ID", BASE_ID)})
+        self.assertEqual(base - after, set())
+
+
 class TestGuardIntegration(GuardTestBase):
     """Git hooks and the hammer dispatcher."""
 
     def test_hooks_install_into_common_dir_from_worktree(self):
         self.create_task(counter_value=BASE_ID - 1)
-        branch = self._find_folder(BASE_ID, "backlog")
+        branch = f"{BASE_ID}-PROGRESSING"
+        result = self.run_tasks(["mount", str(BASE_ID)])
+        self.assertEqual(result.returncode, 0, result.stdout)
         worktree_path = os.path.join(self.dev_repo_dir, ".task-worktrees", branch)
         result = subprocess.run(
             [

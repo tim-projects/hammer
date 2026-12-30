@@ -1,9 +1,11 @@
 ## ⚠️ Error Handling
 
-When using ./hammer and it errors or fails:
+When using ./hammer and it returns a genuine error (not an expected workflow gate response):
 1. **STOP immediately** - Do not continue with further commands
 2. **Report the error** - Tell the user what happened and the error message
 3. **Wait for instruction** - Do not try to fix or work around the error without asking
+
+Expected workflow prerequisites and workflow stalls are not genuine errors. When terminal output starts with `NEXT STEP`, or JSON output has `status: next_step` or `status: action_required`, follow the supplied action and continue the workflow. These responses still exit non-zero and keep their pipeline gate blocked until the required action is complete; do not stop or report merely because they exit non-zero. `FORBIDDEN_TRANSITION` is also an expected workflow gate response: follow its hint and continue the workflow. Stop and report only genuine errors, identified by a non-empty JSON `error_code` (or terminal `Error [CODE]`) that is not an expected workflow gate response.
 
 ```bash
 # Use this repo's version (recommended)
@@ -11,7 +13,7 @@ When using ./hammer and it errors or fails:
 ```
 
 ### 🏗️ Pipeline Structure
-The Pipeline consists of sequential Stages (BACKLOG -> READY -> PROGRESSING -> TESTING -> REVIEW -> STAGING -> DONE -> ARCHIVED).
+The Pipeline consists of sequential Stages (BACKLOG -> READY -> PROGRESSING -> TESTING -> REVIEW -> STAGING -> DONE -> ARCHIVED). `DONE` is the agent completion point. `ARCHIVED` is a cleanup-only terminal state used by the automated archival process after its grace period.
 
 * **Automation Engine:** The mechanism that executes the Pipeline.
 * **Automation Rule:** The Automation Engine will chain all Jobs within a Stage automatically.
@@ -42,7 +44,7 @@ Run `./hammer tasks --help` to discover the interface, JSON schemas, and operati
    ./hammer tasks -j move <id> PROGRESSING
    ```
 4. **Implementation**: 
-   - Before leaving READY, do the read-only research pass (relevant codebase files / online search) and record it: `./hammer tasks modify <id> --research "<findings>"`. READY -> PROGRESSING is blocked with `RESEARCH_REQUIRED` until the findings are stored (a file path works for long notes).
+   - Before entering READY, do the read-only research pass (relevant codebase files / online search) and record it: `./hammer tasks modify <id> --research "<findings>"`. BACKLOG -> READY is blocked with `RESEARCH_REQUIRED` until the findings are stored (a file path works for long notes).
    - Perform work on the branch specified in the task metadata.
    - Log all technical findings, debt, or blockers in `.tasks/progressing/<task_id>/current-task.md`.
    - Use `./hammer tasks -j checkpoint` frequently to sync your `current-task.md` notes and git commits into the main task record.
@@ -55,22 +57,21 @@ Run `./hammer tasks --help` to discover the interface, JSON schemas, and operati
    - **Review the diff for regressions**. If regressions found, move task back to `PROGRESSING` or `TESTING` to fix before proceeding.
    - Once the diff is clean, run `tasks modify <id> --regression-check` to confirm.
    - Note: Tasks can move from `REVIEW`, `ARCHIVED`, or `REJECTED` back to `PROGRESSING` if further work is required.
-7. **Archiving**: When ready to archive from STAGING:
-   - Worktree branch must be merged to main first
-   - Run `./hammer tasks move <id> ARCHIVED` - if merged, it will prompt for `-y` confirmation
-   - Use `./hammer tasks move <id> ARCHIVED -y` to auto-push branch to remote and delete local copy
-   - Alternatively, move to `REJECTED` if code was not merged
-   - On ARCHIVED transition, the task worktree is automatically removed (after confirming the branch is merged to main)
+7. **Completion and archival**:
+   - Stop the agent workflow when the task reaches `DONE`; do not manually move a normally completed task to `ARCHIVED`.
+   - `ARCHIVED` is reserved for automated cleanup after the grace period. Manual archive and permanent delete requests are refused.
+   - Automated archival confirms the worktree branch is merged to main before removing the worktree and local branch.
+   - If the code was intentionally not merged, move the task to `REJECTED` instead.
 
 ## 🌿 Worktree Workflow
 
 Each task operates in a dedicated git worktree for isolation. Worktrees are created automatically when a task moves to `PROGRESSING` or via `tasks create`/`tasks mount`.
 
 - **Mounting a worktree**: `./hammer tasks mount <id>` — creates or opens the task's worktree
-- **Persistent through pipeline**: The worktree persists through DONE; it is only removed on ARCHIVED
+- **Persistent through pipeline**: The worktree persists through DONE; automated archival removes it when the task moves to ARCHIVED
 - **Demotion support**: Tasks can be demoted from DONE back to earlier states (worktree remains active)
 - **Worktree location**: `.task-worktrees/<branch>` relative to the main repo root
-- **Worktree manifest**: `.tasks/worktrees.json` tracks all active task worktrees
+- **Worktree registry**: Git's `git worktree list --porcelain` tracks all active task worktrees
 
 ## ⚠️ Operational Rules
 
@@ -82,6 +83,8 @@ Each task operates in a dedicated git worktree for isolation. Worktrees are crea
 - **Blockers**: If stuck, move the task to `BLOCKED` immediately and document the reason in `current-task.md` before checkpointing.
 - **Dependencies**: Use `./hammer tasks -j link <task-id> <blocker-id>` to link a task to a blocker.
 - **Criteria completion must be genuine, not cosmetic**: Before moving a task from PROGRESSING to TESTING, you MUST use `./hammer tasks show <id> criteria` to verify that every checkbox subtask has actually been completed, not merely marked with `- [x]`. Marking a checkbox without doing the work is forbidden. If any subtask is incomplete, finish the work before retrying.
+- **Documentation edits in STAGING**: Editing Markdown files while a task is in STAGING does not require moving the task back to PROGRESSING. Complete the edits, validate them, and continue the pipeline from STAGING.
+- **Protected documentation files**: Files under `./docs/` must not be deleted. Restore deleted documentation instead of removing it permanently.
 
 ## 🔑 Task References
 
@@ -105,10 +108,10 @@ Each task operates in a dedicated git worktree for isolation. Worktrees are crea
 | `./hammer tasks --dev init` | Initialize isolated dev environment (store in /tmp/.tasks, git in /tmp/.tasks-repo) |
 | `./hammer tasks --dev <cmd>` | Run any task command in isolated /tmp/.tasks; no ref in the real repo changes |
 | `./hammer tasks move <id> <state>` | Move task to new state (use comma-separated for multi-step) |
-| `./hammer tasks move <id> ARCHIVED -y` | Archive and auto-push/delete branch (requires branch merged to main) |
+| `./hammer tasks move <id> ARCHIVED -y` | Refused: ARCHIVED is assigned automatically after the grace period |
 | `./hammer tasks modify <id> --plan "1. Step"` | Update task fields |
 | `./hammer tasks modify <id> --criteria /tmp/c.md` | Long-form flags (`--story --tech --criteria --plan --repro --notes`, also on `create`) accept a file path; its contents are used |
-| `./hammer tasks modify <id> --research "<findings>"` | Record the READY research pass (required gate: READY -> PROGRESSING) |
+| `./hammer tasks modify <id> --research "<findings>"` | Record the research pass (required gate: BACKLOG -> READY) |
 | `./hammer tasks reconcile <id>` | Archive a task whose branch no longer exists |
 | `./hammer tasks mount <id>` | Mount (create/open) a task worktree |
 | `./hammer repo <command>` | Repo management (merge, sync, branch) |

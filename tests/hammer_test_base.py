@@ -1,14 +1,38 @@
+import errno
 import json
 import os
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
+
+from tasks_ai.version import RECORD_VERSION
 
 
 def dev_repo_path(tasks_dir):
     """Where the --dev CLI keeps its throwaway repo (see tasks_ai/context.py)."""
     return os.path.abspath(tasks_dir) + "-repo"
+
+
+def cleanup_path(path):
+    """Remove a test-owned path, failing loudly if cleanup fails."""
+    for attempt in range(5):
+        if not os.path.lexists(path):
+            return
+        try:
+            shutil.rmtree(path)
+            return
+        except OSError as error:
+            if error.errno != errno.ENOTEMPTY or attempt == 4:
+                raise
+            time.sleep(0.1)
+
+
+def cleanup_dev_store(tasks_dir):
+    """Remove the dev repo clone and its store."""
+    cleanup_path(dev_repo_path(tasks_dir))
+    cleanup_path(tasks_dir)
 
 
 def ensure_dev_repo(tasks_dir):
@@ -23,9 +47,34 @@ def ensure_dev_repo(tasks_dir):
     return context.ProjectContext(dev=True).repo_root
 
 
+def run_fixture_git(args, cwd=None):
+    """Run fixture Git setup without background maintenance races."""
+    env = {
+        **os.environ,
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "maintenance.auto",
+        "GIT_CONFIG_VALUE_0": "false",
+    }
+    result = subprocess.run(
+        ["git", *args],
+        cwd=cwd,
+        check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    if result.returncode != 0:
+        raise AssertionError(
+            f"git {' '.join(args)} failed with exit code {result.returncode}: "
+            f"{result.stderr.strip() or result.stdout.strip() or 'unknown error'}"
+        )
+    return result
+
+
 class MockGitRemote:
     def __init__(self, repo_dir):
-        self.remote_dir = tempfile.mkdtemp(prefix="hammer_remote_")
+        self._remote = tempfile.TemporaryDirectory(prefix="hammer_remote_")
+        self.remote_dir = self._remote.name
         self.repo_dir = repo_dir
         subprocess.run(["git", "init", "--bare", self.remote_dir], check=True)
 
@@ -44,13 +93,15 @@ class MockGitRemote:
         return self.remote_dir
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        shutil.rmtree(self.remote_dir)
+        self._remote.cleanup()
 
 
 class HammerTestBase(unittest.TestCase):
     def setUp(self):
         self.test_root = tempfile.mkdtemp(prefix="hammer_test_")
+        self.addCleanup(cleanup_path, self.test_root)
         self.dev_tasks_dir = tempfile.mkdtemp(prefix="hammer_tasks_")
+        self.addCleanup(cleanup_dev_store, self.dev_tasks_dir)
         # Leak-proofing: register the restores BEFORE any mutation. A test that
         # failed mid-way used to skip tearDown and leak the env var (and a
         # deleted cwd) into every later test file in the same run.
@@ -71,50 +122,28 @@ class HammerTestBase(unittest.TestCase):
         self.addCleanup(_restore_cwd)
         os.environ["HAMMER_DEV_TASKS_DIR"] = self.dev_tasks_dir
         self.repo_path = os.path.join(self.test_root, "repo")
-        subprocess.run(
-            ["git", "clone", os.getcwd(), self.repo_path],
-            check=True,
-            capture_output=True,
-        )
-        subprocess.run(
-            ["git", "fetch", "origin", "tasks"],
-            cwd=self.repo_path,
-            check=True,
-            capture_output=True,
-        )
-        subprocess.run(
-            ["git", "branch", "tasks", "origin/tasks"],
-            cwd=self.repo_path,
-            check=True,
-            capture_output=True,
-        )
-        subprocess.run(
-            ["git", "checkout", "--detach"],
-            cwd=self.repo_path,
-            check=True,
-            capture_output=True,
-        )
-        subprocess.run(
-            ["git", "branch", "-f", "main", "origin/main"],
-            cwd=self.repo_path,
-            check=True,
-            capture_output=True,
-        )
-        subprocess.run(
-            ["git", "checkout", "main"],
-            cwd=self.repo_path,
-            check=True,
-            capture_output=True,
-        )
-        subprocess.run(
-            ["git", "remote", "set-head", "origin", "main"],
-            cwd=self.repo_path,
-            check=True,
-            capture_output=True,
-        )
+        run_fixture_git(["clone", os.getcwd(), self.repo_path])
+        run_fixture_git(["fetch", "origin", "tasks"], cwd=self.repo_path)
+        run_fixture_git(["branch", "tasks", "origin/tasks"], cwd=self.repo_path)
+        run_fixture_git(["checkout", "--detach"], cwd=self.repo_path)
+        run_fixture_git(["branch", "-f", "main", "origin/main"], cwd=self.repo_path)
+        run_fixture_git(["checkout", "main"], cwd=self.repo_path)
+        run_fixture_git(["remote", "set-head", "origin", "main"], cwd=self.repo_path)
         tasks_clone_path = os.path.join(self.repo_path, ".tasks")
         if os.path.exists(tasks_clone_path):
             shutil.rmtree(tasks_clone_path)
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for rel in ("hammer", "tasks.py"):
+            shutil.copy2(
+                os.path.join(project_root, rel), os.path.join(self.repo_path, rel)
+            )
+        for rel in ("tasks_ai", "data"):
+            source = os.path.join(project_root, rel)
+            target = os.path.join(self.repo_path, rel)
+            shutil.rmtree(target, ignore_errors=True)
+            shutil.copytree(
+                source, target, ignore=shutil.ignore_patterns("__pycache__")
+            )
         self.script_path = os.path.join(self.repo_path, "hammer")
         if os.path.exists(self.dev_tasks_dir):
             shutil.rmtree(self.dev_tasks_dir)
@@ -132,23 +161,49 @@ class HammerTestBase(unittest.TestCase):
         ops_path = os.path.join(self.dev_tasks_dir, ".ops")
         if os.path.exists(ops_path):
             shutil.rmtree(ops_path)
+        # The shared tasks branch still contains pre-vNext records. Tests need a
+        # current-version store, so discard them explicitly in the fixture
+        # rather than teaching the runtime to migrate records.
+        for state in os.listdir(self.dev_tasks_dir):
+            state_path = os.path.join(self.dev_tasks_dir, state)
+            if not os.path.isdir(state_path):
+                continue
+            for item in os.listdir(state_path):
+                item_path = os.path.join(state_path, item)
+                meta_path = os.path.join(item_path, "meta.json")
+                if not os.path.isfile(meta_path):
+                    continue
+                with open(meta_path) as handle:
+                    metadata = json.load(handle)
+                if metadata.get("Rv") != RECORD_VERSION:
+                    shutil.rmtree(item_path)
         config_data = {
             "repo": {
                 "lint": "ruff",
                 "test": "noop",
                 "type_check": "noop",
                 "format": "ruff",
-            }
+            },
+            # init stamped the current store version; this rewrite keeps it.
+            "store_version": 1,
         }
         with open(os.path.join(self.dev_tasks_dir, "config.yaml"), "w") as f:
             json.dump(config_data, f)
 
-    def tearDown(self):
-        shutil.rmtree(self.test_root)
-        shutil.rmtree(self.dev_tasks_dir)
-        shutil.rmtree(dev_repo_path(self.dev_tasks_dir), ignore_errors=True)
-
     def run_tasks(self, args):
+        if len(args) > 2 and args[0] == "move" and "READY" in args[2].split(","):
+            for task_ref in args[1].split(","):
+                self._run_tasks(
+                    [
+                        "modify",
+                        task_ref,
+                        "--research",
+                        "Read the relevant pipeline implementation and regression tests.",
+                    ]
+                )
+        return self._run_tasks(args)
+
+    def _run_tasks(self, args):
         return subprocess.run(
             [self.script_path, "tasks", "-j", "--dev"] + args,
             cwd=self.repo_path,
@@ -157,16 +212,12 @@ class HammerTestBase(unittest.TestCase):
             check=False,
         )
 
-    def seed_counter(self, value):
-        """Force the next task id, so fixtures never collide with real branches.
-
-        The fixture clones this repo and therefore inherits its branches. A task
-        created at a real id would be a genuine duplicate-in-branches violation
-        and the guard correctly rejects it; tests that do not pin an id must
-        stay above the highest real task id (see tests/test_guard.py BASE_ID).
-        """
-        counter = os.path.join(self.dev_tasks_dir, ".task_counter")
-        if os.path.exists(counter):
-            os.remove(counter)
-        with open(counter, "w") as handle:
-            handle.write(str(value))
+    def seed_task_id_floor(self, value):
+        """Set the ref-derived allocation floor so fixtures never collide."""
+        repo = ensure_dev_repo(self.dev_tasks_dir)
+        subprocess.run(
+            ["git", "update-ref", f"refs/heads/{value}-task-seed", "HEAD"],
+            cwd=repo,
+            check=True,
+            capture_output=True,
+        )

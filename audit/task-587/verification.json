@@ -1,0 +1,22 @@
+{
+  "baseline_active_record_count": 157,
+  "disposition_coverage_ok": true,
+  "disposition_row_count": 157,
+  "post_source_manifest": {
+    "entry_count": 4677,
+    "scope": "canonical task-record files excluding this task 587 and concurrently active task 591",
+    "sha256": "cbd2894dc99efadd996a1921b82ef8dd8717792617138d8cf7031aed0437977a"
+  },
+  "pre_source_manifest": {
+    "entry_count": 4677,
+    "scope": "canonical task-record files excluding this task 587 and concurrently active task 591",
+    "sha256": "cbd2894dc99efadd996a1921b82ef8dd8717792617138d8cf7031aed0437977a"
+  },
+  "retained_coverage_ok": true,
+  "retained_groups_unique": true,
+  "retained_record_count": 45,
+  "source_manifest_entry_count": 4677,
+  "source_manifest_sha256": "cbd2894dc99efadd996a1921b82ef8dd8717792617138d8cf7031aed0437977a",
+  "source_unchanged": true,
+  "valid_dispositions": true
+}

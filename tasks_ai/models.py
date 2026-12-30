@@ -1,8 +1,7 @@
 class Task:
-    def __init__(self, metadata=None, parts=None, corrupted=False):
+    def __init__(self, metadata=None, parts=None):
         self.metadata = metadata or {}
         self.parts = parts or {}
-        self.corrupted = corrupted
 
     def __getitem__(self, key):
         return self.metadata.get(key)
@@ -12,6 +11,11 @@ class Task:
 
     def get(self, key, default=None):
         return self.metadata.get(key, default)
+
+    @property
+    def corrupted(self):
+        # True when metadata is empty/unparseable (the task record is corrupted).
+        return not self.metadata
 
     @property
     def content(self):

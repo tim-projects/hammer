@@ -2,7 +2,6 @@
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -11,13 +10,15 @@ from datetime import datetime, timedelta
 
 from tasks_ai.constants import STATE_FOLDERS
 from tasks_ai.file_manager import FM
-from tests.hammer_test_base import ensure_dev_repo
+from tests.hammer_test_base import cleanup_dev_store, cleanup_path, ensure_dev_repo
 
 
 class TestTasksAI(unittest.TestCase):
     def setUp(self):
         self.test_dir = tempfile.mkdtemp()
+        self.addCleanup(cleanup_path, self.test_dir)
         self.dev_tasks_dir = tempfile.mkdtemp(prefix="hammer_tasks_")
+        self.addCleanup(cleanup_dev_store, self.dev_tasks_dir)
         os.environ["HAMMER_DEV_TASKS_DIR"] = self.dev_tasks_dir
         self.repo_dir = os.path.join(self.test_dir, "repo")
         os.makedirs(self.repo_dir)
@@ -56,39 +57,28 @@ class TestTasksAI(unittest.TestCase):
             d = os.path.join(self.dev_tasks_dir, folder)
             os.makedirs(d, exist_ok=True)
             open(os.path.join(d, ".gitkeep"), "w").close()
-        counter_file = os.path.join(self.dev_tasks_dir, ".task_counter")
-        if not os.path.exists(counter_file):
-            with open(counter_file, "w") as f:
-                f.write("0")
         config_data = {
             "repo": {
                 "lint": "ruff",
                 "test": "noop",
                 "type_check": "noop",
                 "format": "ruff",
-            }
+            },
+            "store_version": 1,
         }
         with open(os.path.join(self.dev_tasks_dir, "config.yaml"), "w") as f:
             json.dump(config_data, f)
 
     def tearDown(self):
-        shutil.rmtree(self.test_dir, ignore_errors=True)
-        shutil.rmtree(self.dev_tasks_dir, ignore_errors=True)
-        shutil.rmtree(self.dev_repo_dir, ignore_errors=True)
         # The store switch keys on this env var, so leaving it set turns every
         # later non-dev test into a dev one.
         os.environ.pop("HAMMER_DEV_TASKS_DIR", None)
 
     def get_worktree_path(self, task_numeric_id):
-        """Get the worktree path for a task from the manifest."""
-        manifest_path = os.path.join(self.dev_tasks_dir, "worktrees.json")
-        if os.path.exists(manifest_path):
-            with open(manifest_path) as f:
-                manifest = json.load(f)
-            entry = manifest.get("worktrees", {}).get(str(task_numeric_id))
-            if entry:
-                return entry.get("path")
-        return None
+        """Get or create the task worktree path from the mount response."""
+        mounted = self.run_cmd(["mount", str(task_numeric_id)])
+        self.assertTrue(mounted["success"], f"mount failed: {mounted}")
+        return mounted["data"]["worktree_path"]
 
     @property
     def dev_repo_dir(self):
@@ -120,20 +110,10 @@ class TestTasksAI(unittest.TestCase):
         )
 
     def enter_progressing(self, file):
-        """Record a research pass, then start work.
-
-        The READY exit gate demands recorded research (Rr + findings) before
-        PROGRESSING; an unchecked move leaves the task stuck in READY and
-        makes every downstream gate assertion vacuous.
-        """
-        findings = (
-            "Read pipeline_hooks.py exit-hook registration, move_logic and the "
-            "tests covering this flow."
-        )
-        res = self.run_cmd(["modify", file, "--research", findings])
-        self.assertTrue(res["success"], f"research record failed for {file}: {res}")
+        """Start work after the task has entered READY."""
         res = self.run_cmd(["move", file, "PROGRESSING"])
         self.assertTrue(res["success"], f"move to PROGRESSING failed for {file}: {res}")
+        return self.get_worktree_path(file.split("-", 1)[0])
 
     def complete_criteria(self, file, stage):
         """Helper to mark all criteria as done."""
@@ -168,23 +148,55 @@ class TestTasksAI(unittest.TestCase):
                 return
 
     def generate_audit(self, file, stage=None):
-        """Generate a REAL audit (patches + md5) for a task in REVIEW."""
+        """Generate a REAL audit (patches + SHA-256) for a task in REVIEW."""
         res = self.run_cmd(["audit", file])
         self.assertTrue(res["success"], f"audit failed for {file}: {res}")
+
+    def review_every_patch(self, file):
+        """Read each review patch in turn via 'tasks review' until none remain."""
+        while True:
+            res = self.run_cmd(["review", file])
+            self.assertTrue(res["success"], f"review failed for {file}: {res}")
+            if not res["data"]["remaining"]:
+                return
 
     def complete_review_gate(self, file):
         """Run the full, now-mandatory review workflow."""
         self.generate_audit(file)
+        self.review_every_patch(file)
+        res = self.run_cmd(
+            [
+                "modify",
+                file,
+                "--reviewed",
+                "Read every patch: the fix is scoped and the tests cover it.",
+            ]
+        )
+        self.assertTrue(res["success"], f"--reviewed failed for {file}: {res}")
         res = self.run_cmd(
             ["verify", file, "--proof", "Reviewed patches and criteria pass."]
         )
         self.assertTrue(res["success"], f"verify failed for {file}: {res}")
-        res = self.run_cmd(["modify", file, "--reviewed"])
-        self.assertTrue(res["success"], f"--reviewed failed for {file}: {res}")
         res = self.run_cmd(["modify", file, "--regression-check"])
         self.assertTrue(res["success"], f"--regression-check failed for {file}: {res}")
 
-    def run_cmd(self, args):
+    def run_cmd(self, args, record_research=True):
+        if (
+            record_research
+            and len(args) > 2
+            and args[0] == "move"
+            and "READY" in args[2].split(",")
+        ):
+            self.run_cmd(
+                [
+                    "modify",
+                    args[1],
+                    "--research",
+                    "Read the relevant pipeline implementation and regression tests.",
+                ],
+                record_research=False,
+            )
+
         env = os.environ.copy()
         # Add current directory to PYTHONPATH and project root
         env["PYTHONPATH"] = (
@@ -367,13 +379,14 @@ class TestTasksAI(unittest.TestCase):
             res = self.run_cmd(move_args)
             self.assertTrue(res["success"], f"Failed move to {state}: {res}")
 
-        # Archive (Needs branch merged to main and -y)
+        # Manual archiving is refused (task 378): only automation archives after grace.
         self.git_checkout_main()
         subprocess.run(  # noqa: PLW1510
             ["git", "merge", branch], cwd=self.dev_repo_dir, capture_output=True
         )
         res = self.run_cmd(["move", issue_file, "ARCHIVED", "-y"])
-        self.assertTrue(res["success"], res)
+        self.assertFalse(res["success"], res)
+        self.assertEqual(res["error_code"], "MANUAL_ARCHIVE_FORBIDDEN")
 
         # Now unblocked - verify PROGRESSING -> READY is forbidden
         res = self.run_cmd(["move", task_file, "READY"])
@@ -488,18 +501,19 @@ class TestTasksAI(unittest.TestCase):
         # A bare path-shaped token still has to name a real file
         res = self.run_cmd(["modify", task_file, "--story", "./no-such-story.md"])
         self.assertFalse(res["success"])
+        self.assertEqual(res.get("error_code"), "CONTENT_FILE_NOT_FOUND")
         self.assertIn("not found", res["error"])
 
     def test_research_gate_requires_recorded_research(self):
-        """READY -> PROGRESSING is blocked until a research pass is recorded."""
+        """BACKLOG -> READY is blocked until a research pass is recorded."""
         res = self.run_cmd(
             [
                 "create",
                 "Research Gate Task",
                 "--story",
-                "As a user I want research recorded before implementation.",
+                "As a user I want research recorded before a task is ready.",
                 "--tech",
-                "Exit hooks on READY gate the transition to PROGRESSING.",
+                "Exit hooks on BACKLOG gate the transition to READY.",
                 "--criteria",
                 "Gate blocks without research and passes after recording it.",
                 "--plan",
@@ -509,12 +523,17 @@ class TestTasksAI(unittest.TestCase):
         self.assertTrue(res["success"], res)
         task_file = res["data"]["file"]
 
-        self.run_cmd(["move", task_file, "READY"])
-
-        res = self.run_cmd(["move", task_file, "PROGRESSING"])
-        self.assertFalse(res["success"], "PROGRESSING must be blocked before research")
-        self.assertIn("Research pass not recorded", res["error"])
+        res = self.run_cmd(["move", task_file, "READY"], record_research=False)
+        self.assertFalse(res["success"], "READY must be blocked before research")
+        self.assertEqual(res.get("status"), "next_step", res)
+        self.assertNotIn("error", res)
+        self.assertIn("Research pass not recorded", res["hint"])
         self.assertIn("--research", res["hint"], "hint must name the remedy")
+
+        res = self.run_cmd(["modify", task_file, "--research", "short"])
+        self.assertTrue(res["success"], res)
+        res = self.run_cmd(["move", task_file, "READY"], record_research=False)
+        self.assertFalse(res["success"], "READY must reject findings shorter than 10")
 
         # findings arrive as a file (bulk pass) like every other long-form flag
         research_path = os.path.join(self.test_dir, "research.md")
@@ -524,13 +543,36 @@ class TestTasksAI(unittest.TestCase):
         res = self.run_cmd(["modify", task_file, "--research", research_path])
         self.assertTrue(res["success"], res)
 
-        task = FM.load(os.path.join(self.dev_tasks_dir, "ready", task_file))
+        task = FM.load(os.path.join(self.dev_tasks_dir, "backlog", task_file))
         self.assertTrue(task.metadata.get("Rr"))
         with open(research_path) as f:
             self.assertEqual(task.parts["research"], f.read())
 
+        res = self.run_cmd(["move", task_file, "READY"], record_research=False)
+        self.assertTrue(res["success"], res)
+
+        # Existing READY tasks are not blocked from implementation by the old gate.
+        task = FM.load(os.path.join(self.dev_tasks_dir, "ready", task_file))
+        task.metadata["Rr"] = False
+        task.parts["research"] = ""
+        FM.dump(task, os.path.join(self.dev_tasks_dir, "ready", task_file))
         res = self.run_cmd(["move", task_file, "PROGRESSING"])
         self.assertTrue(res["success"], res)
+
+    def test_research_gate_only_applies_to_backlog_to_ready(self):
+        from unittest.mock import Mock
+
+        from tasks_ai.models import Task
+        from tasks_ai.pipeline_hooks import ResearchGateHook
+
+        cli = Mock()
+        hook = ResearchGateHook()
+        task = Task(metadata={"Id": 1}, parts={})
+
+        hook.execute(cli, task, "BACKLOG", "REJECTED", "/task")
+        hook.execute(cli, task, "ARCHIVED", "READY", "/task")
+
+        cli.next_step.assert_not_called()
 
     def test_error_codes_carry_hammer_voice_registry_entries(self):
         """No cli.error code may render as 'Unknown error' (hammer voice registry).
@@ -587,11 +629,10 @@ class TestTasksAI(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         task_file = res["data"]["file"]
-        self.run_cmd(["move", task_file, "READY"])
-        res = self.run_cmd(["move", task_file, "PROGRESSING"])
+        res = self.run_cmd(["move", task_file, "READY"], record_research=False)
         self.assertFalse(res["success"])
-        self.assertNotIn("Unknown error", res["error"])
-        self.assertIn("Research", res["error"])
+        self.assertNotIn("Unknown error", res["next_step"])
+        self.assertIn("Research", res["hint"])
         for section in ("WHAT:", "WHY:", "HOW:", "CONSEQUENCE:"):
             self.assertIn(section, res["hint"], f"hint missing {section}")
 
@@ -617,7 +658,7 @@ class TestTasksAI(unittest.TestCase):
         self.run_cmd(["move", file, "READY"])
         self.enter_progressing(file)
 
-        branch = file
+        branch = res["data"]["branch"]
         worktree_path = self.get_worktree_path(task_id)
         wt = (
             worktree_path
@@ -682,6 +723,15 @@ class TestTasksAI(unittest.TestCase):
         )
         self.assertFalse(os.path.exists(os.path.join(self.dev_tasks_dir, "done", file)))
 
+    def test_json_output_has_no_debug_config_message(self):
+        res = self.run_cmd(["list"])
+        self.assertTrue(res["success"], res)
+        self.assertNotIn(
+            "DEBUG: Loading config from",
+            " ".join(res.get("messages", [])),
+            res,
+        )
+
     def test_conflicting_promotion_halts_with_merge_conflict(self):
         """A promotion whose merge conflicts halts with MERGE_CONFLICT, cleanly.
 
@@ -705,6 +755,7 @@ class TestTasksAI(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         task_file = res["data"]["file"]
+        branch = res["data"]["branch"]
         task_id = res["data"]["id"]
 
         self.run_cmd(["move", task_file, "READY"])
@@ -718,7 +769,7 @@ class TestTasksAI(unittest.TestCase):
         )
 
         # Task branch edits the first line of README.md one way.
-        subprocess.run(["git", "checkout", task_file], cwd=wt, capture_output=True)  # noqa: PLW1510
+        subprocess.run(["git", "checkout", branch], cwd=wt, capture_output=True)  # noqa: PLW1510
         readme = os.path.join(wt, "README.md")
         with open(readme) as f:
             lines = f.readlines()
@@ -730,10 +781,10 @@ class TestTasksAI(unittest.TestCase):
             ["git", "commit", "-m", "Task change"], cwd=wt, capture_output=True
         )
 
-        # The pipeline branch already carries a conflicting edit of that line.
+        # The task-local TESTING stage already carries a conflicting edit.
         self.git_checkout_main()
         subprocess.run(  # noqa: PLW1510
-            ["git", "checkout", "-b", "testing"],
+            ["git", "checkout", "-b", f"{task_id}-TESTING"],
             cwd=self.dev_repo_dir,
             capture_output=True,
         )
@@ -762,17 +813,17 @@ class TestTasksAI(unittest.TestCase):
         for section in ("WHAT:", "WHY:", "HOW:", "CONSEQUENCE:"):
             self.assertIn(section, res["hint"], f"hint missing {section}")
 
-        # No in-progress merge may survive in the repo the CLI acts on.
+        # No in-progress merge may survive in the task worktree.
         merge_head = subprocess.run(  # noqa: PLW1510
             ["git", "rev-parse", "--verify", "MERGE_HEAD"],
-            cwd=self.dev_repo_dir,
+            cwd=wt,
             capture_output=True,
             text=True,
         )
         self.assertNotEqual(0, merge_head.returncode, "merge left in progress")
         unmerged = subprocess.run(  # noqa: PLW1510
             ["git", "ls-files", "--unmerged"],
-            cwd=self.dev_repo_dir,
+            cwd=wt,
             capture_output=True,
             text=True,
         )
@@ -802,6 +853,7 @@ class TestTasksAI(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         task_file = res["data"]["file"]
+        branch = res["data"]["branch"]
         task_id = res["data"]["id"]
 
         # Move through READY -> PROGRESSING
@@ -818,7 +870,7 @@ class TestTasksAI(unittest.TestCase):
 
         # Create initial commit on the task branch
         subprocess.run(
-            ["git", "checkout", task_file],
+            ["git", "checkout", branch],
             cwd=wt,
             capture_output=True,
             check=True,
@@ -849,10 +901,10 @@ class TestTasksAI(unittest.TestCase):
         )
         task_sha = sha_res.stdout.strip()
 
-        # Create/force-update a 'testing' branch to point to the same commit,
-        # simulating that testing already contains this work.
+        # Create/force-update the task-local TESTING stage to point to the same
+        # commit, simulating that the stage already contains this work.
         subprocess.run(
-            ["git", "branch", "-f", "testing", task_sha],
+            ["git", "branch", "-f", f"{task_id}-TESTING", task_sha],
             cwd=self.dev_repo_dir,
             capture_output=True,
             check=True,
@@ -860,7 +912,7 @@ class TestTasksAI(unittest.TestCase):
 
         # Ensure we are on the task branch and working tree is clean
         subprocess.run(
-            ["git", "checkout", task_file],
+            ["git", "checkout", branch],
             cwd=wt,
             capture_output=True,
             check=True,
@@ -899,7 +951,7 @@ class TestTasksAI(unittest.TestCase):
         )
         self.assertTrue(res["success"])
         task_file = res["data"]["file"]
-        branch = task_file
+        branch = res["data"]["branch"]
         task_id = res["data"]["id"]
         worktree_path = self.get_worktree_path(task_id)
 
@@ -932,20 +984,15 @@ class TestTasksAI(unittest.TestCase):
         res = self.run_cmd(["move", task_file, "TESTING"])
         self.assertTrue(res["success"], f"Move to TESTING failed: {res}")
 
-        # Prepare testing branch: go to main, create testing, merge task, back to task branch
-        self.git_checkout_main()
-        subprocess.run(  # noqa: PLW1510
-            ["git", "checkout", "-b", "testing"],
-            cwd=self.dev_repo_dir,
-            capture_output=True,
+        # The TESTING gate creates the task-local stage and merges the task branch into it.
+        self.assertEqual(
+            subprocess.run(  # noqa: PLW1510
+                ["git", "merge-base", "--is-ancestor", branch, f"{task_id}-TESTING"],
+                cwd=self.dev_repo_dir,
+                capture_output=True,
+            ).returncode,
+            0,
         )
-        subprocess.run(
-            ["git", "merge", branch],
-            cwd=self.dev_repo_dir,
-            capture_output=True,
-            check=False,
-        )
-        subprocess.run(["git", "checkout", branch], cwd=wt, capture_output=True)  # noqa: PLW1510
 
         # Mark tests as passed (required for REVIEW)
         res = self.run_cmd(["modify", task_file, "--tests-passed"])
@@ -956,7 +1003,9 @@ class TestTasksAI(unittest.TestCase):
         self.assertTrue(res["success"], f"Move to REVIEW failed: {res}")
 
         # Verify diff files exist
-        patches_dir = os.path.join(self.dev_tasks_dir, "review", branch, "patches")
+        patches_dir = os.path.join(
+            self.dev_tasks_dir, "review", str(task_id), "patches"
+        )
         self.assertTrue(
             os.path.exists(patches_dir),
             f"Review patches dir not found at {patches_dir}",
@@ -989,7 +1038,6 @@ class TestTasksAI(unittest.TestCase):
         )
         self.assertTrue(res["success"])
         task_file = res["data"]["file"]
-        branch = task_file
         task_id = res["data"]["id"]
         worktree_path = self.get_worktree_path(task_id)
 
@@ -1016,23 +1064,6 @@ class TestTasksAI(unittest.TestCase):
         res = self.run_cmd(["move", task_file, "TESTING"])
         self.assertTrue(res["success"])
 
-        # Setup testing branch merge
-        self.git_checkout_main()
-        subprocess.run(  # noqa: PLW1510
-            ["git", "checkout", "-b", "testing"],
-            cwd=self.dev_repo_dir,
-            capture_output=True,
-        )
-        subprocess.run(
-            ["git", "merge", branch],
-            cwd=self.dev_repo_dir,
-            capture_output=True,
-            check=False,
-        )
-        subprocess.run(  # noqa: PLW1510
-            ["git", "checkout", branch], cwd=wt, capture_output=True
-        )
-
         # Mark tests passed and move to REVIEW
         res = self.run_cmd(["modify", task_file, "--tests-passed"])
         self.assertTrue(res["success"])
@@ -1044,15 +1075,17 @@ class TestTasksAI(unittest.TestCase):
         self.assertFalse(
             res["success"], "Should not allow STAGING without regression check"
         )
-        error = res.get("error", "").lower()
-        self.assertIn("regression", error, f"Error should mention regression: {res}")
+        error = res.get("next_step", "").lower()
+        self.assertIn(
+            "regression", error, f"Next step should mention regression: {res}"
+        )
 
         # --regression-check must now fail WITHOUT a verifiable per-patch review
         res = self.run_cmd(["modify", task_file, "--regression-check"])
         self.assertFalse(
             res["success"], "Should not allow --regression-check without --reviewed"
         )
-        self.assertIn("regression", res.get("error", "").lower(), res)
+        self.assertIn("regression", res.get("next_step", "").lower(), res)
 
         # Full review workflow: audit -> verify -> --reviewed -> --regression-check
         self.complete_review_gate(task_file)
@@ -1079,7 +1112,7 @@ class TestTasksAI(unittest.TestCase):
         )
         self.assertTrue(res["success"])
         task_file = res["data"]["file"]
-        branch = task_file
+        branch = res["data"]["branch"]
         task_id = res["data"]["id"]
         worktree_path = self.get_worktree_path(task_id)
 
@@ -1168,7 +1201,7 @@ class TestTasksAI(unittest.TestCase):
         )
         self.assertTrue(res["success"])
         task_file = res["data"]["file"]
-        branch = task_file
+        branch = res["data"]["branch"]
         task_id = res["data"]["id"]
         worktree_path = self.get_worktree_path(task_id)
 
@@ -1192,28 +1225,24 @@ class TestTasksAI(unittest.TestCase):
         self.complete_current_criteria(task_file)
         self.run_cmd(["move", task_file, "TESTING"])
 
-        # Setup testing branch (merge initial commit)
-        self.git_checkout_main()
-        subprocess.run(
-            ["git", "checkout", "-b", "testing"],
-            cwd=self.dev_repo_dir,
-            capture_output=True,
-            check=False,
+        # The TESTING gate creates the task-local stage and merges the initial commit into it.
+        self.assertEqual(
+            subprocess.run(  # noqa: PLW1510
+                ["git", "merge-base", "--is-ancestor", branch, f"{task_id}-TESTING"],
+                cwd=self.dev_repo_dir,
+                capture_output=True,
+            ).returncode,
+            0,
         )
-        subprocess.run(
-            ["git", "merge", branch],
-            cwd=self.dev_repo_dir,
-            capture_output=True,
-            check=False,
-        )
-        subprocess.run(["git", "checkout", branch], cwd=wt, capture_output=True)  # noqa: PLW1510
 
         # Set tests passed and move to REVIEW
         self.run_cmd(["modify", task_file, "--tests-passed"])
         self.run_cmd(["move", task_file, "REVIEW"])
 
         # Diff should exist
-        patches_dir = os.path.join(self.dev_tasks_dir, "review", branch, "patches")
+        patches_dir = os.path.join(
+            self.dev_tasks_dir, "review", str(task_id), "patches"
+        )
         self.assertTrue(os.path.exists(patches_dir), "Initial patches dir should exist")
         patch_files = [f for f in os.listdir(patches_dir) if f.endswith(".patch")]
         self.assertTrue(len(patch_files) > 0, "Initial diff should exist")
@@ -1245,21 +1274,15 @@ class TestTasksAI(unittest.TestCase):
         self.complete_current_criteria(task_file)
         self.run_cmd(["move", task_file, "TESTING"])
 
-        # Update testing to include fix (fast-forward merge)
-        self.git_checkout_main()
-        subprocess.run(
-            ["git", "checkout", "testing"],
-            cwd=self.dev_repo_dir,
-            capture_output=True,
-            check=False,
+        # Re-entering TESTING updates the task-local stage with the fix.
+        self.assertEqual(
+            subprocess.run(  # noqa: PLW1510
+                ["git", "merge-base", "--is-ancestor", branch, f"{task_id}-TESTING"],
+                cwd=self.dev_repo_dir,
+                capture_output=True,
+            ).returncode,
+            0,
         )
-        subprocess.run(
-            ["git", "merge", branch],
-            cwd=self.dev_repo_dir,
-            capture_output=True,
-            check=False,
-        )
-        subprocess.run(["git", "checkout", branch], cwd=wt, capture_output=True)  # noqa: PLW1510
 
         # Move to REVIEW (new diff regenerated, Rc reset)
         self.run_cmd(["move", task_file, "REVIEW"])

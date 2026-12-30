@@ -18,7 +18,6 @@ Invariants (see plan-guard.md):
   GUARD_STATE_DUPLICATE      one task id in two state folders            REJECT
   GUARD_WORKTREE_ORPHAN      worktree without its branch / duplicated    REJECT
   GUARD_WORKTREE_PATH_DRIFT  worktree not at <worktrees_base>/<branch>   REJECT
-  GUARD_WORKTREE_MISSING_WORKTREE manifest path is not a git worktree    REJECT
   GUARD_WORKTREE_UNREGISTERED directory under .task-worktrees/ unowned   REJECT
   GUARD_WORKTREE_LOCAL_STORE registered worktree contains .tasks         REJECT
   GUARD_REMOTE_DIVERGENCE    local task lost its branch                  REJECT
@@ -26,26 +25,30 @@ Invariants (see plan-guard.md):
 """
 
 import hashlib
-import json
 import os
 import re
 import sqlite3
 import subprocess
 from datetime import datetime, timezone
 
-from .constants import STATE_FOLDERS, TASKS_BRANCH
-from .utils import audit_worktree_manifest
+from .constants import BRANCH_REQUIRED_TRANSITIONS, STATE_FOLDERS, TASKS_BRANCH
+from .file_manager import FM
+from .utils import audit_worktrees, duplicate_metadata_consistent
 
 SCHEMA_VERSION = "1"
 CACHE_DIR_NAME = "hammer-guard"
 DB_NAME = "guard.db"
 TASKS_REF_REMOTE = f"origin/{TASKS_BRANCH}"
 
-# <id>-<type>-<slug> convention (enforced by the pre-commit hook)
-BRANCH_CONVENTION_RE = re.compile(r"^(\d+)-(task|issue|docs)-[a-zA-Z0-9-]+$")
+# <id>-<type>-<slug> task branches and <id>-<STAGE> stage branches
+BRANCH_CONVENTION_RE = re.compile(
+    r"^(?:\d+-(?:task|code|issue|docs|epic|test|cyber|goal)-[a-zA-Z0-9-]+|"
+    r"\d+-(?:PROGRESSING|TESTING|STAGING|PR))$"
+)
+STAGE_BRANCH_RE = re.compile(r"^\d+-(?:PROGRESSING|TESTING|STAGING|PR)$")
 LEADING_ID_RE = re.compile(r"^(\d+)-")
 
-PROMOTED_STATES = ("TESTING", "REVIEW", "STAGING", "DONE", "ARCHIVED")
+PROMOTED_STATES = (*BRANCH_REQUIRED_TRANSITIONS.values(), "ARCHIVED")
 
 SEVERITY_REJECT = "REJECT"
 
@@ -295,14 +298,43 @@ class GuardEngine:
             if not os.path.isdir(state_dir):
                 continue
             for name in os.listdir(state_dir):
-                if name.startswith(".") or not os.path.isdir(
-                    os.path.join(state_dir, name)
-                ):
+                task_dir = os.path.join(state_dir, name)
+                if name.startswith(".") or not os.path.isdir(task_dir):
+                    continue
+                # Review patch folders are artifacts, not task records.
+                if not os.path.isfile(os.path.join(task_dir, "meta.json")):
                     continue
                 tid = task_id_of(name)
                 if tid is not None:
                     local.setdefault(tid, []).append((folder, name))
         return local
+
+    def _store_fingerprint(self):
+        """Filesystem signature of the task store: which task-state folders exist.
+
+        Git refs do not change when a task folder is added to or removed from a
+        state directory, so refs alone cannot detect store-only changes. The
+        fingerprint mirrors _local_map's inclusion rules so it invalidates
+        exactly when the duplicate-state findings could change.
+        """
+        if not self.tasks_path or not os.path.isdir(self.tasks_path):
+            return hashlib.sha256(b"").hexdigest()
+        entries = []
+        for folder in STATE_FOLDERS.values():
+            state_dir = os.path.join(self.tasks_path, folder)
+            if not os.path.isdir(state_dir):
+                continue
+            for name in sorted(os.listdir(state_dir)):
+                if name.startswith(".") or not os.path.isdir(
+                    os.path.join(state_dir, name)
+                ):
+                    continue
+                # Review patch folders are artifacts, not task records.
+                if not os.path.isfile(os.path.join(state_dir, name, "meta.json")):
+                    continue
+                if task_id_of(name) is not None:
+                    entries.append((folder, name))
+        return hashlib.sha256(repr(entries).encode()).hexdigest()
 
     def _worktree_list(self):
         result = run_git(["worktree", "list", "--porcelain"], cwd=self.cwd)
@@ -335,9 +367,11 @@ class GuardEngine:
                 f"Refusing to read a wiped repo as an empty one. {UNAVAILABLE_HINT}"
             )
         ref_signature = hashlib.sha256(repr(sorted(refs.items())).encode()).hexdigest()
+        store_signature = self._store_fingerprint()
         tasks_ref_object = self._current_tasks_ref(conn, refs)
         known_signature = self._get_meta(conn, "ref_signature")
         known_tasks_ref = self._get_meta(conn, "tasks_ref_object")
+        known_store = self._get_meta(conn, "store_signature")
 
         # Steady state: nothing changed since the last refresh -> answer from
         # the index. `for-each-ref` is the only subprocess on the hot path.
@@ -345,6 +379,7 @@ class GuardEngine:
             known_signature == ref_signature
             and known_tasks_ref == (tasks_ref_object or "")
             and self._get_meta(conn, "prev_ref_count") == str(len(refs))
+            and known_store == store_signature
         ):
             return self._summary(conn)
 
@@ -352,12 +387,17 @@ class GuardEngine:
         local = self._local_map()
         worktrees = self._worktree_list()
 
-        branch_by_id = {}
+        actual_branch_by_id = {}
         for name, (obj, kind) in sorted(refs.items()):
             if kind == "branch":
                 tid = task_id_of(name)
                 if tid is not None:
-                    branch_by_id.setdefault(tid, []).append(name)
+                    actual_branch_by_id.setdefault(tid, []).append(name)
+        branch_by_id = {tid: list(names) for tid, names in actual_branch_by_id.items()}
+        for tid, state_folders in local.items():
+            for _, folder in state_folders:
+                if folder not in branch_by_id.setdefault(tid, []):
+                    branch_by_id[tid].append(folder)
 
         conn.execute("DELETE FROM refs")
         conn.executemany(
@@ -405,10 +445,13 @@ class GuardEngine:
                 for w in worktrees
             ],
         )
-        self._compute_anomalies(conn, refs, local, branch_by_id, worktrees)
+        self._compute_anomalies(
+            conn, refs, local, branch_by_id, worktrees, actual_branch_by_id
+        )
         self._set_meta(conn, "prev_ref_count", len(refs))
         self._set_meta(conn, "ref_signature", ref_signature)
         self._set_meta(conn, "tasks_ref_object", tasks_ref_object or "")
+        self._set_meta(conn, "store_signature", store_signature)
         self._set_meta(conn, "last_refresh", now_iso())
         conn.commit()
         return self._summary(conn)
@@ -428,7 +471,9 @@ class GuardEngine:
         return None
 
     # --- anomalies ---
-    def _compute_anomalies(self, conn, refs, local, branch_by_id, worktrees):
+    def _compute_anomalies(
+        self, conn, refs, local, branch_by_id, worktrees, actual_branch_by_id
+    ):
         findings = []
 
         def add(code, tid, detail):
@@ -436,31 +481,44 @@ class GuardEngine:
 
         for tid in sorted(set(branch_by_id) | set(local)):
             branches = branch_by_id.get(tid, [])
-            if len(branches) > 1:
+            legacy_branches = [
+                branch for branch in branches if not STAGE_BRANCH_RE.match(branch)
+            ]
+            if len(legacy_branches) > 1:
                 add(
                     "GUARD_DUPLICATE_ID",
                     tid,
-                    f"multiple local branches claim id {tid}: {', '.join(branches)}",
+                    f"multiple local branches claim id {tid}: {', '.join(legacy_branches)}",
                 )
             remote_names = sorted(
                 n
                 for n, (_, kind) in refs.items()
                 if kind == "remote" and task_id_of(n) == tid
             )
-            if len(remote_names) > 1 and branches:
+            remote_legacy_branches = [
+                branch
+                for branch in remote_names
+                if not STAGE_BRANCH_RE.match(branch.rsplit("/", 1)[-1])
+            ]
+            if len(remote_legacy_branches) > 1 and branches:
                 add(
                     "GUARD_DUPLICATE_REMOTE_ID",
                     tid,
-                    f"multiple remote branches claim id {tid}: {', '.join(remote_names)}",
+                    f"multiple remote branches claim id {tid}: {', '.join(remote_legacy_branches)}",
                 )
             folders = local.get(tid, [])
             if len(folders) > 1:
-                where = ", ".join(f"{state}/{folder}" for state, folder in folders)
-                add(
-                    "GUARD_STATE_DUPLICATE",
-                    tid,
-                    f"id {tid} exists in {len(folders)} state folders: {where}",
-                )
+                duplicate_paths = [
+                    os.path.join(self.tasks_path, folder, name)
+                    for folder, name in folders
+                ]
+                if not duplicate_metadata_consistent(duplicate_paths):
+                    where = ", ".join(f"{state}/{folder}" for state, folder in folders)
+                    add(
+                        "GUARD_STATE_DUPLICATE",
+                        tid,
+                        f"id {tid} exists in {len(folders)} state folders: {where}",
+                    )
             for branch in branches:
                 if not BRANCH_CONVENTION_RE.match(branch):
                     add(
@@ -468,11 +526,12 @@ class GuardEngine:
                         tid,
                         f"branch '{branch}' breaks <id>-<type>-<slug>",
                     )
-            if folders and not branches:
+            if folders and not actual_branch_by_id.get(tid) and remote_names:
                 add(
                     "GUARD_REMOTE_DIVERGENCE",
                     tid,
-                    f"local task {tid} has no local branch (remote snapshot still tracks it)",
+                    f"local task {tid} has no local branch while remote task branch(es) "
+                    f"exist: {', '.join(remote_names)}",
                 )
 
         wt_entries = {}
@@ -499,23 +558,29 @@ class GuardEngine:
                         f"worktree of task {tid} checks out missing branch '{branch}'",
                     )
 
-        # Hammer owns worktree paths: every registered path must be
-        # <worktrees_base>/<branch> and a real git worktree, and no directory
-        # under .task-worktrees/ may sit outside the manifest.
+        # Hammer owns worktree paths: every Git worktree must be
+        # <worktrees_base>/<branch>, and no directory under .task-worktrees/
+        # may sit outside Git's registry.
         worktrees_base = self._worktrees_base()
-        manifest_path = (
-            os.path.join(self.tasks_path, "worktrees.json") if self.tasks_path else ""
-        )
-        if worktrees_base and manifest_path and os.path.exists(manifest_path):
-            try:
-                with open(manifest_path, encoding="utf-8") as f:
-                    manifest = json.load(f)
-            except (json.JSONDecodeError, OSError):
-                manifest = {}
-            for code, tid, detail in audit_worktree_manifest(
-                manifest.get("worktrees", {}),
-                worktrees_base,
-                [w.get("path", "") for w in worktrees],
+        if worktrees_base:
+            expected_branches = {}
+            for tid, folders in local.items():
+                for folder, name in folders:
+                    try:
+                        task = FM.load(os.path.join(self.tasks_path, folder, name))
+                    except Exception:  # noqa: BLE001, S112
+                        continue
+                    branch = task.metadata.get("Br")
+                    if isinstance(branch, str) and branch:
+                        expected_branches[str(tid)] = branch
+                        break
+            managed_worktrees = [
+                worktree
+                for worktree in worktrees
+                if task_id_of(worktree.get("branch")) in local
+            ]
+            for code, tid, detail in audit_worktrees(
+                managed_worktrees, worktrees_base, expected_branches
             ):
                 add(code, tid, detail)
 
@@ -528,7 +593,7 @@ class GuardEngine:
     # --- verdicts ---
     def verdict(self, task_id, from_state=None, to_state=None, branch=None):
         """Integrity verdict for one task. Raises GuardUnavailable if unverifiable."""
-        task_id = int(task_id)
+        task_id = int(task_id) if task_id is not None else None
         try:
             return self._verdict_once(task_id, from_state, to_state, branch)
         except GuardUnavailable:
@@ -561,9 +626,13 @@ class GuardEngine:
         return SEVERITY_REJECT
 
     def _lookup(self, conn, task_id, to_state, branch):
-        rows = conn.execute(
-            "SELECT code, detail FROM anomalies WHERE task_id=?", (task_id,)
-        ).fetchall()
+        rows = (
+            conn.execute(
+                "SELECT code, detail FROM anomalies WHERE task_id=?", (task_id,)
+            ).fetchall()
+            if task_id is not None
+            else []
+        )
         findings = [
             {
                 "code": row["code"],
@@ -572,7 +641,7 @@ class GuardEngine:
             }
             for row in rows
         ]
-        if branch:
+        if branch and task_id is not None:
             if not BRANCH_CONVENTION_RE.match(branch):
                 findings.append(
                     {
@@ -599,6 +668,27 @@ class GuardEngine:
     def scan(self):
         """Full anomaly report (read-only)."""
         return self._report()
+
+    def report_with_verdicts(self, requests):
+        """Refresh once, then return anomalies and per-task verdicts."""
+        conn = self.connect()
+        try:
+            self._ensure_schema(conn)
+            self.refresh(conn)
+            rows = conn.execute(
+                "SELECT code, task_id, detail FROM anomalies "
+                "ORDER BY code, task_id, detail"
+            ).fetchall()
+            findings = [dict(row) for row in rows]
+            for task_id, branch, from_state, to_state in requests:
+                findings.extend(
+                    finding
+                    for finding in self._lookup(conn, task_id, to_state, branch)
+                    if finding["code"] == "GUARD_BRANCH_MISSING"
+                )
+            return findings
+        finally:
+            conn.close()
 
     def rebuild(self):
         """Delete the cache, rebuild from scratch, return the anomaly report."""

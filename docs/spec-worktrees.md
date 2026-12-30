@@ -74,13 +74,15 @@ extension point. Hooks are registered in `tasks_ai/cli.py` on the
   holds every task worktree: `.task-worktrees/<branch>`.
 * The **`.tasks/`** directory is itself a checkout of the dedicated `tasks` git
   branch (see `TASKS_BRANCH` in `tasks_ai/constants.py`). It is managed
-  separately from task worktrees and contains `.tasks/config.yaml`,
-  `.tasks/worktrees.json`, and the per-task state folders.
+  separately from task worktrees and contains `.tasks/config.yaml` and the
+  per-task state folders.
 
 ### Canonical pipeline
 
 States (in order): `BACKLOG → READY → PROGRESSING → TESTING → REVIEW →
-STAGING → DONE → ARCHIVED` (with `REJECTED`/`BLOCKED`/`EPIC` off-ramps).
+STAGING → PR → PROVISIONING → DONE → ARCHIVED` (with `REJECTED`/`BLOCKED`/`EPIC` off-ramps).
+`PR` judges the finalized feature for merge viability; `PROVISIONING` is the shared
+funnel into the default branch.
 `DEFAULT_ALLOWED_TRANSITIONS` in `tasks_ai/constants.py` is the source of
 truth for which moves are legal; `PipelineService.check_transition`
 (`tasks_ai/pipeline.py`) rejects anything not listed there.
@@ -139,9 +141,8 @@ $ vi code.py                          # edits on the branch in the ONLY working 
 $ git add . && git commit -m work
 $ hammer tasks move 87 TESTING
 $ hammer tasks move 87 REVIEW        # ReviewDiffHook + verify/audit/regression gates
-$ hammer tasks move 87 STAGING         # merge 87-... into staging then main via repo
-$ hammer repo promote 87-...          # merge branch → main
-$ hammer tasks move 87 DONE
+$ hammer tasks move 87 STAGING         # stage the reviewed branch
+$ hammer tasks move 87 DONE            # merge through provisioning into main
 $ hammer tasks move 87 ARCHIVED -y    # commit/push .tasks, delete branch
 ```
 
@@ -161,14 +162,12 @@ context the CLI ever switches the main working tree to.
 
 | Pipeline transition | Worktree side effect | Responsible code |
 |---|---|---|
-| `create` (any state) | A worktree is created for the task branch. | `PipelineService` via `create.py` → `WorktreeManager.create_task_worktree` |
+| `create` (any state) | Creates the task record only; the worktree is created lazily when the task enters `PROGRESSING` or is mounted. | `PipelineService` via `create.py` |
 | `→ PROGRESSING` | `WorktreeSyncHook`: ensure the worktree is mounted; if not, create it (restore from `origin/<branch>` when a remote exists and the branch is present remotely). | `WorktreeSyncHook` |
-| enter `TESTING`/`REVIEW`/`STAGING`/`DONE` | `WorktreeExistsHook`: verify the worktree still exists; if missing, auto-demote to `PROGRESSING` and raise `WORKTREE_MISSING_AUTO_DEMOTED`. | `WorktreeExistsHook` |
+| enter `TESTING`/`REVIEW` | `WorktreeExistsHook`: verify the worktree still exists; if missing, auto-demote to `PROGRESSING` and raise `WORKTREE_MISSING_AUTO_DEMOTED`. | `WorktreeExistsHook` |
 | enter `REVIEW`/`STAGING`/`DONE`/`ARCHIVED` | `WorktreeCheckHook`: if a remote exists and the branch is not pushed, raise `BRANCH_NOT_PUSHED`. | `WorktreeCheckHook` |
 | exit `TESTING` | `WorktreeSyncOnExitTestingHook`: if the worktree is ahead of the default branch, merge the default branch into the worktree. | `WorktreeSyncOnExitTestingHook` |
-| `→ ARCHIVED` | `ArchivedCommitHook`: after confirming the branch is merged into `main`
-(`is_merged`), run `git worktree remove <path> --force`, drop the manifest
-entry, and push `.tasks` to the `tasks` remote. | `ArchivedCommitHook` |
+| `→ ARCHIVED` | Operator-only immediate archival removes the worktree after confirming the branch is merged; normal archival runs automatically after `DONE` and its grace period. | `ArchivedCommitHook` |
 | `mount <id>` | Create (or re-create) the worktree for a task and print the path. | `tasks_ai/commands/mount.py` |
 | reconcile / cleanup | Prune worktrees whose branch no longer exists; optionally remove. | `WorktreeManager.prune_worktrees`; `commands/cleanup.py` |
 
@@ -177,20 +176,10 @@ entry, and push `.tasks` to the `tasks` remote. | `ArchivedCommitHook` |
 * Base: `<main_repo>/.task-worktrees/`
   (`WorktreeManager.worktrees_base`). This path is **gitignored** (see §8).
 * A worktree path is `<base>/<branch>`, e.g.
-  `/home/vscode/git/tasks-ai/.task-worktrees/87-task-implement-worktree-based-task`.
-* The worktree is registered in `.tasks/worktrees.json`:
-
-```json
-{
-  "worktrees": {
-    "87": {
-      "branch": "87-task-implement-worktree-based-task",
-      "path": "/home/vscode/git/tasks-ai/.task-worktrees/87-task-implement-worktree-based-task",
-      "task_file": "87-task-implement-worktree-based-task"
-    }
-  }
-}
-```
+  `/home/vscode/git/tasks-ai/.task-worktrees/87-PROGRESSING`.
+* Git's own worktree registry is authoritative. `git worktree list --porcelain`
+  reports the path and checked-out branch for every task worktree, so Hammer
+  keeps no duplicate JSON registry.
 
 Because `.task-worktrees/` is inside the main repo, every task worktree is a
 full working tree backed by the shared object database — no commit duplication,
@@ -198,28 +187,32 @@ no per-task clones.
 
 ### 3.3 Detecting "are we inside a worktree"
 
-`WorktreeManager.detect_task_in_cwd(cwd)` walks `worktrees.json`, normalises each
-registered path, and returns the task id whose worktree is the longest prefix of
-`cwd`. `is_in_task_worktree()` wraps that. This is what lets `MainBranchProtectionHook`
+`WorktreeManager.detect_task_in_cwd(cwd)` reads Git's worktree registry,
+normalises each path, and returns the task id whose worktree is the longest
+prefix of `cwd`. `is_in_task_worktree()` wraps that. This is what lets `MainBranchProtectionHook`
 distinguish "developer on `main` outside any worktree" from "developer inside a task
 worktree".
 
 ### 3.4 The new user workflow
 
 ```text
-$ hammer tasks create 42-task-worktree-spec ...          # a worktree is created for the branch
-$ hammer tasks mount 42 && cd $(...)                     # or: tasks mount <id>; it prints the path
+$ hammer tasks create 42-task-worktree-spec ...          # creates the task record
+$ hammer tasks mount 42 && cd $(...)                     # mounts the task worktree; it prints the path
 $ vi code.py && git add . && git commit -m work          # edits live in the ISOLATED worktree
 $ cd <main_repo>
 $ hammer tasks move 42 TESTING
 $ hammer tasks move 42 REVIEW
-$ hammer tasks audit 42 && hammer tasks verify 42 --proof "..." \
-    && hammer tasks modify 42 --reviewed \
+$ hammer tasks audit 42 \
+    && hammer tasks review 42 && hammer tasks review 42   # one patch at a time, until all are read
+    && hammer tasks modify 42 --reviewed "Read every patch: the fix is scoped and tests cover it" \
+    && hammer tasks verify 42 --proof "..." \
     && hammer tasks modify 42 --regression-check
 $ hammer tasks move 42 STAGING
+$ hammer tasks move 42 PR
+$ hammer tasks modify 42 --approve                       # approve the current PR patch set
+$ hammer tasks move 42 PROVISIONING
 $ hammer tasks move 42 DONE
-$ hammer repo merge 42-task-worktree-spec main -y        # merge through the pipeline (DONE)
-$ hammer tasks move 42 ARCHIVED -y                       # worktree is removed here
+# Archival is automatic after the grace period; immediate archival is operator-only.
 ```
 
 The CLI may be driven from the main repo or from inside the worktree;
@@ -235,7 +228,7 @@ The CLI may be driven from the main repo or from inside the worktree;
 | Switching tasks | `git checkout <branch>` | `cd <worktree>` (or `tasks mount <id>`) |
 | Branch creation | `git checkout -b <branch>` inside `BranchSyncHook` | `git worktree add <path> <branch>` via `WorktreeManager` |
 | Branch restoration from remote | `BranchCheckHook`: `checkout -b <branch> origin/<branch>` | `WorktreeSyncHook`: `create_task_worktree` (which itself falls back to `add -b`) |
-| Missing-branch detection | `BranchExistsHook`: `rev-parse --verify <branch>` | `WorktreeExistsHook`: `WorktreeManager.has_worktree` (path + manifest) |
+| Missing-branch detection | `BranchExistsHook`: `rev-parse --verify <branch>` | `WorktreeExistsHook`: `WorktreeManager.has_worktree` (Git registry + path) |
 | Missing-worktree auto-recovery | n/a (only auto-demotes branches) | `WorktreeExistsHook` auto-demotes to `PROGRESSING` with `WORKTREE_MISSING_AUTO_DEMOTED` |
 | Exit-TESTING divergence capture | `BranchSyncOnExitTestingHook`: `rev-list main..branch` then merge | `WorktreeSyncOnExitTestingHook`: same merge, run from the worktree path |
 | Push verification | `BranchCheckHook`: `ls-remote` empty → `BRANCH_NOT_PUSHED` | `WorktreeCheckHook`: same check, run from `main_repo_root` |
@@ -266,18 +259,15 @@ else goes through `GitService` (which lazy-loads it as `cli.git.worktrees`).
 | Method | Returns | Semantics |
 |---|---|---|
 | `worktrees_base` (property) | `str` | `<main_repo>/.task-worktrees` |
-| `manifest_path` (property) | `str` | `<tasks_path>/worktrees.json` |
-| `_load_manifest()` | `dict` | `{"worktrees": {}}`; degrades to empty on missing/corrupt JSON |
-| `_save_manifest(manifest)` | `None` | atomic via `.tmp` + `os.replace` |
-| `get_worktree_path(task_id)` | `str\|None` | manifest path, else `None` |
-| `get_worktree_branch(task_id)` | `str\|None` | manifest branch, else `None` |
-| `has_worktree(task_id)` | `bool` | manifest entry present **and** path exists on disk |
+| `get_worktree_path(task_id)` | `str\|None` | path from Git's worktree registry, else `None` |
+| `get_worktree_branch(task_id)` | `str\|None` | original task branch derived from the registered path, else `None` |
+| `has_worktree(task_id)` | `bool` | Git registry entry present **and** path exists on disk |
 | `detect_task_in_cwd(cwd=None)` | `str\|None` | task id whose worktree path is the longest prefix of `cwd` |
 | `is_in_task_worktree(cwd=None)` | `bool` | `detect_task_in_cwd(...) is not None` |
-| `create_task_worktree(task_id, branch=None)` | `str\|None` | `git worktree add <path> <branch>`; if the branch does not exist, falls back to `git worktree add -b <branch> <path>` (the normal case for a new task); records manifest entry; returns `None` on failure. Idempotent for an existing worktree. |
-| `list_worktrees()` | `list[dict]` | `git worktree list --porcelain` parsed into `{path, branch, detached}` (worktrees only under `worktrees_base`). |
-| `remove_task_worktree(task_id, force=False)` | `bool` | `git worktree remove <path>` (adds `--force` when `force`); erases the manifest entry; returns whether a worktree was removed. Safe to call on a missing task. |
-| `prune_worktrees()` | `list[str]` | Remove manifest entries for worktrees whose path no longer exists on disk. |
+| `create_task_worktree(task_id, branch=None)` | `str\|None` | `git worktree add <path> <branch>`; if the branch does not exist, falls back to `git worktree add -b <branch> <path>` (the normal case for a new task); returns `None` on failure. Idempotent for an existing worktree. |
+| `list_worktrees()` | `list[dict]` | `git worktree list --porcelain` parsed into task worktree records. |
+| `remove_task_worktree(task_id, force=False)` | `bool` | `git worktree remove <path>` (adds `--force` when `force`); returns whether a worktree was removed. Safe to call on a missing task. |
+| `prune_worktrees()` | `list[str]` | Run `git worktree prune` and report stale task worktrees. |
 
 ### 5.3 The `create_task_worktree` two-step
 
@@ -399,8 +389,7 @@ Invariants enforced:
 2. The task branch **must** be merged into `main` before the worktree is
    removed — otherwise `BRANCH_NOT_MERGED` and the archive is aborted, so no code
    is ever lost by detaching a worktree.
-3. Only after both checks does `git worktree remove --force` run, and the
-   manifest entry is deleted (`remove_task_worktree`).
+3. Only after both checks does `git worktree remove --force` run.
 
 ### 6.4 Path resolution fix (`tasks_ai/validation.py`)
 
@@ -434,15 +423,20 @@ all accept/forward `cwd` and default to `main_repo_root`), `repo.py`
 
 | Command | Worktree effect |
 |---|---|
-| `tasks create ...` | Creates the task **and** its worktree (`create_task_worktree`). The `worktree` path is returned in the JSON result. |
-| `tasks mount <id>` | `commands/mount.py`: load the task, create its worktree if absent, print `Run: cd <path>`. |
-| `tasks move <id> <STATE>` | Driven by pipeline hooks: `WorktreeSyncHook`/`WorktreeExistsHook`/`WorktreeCheckHook` create/validate/sync the worktree; `ArchivedCommitHook` removes it on `ARCHIVED`. Runs from the main repo or inside the worktree. |
-| `tasks audit <id>` | Generates file-level patches from the worktree branch. |
-| `tasks verify / modify / reconcile / cleanup` | Operate on `.tasks/` in the main repo; `cleanup`/`reconcile` prune dead worktrees via `WorktreeManager.prune_worktrees`. |
-| `repo merge <task-branch> main` | Routes through `tasks move <id> DONE` (gated), which merges the worktree branch into `main`. |
+| `hammer tasks create ...` | Creates the task record only; the worktree is created lazily when the task enters `PROGRESSING` or is mounted. |
+| `hammer tasks mount <id>` | `commands/mount.py`: load the task, create its worktree if absent, print `Run: cd <path>`. |
+| `hammer tasks move <id> <STATE>` | Driven by pipeline hooks: `WorktreeSyncHook`/`WorktreeExistsHook`/`WorktreeCheckHook` create/validate/sync the worktree. Runs from the main repo or inside the worktree. |
+| `hammer tasks audit <id>` | Generates file-level patches from the worktree branch. |
+| `hammer tasks verify / modify / reconcile / cleanup` | Operate on `.tasks/` in the main repo; `cleanup`/`reconcile` prune dead worktrees via `WorktreeManager.prune_worktrees`. |
+| `hammer tasks move <id> DONE` | Runs the gated worktree-local promotion into the default branch. |
 
-The branch name for a task is still `<id>-<slug>` (the task file), stored in
-`meta.json` as `Br`, and the worktree is checked out on exactly that branch.
+Promotion never commits task work automatically. If the task worktree has staged,
+unstaged, or untracked changes, the promotion stops before creating stage refs or
+merging branches, reports every offending path, and asks you to commit the work
+with `./hammer repo commit "<message>"` before retrying.
+
+The branch name for a task is `<id>-PROGRESSING`, stored in `meta.json` as
+`Br`, and the worktree is checked out on exactly that branch.
 
 ---
 
@@ -492,7 +486,7 @@ when `TASKS_TESTING=1` or the path starts with `/tmp`. This means:
 ## 9. Testing strategy
 
 * `tests/test_worktree_system.py` — 4 tests, non-dev, repo under `/var/tmp`.
-  Covers: worktree creation + manifest persistence (criteria 1, 2); task ops
+  Covers: worktree creation + Git registry persistence (criteria 1, 2); task ops
   resolving from inside a worktree (criterion 4 — a verified regression test
   that fails without the `validation.py` fix); `tasks mount` round-trip
   (criterion 3); and full lifecycle through `ARCHIVED` with worktree removal
@@ -521,8 +515,8 @@ when `TASKS_TESTING=1` or the path starts with `/tmp`. This means:
 2. **Pre-existing lint (task 243)** and **pre-existing `test_robustness.py`
    failures (task 245)** — see §3 and §8.3.
 3. **Worktree base is gitignored, not the individual entries.** Deleting a
-   worktree via `git worktree remove` outside the tool leaves a stale manifest
-   entry until `prune_worktrees`/`reconcile` run.
+   worktree via `git worktree remove` outside the tool leaves Git's worktree
+   administration stale until `prune_worktrees`/`reconcile` run.
 4. **`WorktreeManager.prune_worktrees` does not auto-run on every transition**;
    it is invoked by `commands/cleanup.py`. Operators should run
    `tasks cleanup` (or `reconcile`) periodically to reclaim stale paths.

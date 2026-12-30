@@ -1,7 +1,9 @@
 import os
+import re
 
 from .constants import STATE_FOLDERS
 from .file_manager import FM
+from .utils import select_task_candidate
 
 
 class TaskService:
@@ -21,9 +23,6 @@ class TaskService:
             state_dir = os.path.join(self.cli.tasks_path, folder)
             if not os.path.exists(state_dir):
                 continue
-            direct_path = os.path.join(state_dir, task_id)
-            if os.path.isdir(direct_path):
-                matches.append((direct_path, state))
             if task_id.isdigit():
                 prefix = f"{task_id}-"
                 for item in os.listdir(state_dir):
@@ -31,6 +30,29 @@ class TaskService:
                         path = os.path.join(state_dir, item)
                         if os.path.isdir(path):
                             matches.append((path, state))
+            else:
+                direct_path = os.path.join(state_dir, task_id)
+                if os.path.isdir(direct_path):
+                    matches.append((direct_path, state))
+        if not matches and not task_id.isdigit():
+            # Bl stores the full on-disk dir name; if that dir was later
+            # truncated (filename-length limit), the exact name no longer
+            # matches any dir. Resolve by the leading numeric id prefix
+            # '<bid>-' instead, failing closed on ambiguity.
+            bid = re.match(r"^(\d+)", task_id)
+            if bid:
+                prefix = f"{bid.group(1)}-"
+                for state, folder in STATE_FOLDERS.items():
+                    state_dir = os.path.join(self.cli.tasks_path, folder)
+                    if not os.path.exists(state_dir):
+                        continue
+                    for item in os.listdir(state_dir):
+                        if item.startswith(prefix):
+                            path = os.path.join(state_dir, item)
+                            if os.path.isdir(path):
+                                matches.append((path, state))
+                if len(matches) > 1:
+                    return (None, None)
         if not matches and task_id.isdigit():
             for state, folder in STATE_FOLDERS.items():
                 fp = os.path.join(self.cli.tasks_path, folder)
@@ -49,21 +71,7 @@ class TaskService:
                             continue
         if not matches:
             return (None, None)
-        selected = None
-        if len(matches) == 1:
-            selected = matches[0]
-        else:
-            for path, state in matches:
-                if state not in ("ARCHIVED", "REJECTED", "BACKLOG"):
-                    selected = (path, state)
-                    break
-            if not selected:
-                for path, state in matches:
-                    if state in ("READY", "BACKLOG"):
-                        selected = (path, state)
-                        break
-            if not selected:
-                selected = matches[0]
+        selected = select_task_candidate(matches)
         if selected and self.cli._validate_path(selected[0]):
             task_path, state = selected
             folder_name = os.path.basename(os.path.dirname(task_path))

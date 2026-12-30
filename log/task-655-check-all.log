@@ -1,0 +1,8 @@
+COMMAND: ./hammer check all
+CHECK lint: PASS
+CHECK test: PASS
+CHECK typecheck: PASS
+CHECK format: PASS
+CHECK debug: PASS
+
+EXIT_CODE: 0

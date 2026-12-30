@@ -1,0 +1,34 @@
+{
+  "all_task_records_accounted_for": true,
+  "baseline_doctor_anomaly_records": 171,
+  "baseline_rows": 671,
+  "baseline_task_records": 500,
+  "candidate_doctor_anomaly_records": 171,
+  "candidate_ledger_rows": 452,
+  "candidate_task_records": 281,
+  "classification_counts": {
+    "archive": 19,
+    "broken removal": 4,
+    "completed evidence": 136,
+    "needs decision": 291,
+    "superseded": 2
+  },
+  "classification_vocabulary": [
+    "archive",
+    "broken removal",
+    "completed evidence",
+    "needs decision",
+    "superseded"
+  ],
+  "live_doctor_findings": 438,
+  "live_guard_findings": 69,
+  "read_only": true,
+  "removal_candidates": [
+    "task:600",
+    "task:601",
+    "task:602",
+    "task:603"
+  ],
+  "screened_non_candidates": 219,
+  "source_records_modified_by_audit": 0
+}

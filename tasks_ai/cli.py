@@ -1,17 +1,20 @@
-import hashlib
+import errno
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import cast
 
-from .cli_io import error, finish, log
+from .cli_io import error, finish, log, next_step
 from .constants import (
+    AUTO_CLEANUP_GRACE_PERIOD_SECONDS,
     CURRENT_TASK_FILENAME,
+    DEFAULT_BRANCH,
     STATE_FOLDERS,
     TASKS_DIR,
     TASKS_GITIGNORE_MANAGED_LINES,
@@ -35,10 +38,13 @@ from .pipeline_hooks import (
     GuardRecordHook,
     MainBranchProtectionHook,
     PostMoveCommitHook,
+    ProdReadyCheckHook,
     ProgressUpdateHook,
+    PRPatchRefreshHook,
     ResearchGateHook,
     ReviewDiffHook,
     SaveProgressHook,
+    SecretScanHook,
     TaskRepairHook,
     TestingToReviewGateHook,
     ValidationHook,
@@ -51,6 +57,44 @@ from .pipeline_hooks import (
 from .task_service import TaskService
 from .utils import commit_task_paths, store_is_git, store_lock
 from .validation import Validation
+from .version import (
+    RECORD_VERSION,
+    STORE_VERSION,
+    found_label,
+    record_version,
+    store_version,
+    write_store_version,
+)
+
+# Commands that build or repair a store must run against an unversioned one:
+# rejecting them would leave an operator with no supported way forward. Every
+# other command requires the current store version before it mutates anything.
+VERSION_CHECK_EXEMPT_COMMANDS = frozenset(
+    {"init", "restore", "init-hooks", "upgrade", "config"}
+)
+
+
+def _ignore_missing(_function, _path, exc_info):
+    if isinstance(exc_info[1], FileNotFoundError):
+        return
+    raise exc_info[1]
+
+
+def _rmtree_ignore_missing(path, attempts=5):
+    """Remove a tree, tolerating Git maintenance racing the removal.
+
+    A background gc can still be writing loose objects while the store is
+    being reset, and a missing path is normal: both are transient, so retry
+    briefly before giving up.
+    """
+    for attempt in range(attempts):
+        try:
+            shutil.rmtree(path, onexc=_ignore_missing)
+            return
+        except OSError as error:
+            if error.errno != errno.ENOTEMPTY or attempt == attempts - 1:
+                raise
+            time.sleep(0.2 * (attempt + 1))
 
 
 class TasksCLI:
@@ -66,7 +110,6 @@ class TasksCLI:
 
         # Register EXIT hooks (Pre-move gates/checks)
         self.hook_registry.register_exit_hook("READY", MainBranchProtectionHook())
-        self.hook_registry.register_exit_hook("READY", ResearchGateHook())
         self.hook_registry.register_exit_hook("BACKLOG", ContentSufficiencyHook())
         # Guard runs at every gate: a duplicate ID must never progress
         for state in [
@@ -79,6 +122,7 @@ class TasksCLI:
             "DONE",
         ]:
             self.hook_registry.register_exit_hook(state, GuardGateHook())
+        self.hook_registry.register_exit_hook("BACKLOG", ResearchGateHook())
         self.hook_registry.register_exit_hook("PROGRESSING", MainBranchProtectionHook())
         self.hook_registry.register_exit_hook("PROGRESSING", ValidationHook())
         self.hook_registry.register_exit_hook("PROGRESSING", ProgressUpdateHook())
@@ -88,6 +132,9 @@ class TasksCLI:
         )
         self.hook_registry.register_exit_hook("TESTING", TestingToReviewGateHook())
         self.hook_registry.register_exit_hook("STAGING", CleanWorkspaceHook())
+        self.hook_registry.register_exit_hook("STAGING", SecretScanHook())
+        self.hook_registry.register_exit_hook("PROVISIONING", SecretScanHook())
+        self.hook_registry.register_enter_hook("PR", PRPatchRefreshHook())
 
         # Register ENTER hooks (Post-move actions)
         self.hook_registry.register_enter_hook("BACKLOG", CleanupReviewArtifactsHook())
@@ -108,6 +155,7 @@ class TasksCLI:
         self.hook_registry.register_enter_hook("STAGING", WorktreeCheckHook())
         self.hook_registry.register_enter_hook("STAGING", CleanWorkspaceHook())
         self.hook_registry.register_enter_hook("DONE", WorktreeCheckHook())
+        self.hook_registry.register_enter_hook("DONE", ProdReadyCheckHook())
         self.hook_registry.register_enter_hook("ARCHIVED", WorktreeCheckHook())
         self.hook_registry.register_enter_hook("ARCHIVED", ArchivedCommitHook())
 
@@ -123,6 +171,7 @@ class TasksCLI:
             "STAGING",
             "DONE",
             "REJECTED",
+            "BLOCKED",
         ]:
             self.hook_registry.register_enter_hook(state, SaveProgressHook())
             self.hook_registry.register_enter_hook(state, PostMoveCommitHook())
@@ -193,7 +242,6 @@ class TasksCLI:
         # Production has exactly one store. Read its config from the canonical
         # path, then reject any override that resolves elsewhere.
         cfg = self._get_config()
-        self.log(f"DEBUG: Loading config from {self.tasks_path}")
         if (
             not dev
             and not os.environ.get("HAMMER_DEV_TASKS_DIR")
@@ -220,10 +268,95 @@ class TasksCLI:
 
         self.logs_path = os.path.join(self.tasks_path, "logs")
 
-        if os.path.exists(self.tasks_path):
-            self._migrate_live_to_done()
-            if command and command != "delete":
-                self._clear_delete_marks()
+        # Fail closed before any file, ref, or metadata mutation: a store from
+        # another format version is never interpreted or migrated in place.
+        # command=None means an embedding tool (repo merge) is only looking a
+        # task up; its mutations run through a real command and are gated there.
+        if command and command not in VERSION_CHECK_EXEMPT_COMMANDS:
+            self._check_store_version()
+
+        if os.path.exists(self.tasks_path) and command not in {"init", "restore"}:
+            from .move_recovery import recover_move_transactions
+
+            recover_move_transactions(self)
+
+        if (
+            os.path.exists(self.tasks_path)
+            and command
+            and command not in {"delete", "status"}
+        ):
+            self._clear_delete_marks()
+
+    def _check_store_version(self):
+        """Reject a store that does not speak the current format version."""
+        if not os.path.exists(self.tasks_path):
+            return
+        if os.path.isdir(os.path.join(self.tasks_path, "live")):
+            self.error(
+                "LEGACY_STORE_LAYOUT_UNSUPPORTED",
+                store_path=self.tasks_path,
+                layout="live/",
+            )
+        initialized = os.path.isdir(
+            os.path.join(self.tasks_path, ".git")
+        ) or self._tasks_directory_has_data(self.tasks_path)
+        if not initialized:
+            return
+        found = store_version(self.tasks_path)
+        if found != STORE_VERSION:
+            self.error(
+                "STORE_VERSION_UNSUPPORTED",
+                store_path=self.tasks_path,
+                found=found_label(found),
+                current_version=STORE_VERSION,
+            )
+
+    def require_current_record(self, *filenames):
+        """Fail closed on a record that predates the current record format.
+
+        Called at command entry, before the command mutates anything: an
+        unsupported record must not be read through compatibility branches.
+        """
+        for filename in filenames:
+            filepath, _state = self.find_task(filename)
+            if not filepath:
+                continue  # the command's own TASK_NOT_FOUND reports it
+            task = FM.load(filepath)
+            found = record_version(task.metadata)
+            if found != RECORD_VERSION:
+                self.error(
+                    "RECORD_VERSION_UNSUPPORTED",
+                    task_id=filename,
+                    found=found_label(found),
+                    current_version=RECORD_VERSION,
+                )
+            for field in ("Id", "Br"):
+                if task.metadata.get(field) in (None, ""):
+                    self.error(
+                        "TASK_METADATA_INVALID",
+                        task_id=filename,
+                        field=field,
+                    )
+
+    def _stamp_store_version(self):
+        """Write the current store version and commit it when it changed."""
+        if not write_store_version(self.tasks_path):
+            return
+        if store_is_git(self):
+            self._run_git(["add", "config.yaml"], cwd=self.tasks_path)
+            # gc.auto=0: this plumbing commit must not kick off a background
+            # pack that races the next init --force's rmtree of the store.
+            self._run_git(
+                [
+                    "-c",
+                    "gc.auto=0",
+                    "commit",
+                    "--allow-empty",
+                    "-m",
+                    "Stamp store version",
+                ],
+                cwd=self.tasks_path,
+            )
 
     @staticmethod
     def _is_within(path, directory):
@@ -244,9 +377,19 @@ class TasksCLI:
         log(self, f"[{type_tag.lower()}] {action.lower()} -> {result.lower()}")
 
     def error(self, code, hint_code=None, **kwargs):
+        code = str(code).strip() or "UNEXPECTED_ERROR"
         message = self.messages.get_error(code, **kwargs)
         hint = self.messages.get_hint(hint_code or code, **kwargs)
-        error(self, message, hint=hint if hint else None)
+        error(self, message, hint=hint if hint else None, error_code=code)
+
+    def next_step(self, code, hint_code=None, **kwargs):
+        code = str(code).strip() or "UNKNOWN_NEXT_STEP"
+        custom_hint = kwargs.pop("hint", None)
+        message = self.messages.get_next_step(code, **kwargs)
+        hint = custom_hint or self.messages.get_next_step_hint(
+            hint_code or code, **kwargs
+        )
+        next_step(self, message, hint=hint if hint else None)
 
     def finish(self, data=None):
         finish(self, data=data)
@@ -255,7 +398,7 @@ class TasksCLI:
     def _atomic_write(self, path, task_or_content):
         """Write a task or content to a path atomically."""
         if path is None:
-            self.error("DEBUG: _atomic_write path is None!")
+            self.error("INTERNAL_ERROR", detail="Atomic write received an empty path.")
             return
 
         if hasattr(task_or_content, "metadata"):
@@ -314,15 +457,11 @@ class TasksCLI:
 
     def _append_log(self, path, message, section="progress"):
         FM.append_log(path, message, section=section)
-        if path:
-            # FM.append_log writes the section file (progress.md by default), not
-            # a separate activity.log: staging the wrong name fails silently and
-            # the log line never reaches the store.
-            rel_log = os.path.join(
-                os.path.relpath(path, self.tasks_path), f"{section}.md"
-            )
-            if store_is_git(self):
-                self._run_git(["add", rel_log], cwd=self.tasks_path)
+        # Deliberately no 'git add' here: an unlocked stage sits in the shared
+        # index until some other command's commit sweeps it in, which is exactly
+        # how one task's log line ended up in another task's commit. Every caller
+        # commits through commit_task_paths, which stages the whole task dir
+        # (this log included) under the store lock.
 
     def _run_git(self, cmd, cwd=None, check=False):
         return self.git.run(cmd, cwd=cwd, check=check)
@@ -351,9 +490,11 @@ class TasksCLI:
             return self.pipeline.validate_gate(self, task, target_state, task_path)
         except Exception as e:  # noqa: BLE001
             if hasattr(e, "code"):
+                if e.code in self.messages.next_steps:
+                    self.next_step(e.code, **e.kwargs)
                 self.error(e.code, **e.kwargs)
             else:
-                self.error(str(e))
+                self.error("INTERNAL_ERROR", detail=str(e))
             sys.exit(1)
 
     def _detect_tools(self):
@@ -362,8 +503,13 @@ class TasksCLI:
     def _validate_path(self, path):
         return self.validation.validate_path(path)
 
-    def run_tool(self, tool_name=None, fix=False):
-        return self.validation.run_tool(tool_name=tool_name, fix=fix)
+    def run_tool(self, tool_name=None, fix=False, cwd=None, script_path=None):
+        return self.validation.run_tool(
+            tool_name=tool_name,
+            fix=fix,
+            cwd=cwd,
+            script_path=script_path,
+        )
 
     def find_task(self, filename):
         return self.task_service.find_task(filename)
@@ -373,71 +519,6 @@ class TasksCLI:
 
     def processing_candidates(self):
         return self.task_service.processing_candidates()
-
-    def _get_next_id(self):
-        from .counter import TaskCounterProtector
-
-        protector = TaskCounterProtector(self.tasks_path, self)
-        return protector.get_next_id(self)
-
-    def _migrate_live_to_done(self):
-        """Migrate .tasks/live to .tasks/done if it exists."""
-        live_dir = os.path.join(self.tasks_path, "live")
-        done_dir = os.path.join(self.tasks_path, "done")
-
-        if os.path.exists(live_dir):
-            items = [i for i in os.listdir(live_dir) if i != ".gitkeep"]
-            if items:
-                self.log(f"Migrating {len(items)} tasks from LIVE to DONE...")
-                os.makedirs(done_dir, exist_ok=True)
-                for item in items:
-                    src = os.path.join(live_dir, item)
-                    dst = os.path.join(done_dir, item)
-                    if os.path.exists(os.path.join(self.tasks_path, ".git")):
-                        res = self._run_git(
-                            [
-                                "mv",
-                                os.path.join("live", item),
-                                os.path.join("done", item),
-                            ],
-                            cwd=self.tasks_path,
-                        )
-                        if res.returncode != 0:
-                            if os.path.exists(dst):
-                                if os.path.isdir(dst):
-                                    shutil.rmtree(dst)
-                                else:
-                                    os.remove(dst)
-                            shutil.move(src, dst)
-                    else:
-                        if os.path.exists(dst):
-                            if os.path.isdir(dst):
-                                shutil.rmtree(dst)
-                            else:
-                                os.remove(dst)
-                        shutil.move(src, dst)
-
-                if os.path.exists(os.path.join(self.tasks_path, ".git")):
-                    # Whole-store sweep by nature (every LIVE record moves), so it
-                    # cannot be scoped per task; the store lock at least keeps
-                    # another agent's commit from landing inside this commit.
-                    with store_lock(self):
-                        self._run_git(["add", "--all"], cwd=self.tasks_path)
-                        self._run_git(
-                            ["commit", "-m", "Migrate LIVE tasks to DONE"],
-                            cwd=self.tasks_path,
-                        )
-                self.log("Migration complete.")
-
-            remaining = os.listdir(live_dir)
-            if not remaining or (len(remaining) == 1 and remaining[0] == ".gitkeep"):
-                try:
-                    if os.path.exists(os.path.join(self.tasks_path, ".git")):
-                        self._run_git(["rm", "-rf", "live"], cwd=self.tasks_path)
-                    if os.path.exists(live_dir):
-                        shutil.rmtree(live_dir)
-                except Exception:  # noqa: BLE001, S110
-                    pass
 
     def _clear_delete_marks(self):
         updated = False
@@ -451,7 +532,12 @@ class TasksCLI:
                 path = os.path.join(dir_path, item)
                 try:
                     task = FM.load(path)
-                    if task and task.metadata and "DeleteCode" in task.metadata:
+                    if (
+                        task
+                        and task.metadata
+                        and record_version(task.metadata) == RECORD_VERSION
+                        and "DeleteCode" in task.metadata
+                    ):
                         del task.metadata["DeleteCode"]
                         self._atomic_write(path, task)
                         updated = True
@@ -483,17 +569,23 @@ class TasksCLI:
         )
         return result
 
-    def _parse_filename(self, name):
-        if not name:
-            return "task", ""
-        name_part = str(name).rsplit(".", 1)[0]
-        if "-" in name_part:
-            parts = name_part.split("-", 2)
-            if len(parts) >= 3:
-                return parts[1], name_part
-        if "_" in name_part:
-            return name_part.split("_", 1)
-        return "task", name_part
+    @staticmethod
+    def _transition_datetime(path, target_state):
+        log_path = os.path.join(path, "activity.log")
+        if not os.path.exists(log_path):
+            return None
+        with open(log_path, "r", encoding="utf-8") as handle:
+            lines = handle.readlines()
+        for line in reversed(lines):
+            if f"->{target_state}" not in line:
+                continue
+            legacy = re.search(r"- (\d{6} \d{2}:\d{2}):", line)
+            if legacy:
+                return datetime.strptime(legacy.group(1), "%y%m%d %H:%M")  # noqa: DTZ007
+            current = re.search(r"\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})", line)
+            if current:
+                return datetime.fromisoformat(current.group(1))
+        return None
 
     def _auto_archive(self):
         for state in ["DONE"]:
@@ -509,22 +601,36 @@ class TasksCLI:
                     continue
                 path = os.path.join(target_dir, item)
                 if os.path.isdir(path):
-                    log_path = os.path.join(path, "activity.log")
-                    if os.path.exists(log_path):
-                        with open(log_path, "r", encoding="utf-8") as f:
-                            lines = f.readlines()
-                        done_date = None
-                        for line in reversed(lines):
-                            if "->DONE" in line:
-                                match = re.search(r"- (\d{6} \d{2}:\d{2}):", line)
-                                if match:
-                                    done_date = datetime.strptime(  # noqa: DTZ007
-                                        match.group(1), "%y%m%d %H:%M"
-                                    )
-                                    break
-                        if done_date and (now - done_date) > timedelta(days=7):
-                            self.log(f"Auto-archiving: {item}")
-                            self._move_logic(item, "ARCHIVED", force=True, yes=False)
+                    done_date = self._transition_datetime(path, "DONE")
+                    if done_date and (now - done_date) > timedelta(
+                        seconds=AUTO_CLEANUP_GRACE_PERIOD_SECONDS
+                    ):
+                        self.log(f"Auto-archiving: {item}")
+                        self._move_logic(item, "ARCHIVED", force=True, yes=False)
+
+        self._auto_delete_expired_records()
+
+    def _auto_delete_expired_records(self):
+        grace_cutoff = datetime.now() - timedelta(  # noqa: DTZ005
+            seconds=AUTO_CLEANUP_GRACE_PERIOD_SECONDS
+        )
+        for state in ("ARCHIVED", "REJECTED"):
+            target_dir = os.path.join(self.tasks_path, STATE_FOLDERS[state])
+            if not os.path.exists(target_dir):
+                continue
+            for item in os.listdir(target_dir):
+                if item == ".gitkeep":
+                    continue
+                path = os.path.join(target_dir, item)
+                if not os.path.isdir(path):
+                    continue
+                state_date = self._transition_datetime(path, state)
+                if not state_date:
+                    continue
+                if state_date < grace_cutoff:
+                    self.log(f"Auto-deleting expired {state.lower()} record: {item}")
+                    shutil.rmtree(path)
+                    commit_task_paths(self, path, f"Del {item}")
 
     def _get_config(self, key=None):
         from .constants import load_config
@@ -550,8 +656,7 @@ class TasksCLI:
         if not filepath:
             return False
         filepath_str = cast(str, filepath)
-        tn = os.path.basename(filepath_str)
-        _, branch = self._parse_filename(tn)
+        branch = task.metadata["Br"]
         updated = False
         default_branch = self._get_default_branch()
         res = (
@@ -626,23 +731,20 @@ class TasksCLI:
         if not hook_dir:
             return
 
-        # The hooks must target the repo's actual default branch, not assume
-        # 'main': same resolution as GitService.get_default_branch (origin/HEAD,
-        # then the first existing of main/master, with main as final fallback).
+        # vNext has one default-branch contract: local ``main``.
         default_branch_snippet = (
-            "default_branch=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)\n"
-            'if [ -z "$default_branch" ]; then\n'
-            "    if git rev-parse --verify --quiet main >/dev/null; then default_branch=main\n"
-            "    elif git rev-parse --verify --quiet master >/dev/null; then default_branch=master\n"
-            "    else default_branch=main\n"
-            "    fi\n"
+            f"default_branch={DEFAULT_BRANCH}\n"
+            'if ! git rev-parse --verify --quiet "$default_branch" >/dev/null; then\n'
+            '    echo "Unsupported repository: canonical default branch '
+            f'{DEFAULT_BRANCH} is missing." >&2\n'
+            "    exit 1\n"
             "fi"
         )
 
         # pre-commit hook
         with open(os.path.join(hook_dir, "pre-commit"), "w") as f:
             f.write(
-                f'#!/bin/bash\n\ntarget_branch=$(git rev-parse --abbrev-ref HEAD)\n{default_branch_snippet}\n\n# Allow the default branch plus the pipeline branches\nif [[ "$target_branch" == "$default_branch" || "$target_branch" == "staging" || "$target_branch" == "testing" ]]; then\n    exit 0\nfi\n\n# Block non-conformant branch names\n# Convention: <id>-<type>-<title>\nif [[ ! "$target_branch" =~ ^[0-9]+-(task|issue|docs)-[a-zA-Z0-9-]+$ ]]; then\n    echo "❌ Branch name \'$target_branch\' does not conform to convention: <id>-<type>-<title>."\n    echo "Use \'hammer tasks create\' to create a conformant feature branch."\n    exit 1\nfi'
+                f'#!/bin/bash\n\ntarget_branch=$(git rev-parse --abbrev-ref HEAD)\n{default_branch_snippet}\n\n# Allow the default branch plus the pipeline branches\nif [[ "$target_branch" == "$default_branch" || "$target_branch" == "staging" || "$target_branch" == "testing" || "$target_branch" == "provisioning" ]]; then\n    exit 0\nfi\n\n# Block non-conformant branch names\n# Convention: <id>-<type>-<title> or <id>-<STAGE>\nif [[ ! "$target_branch" =~ ^[0-9]+-(task|code|issue|docs|epic|test|cyber|goal)-[a-zA-Z0-9-]+$ && ! "$target_branch" =~ ^[0-9]+-(PROGRESSING|TESTING|STAGING|PR)$ ]]; then\n    echo "❌ Branch name \'$target_branch\' does not conform to convention: <id>-<type>-<title>."\n    echo "Use \'hammer tasks create\' to create a conformant feature branch."\n    exit 1\nfi'
             )
         os.chmod(os.path.join(hook_dir, "pre-commit"), 0o755)
 
@@ -664,9 +766,20 @@ class TasksCLI:
         # pre-receive hook
         with open(os.path.join(hook_dir, "pre-receive"), "w") as f:
             f.write(
-                f'#!/bin/bash\n\n{default_branch_snippet}\n\nwhile read oldrev newrev refname; do\n    if [[ "$newrev" == "0000000000000000000000000000000000000000" ]]; then\n        branch=$(basename "$refname")\n        if [[ "$branch" == "$default_branch" || "$branch" == "staging" || "$branch" == "testing" ]]; then\n            echo "❌ Cannot delete critical pipeline branch: $branch"\n            exit 1\n        fi\n    fi\ndone'
+                f'#!/bin/bash\n\n{default_branch_snippet}\n\nwhile read oldrev newrev refname; do\n    if [[ "$newrev" == "0000000000000000000000000000000000000000" ]]; then\n        branch=$(basename "$refname")\n        if [[ "$branch" == "$default_branch" || "$branch" == "provisioning" || "$branch" == "staging" || "$branch" == "testing" ]]; then\n            echo "❌ Cannot delete critical pipeline branch: $branch"\n            exit 1\n        fi\n    fi\ndone'
             )
         os.chmod(os.path.join(hook_dir, "pre-receive"), 0o755)
+
+        # reference-transaction is Git's supported local ref guard. It runs in
+        # the common hooks directory, so linked task worktrees share it.
+        # Besides branch deletion, it blocks a new commit landing on the default
+        # branch outside the pipeline: pre-merge-commit only covers merges, so
+        # cherry-pick/rebase/direct commit were gate-free paths to main.
+        with open(os.path.join(hook_dir, "reference-transaction"), "w") as f:
+            f.write(
+                f'#!/bin/bash\n\n{default_branch_snippet}\n\n# hammer\'s own pipeline/repo ref updates set this; only raw user updates are blocked\nif [ "$HAMMER_INTERNAL_CALL" == "1" ]; then\n    exit 0\nfi\n\n# Advancing an existing default branch outside the pipeline is a gate bypass:\n# pre-merge-commit only covers a merge commit, so cherry-pick, revert, rebase\n# and a fast-forward merge all reached $default_branch with no stage ref, audit\n# or regression check. Creating the branch for the first time (all-zero old\n# value) stays allowed so a fresh repo can still be initialised.\nwhile read oldrev newrev refname; do\n    if [[ "$newrev" == "0000000000000000000000000000000000000000" && "$refname" == refs/heads/* ]]; then\n        branch=${{refname#refs/heads/}}\n        if [[ "$branch" == "$default_branch" || "$branch" == "provisioning" || "$branch" == "staging" || "$branch" == "testing" ]]; then\n            echo "❌ Cannot delete critical pipeline branch: $branch"\n            exit 1\n        fi\n    fi\n    if [[ "$1" == "prepared" && "$refname" == "refs/heads/$default_branch" && "$oldrev" != "0000000000000000000000000000000000000000" && "$newrev" != "0000000000000000000000000000000000000000" ]]; then\n        echo "❌ Direct ref update onto $default_branch blocked: pipeline bypass (cherry-pick / merge / rebase / commit)."\n        echo "   No stage ref, audit, or regression check guarded this change. Land work through the pipeline instead."\n        echo "   Clear the half-finished operation with: git cherry-pick --abort / git merge --abort / git rebase --abort."\n        exit 1\n    fi\ndone'
+            )
+        os.chmod(os.path.join(hook_dir, "reference-transaction"), 0o755)
 
     def _backup_tasks_directory(self, tasks_path):
         from datetime import datetime, timezone
@@ -743,51 +856,49 @@ class TasksCLI:
             initialized = os.path.isdir(
                 os.path.join(self.tasks_path, ".git")
             ) or self._tasks_directory_has_data(self.tasks_path)
+            backup_path = None
             if initialized:
                 if not force:
-                    self.error("Dev tasks already initialized. Use --force to reset.")
+                    self.error("DEV_ALREADY_INITIALIZED")
                 else:
-                    self._backup_tasks_directory(self.tasks_path)
+                    backup_path = self._backup_tasks_directory(self.tasks_path)
                     self.log(f"Resetting dev tasks at {self.tasks_path}")
-                    shutil.rmtree(self.tasks_path)
+                    _rmtree_ignore_missing(self.tasks_path)
 
             from .constants import TASKS_BRANCH
+            from .context import clone_local
 
-            clone_result = self._run_git(
-                [
-                    "clone",
-                    "--branch",
-                    TASKS_BRANCH,
-                    "--depth",
-                    "1",
-                    self.context.invoked_repo_root or self.root,
-                    self.tasks_path,
-                ],
-                check=False,
+            clone_result = clone_local(
+                self.context.invoked_repo_root or self.root,
+                self.tasks_path,
+                "--branch",
+                TASKS_BRANCH,
+                "--depth",
+                "1",
             )
             if clone_result.returncode != 0:
+                if backup_path and os.path.isdir(backup_path):
+                    # The reset removed the store before cloning: a failed clone must
+                    # not leave the operator with nothing where their records were.
+                    shutil.copytree(backup_path, self.tasks_path, dirs_exist_ok=True)
                 self.error(
-                    f"Failed to clone tasks branch '{TASKS_BRANCH}' from parent repo. "
-                    "Ensure the branch exists and the parent repo is a valid git repository."
+                    "TASKS_CLONE_FAILED",
+                    branch=TASKS_BRANCH,
+                    detail=(
+                        clone_result.stderr or clone_result.stdout or "unknown error"
+                    ).strip(),
                 )
             if self.dev:
                 # Cloning sets origin to the invoked repo; a dev store must carry
                 # no remote at all, so no dev command can push anywhere.
                 self._run_git(["remote", "remove", "origin"], cwd=self.tasks_path)
             self._commit_tasks_store_gitignore()
+            self._stamp_store_version()
 
             for folder in STATE_FOLDERS.values():
                 p = os.path.join(self.tasks_path, folder)
                 os.makedirs(p, exist_ok=True)
                 Path(os.path.join(p, ".gitkeep")).touch()
-            counter_file = os.path.join(self.tasks_path, ".task_counter")
-            if not os.path.exists(counter_file):
-                with open(counter_file, "w") as f:
-                    f.write("0")
-                self._run_git(["add", "."], cwd=self.tasks_path)
-                self._run_git(
-                    ["commit", "-m", "Init task counter"], cwd=self.tasks_path
-                )
             self._ensure_tasks_backup_gitignored()
             self.log(f"Dev tasks initialized at {self.tasks_path}")
             self.finish()
@@ -795,7 +906,7 @@ class TasksCLI:
 
         # Non-dev (production) storage path
         if not force and os.path.exists(self.tasks_path):
-            self.error("Tasks already initialized. Use --force to backup and reset.")
+            self.error("PRODUCTION_ALREADY_INITIALIZED")
         elif force and os.path.exists(self.tasks_path):
             self._backup_tasks_directory(self.tasks_path)
 
@@ -839,9 +950,7 @@ class TasksCLI:
             if self._tasks_directory_has_data(self.tasks_path):
                 self._backup_tasks_directory(self.tasks_path)
                 if not force:
-                    self.error(
-                        "Found existing .tasks directory with data. Use --force to reset."
-                    )
+                    self.error("EXISTING_TASKS_DATA")
             if os.path.isdir(self.tasks_path):
                 shutil.rmtree(self.tasks_path)
             else:
@@ -850,6 +959,7 @@ class TasksCLI:
         clone_result = self._run_git(
             [
                 "clone",
+                "--no-hardlinks",
                 "--branch",
                 TASKS_BRANCH,
                 "--depth",
@@ -861,8 +971,11 @@ class TasksCLI:
         )
         if clone_result.returncode != 0:
             self.error(
-                f"Failed to clone tasks branch '{TASKS_BRANCH}' from parent repo. "
-                "Ensure the branch exists and the parent repo is a valid git repository."
+                "TASKS_CLONE_FAILED",
+                branch=TASKS_BRANCH,
+                detail=(
+                    clone_result.stderr or clone_result.stdout or "unknown error"
+                ).strip(),
             )
         self._commit_tasks_store_gitignore()
 
@@ -877,13 +990,6 @@ class TasksCLI:
 
         if self._run_git(["status", "--porcelain"], cwd=self.tasks_path).stdout:
             self._run_git(["commit", "-m", "Init tasks folders"], cwd=self.tasks_path)
-
-        counter_file = os.path.join(self.tasks_path, ".task_counter")
-        if not os.path.exists(counter_file):
-            with open(counter_file, "w") as f:
-                f.write("0")
-            self._run_git(["add", ".task_counter"], cwd=self.tasks_path)
-            self._run_git(["commit", "-m", "Init task counter"], cwd=self.tasks_path)
 
         config_file = os.path.join(self.tasks_path, "config.yaml")
         if not os.path.exists(config_file):
@@ -910,6 +1016,7 @@ class TasksCLI:
                 )
 
         self.install_hooks()
+        self._stamp_store_version()
         subprocess.run(  # noqa: PLW1510
             ["git", "config", "--global", "merge.message", "merge: auto-merge"],
             cwd=self.root,
@@ -942,9 +1049,7 @@ class TasksCLI:
                 else:
                     os.remove(tasks_path)
             else:
-                self.error(
-                    f"The directory '{tasks_path}' already exists. Use --force to overwrite, or delete it first."
-                )
+                self.error("RESTORE_PATH_EXISTS", path=tasks_path)
 
         remote_url = self._run_git(
             ["remote", "get-url", "origin"], cwd=self.root
@@ -956,13 +1061,12 @@ class TasksCLI:
             ["ls-remote", "--heads", remote_url, branch], cwd=self.root
         )
         if not branch_check.stdout.strip():
-            self.error(
-                f"Branch '{branch}' not found at '{remote_url}'. Cannot restore."
-            )
+            self.error("RESTORE_BRANCH_MISSING", branch=branch, remote_url=remote_url)
 
         clone_result = self._run_git(
             [
                 "clone",
+                "--no-hardlinks",
                 "--branch",
                 branch,
                 "--depth",
@@ -973,10 +1077,7 @@ class TasksCLI:
             check=False,
         )
         if clone_result.returncode != 0:
-            self.error(
-                f"Failed to clone branch '{branch}' from '{remote_url}'. "
-                "Ensure the branch exists and the source is a valid git repository."
-            )
+            self.error("RESTORE_CLONE_FAILED", branch=branch, remote_url=remote_url)
 
         self.log(f"Restored .tasks from branch '{branch}' at {tasks_path}")
         self.finish({"restored": True, "branch": branch, "path": tasks_path})
@@ -988,10 +1089,24 @@ class TasksCLI:
             self._auto_archive()
         list_cmd.run(self, show_all=show_all)
 
+    def status(self, show_all=False):
+        from .commands import status as status_cmd
+
+        status_cmd.run(self, show_all=show_all)
+
     def show(self, filename, section=None, show_all=False):
         from .commands import show as show_cmd
 
+        if filename:
+            self.require_current_record(filename)
+
         show_cmd.run(self, filename, section=section, show_all=show_all)
+
+    def review(self, filename, file=None):
+        from .commands import review as review_cmd
+
+        self.require_current_record(filename)
+        review_cmd.run(self, filename, file)
 
     def current(self, filename=None):
         from .commands import current as current_cmd
@@ -1001,9 +1116,14 @@ class TasksCLI:
     def checkpoint(self, filename=None):
         from .commands import checkpoint as checkpoint_cmd
 
+        self.require_current_record(filename)
         checkpoint_cmd.run(self, filename)
 
     def create(self, title, task_type="task", priority=None, **kwargs):
+        # The task ID allocator is the sole source of truth for task IDs: a
+        # caller must never be able to supply a custom/numeric ID at creation.
+        if "id" in kwargs:
+            self.error("CUSTOM_TASK_ID_NOT_ALLOWED")
         from .commands import create as create_cmd
 
         create_cmd.run(self, title, task_type=task_type, priority=priority, **kwargs)
@@ -1011,34 +1131,45 @@ class TasksCLI:
     def modify(self, filename, **kwargs):
         from .commands import modify as modify_cmd
 
+        self.require_current_record(filename)
         modify_cmd.run(self, filename, **kwargs)
 
     def move(self, filename, status, yes=False, force=False):
         from .commands import move as move_cmd
 
+        self.require_current_record(filename)
         move_cmd.run(self, filename, status, yes=yes, force=force)
 
     def delete(self, filename, confirm=None):
         from .commands import delete as delete_cmd
 
+        self.require_current_record(filename)
         delete_cmd.run(self, filename, confirm=confirm)
 
     def mount(self, task_id):
         from .commands import mount as mount_cmd
 
+        self.require_current_record(task_id)
         mount_cmd.run(self, task_id)
 
     def link(self, filename, blocked_by):
         from .commands import link as link_cmd
 
+        self.require_current_record(filename, blocked_by)
         link_cmd.run(self, filename, blocked_by)
 
     def unlink(self, filename, blocked_by):
         from .commands import unlink as unlink_cmd
 
+        self.require_current_record(filename, blocked_by)
         unlink_cmd.run(self, filename, blocked_by)
 
     def reconcile(self, target=None, all=False, dry_run=False):
+        from .move_recovery import recover_move_transactions
+
+        recover_move_transactions(self)
+        if target:
+            self.require_current_record(target)
         if not target and not all:
             self._reconcile_scan(dry_run=dry_run)
         elif all:
@@ -1086,7 +1217,7 @@ class TasksCLI:
 
                 if task_state == "DONE":
                     # Archive scan - check worktree branch merged to the default branch
-                    branch = item
+                    branch = task.metadata["Br"]
                     default_branch = self._get_default_branch()
                     if not default_branch:
                         continue
@@ -1100,10 +1231,10 @@ class TasksCLI:
                         main_sha
                         and branch_sha
                         and self._run_git(
-                            ["merge-base", branch_sha, default_branch],
+                            ["merge-base", "--is-ancestor", branch_sha, default_branch],
                             cwd=self.context.main_repo_root,
-                        ).stdout.strip()
-                        == main_sha
+                        ).returncode
+                        == 0
                     ):
                         candidates.append(
                             {
@@ -1152,25 +1283,24 @@ class TasksCLI:
             path = os.path.join(fp, item)
             if not os.path.isdir(path):
                 continue
-            branch = item
             try:
+                task = FM.load(os.path.join(fp, item))
+                branch = task.metadata["Br"]
                 default_branch = self._get_default_branch()
                 if not default_branch:
-                    print(
-                        f"⚠️ Skipping {branch}: no default branch (main/master) found."
-                    )
+                    print(f"⚠️ Skipping {branch}: no canonical 'main' branch found.")
                     continue
-                main_sha = self._run_git(
-                    ["rev-parse", default_branch], cwd=self.root
-                ).stdout.strip()
                 branch_sha = self._run_git(
                     ["rev-parse", branch], cwd=self.context.main_repo_root
                 ).stdout.strip()
-                merge_base = self._run_git(
-                    ["merge-base", branch_sha, default_branch],
-                    cwd=self.context.main_repo_root,
-                ).stdout.strip()
-                if merge_base == main_sha:
+                merged = (
+                    self._run_git(
+                        ["merge-base", "--is-ancestor", branch_sha, default_branch],
+                        cwd=self.context.main_repo_root,
+                    ).returncode
+                    == 0
+                )
+                if merged:
                     candidates.append(item)
                 else:
                     print(f"⚠️ Skipping {branch}: Not fully merged.")
@@ -1196,9 +1326,7 @@ class TasksCLI:
         if not filepath:
             self.error("TASK_NOT_FOUND", filename=filename)
         task = FM.load(filepath)
-        branch = task.metadata.get("Br", "")
-        if not branch:
-            branch = os.path.basename(filepath).rsplit(".", 1)[0]
+        branch = task.metadata["Br"]
 
         has_origin = (
             self._run_git(
@@ -1257,18 +1385,21 @@ class TasksCLI:
     def verify(self, task_id, proof):
         from .commands import verify as verify_cmd
 
+        self.require_current_record(task_id)
         verify_cmd.run(self, task_id, proof)
 
     def audit(self, task_id):
         from .commands import audit as audit_cmd
 
+        self.require_current_record(task_id)
         audit_cmd.run(self, task_id)
 
     def undo(self, filename):
         """Undo the last operation on a task by restoring previous state from git."""
+        self.require_current_record(filename)
         filepath, _current_state = self.find_task(filename)
         if not filepath:
-            self.error(f"Task '{filename}' not found.")
+            self.error("TASK_NOT_FOUND", filename=filename)
 
         filepath_str = cast(str, filepath)
         fname = os.path.basename(filepath_str)
@@ -1287,9 +1418,9 @@ class TasksCLI:
                 if c
             ]
             if not scoped_commits:
-                self.error("Nothing to undo: no git history found.")
+                self.error("UNDO_NOT_FOUND")
             if len(scoped_commits) < 2:
-                self.error("Nothing to undo: first commit.")
+                self.error("UNDO_FIRST_COMMIT")
             prev_commit = scoped_commits[0]
             prev_prev_commit = scoped_commits[1]
 
@@ -1300,7 +1431,7 @@ class TasksCLI:
                 .stdout.strip()
                 .startswith("Undo:")
             ):
-                self.error("Cannot undo twice.")
+                self.error("UNDO_ALREADY_DONE")
 
             tree_res = self._run_git(
                 ["ls-tree", "--name-only", "-r", prev_prev_commit], cwd=self.tasks_path
@@ -1360,108 +1491,6 @@ class TasksCLI:
         subprocess.run(["bash", str(Path(self.repo_script).parent / "install.sh")])  # noqa: PLW1510
 
     # --- Internals ---
-    def _calculate_file_hash(self, filepath):
-        """Calculate MD5 hash of a file"""
-        try:
-            hash_md5 = hashlib.md5()
-            with open(filepath, "rb") as f:
-                for chunk in iter(lambda: f.read(4096), b""):
-                    hash_md5.update(chunk)
-            return hash_md5.hexdigest()
-        except Exception:  # noqa: BLE001
-            return None
-
-    def _write_counter_hash(self, counter_file, hash_file):
-        """Write hash of counter file to hash file using atomic write"""
-        try:
-            file_hash = self._calculate_file_hash(counter_file)
-            if file_hash:
-                self._atomic_write(hash_file, file_hash)
-        except Exception:  # noqa: BLE001, S110
-            pass  # Fail silently for hash writing
-
-    def _verify_counter_hash(self, counter_file, hash_file):
-        """Verify that counter file matches its hash"""
-        if not os.path.exists(hash_file):
-            return False
-        try:
-            with open(hash_file, "r") as f:
-                stored_hash = f.read().strip()
-            calculated_hash = self._calculate_file_hash(counter_file)
-            return stored_hash == calculated_hash
-        except Exception:  # noqa: BLE001
-            return False
-
-    def _recover_task_counter_from_tasks(self):
-        """Recover task counter by scanning existing task IDs"""
-        try:
-            max_id = 0
-            # Scan all state folders for existing tasks
-            for folder in STATE_FOLDERS.values():
-                state_path = os.path.join(self.tasks_path, folder)
-                if not os.path.exists(state_path):
-                    continue
-                for item in os.listdir(state_path):
-                    if item in [
-                        ".gitkeep",
-                        ".task_counter",
-                        "task_counter",
-                        ".task_counter.counter_hash",
-                        ".task_counter.counter_backup",
-                        ".task_counter.counter_backup.hash",
-                    ]:
-                        continue
-                    item_path = os.path.join(state_path, item)
-                    if not os.path.isdir(item_path):
-                        continue
-                    # Try to get ID from directory name (format: {id}-{type}-{title})
-                    if "-" in item:
-                        parts = item.split("-", 1)
-                        if parts[0].isdigit():
-                            task_id = int(parts[0])
-                            max_id = max(max_id, task_id)
-                    # Also check metadata.json for ID as fallback
-                    meta_path = os.path.join(item_path, "meta.json")
-                    if os.path.exists(meta_path):
-                        try:
-                            import json
-
-                            with open(meta_path, "r") as f:
-                                meta = json.load(f)
-                            meta_id = meta.get("Id")
-                            if meta_id and str(meta_id).isdigit():
-                                task_id = int(meta_id)
-                                max_id = max(max_id, task_id)
-                        except Exception:  # noqa: BLE001, S110
-                            pass
-            # Also check remote branches for higher IDs
-            try:
-                # Get remote branch names that might contain task IDs
-                result = self._run_git(
-                    ["ls-remote", "--heads", "origin"], cwd=self.root
-                )
-                if result.returncode == 0:
-                    for line in result.stdout.strip().split("\n"):
-                        if not line:
-                            continue
-                        parts = line.split("\t")
-                        if len(parts) >= 2:
-                            ref = parts[1]
-                            # Look for refs like refs/heads/123-task-name
-                            if ref.startswith("refs/heads/"):
-                                branch_name = ref[11:]  # Remove refs/heads/
-                                if "-" in branch_name:
-                                    branch_parts = branch_name.split("-", 1)
-                                    if branch_parts[0].isdigit():
-                                        branch_id = int(branch_parts[0])
-                                        max_id = max(max_id, branch_id)
-            except Exception:  # noqa: BLE001, S110
-                pass  # Fail silently for remote check
-
-            return max_id
-        except Exception:  # noqa: BLE001
-            return 0
-
     def _get_git_root(self):
         try:
             return (
@@ -1472,16 +1501,13 @@ class TasksCLI:
                 .strip()
             )
         except subprocess.CalledProcessError:
-            self.error("Not a git repository. Run 'git init' to start.")
+            self.error("NOT_GIT_REPOSITORY")
             sys.exit(1)
 
     def _tasks_directory_has_data(self, path):
         """Check if .tasks directory contains actual task data beyond infrastructure."""
         if not os.path.exists(path):
             return False
-        # .task_counter presence indicates tasks have been created
-        if os.path.exists(os.path.join(path, ".task_counter")):
-            return True
         # Check each state folder for task directories (anything beyond .gitkeep)
         for state_folder in STATE_FOLDERS.values():
             folder_path = os.path.join(path, state_folder)
