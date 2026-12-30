@@ -510,6 +510,41 @@ class ProdReadyCheckHook(PipelineHook):
                 ["rev-parse", "provisioning"], cwd=repo_root, check=False
             ).stdout.strip()
 
+            # Fail closed on a dirty default-branch target before the
+            # expensive production validation runs: unrelated changes in the
+            # default-branch checkout are preserved, never committed here.
+            # Gitlink paths (.tasks) are handled by resolve_tasks_gitlink_conflict
+            # and are excluded from this check.
+            default_branch = cli.git.get_default_branch()
+            dirty_paths = cli.git._dirty_tracked_paths(repo_root)
+            if dirty_paths:
+                whitelist = set(cli.git._default_branch_commit_paths(repo_root))
+                whitelist.update(
+                    cli.git._default_branch_commit_paths(
+                        repo_root, config_ref="provisioning"
+                    )
+                )
+                # Exclude gitlink paths (submodule pointers) — they are resolved
+                # by resolve_tasks_gitlink_conflict, not blocked as dirty targets.
+                gitlink_paths = cli.git.run(
+                    ["ls-files", "--stage"], cwd=repo_root, check=False
+                ).stdout
+                gitlink_names = {
+                    line.split("\t")[-1]
+                    for line in gitlink_paths.splitlines()
+                    if line.startswith("160000")
+                }
+                dirty_paths = sorted(set(dirty_paths) - gitlink_names)
+                non_whitelisted = sorted(set(dirty_paths) - whitelist)
+                if non_whitelisted:
+                    cli.next_step(
+                        "DIRTY_MERGE_TARGET",
+                        task_id=task_id,
+                        branch=default_branch,
+                        paths=", ".join(non_whitelisted),
+                    )
+                    return
+
             if not cli.git.is_ancestor("provisioning", base_ref, repo_root):
                 lock_fd = acquire_nonblocking_lock(lock_path)
                 if lock_fd is None:

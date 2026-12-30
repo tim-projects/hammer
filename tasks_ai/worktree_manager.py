@@ -80,6 +80,144 @@ class WorktreeManager:
             )
         return entries
 
+    def managed_worktrees(self) -> list[dict]:
+        """Every worktree Git manages under .task-worktrees/, shared targets
+        and task worktrees alike."""
+        base = os.path.abspath(self.worktrees_base)
+        entries = []
+        for entry in self._worktree_entries():
+            path = entry.get("path")
+            if path and os.path.abspath(path).startswith(base + os.sep):
+                entries.append(entry)
+        return entries
+
+    def shared_worktree_dir(self, branch: str) -> str:
+        """Canonical path of the dedicated worktree for a shared branch."""
+        return os.path.join(self.worktrees_base, branch)
+
+    def get_shared_worktree(self, branch: str) -> str | None:
+        """Path of the dedicated worktree now checking out ``branch``.
+
+        Only worktrees under .task-worktrees/ count: the main checkout is
+        never returned for the default branch, so a missing shared target is
+        never silently resolved to an arbitrary shared checkout.
+        """
+        base = os.path.abspath(self.worktrees_base)
+        for entry in self._worktree_entries():
+            if entry.get("branch") != branch:
+                continue
+            path = entry.get("path")
+            if (
+                path
+                and os.path.isdir(path)
+                and os.path.abspath(path).startswith(base + os.sep)
+            ):
+                return path
+        return None
+
+    def create_shared_worktree(
+        self, branch: str, base_ref: str | None = None
+    ) -> str | None:
+        """Idempotently create the dedicated worktree for a shared branch.
+
+        Creation is one transaction under store_lock: two concurrent
+        transitions cannot create or claim the same target at once. A failed
+        creation removes any partial directory and releases the lock, leaving
+        no stale lock or partial checkout behind.
+        """
+        with store_lock(self.context):
+            existing = self.get_shared_worktree(branch)
+            if existing:
+                return existing
+            if not self.git.branch_exists(branch):
+                base_ref = base_ref or self.git.get_default_branch()
+                if not base_ref:
+                    if self.logger:
+                        self.logger.error(
+                            "SHARED_BRANCH_MISSING_BASE",
+                            branch=branch,
+                        )
+                    return None
+                base = self.git.tasks_free_commit(base_ref)
+                if not base:
+                    if self.logger:
+                        self.logger.error(
+                            "STORE_BRANCH_SANITIZE_FAILED",
+                            branch=branch,
+                            base=base_ref,
+                        )
+                    return None
+                result = self.git.run(
+                    ["branch", branch, base], cwd=self.context.main_repo_root
+                )
+                if result.returncode != 0:
+                    self.log(
+                        f"Shared branch {branch} could not be created: "
+                        f"{result.stderr.strip() or result.stdout.strip()}"
+                    )
+                    return None
+            os.makedirs(self.worktrees_base, exist_ok=True)
+            worktree_path = self.shared_worktree_dir(branch)
+            if os.path.exists(worktree_path) and not self.get_shared_worktree(branch):
+                # Leftover directory from an interrupted creation: Git never
+                # registered it, so it is safe to remove.
+                shutil.rmtree(worktree_path, ignore_errors=True)
+            result = self.git.run(
+                ["worktree", "add", worktree_path, branch],
+                cwd=self.context.main_repo_root,
+            )
+            if result.returncode != 0:
+                self.log(
+                    f"Shared worktree for {branch} could not be created: "
+                    f"{result.stderr.strip() or result.stdout.strip()}"
+                )
+                shutil.rmtree(worktree_path, ignore_errors=True)
+                return None
+        self.log(
+            f"Git: Created shared worktree for branch '{branch}' at '{worktree_path}'"
+        )
+        return worktree_path
+
+    def ensure_shared_worktree(
+        self, branch: str, base_ref: str | None = None
+    ) -> str | None:
+        """Return the dedicated worktree for ``branch``, creating it if needed.
+
+        An explicitly owned worktree under .task-worktrees/ wins. Otherwise a
+        worktree Git already registers for the branch is reused rather than
+        duplicating it. When the branch is only on the main checkout, Git
+        refuses a second worktree on it: that checkout is the branch's own
+        canonical working tree, so it is returned explicitly instead of
+        silently falling back to whatever checkout happens to be current.
+        """
+        worktree = self.get_shared_worktree(branch)
+        if worktree:
+            return worktree
+        existing = self.git.worktree_path_for_branch(branch)
+        if existing:
+            return existing
+        created = self.create_shared_worktree(branch, base_ref=base_ref)
+        if created:
+            return created
+        current = self.git.run(
+            ["rev-parse", "--abbrev-ref", "HEAD"],
+            cwd=self.context.main_repo_root,
+        ).stdout.strip()
+        if current == branch:
+            return self.context.main_repo_root
+        return None
+
+    def shared_worktree_dirty_paths(self, branch: str) -> list[str]:
+        """Tracked paths with staged or unstaged changes in the shared worktree.
+
+        Untracked files are intentionally not reported: they are preserved,
+        never treated as dirt.
+        """
+        worktree = self.get_shared_worktree(branch)
+        if not worktree:
+            return []
+        return self.git._dirty_tracked_paths(worktree)
+
     def get_worktree_path(self, task_id) -> str | None:
         task_id = str(task_id)
         for entry in self._task_worktrees():
