@@ -122,8 +122,6 @@ class FakeGit:
         return "main"
 
 
-    def tasks_free_commit(self, base_ref):
-        return base_ref
 
     def main_branch_divergence(self, default_branch):
         return ("local-sha", "remote-sha", self.diverged)
