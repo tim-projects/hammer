@@ -84,17 +84,6 @@ def task_store_lock_dir(tasks_path):
     return os.path.abspath(tasks_path)
 
 
-def acquire_nonblocking_lock(path):
-    """Acquire an advisory lock without waiting; return None when busy."""
-    fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o644)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        os.close(fd)
-        return None
-    return fd
-
-
 def release_lock(fd):
     """Release an advisory lock and close its descriptor."""
     try:
