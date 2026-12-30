@@ -91,6 +91,7 @@ PINNED_PYTEST_ARGS = [
     "tests/test_canonical_resolution.py",
     "tests/test_canonical_resolution_user.py",
     "tests/test_doctor_duplicate_repair.py",
+    "tests/test_task_732_user_tests.py",
     "tests/test_tasks_modular.py",
     "tests/test_fixture_git.py",
     "tests/test_repository_check_commands.py",
