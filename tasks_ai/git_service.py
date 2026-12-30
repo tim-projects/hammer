@@ -898,21 +898,6 @@ class GitService:
             return None
         return result.stdout.strip()
 
-    def main_branch_divergence(
-        self, default_branch: str
-    ) -> tuple[str | None, str | None, bool]:
-        """Return local/remote main commits and whether they differ."""
-        repo_root = self.context.main_repo_root
-        local_result = self.run(
-            ["rev-parse", default_branch], cwd=repo_root, check=False
-        )
-        if local_result.returncode != 0:
-            return None, None, False
-        local = local_result.stdout.strip()
-        remote = self.fetch_default_branch(default_branch)
-        if not remote:
-            return local, None, False
-        return local, remote, local != remote
 
     def uncommitted_files(self, worktree_path: str) -> list[str]:
         """Paths with staged, unstaged, or untracked local changes."""
