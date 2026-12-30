@@ -129,7 +129,7 @@ class TestGuardSeesUnownedDirectories(OwnershipTestBase):
 
 
 class TestDoctorRepairsMissingWorktrees(OwnershipTestBase):
-    def test_targeted_fix_removes_merged_branch_and_stale_manifest_entry(self):
+    def test_targeted_fix_preserves_merged_branch_and_stale_manifest_entry(self):
         payload = self.create_task()
         self.remove_worktree(payload["worktree"])
 
@@ -143,7 +143,7 @@ class TestDoctorRepairsMissingWorktrees(OwnershipTestBase):
         branch = self.git(
             ["rev-parse", "--verify", payload["branch"]], cwd=self.dev_repo_dir
         )
-        self.assertNotEqual(0, branch.returncode)
+        self.assertEqual(0, branch.returncode, "merged branch was removed by --fix")
 
     def test_targeted_fix_preserves_an_unmerged_branch(self):
         payload = self.create_task()

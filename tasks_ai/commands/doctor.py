@@ -326,7 +326,9 @@ def run(cli, fix=False):
             fix
             and code == "GUARD_WORKTREE_MISSING_WORKTREE"
             and (fix_id is None or str(task_id) == str(fix_id))
-            and cli.git.worktrees.remove_task_worktree(task_id, force=False)
+            and cli.git.worktrees.remove_task_worktree(
+                task_id, force=False, delete_branch=False
+            )
         ):
             cli.log(f"Removed stale worktree registration for task {task_id}")
 

@@ -203,9 +203,15 @@ class WorktreeManager:
             )
         return worktrees
 
-    def remove_task_worktree(self, task_id, force: bool = False) -> bool:
+    def remove_task_worktree(
+        self, task_id, force: bool = False, delete_branch: bool = True
+    ) -> bool:
         # Same transaction shape as create: prune can rewrite the manifest while
         # another agent is mid-mount, losing a freshly written entry.
+        #
+        # `delete_branch=False` preserves the local branch (merged or not) so a
+        # completed task can still be archived; the archive hook deletes the
+        # preserved branch once `is_merged` passes and no worktree remains.
         with store_lock(self.context):
             manifest = self._load_manifest()
             entry = manifest.get("worktrees", {}).get(str(task_id))
@@ -232,7 +238,7 @@ class WorktreeManager:
                     self.log(
                         f"Warning: Failed to remove worktree at '{path}': {result.stderr}"
                     )
-            if branch_exists:
+            if branch_exists and delete_branch:
                 if merged:
                     self.git.run(
                         ["branch", "-d", branch], cwd=self.context.main_repo_root
