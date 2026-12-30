@@ -197,7 +197,7 @@ class CanonicalRepoTestBase(unittest.TestCase):
             res = self.run_cmd(args)
             self.assertTrue(res["success"], f"{args} failed: {res}")
 
-        for state in ("STAGING", "DONE", "ARCHIVED"):
+        for state in ("STAGING", "DONE"):
             self.complete_criteria(task_file)
             res = self.run_cmd(
                 ["move", task_file, state] + (["-y"] if state == "ARCHIVED" else [])

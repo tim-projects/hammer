@@ -28,6 +28,9 @@ class FakeWorktrees:
     def get_worktree_path(self, task_id):
         return self.path
 
+    def managed_worktrees(self):
+        return []
+
 
 class FakeCLI:
     def __init__(self, git_service, worktree_path):

@@ -31,7 +31,7 @@ import sqlite3
 import subprocess
 from datetime import datetime, timezone
 
-from .constants import STATE_FOLDERS, TASKS_BRANCH
+from .constants import BRANCH_REQUIRED_TRANSITIONS, STATE_FOLDERS, TASKS_BRANCH
 from .file_manager import FM
 from .utils import audit_worktrees, duplicate_metadata_consistent
 
@@ -48,7 +48,7 @@ BRANCH_CONVENTION_RE = re.compile(
 STAGE_BRANCH_RE = re.compile(r"^\d+-(?:PROGRESSING|TESTING|STAGING|PR)$")
 LEADING_ID_RE = re.compile(r"^(\d+)-")
 
-PROMOTED_STATES = ("TESTING", "REVIEW", "STAGING", "DONE", "ARCHIVED")
+PROMOTED_STATES = (*BRANCH_REQUIRED_TRANSITIONS.values(), "ARCHIVED")
 
 SEVERITY_REJECT = "REJECT"
 
@@ -309,6 +309,33 @@ class GuardEngine:
                     local.setdefault(tid, []).append((folder, name))
         return local
 
+    def _store_fingerprint(self):
+        """Filesystem signature of the task store: which task-state folders exist.
+
+        Git refs do not change when a task folder is added to or removed from a
+        state directory, so refs alone cannot detect store-only changes. The
+        fingerprint mirrors _local_map's inclusion rules so it invalidates
+        exactly when the duplicate-state findings could change.
+        """
+        if not self.tasks_path or not os.path.isdir(self.tasks_path):
+            return hashlib.sha256(b"").hexdigest()
+        entries = []
+        for folder in STATE_FOLDERS.values():
+            state_dir = os.path.join(self.tasks_path, folder)
+            if not os.path.isdir(state_dir):
+                continue
+            for name in sorted(os.listdir(state_dir)):
+                if name.startswith(".") or not os.path.isdir(
+                    os.path.join(state_dir, name)
+                ):
+                    continue
+                # Review patch folders are artifacts, not task records.
+                if not os.path.isfile(os.path.join(state_dir, name, "meta.json")):
+                    continue
+                if task_id_of(name) is not None:
+                    entries.append((folder, name))
+        return hashlib.sha256(repr(entries).encode()).hexdigest()
+
     def _worktree_list(self):
         result = run_git(["worktree", "list", "--porcelain"], cwd=self.cwd)
         if result.returncode != 0:
@@ -340,9 +367,11 @@ class GuardEngine:
                 f"Refusing to read a wiped repo as an empty one. {UNAVAILABLE_HINT}"
             )
         ref_signature = hashlib.sha256(repr(sorted(refs.items())).encode()).hexdigest()
+        store_signature = self._store_fingerprint()
         tasks_ref_object = self._current_tasks_ref(conn, refs)
         known_signature = self._get_meta(conn, "ref_signature")
         known_tasks_ref = self._get_meta(conn, "tasks_ref_object")
+        known_store = self._get_meta(conn, "store_signature")
 
         # Steady state: nothing changed since the last refresh -> answer from
         # the index. `for-each-ref` is the only subprocess on the hot path.
@@ -350,6 +379,7 @@ class GuardEngine:
             known_signature == ref_signature
             and known_tasks_ref == (tasks_ref_object or "")
             and self._get_meta(conn, "prev_ref_count") == str(len(refs))
+            and known_store == store_signature
         ):
             return self._summary(conn)
 
@@ -421,6 +451,7 @@ class GuardEngine:
         self._set_meta(conn, "prev_ref_count", len(refs))
         self._set_meta(conn, "ref_signature", ref_signature)
         self._set_meta(conn, "tasks_ref_object", tasks_ref_object or "")
+        self._set_meta(conn, "store_signature", store_signature)
         self._set_meta(conn, "last_refresh", now_iso())
         conn.commit()
         return self._summary(conn)
@@ -637,6 +668,27 @@ class GuardEngine:
     def scan(self):
         """Full anomaly report (read-only)."""
         return self._report()
+
+    def report_with_verdicts(self, requests):
+        """Refresh once, then return anomalies and per-task verdicts."""
+        conn = self.connect()
+        try:
+            self._ensure_schema(conn)
+            self.refresh(conn)
+            rows = conn.execute(
+                "SELECT code, task_id, detail FROM anomalies "
+                "ORDER BY code, task_id, detail"
+            ).fetchall()
+            findings = [dict(row) for row in rows]
+            for task_id, branch, from_state, to_state in requests:
+                findings.extend(
+                    finding
+                    for finding in self._lookup(conn, task_id, to_state, branch)
+                    if finding["code"] == "GUARD_BRANCH_MISSING"
+                )
+            return findings
+        finally:
+            conn.close()
 
     def rebuild(self):
         """Delete the cache, rebuild from scratch, return the anomaly report."""
