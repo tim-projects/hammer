@@ -178,12 +178,15 @@ class RuntimeMigrationRemovalUserTest(HammerTestBase):
         delete_code = marked["data"]["delete_code"]
         self.assertTrue(delete_code)
 
+        # Permanent deletion is refused by task 378: confirmation is automation-only.
         result, deleted = self.run_json(
             ["delete", str(task_id), "--confirm", delete_code]
         )
-        self.assertEqual(result.returncode, 0, deleted)
-        self.assertEqual(deleted["data"]["state"], "DELETED", deleted)
-        self.assertFalse(
+        self.assertEqual(result.returncode, 1, deleted)
+        self.assertFalse(deleted["success"], deleted)
+        self.assertEqual(deleted["error_code"], "MANUAL_DELETE_FORBIDDEN", deleted)
+        # Record remains in REJECTED for automatic cleanup after the grace period.
+        self.assertTrue(
             os.path.exists(os.path.join(self.dev_tasks_dir, "rejected", record))
         )
 

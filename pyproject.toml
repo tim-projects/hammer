@@ -1,3 +1,15 @@
+[project]
+name = "tasks-ai"
+version = "0.1.0"
+
+[project.optional-dependencies]
+dev = [
+    "pytest-xdist",
+]
+
+[tool.pytest.ini_options]
+addopts = ["-n", "auto"]
+
 [tool.ruff]
 exclude = [
     "cli-versions",

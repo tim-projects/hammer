@@ -401,6 +401,29 @@ def _cmd_merge_locked(src_input, target_input):
                 cli.move(task_id, pending_status, yes=FLAGS["yes"])
                 return
 
+    if target in pipeline():
+        ensure_pipeline_branch(target)
+        task_worktree = registered_task_worktree(cli, target)
+        if not task_worktree:
+            task_worktree = cli.git.worktrees.ensure_shared_worktree(target)
+        if not task_worktree:
+            error(
+                f"Shared target {target} has no dedicated worktree and it could not be created.",
+                error_code="SHARED_TARGET_WORKTREE_MISSING",
+            )
+        _guard_merge_source(cli, src, cwd=task_worktree)
+        dirty = cli.git._dirty_tracked_paths(task_worktree)
+        if dirty:
+            error(
+                f"Shared target {target} has tracked local changes: {', '.join(dirty)}",
+                hint="Commit or stash the tracked changes, then retry.",
+                error_code="LOCAL_CHANGES_PRESENT",
+            )
+        cmd_merge_into_shared_target(cli, src, target, task_worktree)
+        if pending_status and cli:
+            cli.move(task_id, pending_status, yes=FLAGS["yes"])
+        return
+
     if target not in pipeline():  # noqa: SIM102
         if not FLAGS["yes"]:
             msg = f"Merging between task branches (outside pipeline: {src} -> {target}). Continue?"
@@ -420,9 +443,11 @@ def _cmd_merge_locked(src_input, target_input):
     if current != src:
         st = run(["git", "status", "--porcelain"], capture=True).stdout.strip()
         if st:
-            warn(f"Uncommitted changes on {current.upper()}. Auto-committing...")
-            run(["git", "add", "."])
-            run(["git", "commit", "-m", f"WIP: Auto-commit {current}"])
+            error(
+                f"Uncommitted changes on {current.upper()}: refusing to merge {src} into {target}.",
+                hint="Commit or stash the tracked changes, then retry.",
+                error_code="LOCAL_CHANGES_PRESENT",
+            )
         run(["git", "checkout", src])
     log(f"Merging {src} into {target}...")
     run(["git", "checkout", target])
@@ -439,6 +464,53 @@ def _cmd_merge_locked(src_input, target_input):
     log(f"✅ Successfully merged {src.upper()} → {target.upper()}")
     if pending_status and cli:
         cli.move(task_id, pending_status, yes=FLAGS["yes"])
+
+
+def cmd_merge_into_shared_target(cli, src, target, worktree):
+    """Merge <src> into a shared pipeline target's dedicated worktree.
+
+    Tracked local changes on the target fail fast before any merge starts;
+    unrelated tracked and untracked work in every checkout is preserved and
+    never auto-stashed, auto-committed, overwritten, or deleted.
+    """
+    info(f"Merging {src.upper()} → {target.upper()} in dedicated worktree")
+    current = run(
+        ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+        check=False,
+        capture=True,
+        cwd=worktree,
+    ).stdout.strip()
+    if current != target:
+        error(
+            f"Dedicated worktree for {target} is on {current or 'no branch'}.",
+            hint=f"Run 'git -C {worktree} checkout {target}' to repair, then retry.",
+            error_code="SHARED_WORKTREE_WRONG_BRANCH",
+        )
+
+    if check_remote_exists():
+        run(
+            ["git", "pull", "--ff-only", PRIMARY_REMOTE, target],
+            check=False,
+            cwd=worktree,
+        )
+    else:
+        warn("No remote - skipping pull")
+
+    result = run(
+        ["git", "merge", src, "-m", f"merge: {src} into {target}"],
+        check=False,
+        cwd=worktree,
+    )
+    if result.returncode != 0:
+        run(["git", "merge", "--abort"], check=False, cwd=worktree)
+        error(f"Merge failed: {src} into {target}")
+
+    if check_remote_exists():
+        if FLAGS["yes"] or prompt_yes_no(f"Push {target}?"):
+            run(["git", "push", PRIMARY_REMOTE, target], cwd=worktree)
+    else:
+        warn("No remote - skipping push")
+    log(f"✅ Successfully merged {src.upper()} → {target.upper()}")
 
 
 def cmd_commit(message):
@@ -571,9 +643,12 @@ def cmd_demote(task_id_input, target_state):
         else None
     )
     if cli:
-        path, _ = cli.find_task(task_id)
+        path, current_state = cli.find_task(task_id)
     else:
         error("TasksCLI not initialized")
+    if current_state == target_state.upper():
+        cli.log(f"You are already on {target_state.upper()}")
+        return
     task = FM.load(path)
     branch = task.metadata.get("Br")
     if not branch:
