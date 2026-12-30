@@ -65,9 +65,7 @@ class Commands:
                 if self.cli.as_json:
                     self.cli.finish({"actions": ["get", "set", "list", "detect"]})
                 else:
-                    print(
-                        "Usage: tasks config [get|set|list|detect] [key] [value]"
-                    )
+                    print("Usage: tasks config [get|set|list|detect] [key] [value]")
                     print("  get <key>     - Get config value")
                     print("  set <key> <val> - Set config value")
                     print("  list          - List all config")

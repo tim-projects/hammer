@@ -84,7 +84,9 @@ def _validate_tags(node):
         "tag:yaml.org,2002:timestamp",
     }
     if node.tag not in allowed:
-        raise ConfigEditError("CONFIG_UNSUPPORTED", f"unsupported YAML tag {node.tag!r}")
+        raise ConfigEditError(
+            "CONFIG_UNSUPPORTED", f"unsupported YAML tag {node.tag!r}"
+        )
     if isinstance(node, yaml.MappingNode):
         for key_node, value_node in node.value:
             if not isinstance(key_node, yaml.ScalarNode) or key_node.tag != (
@@ -342,7 +344,9 @@ def _apply_edits(text, targets, insertions):
             )
         )
     for insertion in _merge_insertions(insertions):
-        position, rendered = _render_insertion(insertion.mapping, insertion.entries, text)
+        position, rendered = _render_insertion(
+            insertion.mapping, insertion.entries, text
+        )
         edits.append((position, position, rendered))
     for start, end, rendered in sorted(edits, reverse=True):
         text = text[:start] + rendered + text[end:]

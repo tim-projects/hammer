@@ -38,20 +38,16 @@ def run(cli, action=None, key=None, value=None, save=False):
                 cli.log("")
                 cli.log("Would you like to save this configuration?")
                 cli.log(
-                    "Run: tasks config set repo.lint "
-                    + detected.get("lint", "<tool>")
+                    "Run: tasks config set repo.lint " + detected.get("lint", "<tool>")
                 )
                 cli.log(
                     "      tasks config set repo.type_check "
                     + detected.get("type_check", "<tool>")
                 )
                 cli.log(
-                    "      tasks config set repo.test "
-                    + detected.get("test", "<tool>")
+                    "      tasks config set repo.test " + detected.get("test", "<tool>")
                 )
-                cli.log(
-                    "      tasks config set repo.format " + "<path to format tool>"
-                )
+                cli.log("      tasks config set repo.format " + "<path to format tool>")
             cli.finish({"detected": detected})
             return
 
