@@ -12,6 +12,7 @@ from typing import cast
 
 from .cli_io import error, finish, log, next_step
 from .constants import (
+    AUTO_CLEANUP_GRACE_PERIOD_SECONDS,
     CURRENT_TASK_FILENAME,
     DEFAULT_BRANCH,
     STATE_FOLDERS,
@@ -568,6 +569,24 @@ class TasksCLI:
         )
         return result
 
+    @staticmethod
+    def _transition_datetime(path, target_state):
+        log_path = os.path.join(path, "activity.log")
+        if not os.path.exists(log_path):
+            return None
+        with open(log_path, "r", encoding="utf-8") as handle:
+            lines = handle.readlines()
+        for line in reversed(lines):
+            if f"->{target_state}" not in line:
+                continue
+            legacy = re.search(r"- (\d{6} \d{2}:\d{2}):", line)
+            if legacy:
+                return datetime.strptime(legacy.group(1), "%y%m%d %H:%M")  # noqa: DTZ007
+            current = re.search(r"\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})", line)
+            if current:
+                return datetime.fromisoformat(current.group(1))
+        return None
+
     def _auto_archive(self):
         for state in ["DONE"]:
             folder = STATE_FOLDERS.get(state)
@@ -582,22 +601,36 @@ class TasksCLI:
                     continue
                 path = os.path.join(target_dir, item)
                 if os.path.isdir(path):
-                    log_path = os.path.join(path, "activity.log")
-                    if os.path.exists(log_path):
-                        with open(log_path, "r", encoding="utf-8") as f:
-                            lines = f.readlines()
-                        done_date = None
-                        for line in reversed(lines):
-                            if "->DONE" in line:
-                                match = re.search(r"- (\d{6} \d{2}:\d{2}):", line)
-                                if match:
-                                    done_date = datetime.strptime(  # noqa: DTZ007
-                                        match.group(1), "%y%m%d %H:%M"
-                                    )
-                                    break
-                        if done_date and (now - done_date) > timedelta(days=7):
-                            self.log(f"Auto-archiving: {item}")
-                            self._move_logic(item, "ARCHIVED", force=True, yes=False)
+                    done_date = self._transition_datetime(path, "DONE")
+                    if done_date and (now - done_date) > timedelta(
+                        seconds=AUTO_CLEANUP_GRACE_PERIOD_SECONDS
+                    ):
+                        self.log(f"Auto-archiving: {item}")
+                        self._move_logic(item, "ARCHIVED", force=True, yes=False)
+
+        self._auto_delete_expired_records()
+
+    def _auto_delete_expired_records(self):
+        grace_cutoff = datetime.now() - timedelta(  # noqa: DTZ005
+            seconds=AUTO_CLEANUP_GRACE_PERIOD_SECONDS
+        )
+        for state in ("ARCHIVED", "REJECTED"):
+            target_dir = os.path.join(self.tasks_path, STATE_FOLDERS[state])
+            if not os.path.exists(target_dir):
+                continue
+            for item in os.listdir(target_dir):
+                if item == ".gitkeep":
+                    continue
+                path = os.path.join(target_dir, item)
+                if not os.path.isdir(path):
+                    continue
+                state_date = self._transition_datetime(path, state)
+                if not state_date:
+                    continue
+                if state_date < grace_cutoff:
+                    self.log(f"Auto-deleting expired {state.lower()} record: {item}")
+                    shutil.rmtree(path)
+                    commit_task_paths(self, path, f"Del {item}")
 
     def _get_config(self, key=None):
         from .constants import load_config
@@ -969,9 +1002,12 @@ class TasksCLI:
                 if key in ("lint", "test", "type_check", "format") and value
             }
             if detected:
-                body = "".join(f"  {key}: {value}\n" for key, value in detected.items())
-                with open(config_file, "w") as f:
-                    f.write("repo:\n" + body)
+                from .config import set_config_values
+
+                set_config_values(
+                    self.tasks_path,
+                    {f"repo.{key}": value for key, value in detected.items()},
+                )
                 self._run_git(["add", "config.yaml"], cwd=self.tasks_path)
                 self._run_git(
                     ["commit", "-m", "Init default config"], cwd=self.tasks_path
@@ -1087,6 +1123,10 @@ class TasksCLI:
         checkpoint_cmd.run(self, filename)
 
     def create(self, title, task_type="task", priority=None, **kwargs):
+        # The task ID allocator is the sole source of truth for task IDs: a
+        # caller must never be able to supply a custom/numeric ID at creation.
+        if "id" in kwargs:
+            self.error("CUSTOM_TASK_ID_NOT_ALLOWED")
         from .commands import create as create_cmd
 
         create_cmd.run(self, title, task_type=task_type, priority=priority, **kwargs)

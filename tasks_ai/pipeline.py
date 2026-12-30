@@ -294,6 +294,28 @@ class PipelineService:
                 "PIPELINE_BRANCH_MISSING", task_id=task_id, branch="provisioning"
             )
 
+        # Fail closed on a dirty shared merge target before any expensive
+        # validation runs: provisioning must exist as a dedicated worktree and
+        # carry no tracked changes, so a dirty target never consumes a
+        # full validation run and never swallows unrelated work.
+        provisioning_wt = self.git.worktrees.ensure_shared_worktree(
+            "provisioning", base_ref=default_branch
+        )
+        if not provisioning_wt:
+            raise PipelineError(
+                "SHARED_TARGET_WORKTREE_MISSING",
+                task_id=task_id,
+                target="provisioning",
+            )
+        dirty_paths = self.git._dirty_tracked_paths(provisioning_wt)
+        if dirty_paths:
+            raise PipelineError(
+                "DIRTY_MERGE_TARGET",
+                task_id=task_id,
+                branch="provisioning",
+                paths=", ".join(dirty_paths),
+            )
+
         base = self.git.fetch_default_branch(default_branch)
         if not base:
             base = self.git.run(
