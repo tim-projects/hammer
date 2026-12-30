@@ -84,13 +84,6 @@ def task_store_lock_dir(tasks_path):
     return os.path.abspath(tasks_path)
 
 
-def release_lock(fd):
-    """Release an advisory lock and close its descriptor."""
-    try:
-        fcntl.flock(fd, fcntl.LOCK_UN)
-    finally:
-        os.close(fd)
-
 
 def _merge_lock_dir(repo_root):
     """Return the repository's common git directory for the shared merge lock."""
