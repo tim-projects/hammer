@@ -1,0 +1,33 @@
+#!/bin/bash
+# hammer branch guard: block direct branch creation unless invoked by hammer.
+# Hammer sets HAMMER_INTERNAL_CALL=1 for its own git operations (repo.run).
+# Non-conformant branch names are rejected with the naming-convention guidance.
+# Convention (matches .git/hooks/pre-commit): <id>-<type>-<title> or <id>-<STAGE>
+
+# Allow hammer's own branch operations (e.g. 'hammer repo branch create').
+if [ "$HAMMER_INTERNAL_CALL" == "1" ]; then
+    exit 0
+fi
+
+# Only act on branch creation/switch checkouts ($3 == 1).
+if [ "$3" != "1" ]; then
+    exit 0
+fi
+
+branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null) || exit 0
+[ -z "$branch" ] && exit 0
+
+# Allow the default branch and the pipeline branches.
+case "$branch" in
+    main|staging|testing|provisioning) exit 0 ;;
+esac
+
+# Block non-conformant branch names.
+if [[ ! "$branch" =~ ^[0-9]+-(task|code|issue|docs|epic|test|cyber|goal)-[a-zA-Z0-9-]+$ && ! "$branch" =~ ^[0-9]+-(PROGRESSING|TESTING|STAGING|PR)$ ]]; then
+    echo "❌ Direct branch creation blocked: '$branch' does not conform to the naming convention." >&2
+    echo "   Convention: <id>-<type>-<title> or <id>-<STAGE>" >&2
+    echo "   Use 'hammer tasks create' to create a conformant feature branch." >&2
+    exit 1
+fi
+
+exit 0
