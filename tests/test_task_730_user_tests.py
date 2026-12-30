@@ -36,7 +36,9 @@ def _make_repo():
     with open(os.path.join(repo, "README.md"), "w") as handle:
         handle.write("x")
     subprocess.run(["git", "add", "-A"], cwd=repo, check=True, capture_output=True)
-    subprocess.run(["git", "commit", "-m", "init"], cwd=repo, check=True, capture_output=True)
+    subprocess.run(
+        ["git", "commit", "-m", "init"], cwd=repo, check=True, capture_output=True
+    )
     tasks_path = os.path.join(repo, ".tasks")
     for folder in STATE_FOLDERS.values():
         os.makedirs(os.path.join(tasks_path, folder), exist_ok=True)
@@ -54,7 +56,10 @@ def _write_task(tasks_path, state, task_id, folder, st):
 def _refs(repo):
     return subprocess.run(
         ["git", "for-each-ref", "--format=%(refname)"],
-        cwd=repo, capture_output=True, text=True, check=True,
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout
 
 
@@ -103,7 +108,9 @@ class TestGuardStoreFreshnessUserPaths(unittest.TestCase):
         base = self.codes(BASE_ID)
         subprocess.run(
             ["git", "branch", f"{BASE_ID}-issue-collision"],
-            cwd=self.repo, check=True, capture_output=True,
+            cwd=self.repo,
+            check=True,
+            capture_output=True,
         )
         after = self.codes(BASE_ID)
         self.assertEqual(after - base, {("GUARD_DUPLICATE_ID", BASE_ID)})
