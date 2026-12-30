@@ -1,3 +1,15 @@
+[project]
+name = "tasks-ai"
+version = "0.1.0"
+
+[project.optional-dependencies]
+dev = [
+    "pytest-xdist",
+]
+
+[tool.pytest.ini_options]
+addopts = ["-n", "auto"]
+
 [tool.ruff]
 exclude = [
     "cli-versions",
@@ -5,6 +17,16 @@ exclude = [
     ".tasks",
     "__pycache__",
 ]
+
+[tool.tasks_ai.gitleaks]
+version = "8.30.1"
+binary = "~/tools/gitleaks/gitleaks"
+config = ".gitleaks.toml"
+baseline = ".gitleaks-baseline.json"
+dir_baseline = ".gitleaks-baseline-dir.json"
+
+[tool.tasks_ai.repo]
+default_branch_commit_paths = ["AGENTS.md"]
 
 [tool.unref]
 

@@ -4,7 +4,13 @@ import tempfile
 from datetime import datetime
 
 from .cli_errors import PipelineDirtyTarget, PipelineMergeConflict, PipelinePushError
-from .constants import CURRENT_TASK_FILENAME, STATE_FOLDERS, load_config
+from .constants import (
+    AUTO_CLEANUP_GRACE_PERIOD_SECONDS,
+    CURRENT_TASK_FILENAME,
+    STATE_FOLDERS,
+    load_config,
+)
+from .gitleaks import GitleaksError, GitleaksScanner, GitleaksUnavailable
 from .guard_engine import GuardEngine, GuardUnavailable
 from .hooks import PipelineHook
 from .models import Task
@@ -345,6 +351,108 @@ class WorktreeCheckHook(PipelineHook):
                     _push_task_branch(cli, task_id, branch)
 
 
+class SecretScanHook(PipelineHook):
+    """Fail closed when a promotion scope contains a detected secret."""
+
+    runs_when_forced = True
+
+    def execute(self, cli, task, current_state, new_status, filepath):
+        if not (
+            (current_state == "STAGING" and new_status == "PR")
+            or (current_state == "PROVISIONING" and new_status == "DONE")
+        ):
+            return
+
+        task_id = str(task.metadata.get("Id", "unknown"))
+        scanner = GitleaksScanner(cli.context.main_repo_root)
+        try:
+            if current_state == "STAGING":
+                result = self._scan_task_history(cli, scanner, task)
+                scope = "task history"
+            else:
+                result = self._scan_provisioning_tree(cli, scanner)
+                scope = "provisioning tree"
+        except GitleaksUnavailable as exc:
+            cli.log(
+                f"WARNING: Gitleaks scan skipped: {exc.message} "
+                "Install it to enable secret scanning."
+            )
+            return
+        except GitleaksError as exc:
+            cli.next_step(exc.code, task_id=task_id, detail=exc.message)
+            return
+
+        if result.count:
+            rules = ", ".join(result.rules)
+            self._record_evidence(cli, task, filepath, scope, result)
+            cli.next_step(
+                "GITLEAKS_SECRET_DETECTED",
+                task_id=task_id,
+                scope=scope,
+                count=result.count,
+                rules=rules,
+            )
+
+    @staticmethod
+    def _record_evidence(cli, task, filepath, scope, result):
+        evidence = {
+            "scope": scope,
+            "finding_count": result.count,
+            "rules": list(result.rules),
+            "findings": [
+                {
+                    "rule_id": finding.rule_id,
+                    "file": finding.file,
+                    "line": finding.line,
+                    "fingerprint": finding.fingerprint,
+                }
+                for finding in result.findings
+            ],
+        }
+        task.metadata["Gitleaks"] = evidence
+        cli._atomic_write(filepath, task)
+
+    @staticmethod
+    def _scan_task_history(cli, scanner, task):
+        default_branch = cli.git.get_default_branch()
+        if not default_branch:
+            raise GitleaksError(
+                "GITLEAKS_SCAN_FAILED",
+                "The canonical default branch is required for the task history scan.",
+            )
+        task_id = str(task.metadata.get("Id", ""))
+        head_ref = f"{task_id}-STAGING"
+        if not cli.git.branch_exists(head_ref):
+            head_ref = str(task.metadata.get("Br", ""))
+        if not head_ref or not cli.git.branch_exists(head_ref):
+            raise GitleaksError(
+                "GITLEAKS_SCAN_FAILED",
+                "The task branch is required for the task history scan.",
+            )
+        return scanner.scan_range(default_branch, head_ref)
+
+    @staticmethod
+    def _scan_provisioning_tree(cli, scanner):
+        repo_root = cli.context.main_repo_root
+        temp_root = None
+        worktree_path = None
+        try:
+            temp_root, worktree_path = GitleaksScanner.snapshot_tree(
+                repo_root, "provisioning"
+            )
+            return scanner.scan_tree(worktree_path)
+        finally:
+            if worktree_path:
+                cli.git.run(
+                    ["worktree", "remove", "--force", worktree_path],
+                    cwd=repo_root,
+                    check=False,
+                )
+                cli.git.run(["worktree", "prune"], cwd=repo_root, check=False)
+            if temp_root:
+                shutil.rmtree(temp_root, ignore_errors=True)
+
+
 class ProdReadyCheckHook(PipelineHook):
     """Validate the accumulated provisioning merge before advancing main."""
 
@@ -436,13 +544,61 @@ class ProdReadyCheckHook(PipelineHook):
                     check=False,
                 )
                 if merge.returncode != 0:
-                    cli.git.run(["merge", "--abort"], cwd=worktree_path, check=False)
-                    cli.next_step(
-                        "PROD_CHECK_FAILED",
-                        task_id=task_id,
-                        detail=merge.stderr.strip() or "Provisioning merge failed",
+                    if cli.git.resolve_tasks_gitlink_conflict(worktree_path):
+                        cli.log("Prod check: resolved .tasks gitlink conflict")
+                        commit = cli.git.run(
+                            ["commit", "--no-edit"],
+                            cwd=worktree_path,
+                            check=False,
+                        )
+                        if commit.returncode == 0:
+                            merge = commit
+                    if merge.returncode != 0:
+                        cli.git.run(
+                            ["merge", "--abort"], cwd=worktree_path, check=False
+                        )
+                        cli.next_step(
+                            "PROD_CHECK_FAILED",
+                            task_id=task_id,
+                            detail=merge.stderr.strip() or "Provisioning merge failed",
+                        )
+                        return
+
+                source_node_modules = os.path.join(repo_root, "node_modules")
+                check_node_modules = os.path.join(worktree_path, "node_modules")
+                if os.path.isdir(source_node_modules) and not os.path.lexists(
+                    check_node_modules
+                ):
+                    os.symlink(
+                        source_node_modules,
+                        check_node_modules,
+                        target_is_directory=True,
                     )
-                    return
+                    common_dir = cli.git.run(
+                        ["rev-parse", "--git-common-dir"],
+                        cwd=repo_root,
+                        check=False,
+                    ).stdout.strip()
+                    if common_dir:
+                        if not os.path.isabs(common_dir):
+                            common_dir = os.path.join(repo_root, common_dir)
+                        exclude_path = os.path.join(
+                            os.path.abspath(common_dir), "info", "exclude"
+                        )
+                        os.makedirs(os.path.dirname(exclude_path), exist_ok=True)
+                        existing = ""
+                        if os.path.exists(exclude_path):
+                            with open(exclude_path, encoding="utf-8") as f:
+                                existing = f.read()
+                        if "node_modules" not in existing.splitlines():
+                            with open(exclude_path, "a", encoding="utf-8") as f:
+                                if existing and not existing.endswith("\n"):
+                                    f.write("\n")
+                                f.write("node_modules\n")
+                    cli.log(
+                        f"Prod check dependencies: {check_node_modules} -> "
+                        f"{source_node_modules}"
+                    )
 
                 result = cli.run_tool(
                     "all",
@@ -488,6 +644,7 @@ class ProdReadyCheckHook(PipelineHook):
                         pull=False,
                         expected_source=provisioning_sha,
                         expected_target=base,
+                        tolerate_tasks_gitlink_conflict=True,
                     )
                 except PipelineDirtyTarget as exc:
                     cli.next_step(
@@ -610,7 +767,14 @@ class ArchivedCommitHook(PipelineHook):
                 cli.error("BRANCH_NOT_MERGED", branch=branch)
 
             if cli.git.worktrees.has_worktree(task_id):
-                cli.git.worktrees.remove_task_worktree(task_id, force=True)
+                removed = cli.git.worktrees.remove_task_worktree(task_id, force=True)
+                if not removed:
+                    cli.error(
+                        "WORKTREE_REMOVE_FAILED",
+                        task_id=task_id,
+                        branch=branch,
+                        detail="Git refused to remove the task worktree",
+                    )
                 cli.console("worktree", "remove", f"task {task_id}")
             else:
                 cli.console("worktree", "skip", f"no worktree for task {task_id}")
@@ -748,7 +912,18 @@ class WorktreeSyncHook(PipelineHook):
                 remote=remote,
             )
 
-        conflicts = cli.git.conflicting_files(worktree_path, merge_source)
+        clean_source = cli.git.tasks_free_commit(merge_source)
+        if not clean_source:
+            cli.next_step(
+                "WORKTREE_SYNC_CONFLICT",
+                task_id=task_id,
+                branch=branch,
+                default=default_branch,
+                local_commit=local_commit,
+                paths=".tasks",
+                worktree_path=worktree_path,
+            )
+        conflicts = cli.git.conflicting_files(worktree_path, clean_source)
         local_paths = cli.git.uncommitted_files(worktree_path)
         if conflicts:
             cli.next_step(
@@ -776,7 +951,7 @@ class WorktreeSyncHook(PipelineHook):
                 worktree_path,
                 default_branch,
                 branch,
-                merge_source=merge_source,
+                merge_source=clean_source,
             )
         except PipelineMergeConflict as e:
             cli.next_step(
@@ -1005,7 +1180,7 @@ class DoneAtHook(PipelineHook):
 
 
 class AutoArchiveHook(PipelineHook):
-    """Automatically moves a task from DONE to ARCHIVED after a 7-day grace period."""
+    """Automatically moves a task from DONE to ARCHIVED after the grace period."""
 
     def execute(self, cli, task, current_state, new_status, filepath):
         if new_status == "DONE":
@@ -1014,10 +1189,11 @@ class AutoArchiveHook(PipelineHook):
                 return
 
             elapsed = datetime.now().timestamp() - done_at  # noqa: DTZ005
-            grace_period = 7 * 24 * 60 * 60  # 7 days in seconds
 
-            if elapsed >= grace_period:
+            if elapsed >= AUTO_CLEANUP_GRACE_PERIOD_SECONDS:
                 cli.log(
                     f"Grace period expired for task {task.metadata.get('Id')}. Archiving..."
                 )
-                cli.move(task.metadata.get("Id"), "ARCHIVED")
+                cli._move_logic(
+                    task.metadata.get("Id"), "ARCHIVED", force=True, yes=True
+                )

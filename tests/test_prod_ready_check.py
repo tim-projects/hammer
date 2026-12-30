@@ -42,6 +42,7 @@ class FakeCLI:
         self.during_validation = during_validation
         self.validations = []
         self.next_steps = []
+        self.logs = []
 
     def run_tool(self, tool_name=None, fix=False, cwd=None, script_path=None):
         self.validations.append(
@@ -70,7 +71,7 @@ class FakeCLI:
         raise RuntimeError(code)
 
     def log(self, message):
-        pass
+        self.logs.append(message)
 
 
 class ProdReadyCheckTest(unittest.TestCase):
@@ -87,7 +88,17 @@ class ProdReadyCheckTest(unittest.TestCase):
             f.write("base\n")
         with open(os.path.join(self.seed, "check.py"), "w", encoding="utf-8") as f:
             f.write("print('ok')\n")
-        git("add", "README.md", "check.py", cwd=self.seed)
+        with open(os.path.join(self.seed, "AGENTS.md"), "w", encoding="utf-8") as f:
+            f.write("base agents\n")
+        with open(
+            os.path.join(self.seed, "pyproject.toml"), "w", encoding="utf-8"
+        ) as f:
+            f.write(
+                '[tool.tasks_ai.repo]\ndefault_branch_commit_paths = ["AGENTS.md"]\n'
+            )
+        git(
+            "add", "README.md", "check.py", "AGENTS.md", "pyproject.toml", cwd=self.seed
+        )
         git("commit", "-m", "base", cwd=self.seed)
         git("init", "--bare", self.remote, cwd=self.seed)
         git("remote", "add", "origin", self.remote, cwd=self.seed)
@@ -122,6 +133,127 @@ class ProdReadyCheckTest(unittest.TestCase):
             for line in result.stdout.splitlines()
             if line.startswith("worktree ")
         }
+
+    def test_check_worktree_uses_source_repo_node_modules(self):
+        self.add_provisioning_change()
+        source_modules = os.path.join(self.repo, "node_modules")
+        os.makedirs(source_modules)
+        with open(os.path.join(source_modules, "marker"), "w", encoding="utf-8") as f:
+            f.write("source dependencies\n")
+        observed = {}
+
+        def during_validation():
+            worktree = cli.validations[-1][1]
+            link = os.path.join(worktree, "node_modules")
+            observed["is_symlink"] = os.path.islink(link)
+            observed["target"] = os.path.realpath(link)
+            observed["ignored"] = (
+                git(
+                    "check-ignore",
+                    "--quiet",
+                    "node_modules",
+                    cwd=worktree,
+                    check=False,
+                ).returncode
+                == 0
+            )
+
+        cli = FakeCLI(self.git, during_validation=during_validation)
+        ProdReadyCheckHook().execute(
+            cli, self.task, "PROVISIONING", "DONE", "/tmp/task"
+        )
+
+        self.assertTrue(observed["is_symlink"])
+        self.assertEqual(os.path.realpath(source_modules), observed["target"])
+        self.assertTrue(observed["ignored"])
+        self.assertTrue(
+            any("Prod check dependencies:" in message for message in cli.logs),
+            cli.logs,
+        )
+
+    def test_tasks_gitlink_conflict_is_resolved_from_target_side(self):
+        pointer_base = "1" * 40
+        pointer_target = "2" * 40
+        tasks_path = os.path.join(self.repo, ".tasks")
+        os.makedirs(tasks_path)
+        git("init", "-b", "tasks", cwd=tasks_path)
+        git("config", "user.email", "test@example.com", cwd=tasks_path)
+        git("config", "user.name", "Test User", cwd=tasks_path)
+        with open(os.path.join(tasks_path, "store.txt"), "w", encoding="utf-8") as f:
+            f.write("store\n")
+        git("add", "store.txt", cwd=tasks_path)
+        git("commit", "-m", "store", cwd=tasks_path)
+        tasks_head = git("rev-parse", "HEAD", cwd=tasks_path).stdout.strip()
+        git(
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            f"160000,{pointer_base},.tasks",
+            cwd=self.repo,
+        )
+        git("commit", "-m", "track task store", cwd=self.repo)
+        git("push", "origin", "main", cwd=self.repo)
+        git("checkout", "-b", "provisioning", cwd=self.repo)
+        git("rm", "--cached", ".tasks", cwd=self.repo)
+        git("commit", "-m", "delete task store pointer", cwd=self.repo)
+        git("checkout", "main", cwd=self.repo)
+        git(
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            f"160000,{pointer_target},.tasks",
+            cwd=self.repo,
+        )
+        git("commit", "-m", "move target task store pointer", cwd=self.repo)
+        git("push", "origin", "main", cwd=self.repo)
+        cli = FakeCLI(self.git)
+
+        ProdReadyCheckHook().execute(
+            cli, self.task, "PROVISIONING", "DONE", "/tmp/task"
+        )
+
+        self.assertEqual(1, len(cli.validations))
+        self.assertEqual(
+            pointer_target,
+            git(
+                "rev-parse",
+                "main:.tasks",
+                cwd=self.repo,
+            ).stdout.strip(),
+        )
+        self.assertEqual(
+            tasks_head,
+            git("rev-parse", "HEAD", cwd=tasks_path).stdout.strip(),
+        )
+        self.assertEqual(
+            " M .tasks\n",
+            git("status", "--porcelain", cwd=self.repo).stdout,
+        )
+        self.assertTrue(
+            any("resolved .tasks gitlink conflict" in message for message in cli.logs),
+            cli.logs,
+        )
+
+    def test_source_conflict_still_fails_closed(self):
+        self.add_provisioning_change()
+        git("checkout", "provisioning", cwd=self.repo)
+        with open(os.path.join(self.repo, "README.md"), "w", encoding="utf-8") as f:
+            f.write("provisioning version\n")
+        git("add", "README.md", cwd=self.repo)
+        git("commit", "-m", "conflicting source", cwd=self.repo)
+        git("checkout", "main", cwd=self.repo)
+        with open(os.path.join(self.repo, "README.md"), "w", encoding="utf-8") as f:
+            f.write("main version\n")
+        git("add", "README.md", cwd=self.repo)
+        git("commit", "-m", "conflicting target", cwd=self.repo)
+        git("push", "origin", "main", cwd=self.repo)
+
+        with self.assertRaises(RuntimeError) as caught:
+            ProdReadyCheckHook().execute(
+                FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
+            )
+
+        self.assertEqual("PROD_CHECK_FAILED", caught.exception.args[0])
 
     def test_red_check_leaves_main_and_worktrees_unchanged(self):
         self.add_provisioning_change()
@@ -222,22 +354,127 @@ class ProdReadyCheckTest(unittest.TestCase):
             any("hammer-prod-check-" in path for path in self.temp_worktrees())
         )
 
-    def test_dirty_shared_target_reports_required_cleanup(self):
+    def test_dirty_non_whitelisted_shared_target_fails_closed(self):
         self.add_provisioning_change()
+        dirty_path = os.path.join(self.repo, "README.md")
+        original = b"base\nlocal work\n"
+        with open(dirty_path, "wb") as f:
+            f.write(original)
         before = git("rev-parse", "main", cwd=self.repo).stdout.strip()
-        with open(os.path.join(self.repo, "README.md"), "a") as f:
-            f.write("local work\n")
-        cli = FakeCLI(self.git)
 
         with self.assertRaises(RuntimeError) as caught:
             ProdReadyCheckHook().execute(
-                cli, self.task, "PROVISIONING", "DONE", "/tmp/task"
+                FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
             )
 
         self.assertEqual("LOCAL_CHANGES_PRESENT", caught.exception.args[0])
         self.assertEqual(before, git("rev-parse", "main", cwd=self.repo).stdout.strip())
-        with open(os.path.join(self.repo, "README.md")) as f:
-            self.assertIn("local work", f.read())
+        with open(dirty_path, "rb") as f:
+            self.assertEqual(original, f.read())
+        self.assertEqual(
+            " M README.md\n",
+            git("status", "--porcelain", "--untracked-files=no", cwd=self.repo).stdout,
+        )
+
+    def test_dirty_whitelisted_shared_target_preserves_user_bytes(self):
+        self.add_provisioning_change()
+        dirty_path = os.path.join(self.repo, "AGENTS.md")
+        original = b"base agents\nlocal work\n"
+        with open(dirty_path, "wb") as f:
+            f.write(original)
+
+        ProdReadyCheckHook().execute(
+            FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
+        )
+
+        with open(dirty_path, "rb") as f:
+            self.assertEqual(original, f.read())
+        self.assertEqual(
+            " M AGENTS.md\n",
+            git("status", "--porcelain", "--untracked-files=no", cwd=self.repo).stdout,
+        )
+        self.assertEqual(
+            "base agents\n",
+            git("show", "main:AGENTS.md", cwd=self.repo).stdout,
+        )
+        self.assertNotEqual(
+            git("rev-parse", "main^", cwd=self.repo).stdout.strip(),
+            git("rev-parse", "main", cwd=self.repo).stdout.strip(),
+        )
+
+    def test_incoming_whitelist_allows_first_promotion_with_protected_dirt(self):
+        with open(
+            os.path.join(self.repo, "pyproject.toml"), "w", encoding="utf-8"
+        ) as f:
+            f.write("[tool.ruff]\n")
+        git("add", "pyproject.toml", cwd=self.repo)
+        git("commit", "-m", "remove bootstrap config", cwd=self.repo)
+        git("push", "origin", "main", cwd=self.repo)
+        self.add_provisioning_change()
+        git("checkout", "provisioning", cwd=self.repo)
+        with open(
+            os.path.join(self.repo, "pyproject.toml"), "w", encoding="utf-8"
+        ) as f:
+            f.write(
+                '[tool.tasks_ai.repo]\ndefault_branch_commit_paths = ["AGENTS.md"]\n'
+            )
+        git("add", "pyproject.toml", cwd=self.repo)
+        git("commit", "-m", "configure whitelist", cwd=self.repo)
+        git("checkout", "main", cwd=self.repo)
+        dirty_path = os.path.join(self.repo, "AGENTS.md")
+        original = b"base agents\nprotected local work\n"
+        with open(dirty_path, "wb") as f:
+            f.write(original)
+
+        ProdReadyCheckHook().execute(
+            FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
+        )
+
+        with open(dirty_path, "rb") as f:
+            self.assertEqual(original, f.read())
+        self.assertEqual(
+            " M AGENTS.md\n",
+            git("status", "--porcelain", "--untracked-files=no", cwd=self.repo).stdout,
+        )
+        self.assertEqual(
+            "base agents\n",
+            git("show", "main:AGENTS.md", cwd=self.repo).stdout,
+        )
+        self.assertIn(
+            "default_branch_commit_paths",
+            git("show", "main:pyproject.toml", cwd=self.repo).stdout,
+        )
+
+    def test_dirty_overlapping_shared_target_fails_before_history_change(self):
+        self.add_provisioning_change()
+        git("checkout", "provisioning", cwd=self.repo)
+        with open(os.path.join(self.repo, "AGENTS.md"), "a") as f:
+            f.write("provisioning change\n")
+        git("add", "AGENTS.md", cwd=self.repo)
+        git("commit", "-m", "overlap", cwd=self.repo)
+        git("checkout", "main", cwd=self.repo)
+        dirty_path = os.path.join(self.repo, "AGENTS.md")
+        original = b"base agents\nlocal work\n"
+        with open(dirty_path, "wb") as f:
+            f.write(original)
+        before = git("rev-parse", "main", cwd=self.repo).stdout.strip()
+
+        with self.assertRaises(RuntimeError) as caught:
+            ProdReadyCheckHook().execute(
+                FakeCLI(self.git), self.task, "PROVISIONING", "DONE", "/tmp/task"
+            )
+
+        self.assertEqual("LOCAL_CHANGES_PRESENT", caught.exception.args[0])
+        self.assertEqual(before, git("rev-parse", "main", cwd=self.repo).stdout.strip())
+        self.assertEqual(
+            before, git("rev-parse", "origin/main", cwd=self.repo).stdout.strip()
+        )
+        with open(dirty_path, "rb") as f:
+            self.assertEqual(original, f.read())
+        self.assertEqual(
+            " M AGENTS.md\n",
+            git("status", "--porcelain", "--untracked-files=no", cwd=self.repo).stdout,
+        )
 
     def test_concurrent_merge_completes_while_production_check_runs(self):
         self.add_provisioning_change()
@@ -575,7 +812,7 @@ class FakeMoveCLI:
         self.tasks_path = tasks_path
         self.task_path = task_path
         self.pipeline = SimpleNamespace(
-            get_allowed_transitions=lambda _task_type: {"PROVISIONING": ["DONE"]},
+            get_allowed_transitions_for_task=lambda _task: {"PROVISIONING": ["DONE"]},
             validate_gate=lambda *args: True,
             git_merge_transition=lambda *args, **kwargs: None,
         )

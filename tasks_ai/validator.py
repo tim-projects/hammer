@@ -90,6 +90,8 @@ PINNED_PYTEST_ARGS = [
     "tests/test_removed_surface_user.py",
     "tests/test_canonical_resolution.py",
     "tests/test_canonical_resolution_user.py",
+    "tests/test_doctor_duplicate_repair.py",
+    "tests/test_task_732_user_tests.py",
     "tests/test_tasks_modular.py",
     "tests/test_fixture_git.py",
     "tests/test_repository_check_commands.py",
@@ -103,6 +105,32 @@ def existing_pinned_pytest_args(project_root: str | Path) -> list[str]:
     if not (root / "tasks_ai" / "validator.py").is_file():
         return []
     return [path for path in PINNED_PYTEST_ARGS if (root / path).is_file()]
+
+
+def resolve_secondary_lint_tool(project_root: str | Path) -> str | None:
+    """Resolve unref from PATH, the project venv, or a canonical uv tool."""
+    cmd0 = shutil.which("unref")
+    if cmd0:
+        return cmd0
+
+    venv_bin = Path(project_root) / "venv" / "bin" / "unref"
+    if venv_bin.exists():
+        return str(venv_bin)
+
+    uv = shutil.which("uv")
+    if not uv:
+        return None
+    try:
+        tool_bin = subprocess.check_output(
+            [uv, "tool", "dir", "--bin"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+        ).strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    uv_bin = Path(tool_bin) / "unref"
+    return str(uv_bin) if uv_bin.exists() else None
 
 
 class Validator:
@@ -266,11 +294,7 @@ class Validator:
                 "repo.lint_secondary requires repo.lint to be set to 'ruff'."
             )
 
-        cmd0 = shutil.which("unref")
-        if not cmd0:
-            venv_bin = Path(self.project_root) / "venv" / "bin" / "unref"
-            if venv_bin.exists():
-                cmd0 = str(venv_bin)
+        cmd0 = resolve_secondary_lint_tool(self.project_root)
         if not cmd0:
             return {
                 "success": False,

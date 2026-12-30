@@ -94,7 +94,12 @@ class EpicTaskTypeTest(HammerTestBase):
         after = self.metadata(task["file"])
 
         self.assertEqual(payload["type"], "epic")
-        expected_metadata = {**before, "Ty": "epic"}
+        expected_metadata = {
+            **before,
+            "Ty": "epic",
+            "Wf": "epic-delivery-workflow",
+            "Wv": 1,
+        }
         self.assertEqual(after, expected_metadata)
         self.assertIn(task["file"], self.backlog_records())
         with open(history_before, encoding="utf-8") as handle:

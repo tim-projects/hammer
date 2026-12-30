@@ -70,6 +70,12 @@ if __name__ == "__main__":
     )
     list_p = subparsers.add_parser("list", help="List tasks.")
     list_p.add_argument("--all", action="store_true")
+    status_p = subparsers.add_parser(
+        "status", help="Report fast normalized board status for agents."
+    )
+    status_p.add_argument(
+        "--all", action="store_true", help="Include every canonical task."
+    )
     cur_p = subparsers.add_parser("current", help="Show active task.")
     cur_p.add_argument("filename", help="Task Id (or filename).")
     show_p = subparsers.add_parser(
@@ -120,7 +126,7 @@ if __name__ == "__main__":
         "-t",
         default="task",
         choices=CLI_TASK_TYPES,
-        help="Task type: task, issue, docs, or epic.",
+        help="Task type: task, code, issue, docs, epic, test, cyber, or goal.",
     )
     cr_p.add_argument("--priority", "-p", type=int, help="Priority (1=highest).")
     cr_p.add_argument(
@@ -158,7 +164,7 @@ if __name__ == "__main__":
         "--type",
         "-t",
         choices=CLI_TASK_TYPES,
-        help="Task type: task, issue, docs, or epic.",
+        help="Task type: task, code, issue, docs, epic, test, cyber, or goal.",
     )
     mod_p.add_argument("--title", help="New title.")
     mod_p.add_argument("--story", help="User story, or path to a file.")
@@ -228,11 +234,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Bypass exit gates (validation, guard). The bypass is recorded by the post-move hook and surfaces in `guard scan`.",
     )
-    del_p = subparsers.add_parser(
-        "delete", help="Permanently remove a task and its logs."
-    )
+    del_p = subparsers.add_parser("delete", help="Reject a task for automatic cleanup.")
     del_p.add_argument("filename")
-    del_p.add_argument("--confirm", help="Confirmation code.")
+    del_p.add_argument(
+        "--confirm", help="Refused: permanent deletion is automation-only."
+    )
     mnt_p = subparsers.add_parser("mount", help="Mount (create/open) a task worktree.")
     mnt_p.add_argument("id", help="Task Id.")
     rec_p = subparsers.add_parser(
@@ -375,6 +381,8 @@ if __name__ == "__main__":
         cli.mount(args.id)
     elif args.command == "list":
         cli.list(show_all=args.all)
+    elif args.command == "status":
+        cli.status(show_all=args.all)
     elif args.command == "current":
         cli.current(args.filename)
     elif args.command == "show":

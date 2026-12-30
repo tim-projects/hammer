@@ -143,26 +143,6 @@ class WorktreeManager:
     ) -> str | None:
         if branch is None:
             branch = str(task_id)
-        # A task branch must never materialize the central store in its
-        # worktree. Check the branch tree before git checks it out.
-        ref = branch
-        verify = self.git.run(
-            ["rev-parse", "--verify", ref], cwd=self.context.main_repo_root
-        )
-        if verify.returncode != 0:
-            ref = "HEAD"
-        tracked = self.git.run(
-            ["ls-tree", "-r", "--name-only", ref, "--", ".tasks"],
-            cwd=self.context.main_repo_root,
-        )
-        if tracked.returncode == 0 and tracked.stdout.strip():
-            if self.logger:
-                self.logger.error(
-                    "STORE_BRANCH_TRACKS_TASKS",
-                    branch=branch,
-                    store_path=os.path.join(self.worktrees_base, branch, ".tasks"),
-                )
-            return None
         # Check-and-create must be one transaction: two agents mounting at once
         # must not create the same branch concurrently.
         with store_lock(self.context):
@@ -184,16 +164,40 @@ class WorktreeManager:
                 return None
             os.makedirs(self.worktrees_base, exist_ok=True)
             worktree_path = os.path.join(self.worktrees_base, branch)
-            result = self.git.run(
-                ["worktree", "add", worktree_path, branch],
+            verify = self.git.run(
+                ["rev-parse", "--verify", f"refs/heads/{branch}"],
                 cwd=self.context.main_repo_root,
+                check=False,
             )
-            if result.returncode != 0:
-                create_branch = ["worktree", "add", "-b", branch, worktree_path]
-                if base_ref:
-                    create_branch.append(base_ref)
+            if verify.returncode == 0:
+                # A hand-made branch that tracks the store is unsafe to check out.
+                if self.git.ref_tracks_tasks(f"refs/heads/{branch}"):
+                    if self.logger:
+                        self.logger.error(
+                            "STORE_BRANCH_TRACKS_TASKS",
+                            branch=branch,
+                            store_path=os.path.join(
+                                self.worktrees_base, branch, ".tasks"
+                            ),
+                        )
+                    return None
                 result = self.git.run(
-                    create_branch,
+                    ["worktree", "add", worktree_path, branch],
+                    cwd=self.context.main_repo_root,
+                )
+            else:
+                base = base_ref or "HEAD"
+                clean_base = self.git.tasks_free_commit(base)
+                if not clean_base:
+                    if self.logger:
+                        self.logger.error(
+                            "STORE_BRANCH_SANITIZE_FAILED",
+                            branch=branch,
+                            base=base,
+                        )
+                    return None
+                result = self.git.run(
+                    ["worktree", "add", "-b", branch, worktree_path, clean_base],
                     cwd=self.context.main_repo_root,
                 )
             if result.returncode != 0:
@@ -231,9 +235,15 @@ class WorktreeManager:
     def list_worktrees(self) -> list[dict]:
         return self._task_worktrees()
 
-    def remove_task_worktree(self, task_id, force: bool = False) -> bool:
+    def remove_task_worktree(
+        self,
+        task_id,
+        force: bool = False,
+        delete_branch: bool = True,
+        worktree: dict | None = None,
+    ) -> bool:
         with store_lock(self.context):
-            entry = next(
+            entry = worktree or next(
                 (
                     item
                     for item in self._task_worktrees()
@@ -252,7 +262,7 @@ class WorktreeManager:
                     ["rev-parse", "--verify", branch], cwd=self.context.main_repo_root
                 )
                 branch_exists = verify.returncode == 0
-                if branch_exists:
+                if branch_exists and delete_branch:
                     merged = self.git.is_merged(branch, cwd=self.context.main_repo_root)
             if path and os.path.exists(path):
                 cmd = ["worktree", "remove"]
@@ -264,7 +274,8 @@ class WorktreeManager:
                     self.log(
                         f"Warning: Failed to remove worktree at '{path}': {result.stderr}"
                     )
-            if branch_exists:
+                    return False
+            if branch_exists and delete_branch:
                 if merged:
                     self.git.run(
                         ["branch", "-d", branch], cwd=self.context.main_repo_root

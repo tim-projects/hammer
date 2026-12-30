@@ -4,6 +4,7 @@ from ..constants import STATE_FOLDERS
 from ..file_manager import FM
 from ..libs.list_layout import render_table
 from ..utils import parse_filename, select_task_candidate
+from ..workflows import WorkflowError, workflow_for_metadata
 
 
 def run(cli, show_all=False):
@@ -28,6 +29,8 @@ def run(cli, show_all=False):
                 continue
             path = os.path.join(fp, item)
             if not os.path.isdir(path):
+                continue
+            if state == "REVIEW" and item.isdigit():
                 continue
 
             try:
@@ -61,6 +64,14 @@ def run(cli, show_all=False):
         tb = task.metadata.get("Br")
         task_id = task.metadata.get("Id")
 
+        try:
+            workflow = workflow_for_metadata(task.metadata)
+            workflow_name = workflow.identity
+            workflow_version = workflow.version
+        except WorkflowError:
+            workflow_name = None
+            workflow_version = None
+
         all_data.setdefault(state, []).append(
             {
                 "id": task_id,
@@ -68,6 +79,8 @@ def run(cli, show_all=False):
                 "file": item,
                 "type": tt,
                 "branch": tb,
+                "workflow": workflow_name,
+                "workflow_version": workflow_version,
                 "summary": summary,
                 "state": state,
             }
@@ -94,6 +107,8 @@ def run(cli, show_all=False):
                 continue
             path = os.path.join(fp, item)
             if not os.path.isdir(path):
+                continue
+            if state == "REVIEW" and item.isdigit():
                 continue
             try:
                 task = FM.load(path)

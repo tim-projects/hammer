@@ -12,6 +12,7 @@ from typing import cast
 
 from .cli_io import error, finish, log, next_step
 from .constants import (
+    AUTO_CLEANUP_GRACE_PERIOD_SECONDS,
     CURRENT_TASK_FILENAME,
     DEFAULT_BRANCH,
     STATE_FOLDERS,
@@ -43,6 +44,7 @@ from .pipeline_hooks import (
     ResearchGateHook,
     ReviewDiffHook,
     SaveProgressHook,
+    SecretScanHook,
     TaskRepairHook,
     TestingToReviewGateHook,
     ValidationHook,
@@ -130,6 +132,8 @@ class TasksCLI:
         )
         self.hook_registry.register_exit_hook("TESTING", TestingToReviewGateHook())
         self.hook_registry.register_exit_hook("STAGING", CleanWorkspaceHook())
+        self.hook_registry.register_exit_hook("STAGING", SecretScanHook())
+        self.hook_registry.register_exit_hook("PROVISIONING", SecretScanHook())
         self.hook_registry.register_enter_hook("PR", PRPatchRefreshHook())
 
         # Register ENTER hooks (Post-move actions)
@@ -271,7 +275,16 @@ class TasksCLI:
         if command and command not in VERSION_CHECK_EXEMPT_COMMANDS:
             self._check_store_version()
 
-        if os.path.exists(self.tasks_path) and command and command != "delete":
+        if os.path.exists(self.tasks_path) and command not in {"init", "restore"}:
+            from .move_recovery import recover_move_transactions
+
+            recover_move_transactions(self)
+
+        if (
+            os.path.exists(self.tasks_path)
+            and command
+            and command not in {"delete", "status"}
+        ):
             self._clear_delete_marks()
 
     def _check_store_version(self):
@@ -556,6 +569,24 @@ class TasksCLI:
         )
         return result
 
+    @staticmethod
+    def _transition_datetime(path, target_state):
+        log_path = os.path.join(path, "activity.log")
+        if not os.path.exists(log_path):
+            return None
+        with open(log_path, "r", encoding="utf-8") as handle:
+            lines = handle.readlines()
+        for line in reversed(lines):
+            if f"->{target_state}" not in line:
+                continue
+            legacy = re.search(r"- (\d{6} \d{2}:\d{2}):", line)
+            if legacy:
+                return datetime.strptime(legacy.group(1), "%y%m%d %H:%M")  # noqa: DTZ007
+            current = re.search(r"\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})", line)
+            if current:
+                return datetime.fromisoformat(current.group(1))
+        return None
+
     def _auto_archive(self):
         for state in ["DONE"]:
             folder = STATE_FOLDERS.get(state)
@@ -570,22 +601,36 @@ class TasksCLI:
                     continue
                 path = os.path.join(target_dir, item)
                 if os.path.isdir(path):
-                    log_path = os.path.join(path, "activity.log")
-                    if os.path.exists(log_path):
-                        with open(log_path, "r", encoding="utf-8") as f:
-                            lines = f.readlines()
-                        done_date = None
-                        for line in reversed(lines):
-                            if "->DONE" in line:
-                                match = re.search(r"- (\d{6} \d{2}:\d{2}):", line)
-                                if match:
-                                    done_date = datetime.strptime(  # noqa: DTZ007
-                                        match.group(1), "%y%m%d %H:%M"
-                                    )
-                                    break
-                        if done_date and (now - done_date) > timedelta(days=7):
-                            self.log(f"Auto-archiving: {item}")
-                            self._move_logic(item, "ARCHIVED", force=True, yes=False)
+                    done_date = self._transition_datetime(path, "DONE")
+                    if done_date and (now - done_date) > timedelta(
+                        seconds=AUTO_CLEANUP_GRACE_PERIOD_SECONDS
+                    ):
+                        self.log(f"Auto-archiving: {item}")
+                        self._move_logic(item, "ARCHIVED", force=True, yes=False)
+
+        self._auto_delete_expired_records()
+
+    def _auto_delete_expired_records(self):
+        grace_cutoff = datetime.now() - timedelta(  # noqa: DTZ005
+            seconds=AUTO_CLEANUP_GRACE_PERIOD_SECONDS
+        )
+        for state in ("ARCHIVED", "REJECTED"):
+            target_dir = os.path.join(self.tasks_path, STATE_FOLDERS[state])
+            if not os.path.exists(target_dir):
+                continue
+            for item in os.listdir(target_dir):
+                if item == ".gitkeep":
+                    continue
+                path = os.path.join(target_dir, item)
+                if not os.path.isdir(path):
+                    continue
+                state_date = self._transition_datetime(path, state)
+                if not state_date:
+                    continue
+                if state_date < grace_cutoff:
+                    self.log(f"Auto-deleting expired {state.lower()} record: {item}")
+                    shutil.rmtree(path)
+                    commit_task_paths(self, path, f"Del {item}")
 
     def _get_config(self, key=None):
         from .constants import load_config
@@ -699,7 +744,7 @@ class TasksCLI:
         # pre-commit hook
         with open(os.path.join(hook_dir, "pre-commit"), "w") as f:
             f.write(
-                f'#!/bin/bash\n\ntarget_branch=$(git rev-parse --abbrev-ref HEAD)\n{default_branch_snippet}\n\n# Allow the default branch plus the pipeline branches\nif [[ "$target_branch" == "$default_branch" || "$target_branch" == "staging" || "$target_branch" == "testing" || "$target_branch" == "provisioning" ]]; then\n    exit 0\nfi\n\n# Block non-conformant branch names\n# Convention: <id>-<type>-<title> or <id>-<STAGE>\nif [[ ! "$target_branch" =~ ^[0-9]+-(task|issue|docs|epic)-[a-zA-Z0-9-]+$ && ! "$target_branch" =~ ^[0-9]+-(PROGRESSING|TESTING|STAGING|PR)$ ]]; then\n    echo "❌ Branch name \'$target_branch\' does not conform to convention: <id>-<type>-<title>."\n    echo "Use \'hammer tasks create\' to create a conformant feature branch."\n    exit 1\nfi'
+                f'#!/bin/bash\n\ntarget_branch=$(git rev-parse --abbrev-ref HEAD)\n{default_branch_snippet}\n\n# Allow the default branch plus the pipeline branches\nif [[ "$target_branch" == "$default_branch" || "$target_branch" == "staging" || "$target_branch" == "testing" || "$target_branch" == "provisioning" ]]; then\n    exit 0\nfi\n\n# Block non-conformant branch names\n# Convention: <id>-<type>-<title> or <id>-<STAGE>\nif [[ ! "$target_branch" =~ ^[0-9]+-(task|code|issue|docs|epic|test|cyber|goal)-[a-zA-Z0-9-]+$ && ! "$target_branch" =~ ^[0-9]+-(PROGRESSING|TESTING|STAGING|PR)$ ]]; then\n    echo "❌ Branch name \'$target_branch\' does not conform to convention: <id>-<type>-<title>."\n    echo "Use \'hammer tasks create\' to create a conformant feature branch."\n    exit 1\nfi'
             )
         os.chmod(os.path.join(hook_dir, "pre-commit"), 0o755)
 
@@ -1044,6 +1089,11 @@ class TasksCLI:
             self._auto_archive()
         list_cmd.run(self, show_all=show_all)
 
+    def status(self, show_all=False):
+        from .commands import status as status_cmd
+
+        status_cmd.run(self, show_all=show_all)
+
     def show(self, filename, section=None, show_all=False):
         from .commands import show as show_cmd
 
@@ -1070,6 +1120,10 @@ class TasksCLI:
         checkpoint_cmd.run(self, filename)
 
     def create(self, title, task_type="task", priority=None, **kwargs):
+        # The task ID allocator is the sole source of truth for task IDs: a
+        # caller must never be able to supply a custom/numeric ID at creation.
+        if "id" in kwargs:
+            self.error("CUSTOM_TASK_ID_NOT_ALLOWED")
         from .commands import create as create_cmd
 
         create_cmd.run(self, title, task_type=task_type, priority=priority, **kwargs)
@@ -1111,6 +1165,9 @@ class TasksCLI:
         unlink_cmd.run(self, filename, blocked_by)
 
     def reconcile(self, target=None, all=False, dry_run=False):
+        from .move_recovery import recover_move_transactions
+
+        recover_move_transactions(self)
         if target:
             self.require_current_record(target)
         if not target and not all:
@@ -1174,10 +1231,10 @@ class TasksCLI:
                         main_sha
                         and branch_sha
                         and self._run_git(
-                            ["merge-base", branch_sha, default_branch],
+                            ["merge-base", "--is-ancestor", branch_sha, default_branch],
                             cwd=self.context.main_repo_root,
-                        ).stdout.strip()
-                        == main_sha
+                        ).returncode
+                        == 0
                     ):
                         candidates.append(
                             {
@@ -1233,17 +1290,17 @@ class TasksCLI:
                 if not default_branch:
                     print(f"⚠️ Skipping {branch}: no canonical 'main' branch found.")
                     continue
-                main_sha = self._run_git(
-                    ["rev-parse", default_branch], cwd=self.root
-                ).stdout.strip()
                 branch_sha = self._run_git(
                     ["rev-parse", branch], cwd=self.context.main_repo_root
                 ).stdout.strip()
-                merge_base = self._run_git(
-                    ["merge-base", branch_sha, default_branch],
-                    cwd=self.context.main_repo_root,
-                ).stdout.strip()
-                if merge_base == main_sha:
+                merged = (
+                    self._run_git(
+                        ["merge-base", "--is-ancestor", branch_sha, default_branch],
+                        cwd=self.context.main_repo_root,
+                    ).returncode
+                    == 0
+                )
+                if merged:
                     candidates.append(item)
                 else:
                     print(f"⚠️ Skipping {branch}: Not fully merged.")
