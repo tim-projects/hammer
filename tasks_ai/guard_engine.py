@@ -669,26 +669,6 @@ class GuardEngine:
         """Full anomaly report (read-only)."""
         return self._report()
 
-    def report_with_verdicts(self, requests):
-        """Refresh once, then return anomalies and per-task verdicts."""
-        conn = self.connect()
-        try:
-            self._ensure_schema(conn)
-            self.refresh(conn)
-            rows = conn.execute(
-                "SELECT code, task_id, detail FROM anomalies "
-                "ORDER BY code, task_id, detail"
-            ).fetchall()
-            findings = [dict(row) for row in rows]
-            for task_id, branch, from_state, to_state in requests:
-                findings.extend(
-                    finding
-                    for finding in self._lookup(conn, task_id, to_state, branch)
-                    if finding["code"] == "GUARD_BRANCH_MISSING"
-                )
-            return findings
-        finally:
-            conn.close()
 
     def rebuild(self):
         """Delete the cache, rebuild from scratch, return the anomaly report."""
