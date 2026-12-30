@@ -84,6 +84,10 @@ paths = ["tasks_ai/guard_engine.py"]
 used-names = ["staleness_warn_min", "_tasks_ref_object"]
 
 [[tool.unref.overrides]]
+paths = ["tasks_ai/config.py"]
+used-names = ["load_config", "get_config_value", "set_config_values"]
+
+[[tool.unref.overrides]]
 paths = ["tasks_ai/pipeline.py"]
 used-names = ["check_transition"]
 

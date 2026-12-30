@@ -19,15 +19,6 @@ def get_workflows(tasks_path):
     return cfg.get("workflows", {})
 
 
-def save_config(tasks_path, cfg):
-    config_path = os.path.join(tasks_path, "config.yaml")
-    try:
-        with open(config_path, "w") as f:
-            yaml.safe_dump(cfg, f)
-    except Exception:  # noqa: BLE001, S110
-        pass
-
-
 TASKS_DIR = ".tasks"
 TASKS_BRANCH = "tasks"
 DEFAULT_BRANCH = "main"
