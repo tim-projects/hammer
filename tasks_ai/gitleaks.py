@@ -2,7 +2,6 @@ import json
 import os
 import shutil
 import subprocess
-import tempfile
 from dataclasses import dataclass
 
 import tomllib
@@ -172,28 +171,6 @@ class GitleaksScanner:
             "GITLEAKS_SCAN_FAILED",
             "The Gitleaks scanner failed without a usable finding report.",
         )
-
-    @staticmethod
-    def snapshot_tree(repo_root, ref):
-        """Create a detached worktree snapshot for a tree-mode scan."""
-        temp_root = tempfile.mkdtemp(prefix="hammer-gitleaks-")
-        worktree_path = os.path.join(temp_root, "tree")
-        result = subprocess.run(
-            ["git", "worktree", "add", "--detach", worktree_path, ref],
-            cwd=repo_root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if result.returncode != 0:
-            shutil.rmtree(temp_root, ignore_errors=True)
-            raise GitleaksError(
-                "GITLEAKS_SCAN_FAILED",
-                "Could not create the Gitleaks scan snapshot.",
-            )
-        return temp_root, worktree_path
-
-    @staticmethod
     def _parse_findings(output):
         try:
             report = json.loads(output)
