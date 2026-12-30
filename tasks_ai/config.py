@@ -188,10 +188,6 @@ def _is_flow_mapping(node, text):
     return text[start:end].lstrip().startswith("{")
 
 
-def _is_empty_mapping(node):
-    return not node.value
-
-
 def _existing_targets(data, root, key_path):
     """Return existing representations of a logical path."""
     segments = tuple(key_path.split("."))
