@@ -121,8 +121,6 @@ class FakeGit:
     def get_default_branch(self):
         return "main"
 
-    def resolve_merge_source(self, default_branch):
-        return default_branch
 
     def tasks_free_commit(self, base_ref):
         return base_ref
