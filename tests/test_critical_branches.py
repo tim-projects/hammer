@@ -199,7 +199,9 @@ class CriticalBranchTestCase(unittest.TestCase):
         )
         service = GitService(context)
         wt = Worktrees()
-        wt.ensure_shared_worktree = lambda branch, base_ref=None: self.repo_dir if branch == "main" else None
+        wt.ensure_shared_worktree = lambda branch, base_ref=None: (
+            self.repo_dir if branch == "main" else None
+        )
         service._worktree_manager = wt
         task = types.SimpleNamespace(
             metadata={"Br": "449-task-critical-branches", "Id": "449"}
