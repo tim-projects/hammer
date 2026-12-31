@@ -19,6 +19,16 @@ class TestTasksAI(unittest.TestCase):
         self.addCleanup(cleanup_path, self.test_dir)
         self.dev_tasks_dir = tempfile.mkdtemp(prefix="hammer_tasks_")
         self.addCleanup(cleanup_dev_store, self.dev_tasks_dir)
+        # Save and restore HAMMER_DEV_TASKS_DIR so it doesn't leak into
+        # subsequent test files when run as a full suite (test isolation).
+        prev_env = os.environ.get("HAMMER_DEV_TASKS_DIR")
+        self.addCleanup(
+            lambda: (
+                os.environ.__setitem__("HAMMER_DEV_TASKS_DIR", prev_env)
+                if prev_env is not None
+                else os.environ.pop("HAMMER_DEV_TASKS_DIR", None)
+            )
+        )
         os.environ["HAMMER_DEV_TASKS_DIR"] = self.dev_tasks_dir
         self.repo_dir = os.path.join(self.test_dir, "repo")
         os.makedirs(self.repo_dir)
