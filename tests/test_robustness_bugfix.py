@@ -16,6 +16,16 @@ class TestRobustnessBugfix(unittest.TestCase):
         # another file's create.
         self.dev_tasks_dir = tempfile.mkdtemp(prefix="hammer_tasks_")
         self.addCleanup(cleanup_dev_store, self.dev_tasks_dir)
+        # Save and restore HAMMER_DEV_TASKS_DIR so it doesn't leak into
+        # subsequent test files when run as a full suite (cross-file isolation).
+        prev_env = os.environ.get("HAMMER_DEV_TASKS_DIR")
+        self.addCleanup(
+            lambda: (
+                os.environ.__setitem__("HAMMER_DEV_TASKS_DIR", prev_env)
+                if prev_env is not None
+                else os.environ.pop("HAMMER_DEV_TASKS_DIR", None)
+            )
+        )
         os.environ["HAMMER_DEV_TASKS_DIR"] = self.dev_tasks_dir
         self.repo_dir = os.path.join(self.test_dir, "repo")
         os.makedirs(self.repo_dir)
@@ -38,9 +48,6 @@ class TestRobustnessBugfix(unittest.TestCase):
         # version by hand: the CLI must never stamp an old store on its own.
         with open(os.path.join(self.dev_tasks_dir, "config.yaml"), "w") as handle:
             json.dump({"store_version": 1}, handle)
-
-    def tearDown(self):
-        os.environ.pop("HAMMER_DEV_TASKS_DIR", None)
 
     def test_corrupted_meta_json_does_not_crash_cli(self):
         # Create a task
