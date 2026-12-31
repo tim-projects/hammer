@@ -86,6 +86,85 @@ def find_project_root(start_path=None):
 ROOT = find_project_root()
 
 
+def _get_cache_path() -> str:
+    """Return path to the per-tool check cache file.
+
+    Stored outside the git working tree (in a hash-based subdirectory of
+    the system cache) so it never appears as an uncommitted change and
+    never blocks task promotions. Keyed by project path so different
+    repos get independent caches.
+    """
+    import hashlib
+
+    cache_root = os.path.expanduser("~/.cache/tasks-ai")
+    project_hash = hashlib.sha256(ROOT.encode()).hexdigest()[:12]
+    return os.path.join(cache_root, project_hash, ".check_cache")
+
+
+def _get_project_hash() -> str:
+    """Return short git HEAD hash for cache invalidation on code changes."""
+    try:
+        return (
+            subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], stderr=subprocess.DEVNULL
+            )
+            .decode()
+            .strip()[:12]
+        )
+    except (subprocess.CalledProcessError, OSError):
+        return ""
+
+
+def _load_cache() -> dict:
+    """Load the per-tool check cache, returning empty dict if missing/invalid."""
+    cache_path = _get_cache_path()
+    if not os.path.exists(cache_path):
+        return {}
+    try:
+        with open(cache_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (json.JSONDecodeError, OSError):
+        return {}
+
+
+def _save_cache(cache: dict) -> None:
+    """Persist the per-tool check cache atomically."""
+    cache_path = _get_cache_path()
+    tmp_path = cache_path + ".tmp"
+    try:
+        os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(cache, f, indent=2)
+        os.replace(tmp_path, cache_path)
+    except OSError:
+        try:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+        except OSError:
+            pass
+
+
+def _is_cached_pass(cache: dict, tool_type: str, project_hash: str) -> bool:
+    """Check if a tool type has a cached passing result for the current project hash."""
+    if cache.get("project_hash") != project_hash:
+        return False
+    results = cache.get("results", {})
+    entry = results.get(tool_type)
+    return isinstance(entry, dict) and entry.get("success") is True
+
+
+def _record_cache_result(
+    cache: dict, tool_type: str, success: bool, tool: str, exit_code: int
+) -> None:
+    """Record a tool result in the cache dict."""
+    results = cache.setdefault("results", {})
+    results[tool_type] = {
+        "success": success,
+        "tool": tool,
+        "exit_code": exit_code,
+    }
+
+
 def load_config(dev=False):
     project_root = find_project_root()
     # Prioritize project_root/.tasks/config.yaml (or HAMMER_DEV_TASKS_DIR/config.yaml if dev or env var set), then project_root/pyproject.toml
@@ -403,7 +482,15 @@ def run_secondary_lint(config, project_root, primary_tool):
     }
 
 
-def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=False):
+def run_check(
+    tool_type,
+    fix=False,
+    as_json=False,
+    dev=False,
+    auto_fix_ruff=False,
+    cache=None,
+    project_hash="",
+):
     sys.stderr.flush()
     config = load_config(dev)
     sys.stderr.flush()
@@ -741,16 +828,32 @@ def run_check(tool_type, fix=False, as_json=False, dev=False, auto_fix_ruff=Fals
                 "\n⚠️ Do not bypass the tool - fix the actual code issues, not the validation config."
             )
 
+    # Record result in per-tool cache (managed internally)
+    cache = _load_cache()
+    _record_cache_result(cache, tool_type, success, tool, exit_code)
+    _save_cache(cache)
+
     return exit_code
 
 
 def run_all(fix=False, as_json=False, dev=False, force=False):
     results = {}
     total_code = 0
+    cache = {} if force else _load_cache()
+    project_hash = _get_project_hash()
+    skipped = []
+
     for check in ["lint", "test", "typecheck", "format", "debug"]:
         if check == "debug":
             code = run_debug_check(fix, as_json, dev)
         else:
+            # Skip cached passes unless --force (run_all only reads cache, never writes)
+            if not force and _is_cached_pass(cache, check, project_hash):
+                if not as_json:
+                    print(f"⏭️  {check}: cached pass (use --force to re-run)")
+                results[check] = 0
+                skipped.append(check)
+                continue
             code = run_check(
                 check,
                 fix,
@@ -763,6 +866,8 @@ def run_all(fix=False, as_json=False, dev=False, force=False):
             total_code = 1
 
     if not as_json:
+        if skipped:
+            print(f"Skipped cached passes: {', '.join(skipped)}")
         print("\n" + "=" * 40)
         all_passed = total_code == 0
         if all_passed:
