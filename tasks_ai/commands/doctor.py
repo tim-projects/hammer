@@ -156,9 +156,11 @@ def _select_canonical(cli, candidates):
     pool = active if active else consistent
 
     # Pick the reconciled copy: latest pipeline stage, then newest history.
-    key = lambda c: (STATE_RANK.get(c[0], -1), _task_record_mtime(c[1]))
-    best_key = max(key(c) for c in pool)
-    winners = [c for c in pool if key(c) == best_key]
+    def sort_key(c):
+        return (STATE_RANK.get(c[0], -1), _task_record_mtime(c[1]))
+
+    best_key = max(sort_key(c) for c in pool)
+    winners = [c for c in pool if sort_key(c) == best_key]
     if len(winners) > 1:
         return None, [], "ambiguous: tied stage and history evidence"
     canonical = winners[0]
