@@ -635,6 +635,29 @@ class ProdReadyCheckHook(PipelineHook):
                         f"{source_node_modules}"
                     )
 
+                # Symlink worker/node_modules if present (for web worker projects)
+                source_worker_node_modules = os.path.join(
+                    repo_root, "worker", "node_modules"
+                )
+                check_worker_node_modules = os.path.join(
+                    worktree_path, "worker", "node_modules"
+                )
+                if os.path.isdir(source_worker_node_modules) and not os.path.lexists(
+                    check_worker_node_modules
+                ):
+                    os.makedirs(
+                        os.path.dirname(check_worker_node_modules), exist_ok=True
+                    )
+                    os.symlink(
+                        source_worker_node_modules,
+                        check_worker_node_modules,
+                        target_is_directory=True,
+                    )
+                    cli.log(
+                        f"Prod check dependencies: {check_worker_node_modules} -> "
+                        f"{source_worker_node_modules}"
+                    )
+
                 result = cli.run_tool(
                     "all",
                     cwd=worktree_path,
