@@ -828,9 +828,10 @@ def run_check(
                 "\n⚠️ Do not bypass the tool - fix the actual code issues, not the validation config."
             )
 
-    # Record result in per-tool cache
-    if cache is not None:
-        _record_cache_result(cache, tool_type, success, tool, exit_code)
+    # Record result in per-tool cache (managed internally)
+    cache = _load_cache()
+    _record_cache_result(cache, tool_type, success, tool, exit_code)
+    _save_cache(cache)
 
     return exit_code
 
@@ -846,7 +847,7 @@ def run_all(fix=False, as_json=False, dev=False, force=False):
         if check == "debug":
             code = run_debug_check(fix, as_json, dev)
         else:
-            # Skip cached passes unless --force
+            # Skip cached passes unless --force (run_all only reads cache, never writes)
             if not force and _is_cached_pass(cache, check, project_hash):
                 if not as_json:
                     print(f"⏭️  {check}: cached pass (use --force to re-run)")
@@ -859,16 +860,10 @@ def run_all(fix=False, as_json=False, dev=False, force=False):
                 as_json,
                 dev,
                 auto_fix_ruff=check == "lint",
-                cache=cache,
-                project_hash=project_hash,
             )
         results[check] = code
         if code != 0:
             total_code = 1
-
-    # Persist cache after all checks run
-    if not force:
-        _save_cache(cache)
 
     if not as_json:
         if skipped:
