@@ -89,10 +89,16 @@ ROOT = find_project_root()
 def _get_cache_path() -> str:
     """Return path to the per-tool check cache file.
 
-    Stored inside .tasks/ so it is gitignored and never appears as an
-    uncommitted change in worktrees (which would block promotions).
+    Stored outside the git working tree (in a hash-based subdirectory of
+    the system cache) so it never appears as an uncommitted change and
+    never blocks task promotions. Keyed by project path so different
+    repos get independent caches.
     """
-    return os.path.join(ROOT, ".tasks", ".check_cache")
+    import hashlib
+
+    cache_root = os.path.expanduser("~/.cache/tasks-ai")
+    project_hash = hashlib.sha256(ROOT.encode()).hexdigest()[:12]
+    return os.path.join(cache_root, project_hash, ".check_cache")
 
 
 def _get_project_hash() -> str:
