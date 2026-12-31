@@ -87,8 +87,12 @@ ROOT = find_project_root()
 
 
 def _get_cache_path() -> str:
-    """Return path to the per-tool check cache file."""
-    return os.path.join(ROOT, ".check_cache")
+    """Return path to the per-tool check cache file.
+
+    Stored inside .tasks/ so it is gitignored and never appears as an
+    uncommitted change in worktrees (which would block promotions).
+    """
+    return os.path.join(ROOT, ".tasks", ".check_cache")
 
 
 def _get_project_hash() -> str:
@@ -122,6 +126,7 @@ def _save_cache(cache: dict) -> None:
     cache_path = _get_cache_path()
     tmp_path = cache_path + ".tmp"
     try:
+        os.makedirs(os.path.dirname(cache_path), exist_ok=True)
         with open(tmp_path, "w", encoding="utf-8") as f:
             json.dump(cache, f, indent=2)
         os.replace(tmp_path, cache_path)
