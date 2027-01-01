@@ -105,7 +105,12 @@ def existing_pinned_pytest_args(project_root: str | Path) -> list[str]:
     root = Path(project_root)
     if not (root / "tasks_ai" / "validator.py").is_file():
         return []
-    return [path for path in PINNED_PYTEST_ARGS if (root / path).is_file()]
+    found = [path for path in PINNED_PYTEST_ARGS if (root / path).is_file()]
+    if not found:
+        # No test files in this checkout (e.g. sandbox without tests/).
+        # Pin rootdir to prevent pytest from escaping to a parent checkout.
+        return ["--rootdir", str(root)]
+    return found
 
 
 def resolve_secondary_lint_tool(project_root: str | Path) -> str | None:

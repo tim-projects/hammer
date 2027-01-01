@@ -133,7 +133,7 @@ class HammerTestBase(unittest.TestCase):
         if os.path.exists(tasks_clone_path):
             shutil.rmtree(tasks_clone_path)
         project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        for rel in ("hammer", "tasks.py"):
+        for rel in ("hammer", "tasks.py", "check.py"):
             shutil.copy2(
                 os.path.join(project_root, rel), os.path.join(self.repo_path, rel)
             )
