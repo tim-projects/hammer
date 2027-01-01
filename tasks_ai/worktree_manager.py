@@ -380,6 +380,12 @@ class WorktreeManager:
         delete_branch: bool = True,
         worktree: dict | None = None,
     ) -> bool:
+        # Same transaction shape as create: prune can rewrite the manifest while
+        # another agent is mid-mount, losing a freshly written entry.
+        #
+        # `delete_branch=False` preserves the local branch (merged or not) so a
+        # completed task can still be archived; the archive hook deletes the
+        # preserved branch once `is_merged` passes and no worktree remains.
         with store_lock(self.context):
             entry = worktree or next(
                 (
