@@ -4,7 +4,12 @@ import tempfile
 from datetime import datetime
 
 from .cli_errors import PipelineDirtyTarget, PipelineMergeConflict, PipelinePushError
-from .constants import CURRENT_TASK_FILENAME, STATE_FOLDERS, load_config
+from .constants import (
+    AUTO_CLEANUP_GRACE_PERIOD_SECONDS,
+    CURRENT_TASK_FILENAME,
+    STATE_FOLDERS,
+    load_config,
+)
 from .gitleaks import GitleaksError, GitleaksScanner, GitleaksUnavailable
 from .guard_engine import GuardEngine, GuardUnavailable
 from .hooks import PipelineHook
@@ -505,6 +510,41 @@ class ProdReadyCheckHook(PipelineHook):
                 ["rev-parse", "provisioning"], cwd=repo_root, check=False
             ).stdout.strip()
 
+            # Fail closed on a dirty default-branch target before the
+            # expensive production validation runs: unrelated changes in the
+            # default-branch checkout are preserved, never committed here.
+            # Gitlink paths (.tasks) are handled by resolve_tasks_gitlink_conflict
+            # and are excluded from this check.
+            default_branch = cli.git.get_default_branch()
+            dirty_paths = cli.git._dirty_tracked_paths(repo_root)
+            if dirty_paths:
+                whitelist = set(cli.git._default_branch_commit_paths(repo_root))
+                whitelist.update(
+                    cli.git._default_branch_commit_paths(
+                        repo_root, config_ref="provisioning"
+                    )
+                )
+                # Exclude gitlink paths (submodule pointers) — they are resolved
+                # by resolve_tasks_gitlink_conflict, not blocked as dirty targets.
+                gitlink_paths = cli.git.run(
+                    ["ls-files", "--stage"], cwd=repo_root, check=False
+                ).stdout
+                gitlink_names = {
+                    line.split("\t")[-1]
+                    for line in gitlink_paths.splitlines()
+                    if line.startswith("160000")
+                }
+                dirty_paths = sorted(set(dirty_paths) - gitlink_names)
+                non_whitelisted = sorted(set(dirty_paths) - whitelist)
+                if non_whitelisted:
+                    cli.next_step(
+                        "DIRTY_MERGE_TARGET",
+                        task_id=task_id,
+                        branch=default_branch,
+                        paths=", ".join(non_whitelisted),
+                    )
+                    return
+
             if not cli.git.is_ancestor("provisioning", base_ref, repo_root):
                 lock_fd = acquire_nonblocking_lock(lock_path)
                 if lock_fd is None:
@@ -539,13 +579,84 @@ class ProdReadyCheckHook(PipelineHook):
                     check=False,
                 )
                 if merge.returncode != 0:
-                    cli.git.run(["merge", "--abort"], cwd=worktree_path, check=False)
-                    cli.next_step(
-                        "PROD_CHECK_FAILED",
-                        task_id=task_id,
-                        detail=merge.stderr.strip() or "Provisioning merge failed",
+                    if cli.git.resolve_tasks_gitlink_conflict(worktree_path):
+                        cli.log("Prod check: resolved .tasks gitlink conflict")
+                        commit = cli.git.run(
+                            ["commit", "--no-edit"],
+                            cwd=worktree_path,
+                            check=False,
+                        )
+                        if commit.returncode == 0:
+                            merge = commit
+                    if merge.returncode != 0:
+                        cli.git.run(
+                            ["merge", "--abort"], cwd=worktree_path, check=False
+                        )
+                        cli.next_step(
+                            "PROD_CHECK_FAILED",
+                            task_id=task_id,
+                            detail=merge.stderr.strip() or "Provisioning merge failed",
+                        )
+                        return
+
+                source_node_modules = os.path.join(repo_root, "node_modules")
+                check_node_modules = os.path.join(worktree_path, "node_modules")
+                if os.path.isdir(source_node_modules) and not os.path.lexists(
+                    check_node_modules
+                ):
+                    os.symlink(
+                        source_node_modules,
+                        check_node_modules,
+                        target_is_directory=True,
                     )
-                    return
+                    common_dir = cli.git.run(
+                        ["rev-parse", "--git-common-dir"],
+                        cwd=repo_root,
+                        check=False,
+                    ).stdout.strip()
+                    if common_dir:
+                        if not os.path.isabs(common_dir):
+                            common_dir = os.path.join(repo_root, common_dir)
+                        exclude_path = os.path.join(
+                            os.path.abspath(common_dir), "info", "exclude"
+                        )
+                        os.makedirs(os.path.dirname(exclude_path), exist_ok=True)
+                        existing = ""
+                        if os.path.exists(exclude_path):
+                            with open(exclude_path, encoding="utf-8") as f:
+                                existing = f.read()
+                        if "node_modules" not in existing.splitlines():
+                            with open(exclude_path, "a", encoding="utf-8") as f:
+                                if existing and not existing.endswith("\n"):
+                                    f.write("\n")
+                                f.write("node_modules\n")
+                    cli.log(
+                        f"Prod check dependencies: {check_node_modules} -> "
+                        f"{source_node_modules}"
+                    )
+
+                # Symlink worker/node_modules if present (for web worker projects)
+                source_worker_node_modules = os.path.join(
+                    repo_root, "worker", "node_modules"
+                )
+                check_worker_node_modules = os.path.join(
+                    worktree_path, "worker", "node_modules"
+                )
+                if os.path.isdir(source_worker_node_modules) and not os.path.lexists(
+                    check_worker_node_modules
+                ):
+                    os.makedirs(
+                        os.path.dirname(check_worker_node_modules), exist_ok=True
+                    )
+                    os.symlink(
+                        source_worker_node_modules,
+                        check_worker_node_modules,
+                        target_is_directory=True,
+                    )
+                    cli.log(
+                        f"Prod check dependencies: {check_worker_node_modules} -> "
+                        f"{source_worker_node_modules}"
+                    )
 
                 result = cli.run_tool(
                     "all",
@@ -591,6 +702,7 @@ class ProdReadyCheckHook(PipelineHook):
                         pull=False,
                         expected_source=provisioning_sha,
                         expected_target=base,
+                        tolerate_tasks_gitlink_conflict=True,
                     )
                 except PipelineDirtyTarget as exc:
                     cli.next_step(
@@ -713,7 +825,14 @@ class ArchivedCommitHook(PipelineHook):
                 cli.error("BRANCH_NOT_MERGED", branch=branch)
 
             if cli.git.worktrees.has_worktree(task_id):
-                cli.git.worktrees.remove_task_worktree(task_id, force=True)
+                removed = cli.git.worktrees.remove_task_worktree(task_id, force=True)
+                if not removed:
+                    cli.error(
+                        "WORKTREE_REMOVE_FAILED",
+                        task_id=task_id,
+                        branch=branch,
+                        detail="Git refused to remove the task worktree",
+                    )
                 cli.console("worktree", "remove", f"task {task_id}")
             else:
                 cli.console("worktree", "skip", f"no worktree for task {task_id}")
@@ -1119,7 +1238,7 @@ class DoneAtHook(PipelineHook):
 
 
 class AutoArchiveHook(PipelineHook):
-    """Automatically moves a task from DONE to ARCHIVED after a 7-day grace period."""
+    """Automatically moves a task from DONE to ARCHIVED after the grace period."""
 
     def execute(self, cli, task, current_state, new_status, filepath):
         if new_status == "DONE":
@@ -1128,10 +1247,11 @@ class AutoArchiveHook(PipelineHook):
                 return
 
             elapsed = datetime.now().timestamp() - done_at  # noqa: DTZ005
-            grace_period = 7 * 24 * 60 * 60  # 7 days in seconds
 
-            if elapsed >= grace_period:
+            if elapsed >= AUTO_CLEANUP_GRACE_PERIOD_SECONDS:
                 cli.log(
                     f"Grace period expired for task {task.metadata.get('Id')}. Archiving..."
                 )
-                cli.move(task.metadata.get("Id"), "ARCHIVED")
+                cli._move_logic(
+                    task.metadata.get("Id"), "ARCHIVED", force=True, yes=True
+                )

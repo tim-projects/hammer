@@ -13,7 +13,7 @@ Expected workflow prerequisites and workflow stalls are not genuine errors. When
 ```
 
 ### 🏗️ Pipeline Structure
-The Pipeline consists of sequential Stages (BACKLOG -> READY -> PROGRESSING -> TESTING -> REVIEW -> STAGING -> DONE -> ARCHIVED). `DONE` is the agent completion point. `ARCHIVED` is a cleanup-only terminal state used by the automated archival process after its grace period, unless an operator explicitly requests immediate archival.
+The Pipeline consists of sequential Stages (BACKLOG -> READY -> PROGRESSING -> TESTING -> REVIEW -> STAGING -> DONE -> ARCHIVED). `DONE` is the agent completion point. `ARCHIVED` is a cleanup-only terminal state used by the automated archival process after its grace period.
 
 * **Automation Engine:** The mechanism that executes the Pipeline.
 * **Automation Rule:** The Automation Engine will chain all Jobs within a Stage automatically.
@@ -59,7 +59,7 @@ Run `./hammer tasks --help` to discover the interface, JSON schemas, and operati
    - Note: Tasks can move from `REVIEW`, `ARCHIVED`, or `REJECTED` back to `PROGRESSING` if further work is required.
 7. **Completion and archival**:
    - Stop the agent workflow when the task reaches `DONE`; do not manually move a normally completed task to `ARCHIVED`.
-   - `ARCHIVED` is reserved for automated cleanup after the grace period, or for an explicit operator request to archive immediately.
+   - `ARCHIVED` is reserved for automated cleanup after the grace period. Manual archive and permanent delete requests are refused.
    - Automated archival confirms the worktree branch is merged to main before removing the worktree and local branch.
    - If the code was intentionally not merged, move the task to `REJECTED` instead.
 
@@ -108,7 +108,7 @@ Each task operates in a dedicated git worktree for isolation. Worktrees are crea
 | `./hammer tasks --dev init` | Initialize isolated dev environment (store in /tmp/.tasks, git in /tmp/.tasks-repo) |
 | `./hammer tasks --dev <cmd>` | Run any task command in isolated /tmp/.tasks; no ref in the real repo changes |
 | `./hammer tasks move <id> <state>` | Move task to new state (use comma-separated for multi-step) |
-| `./hammer tasks move <id> ARCHIVED -y` | Operator-only immediate archive and cleanup (normally automated after the grace period) |
+| `./hammer tasks move <id> ARCHIVED -y` | Refused: ARCHIVED is assigned automatically after the grace period |
 | `./hammer tasks modify <id> --plan "1. Step"` | Update task fields |
 | `./hammer tasks modify <id> --criteria /tmp/c.md` | Long-form flags (`--story --tech --criteria --plan --repro --notes`, also on `create`) accept a file path; its contents are used |
 | `./hammer tasks modify <id> --research "<findings>"` | Record the research pass (required gate: BACKLOG -> READY) |
