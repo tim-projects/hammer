@@ -8,10 +8,7 @@ manual operator action, so this module deliberately provides no migration
 path.
 """
 
-import os
-
-import yaml
-
+from .config import set_config_values
 from .constants import load_config
 
 APP_VERSION = "1.0.0"
@@ -50,13 +47,4 @@ def write_store_version(tasks_path):
     """Stamp the store with the current version; True when it wrote."""
     if store_version(tasks_path) == STORE_VERSION:
         return False
-    cfg = load_config(tasks_path)
-    if not isinstance(cfg, dict):
-        cfg = {}
-    cfg[STORE_VERSION_KEY] = STORE_VERSION
-    try:
-        with open(os.path.join(tasks_path, "config.yaml"), "w") as handle:
-            yaml.safe_dump(cfg, handle)
-    except OSError:
-        return False
-    return True
+    return set_config_values(tasks_path, {STORE_VERSION_KEY: STORE_VERSION})

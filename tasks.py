@@ -234,11 +234,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Bypass exit gates (validation, guard). The bypass is recorded by the post-move hook and surfaces in `guard scan`.",
     )
-    del_p = subparsers.add_parser(
-        "delete", help="Permanently remove a task and its logs."
-    )
+    del_p = subparsers.add_parser("delete", help="Reject a task for automatic cleanup.")
     del_p.add_argument("filename")
-    del_p.add_argument("--confirm", help="Confirmation code.")
+    del_p.add_argument(
+        "--confirm", help="Refused: permanent deletion is automation-only."
+    )
     mnt_p = subparsers.add_parser("mount", help="Mount (create/open) a task worktree.")
     mnt_p.add_argument("id", help="Task Id.")
     rec_p = subparsers.add_parser(
@@ -280,7 +280,7 @@ if __name__ == "__main__":
     )
     check_p = subparsers.add_parser("check", help="Run validation checks.")
     check_p.add_argument(
-        "command",
+        "check_command",
         nargs="?",
         choices=["lint", "test", "typecheck", "format", "debug", "all"],
         help="Specific check to run.",
@@ -434,10 +434,10 @@ if __name__ == "__main__":
             checks_to_run.append("format")
         if args.debug:
             checks_to_run.append("debug")
-        if args.all or (not checks_to_run and args.command == "all"):
+        if args.all or (not checks_to_run and args.check_command == "all"):
             checks_to_run = ["all"]
-        elif args.command:
-            checks_to_run = [args.command]
+        elif args.check_command:
+            checks_to_run = [args.check_command]
         exit_code = 0
         for c in checks_to_run:
             if c == "all":

@@ -111,6 +111,18 @@
     "message": "Commit or stash tracked changes on {branch} before retrying: {paths}.",
     "hint": "WHAT: Target branch '{branch}' has tracked local changes: {paths}.\nWHY: A shared merge cannot safely roll back without destroying those changes.\nHOW: Commit or stash the tracked changes, then retry the promotion.\nCONSEQUENCE: The merge was not attempted."
   },
+  "GITLEAKS_VERSION_UNSUPPORTED": {
+    "message": "Use the supported Gitleaks 8.30.1 version for task {task_id}.",
+    "hint": "WHAT: {detail}.\nWHY: Hammer supports one pinned Gitleaks version so scan behavior stays reproducible.\nHOW: Install Gitleaks 8.30.1 from https://github.com/gitleaks/gitleaks/releases at ~/tools/gitleaks/gitleaks, then retry.\nCONSEQUENCE: Promotion halted without changing the target branch."
+  },
+  "GITLEAKS_SCAN_FAILED": {
+    "message": "Fix the Gitleaks scan failure for task {task_id}: {detail}.",
+    "hint": "WHAT: The Gitleaks scan did not complete.\nWHY: An incomplete scan cannot prove that credentials are absent.\nHOW: Run '~/tools/gitleaks/gitleaks version' and verify the repository configuration, then retry the promotion.\nCONSEQUENCE: Promotion halted without changing the target branch."
+  },
+  "GITLEAKS_SECRET_DETECTED": {
+    "message": "Remove {count} detected secret(s) from the {scope} for task {task_id}.",
+    "hint": "WHAT: Gitleaks detected {count} finding(s) in the {scope}; rules: {rules}.\nWHY: Credentials must not enter PR or main.\nHOW: Revoke or rotate the credential, remove it from the affected history or tree, and retry. If the value is a documented false positive, add a narrow Gitleaks allowlist in .gitleaks.toml.\nCONSEQUENCE: Promotion halted without changing the target branch."
+  },
   "PROD_CHECK_IN_FLIGHT": {
     "message": "Wait for the production check already running for task {task_id}, then retry the DONE promotion.",
     "hint": "WHAT: Another production check is already in flight.\nWHY: The shared provisioning merge can be validated by only one check at a time.\nHOW: Wait for the running check to finish, then retry the DONE promotion.\nCONSEQUENCE: This task remains in PROVISIONING."

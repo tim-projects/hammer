@@ -59,7 +59,8 @@ class WorktreeLocalPromotionTest(unittest.TestCase):
         )
         service = GitService(context)
         service._worktree_manager = types.SimpleNamespace(
-            get_worktree_path=lambda task_id: worktrees.get(str(task_id))
+            get_worktree_path=lambda task_id: worktrees.get(str(task_id)),
+            ensure_shared_worktree=lambda branch, base_ref=None: self.repo,
         )
         return service
 

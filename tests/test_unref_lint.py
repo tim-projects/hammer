@@ -4,6 +4,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from tasks_ai.constants import ALLOWED_CONFIG_KEYS
@@ -112,7 +113,7 @@ class TestOptionalUnrefLint(unittest.TestCase):
             with (
                 patch(
                     "tasks_ai.validator.shutil.which",
-                    side_effect=["/usr/bin/ruff", None],
+                    side_effect=["/usr/bin/ruff", None, None],
                 ),
                 patch("tasks_ai.validator.subprocess.run", return_value=ruff),
             ):
@@ -122,6 +123,152 @@ class TestOptionalUnrefLint(unittest.TestCase):
         self.assertEqual(result["exit_code"], 127)
         self.assertIn("Tool 'unref' not found", result["secondary_stdout"])
         self.assertIn("repo.lint_secondary", result["secondary_stdout"])
+
+    def test_enabled_unref_resolves_from_canonical_uv_tool(self):
+        validator = self.validator("unref")
+        ruff = completed(["ruff"], stdout="[]")
+        unref = completed(["unref"], stdout="unused-function")
+
+        with tempfile.TemporaryDirectory() as project_root:
+            validator.project_root = project_root
+            tool_bin = Path(project_root) / "uv-bin"
+            tool_bin.mkdir()
+            canonical_unref = tool_bin / "unref"
+            canonical_unref.write_text("#!/bin/sh\nexit 0\n")
+            canonical_unref.chmod(0o755)
+
+            with (
+                patch(
+                    "tasks_ai.validator.shutil.which",
+                    side_effect=["/usr/bin/ruff", None, "/usr/local/bin/uv"],
+                ),
+                patch(
+                    "tasks_ai.validator.subprocess.check_output",
+                    return_value=f"{tool_bin}\n",
+                ),
+                patch(
+                    "tasks_ai.validator.subprocess.run",
+                    side_effect=[ruff, unref],
+                ) as run,
+            ):
+                result = validator.run_check("lint")
+
+        self.assertTrue(result["success"])
+        self.assertEqual(run.call_args_list[1].args[0], [str(canonical_unref)])
+
+    def test_canonical_uv_tool_is_shared_by_both_validation_entrypoints(self):
+        validator = self.validator("unref")
+        ruff = completed(["ruff"], stdout="[]")
+        unref = completed(["unref"], stdout="unused-function")
+
+        with tempfile.TemporaryDirectory() as project_root:
+            validator.project_root = project_root
+            tool_bin = Path(project_root) / "uv-bin"
+            tool_bin.mkdir()
+            canonical_unref = tool_bin / "unref"
+            canonical_unref.write_text("#!/bin/sh\nexit 0\n")
+            canonical_unref.chmod(0o755)
+
+            with (
+                patch(
+                    "tasks_ai.validator.shutil.which",
+                    side_effect=["/usr/bin/ruff", None, "/usr/local/bin/uv"],
+                ),
+                patch(
+                    "tasks_ai.validator.subprocess.check_output",
+                    return_value=f"{tool_bin}\n",
+                ),
+                patch(
+                    "tasks_ai.validator.subprocess.run",
+                    side_effect=[ruff, unref],
+                ) as run,
+            ):
+                validator_result = validator.run_check("lint")
+
+            with (
+                patch.object(
+                    root_check,
+                    "load_config",
+                    return_value={"repo": {"lint": "ruff", "lint_secondary": "unref"}},
+                ),
+                patch.object(
+                    root_check, "find_project_root", return_value=project_root
+                ),
+                patch(
+                    "tasks_ai.validator.shutil.which",
+                    side_effect=["/usr/bin/ruff", None, "/usr/local/bin/uv"],
+                ),
+                patch(
+                    "tasks_ai.validator.subprocess.check_output",
+                    return_value=f"{tool_bin}\n",
+                ),
+                patch.object(
+                    root_check.subprocess,
+                    "run",
+                    side_effect=[ruff, unref],
+                ) as root_run,
+            ):
+                root_result = root_check.run_check("lint", as_json=True)
+
+        self.assertTrue(validator_result["success"])
+        self.assertEqual(root_result, 0)
+        self.assertEqual(run.call_args_list[1].args[0], [str(canonical_unref)])
+        self.assertEqual(root_run.call_args_list[1].args[0], [str(canonical_unref)])
+
+    def test_canonical_uv_tool_resolves_in_task_and_production_worktrees(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            repo = root / "repo"
+            repo.mkdir()
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            subprocess.run(
+                ["git", "config", "user.email", "test@example.com"],
+                cwd=repo,
+                check=True,
+            )
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=repo, check=True)
+            (repo / "README.md").write_text("base\n")
+            subprocess.run(["git", "add", "README.md"], cwd=repo, check=True)
+            subprocess.run(["git", "commit", "-qm", "base"], cwd=repo, check=True)
+
+            task_worktree = root / "task-worktree"
+            production_worktree = root / "production-worktree"
+            subprocess.run(
+                ["git", "worktree", "add", "-qb", "task-check", task_worktree],
+                cwd=repo,
+                check=True,
+            )
+            subprocess.run(
+                ["git", "worktree", "add", "-q", "--detach", production_worktree],
+                cwd=repo,
+                check=True,
+            )
+
+            tool_bin = root / "uv-bin"
+            tool_bin.mkdir()
+            canonical_unref = tool_bin / "unref"
+            canonical_unref.write_text("#!/bin/sh\nexit 0\n")
+            canonical_unref.chmod(0o755)
+
+            def which(command):
+                return "/usr/local/bin/uv" if command == "uv" else None
+
+            with (
+                patch("tasks_ai.validator.shutil.which", side_effect=which),
+                patch(
+                    "tasks_ai.validator.subprocess.check_output",
+                    return_value=f"{tool_bin}\n",
+                ),
+            ):
+                from tasks_ai.validator import resolve_secondary_lint_tool
+
+                self.assertEqual(
+                    resolve_secondary_lint_tool(task_worktree), str(canonical_unref)
+                )
+                self.assertEqual(
+                    resolve_secondary_lint_tool(production_worktree),
+                    str(canonical_unref),
+                )
 
     def test_fix_keeps_ruff_fix_and_does_not_fix_unref(self):
         validator = self.validator("unref")

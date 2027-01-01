@@ -19,6 +19,16 @@ class TestTasksAI(unittest.TestCase):
         self.addCleanup(cleanup_path, self.test_dir)
         self.dev_tasks_dir = tempfile.mkdtemp(prefix="hammer_tasks_")
         self.addCleanup(cleanup_dev_store, self.dev_tasks_dir)
+        # Save and restore HAMMER_DEV_TASKS_DIR so it doesn't leak into
+        # subsequent test files when run as a full suite (test isolation).
+        prev_env = os.environ.get("HAMMER_DEV_TASKS_DIR")
+        self.addCleanup(
+            lambda: (
+                os.environ.__setitem__("HAMMER_DEV_TASKS_DIR", prev_env)
+                if prev_env is not None
+                else os.environ.pop("HAMMER_DEV_TASKS_DIR", None)
+            )
+        )
         os.environ["HAMMER_DEV_TASKS_DIR"] = self.dev_tasks_dir
         self.repo_dir = os.path.join(self.test_dir, "repo")
         os.makedirs(self.repo_dir)
@@ -379,13 +389,14 @@ class TestTasksAI(unittest.TestCase):
             res = self.run_cmd(move_args)
             self.assertTrue(res["success"], f"Failed move to {state}: {res}")
 
-        # Archive (Needs branch merged to main and -y)
+        # Manual archiving is refused (task 378): only automation archives after grace.
         self.git_checkout_main()
         subprocess.run(  # noqa: PLW1510
             ["git", "merge", branch], cwd=self.dev_repo_dir, capture_output=True
         )
         res = self.run_cmd(["move", issue_file, "ARCHIVED", "-y"])
-        self.assertTrue(res["success"], res)
+        self.assertFalse(res["success"], res)
+        self.assertEqual(res["error_code"], "MANUAL_ARCHIVE_FORBIDDEN")
 
         # Now unblocked - verify PROGRESSING -> READY is forbidden
         res = self.run_cmd(["move", task_file, "READY"])
