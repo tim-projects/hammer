@@ -107,6 +107,54 @@ class TestGuardSeesUnownedDirectories(OwnershipTestBase):
         self.assertIn("GUARD_WORKTREE_UNREGISTERED", report.stdout + report.stderr)
         self.assertTrue(os.path.exists(stray), "doctor must not delete ambiguous work")
         self.assertTrue(os.path.exists(real), "the registered worktree was damaged")
+        self.assertNotIn("GUARD_WORKTREE_UNREGISTERED", self.guard_scan().stdout)
+
+
+class TestDoctorRepairsMissingWorktrees(OwnershipTestBase):
+    def test_targeted_fix_preserves_merged_branch_and_stale_manifest_entry(self):
+        payload = self.create_task()
+        self.remove_worktree(payload["worktree"])
+
+        report = self.doctor()
+        self.assertIn("GUARD_WORKTREE_MISSING_WORKTREE", report.stdout + report.stderr)
+
+        result = self.doctor(fix=True, task_id=payload["id"])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn(str(payload["id"]), self.manifest())
+        self.assertFalse(os.path.exists(payload["worktree"]))
+        branch = self.git(
+            ["rev-parse", "--verify", payload["branch"]], cwd=self.dev_repo_dir
+        )
+        self.assertEqual(0, branch.returncode, "merged branch was removed by --fix")
+
+    def test_targeted_fix_preserves_an_unmerged_branch(self):
+        payload = self.create_task()
+        with open(os.path.join(payload["worktree"], "feature.py"), "w") as handle:
+            handle.write("value = 1\n")
+        self.git(["add", "feature.py"], cwd=payload["worktree"])
+        self.git(["commit", "-m", "Add feature"], cwd=payload["worktree"])
+        self.remove_worktree(payload["worktree"])
+
+        result = self.doctor(fix=True, task_id=payload["id"])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn(str(payload["id"]), self.manifest())
+        branch = self.git(
+            ["rev-parse", "--verify", payload["branch"]], cwd=self.dev_repo_dir
+        )
+        self.assertEqual(0, branch.returncode)
+
+    def test_targeted_fix_does_not_repair_another_task(self):
+        first = self.create_task(counter=9200)
+        self.seed_counter(9202)
+        second = self.create_task(counter=9203, seed=False)
+        self.remove_worktree(first["worktree"])
+        self.remove_worktree(second["worktree"])
+
+        result = self.doctor(fix=True, task_id=first["id"])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        manifest = self.manifest()
+        self.assertNotIn(str(first["id"]), manifest)
+        self.assertIn(str(second["id"]), manifest)
 
 
 class TestDriftedPathDoesNotBlockTheHealthyTask(OwnershipTestBase):
