@@ -22,7 +22,7 @@ class TestAllTransitions(HammerTestBase):
     def test_transitions(self):
         # Above every real task id, so the fixture cannot collide with a real
         # branch and trip the guard's duplicate-id check.
-        self.seed_counter(9000)
+        self.seed_task_id_floor(9000)
         res = self.run_tasks(
             [
                 "create",
@@ -42,9 +42,6 @@ class TestAllTransitions(HammerTestBase):
         task_id = create_data.get("id")
         task_file = create_data.get("file")
         print(f"DEBUG: Task ID is {task_id}")
-        self.run_tasks(["move", str(task_id), "READY"])
-        # The READY exit gate demands recorded research before PROGRESSING;
-        # this suite maps the state machine, not the gate.
         self.run_tasks(
             [
                 "modify",
@@ -53,6 +50,7 @@ class TestAllTransitions(HammerTestBase):
                 "Read move_logic, the exit-hook registration in cli.py and the gate hooks before mapping allowed transitions.",
             ]
         )
+        self.run_tasks(["move", str(task_id), "READY"])
         current = "READY"
         states_to_test = [s for s in STATE_FOLDERS if s not in ["BACKLOG"]]
         for target in states_to_test:
@@ -64,10 +62,18 @@ class TestAllTransitions(HammerTestBase):
             output = json.loads(res.stdout)
             success = output.get("success", False)
             error = output.get("error", "")
+            next_step = output.get("next_step", "")
+            hint = output.get("hint", "")
             is_allowed = target in ALLOWED_TRANSITIONS.get(current, [])
+            validation_messages = ["Validation failed", "regression check", "lint"]
             is_validation_error = any(
-                msg.lower() in error.lower()
-                for msg in ["Validation failed", "regression check", "lint"]
+                msg.lower() in error.lower() for msg in validation_messages
+            ) or (
+                output.get("status") == "next_step"
+                and any(
+                    msg.lower() in f"{next_step} {hint}".lower()
+                    for msg in validation_messages
+                )
             )
             any(
                 msg.lower() in error.lower()

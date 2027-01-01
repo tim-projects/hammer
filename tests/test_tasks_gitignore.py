@@ -1,9 +1,11 @@
 import json
 import os
-import shutil
 import subprocess
 import tempfile
 import unittest
+
+from tasks_ai.constants import TASKS_GITIGNORE_TEMPLATE
+from tests.hammer_test_base import cleanup_path
 
 STORE_CONFIG = {
     "repo": {
@@ -12,13 +14,15 @@ STORE_CONFIG = {
         "type_check": "noop",
         "format": "noop",
         "skip_push": True,
-    }
+    },
+    "store_version": 1,
 }
 
 
 class TestTasksGitignore(unittest.TestCase):
     def setUp(self):
         self.test_dir = tempfile.mkdtemp(prefix="hammer_gitignore_")
+        self.addCleanup(cleanup_path, self.test_dir)
         self.repo_dir = os.path.join(self.test_dir, "repo")
         os.makedirs(self.repo_dir)
         self.git("init")
@@ -35,9 +39,6 @@ class TestTasksGitignore(unittest.TestCase):
         self.git("add", "hammer")
         self.git("commit", "-m", "Add hammer")
         self.seed_tasks_branch()
-
-    def tearDown(self):
-        shutil.rmtree(self.test_dir, ignore_errors=True)
 
     def git(self, *args, cwd=None, check=True):
         return subprocess.run(
@@ -115,6 +116,9 @@ class TestTasksGitignore(unittest.TestCase):
         with open(self.gitignore_path) as handle:
             return handle.read()
 
+    def test_template_contains_ops_ignore_rule(self):
+        self.assertIn("/.ops/", TASKS_GITIGNORE_TEMPLATE.splitlines())
+
     def test_init_creates_template_and_tracks_markdown(self):
         self.run_init()
 
@@ -122,6 +126,7 @@ class TestTasksGitignore(unittest.TestCase):
         self.assertIn("!*.md", content)
         self.assertNotIn("\n*.md\n", content)
         self.assertIn("/.hammer-lock", content)
+        self.assertIn("/.ops/", content)
         self.assertNotIn(".hammer tasks/", content)
 
         markdown = os.path.join(self.store, "backlog", "1-test-task", "story.md")
@@ -137,9 +142,25 @@ class TestTasksGitignore(unittest.TestCase):
         )
         self.assertNotEqual(ignored.returncode, 0, ignored.stdout)
 
+    def test_init_ignores_move_staging_scratch(self):
+        self.run_init()
+
+        scratch = os.path.join(self.store, ".ops", "staging", "1-task-scratch")
+        os.makedirs(scratch)
+        with open(os.path.join(scratch, "reviews.json"), "w") as handle:
+            handle.write("{}\n")
+        ignored = self.git(
+            "check-ignore",
+            "--no-index",
+            ".ops/staging/1-task-scratch/reviews.json",
+            cwd=self.store,
+            check=False,
+        )
+        self.assertEqual(0, ignored.returncode, ignored.stdout)
+
     def test_init_updates_stale_rules_and_preserves_user_entries(self):
         self.seed_tasks_branch(
-            "*.md\n!README.md\n.hammer tasks/\n*.bak\n# User-authored entries\ncustom/\n"
+            "*.md\n!README.md\n.hammer tasks/\n*.bak\n/.ops/\n# User-authored entries\ncustom/\n"
         )
 
         self.run_init()
@@ -152,6 +173,31 @@ class TestTasksGitignore(unittest.TestCase):
         self.assertIn("custom/", content)
         self.assertEqual(content.count("!*.md"), 1)
         self.assertEqual(content.count("*.bak"), 1)
+        self.assertEqual(
+            content.count("/.ops/"),
+            1,
+            "a hand-added /.ops/ must survive reconciliation exactly once",
+        )
+
+    def test_hand_added_ops_rule_survives_reinit_exactly_once(self):
+        self.run_init()
+        with open(self.gitignore_path, "a") as handle:
+            handle.write("/.ops/\n")
+
+        result = subprocess.run(
+            [self.script_path, "tasks", "-j", "init"],
+            cwd=self.repo_dir,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        payload = json.loads(result.stdout)
+        self.assertFalse(payload["success"])
+        self.assertEqual(
+            self.read_gitignore().count("/.ops/"),
+            1,
+            "re-init must reconcile a hand-added /.ops/ rule exactly once",
+        )
 
     def test_repeated_init_updates_template_without_resetting_store(self):
         self.run_init()

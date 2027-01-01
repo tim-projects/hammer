@@ -1,0 +1,7 @@
+{
+  "entry_count": 4722,
+  "manifest_sha256": "2c30b84ca02a8643c1fc151d083f2290bc2bfe5cf3f200002085f7955d5d3eed",
+  "note": "Task 583 wrote only task-owned files under audit/task-583 in its isolated worktree; the shared source task store was read only.",
+  "scope": "all shared task-store state-folder files",
+  "source_task_records_changed_by_task_583_audit": 0
+}

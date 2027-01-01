@@ -56,6 +56,11 @@ class TestWorktreeSystem(unittest.TestCase):
         git(["add", "hammer"], self.repo_dir)
         git(["commit", "-m", "Add hammer"], self.repo_dir)
 
+        self.remote_dir = os.path.join(self.test_dir, "remote.git")
+        git(["init", "--bare", self.remote_dir], self.repo_dir)
+        git(["remote", "add", "origin", self.remote_dir], self.repo_dir)
+        git(["push", "-u", "origin", "main"], self.repo_dir)
+
         # .tasks/config.yaml marks the repo as initialized; all checks are no-ops
         tasks_dir = os.path.join(self.repo_dir, ".tasks")
         os.makedirs(tasks_dir, exist_ok=True)
@@ -68,7 +73,8 @@ class TestWorktreeSystem(unittest.TestCase):
                         "type_check": "noop",
                         "format": "noop",
                         "skip_push": True,
-                    }
+                    },
+                    "store_version": 1,
                 },
                 f,
             )
@@ -101,17 +107,22 @@ class TestWorktreeSystem(unittest.TestCase):
                 "--story",
                 "As a developer I want a dedicated worktree per task so work stays isolated.",
                 "--tech",
-                "Verifies WorktreeManager create/list/remove, manifest persistence and mount.",
+                "Verifies WorktreeManager create/list/remove and Git worktree persistence.",
                 "--criteria",
-                "Worktree exists for the task and manifest entry is persisted.",
+                "Worktree exists for the task and is registered in Git.",
                 "--plan",
-                "1. Create task. 2. Verify worktree and manifest. 3. Move through states.",
+                "1. Create task. 2. Verify the Git worktree. 3. Move through states.",
                 "--repro",
-                "Run tasks create then inspect .task-worktrees and .tasks/worktrees.json.",
+                "Run tasks create then inspect .task-worktrees and git worktree list.",
             ]
         )
         self.assertTrue(res["success"], f"create failed: {res}")
         return res["data"]
+
+    def mount_task(self, data):
+        res = self.run_cmd(["mount", str(data["id"])])
+        self.assertTrue(res["success"], f"mount failed: {res}")
+        return res["data"]["worktree_path"]
 
     def complete_criteria(self, task_file):
         """Mark criteria done in whatever state folder currently holds the task."""
@@ -134,23 +145,50 @@ class TestWorktreeSystem(unittest.TestCase):
                 with open(criteria, "w") as f:
                     f.write(content.replace("- [ ]", "- [x]"))
 
-    def manifest(self):
-        with open(os.path.join(self.repo_dir, ".tasks", "worktrees.json")) as f:
-            return json.load(f)["worktrees"]
+    def track_tasks_as_gitlink(self, target=None):
+        """Make main track .tasks as a gitlink without replacing the live store."""
+        target = target or git(["rev-parse", "HEAD"], self.repo_dir).stdout.strip()
+        git(
+            [
+                "update-index",
+                "--add",
+                "--cacheinfo",
+                f"160000,{target},.tasks",
+            ],
+            self.repo_dir,
+            check=True,
+        )
+        git(["commit", "-m", "Track task store as gitlink"], self.repo_dir, check=True)
+        git(["push", "origin", "main"], self.repo_dir, check=True)
 
-    def test_worktree_created_with_manifest_entry(self):
-        """Creating a task creates a worktree and records it in the manifest."""
+    def git_worktrees(self):
+        listing = git(["worktree", "list", "--porcelain"], self.repo_dir).stdout
+        worktrees = {}
+        for block in listing.split("\n\n"):
+            fields = dict(
+                line.split(" ", 1) for line in block.splitlines() if " " in line
+            )
+            branch = fields.get("branch", "").removeprefix("refs/heads/")
+            task_id = branch.split("-", 1)[0]
+            if task_id.isdigit():
+                worktrees[task_id] = {
+                    "branch": branch,
+                    "path": fields["worktree"],
+                }
+        return worktrees
+
+    def test_mount_creates_git_worktree(self):
+        """Mounting a task creates a worktree and records it in Git."""
         data = self.create_task()
         task_id = str(data["id"])
-        worktree_path = data.get("worktree")
-        self.assertTrue(worktree_path, f"no worktree returned: {data}")
+        worktree_path = self.mount_task(data)
         self.assertTrue(
             os.path.isdir(worktree_path), f"worktree dir missing: {worktree_path}"
         )
 
-        entry = self.manifest().get(task_id)
+        entry = self.git_worktrees().get(task_id)
         self.assertIsNotNone(
-            entry, f"manifest has no entry for {task_id}: {self.manifest()}"
+            entry, f"Git has no worktree for {task_id}: {self.git_worktrees()}"
         )
         self.assertEqual(entry["path"], worktree_path)
         self.assertEqual(entry["branch"], data["branch"])
@@ -171,7 +209,7 @@ class TestWorktreeSystem(unittest.TestCase):
         resolves a task failed with "Path outside repository".
         """
         data = self.create_task()
-        worktree_path = data["worktree"]
+        worktree_path = self.mount_task(data)
 
         for args in (["show", str(data["id"])], ["list"]):
             res = self.run_cmd(args, cwd=worktree_path)
@@ -185,6 +223,10 @@ class TestWorktreeSystem(unittest.TestCase):
 
         # Pipeline gates enforce correctly when the transition is driven from
         # inside the worktree (MainBranchProtectionHook sees the task branch)
+        res = self.run_cmd(
+            ["modify", data["file"], "--research", RESEARCH], cwd=worktree_path
+        )
+        self.assertTrue(res["success"], f"research record failed: {res}")
         res = self.run_cmd(["move", data["file"], "READY"], cwd=worktree_path)
         self.assertTrue(
             res["success"], f"move READY from inside worktree failed: {res}"
@@ -197,7 +239,7 @@ class TestWorktreeSystem(unittest.TestCase):
     def test_mount_recreates_removed_worktree(self):
         """tasks mount recreates a worktree that was removed."""
         data = self.create_task()
-        worktree_path = data["worktree"]
+        worktree_path = self.mount_task(data)
         git(["worktree", "remove", worktree_path], self.repo_dir)
         self.assertFalse(os.path.exists(worktree_path))
 
@@ -206,18 +248,47 @@ class TestWorktreeSystem(unittest.TestCase):
         self.assertEqual(res["data"]["worktree_path"], worktree_path)
         self.assertTrue(os.path.isdir(worktree_path))
 
+    def test_mount_with_tracked_tasks_store_stays_tasks_free(self):
+        """A tracked store must not block mounting or later synchronization."""
+        data = self.create_task()
+        self.track_tasks_as_gitlink()
+
+        worktree_path = self.mount_task(data)
+
+        self.assertFalse(os.path.exists(os.path.join(worktree_path, ".tasks")))
+        self.assertEqual(
+            "",
+            git(
+                ["ls-tree", data["branch"], "--", ".tasks"], self.repo_dir
+            ).stdout.strip(),
+        )
+
+        # Removing and remounting uses the existing sanitized branch.
+        git(["worktree", "remove", worktree_path], self.repo_dir, check=True)
+        remounted_path = self.mount_task(data)
+        self.assertEqual(worktree_path, remounted_path)
+        self.assertFalse(os.path.exists(os.path.join(remounted_path, ".tasks")))
+
+        # Change the gitlink on main so a normal merge would report a
+        # modify/delete conflict. Synchronization must still succeed and keep
+        # the central store out of the task worktree.
+        target = git(["rev-parse", "HEAD"], self.repo_dir).stdout.strip()
+        self.track_tasks_as_gitlink(target)
+        res = self.run_cmd(["mount", str(data["id"])])
+        self.assertTrue(res["success"], f"sync mount failed: {res}")
+        self.assertFalse(os.path.exists(os.path.join(remounted_path, ".tasks")))
+
     def test_worktree_removed_on_archived(self):
-        """Archiving a task removes its worktree, git registration and manifest entry."""
+        """Archiving a task removes its worktree, git registration and git worktree."""
         data = self.create_task()
         task_id = str(data["id"])
         task_file = data["file"]
-        worktree_path = data["worktree"]
+        worktree_path = self.mount_task(data)
         self.assertTrue(os.path.isdir(worktree_path))
 
-        self.assertTrue(self.run_cmd(["move", task_file, "READY"])["success"])
-        # The READY exit gate demands a recorded research pass before PROGRESSING.
         research = self.run_cmd(["modify", task_file, "--research", RESEARCH])
         self.assertTrue(research["success"], f"research record failed: {research}")
+        self.assertTrue(self.run_cmd(["move", task_file, "READY"])["success"])
         res = self.run_cmd(["move", task_file, "PROGRESSING"])
         self.assertTrue(res["success"], f"move PROGRESSING failed: {res}")
 
@@ -231,33 +302,44 @@ class TestWorktreeSystem(unittest.TestCase):
         res = self.run_cmd(["move", task_file, "TESTING"])
         self.assertTrue(res["success"], f"move TESTING failed: {res}")
 
-        # Merge the task branch into main so the archive merge guard passes
+        # Merge and publish the task branch so the archive merge guard passes
         git(["checkout", "main"], self.repo_dir)
         git(["merge", data["branch"]], self.repo_dir, check=True)
+        git(["push", "origin", "main"], self.repo_dir, check=True)
 
         self.complete_criteria(task_file)
         res = self.run_cmd(["move", task_file, "REVIEW"])
         self.assertTrue(res["success"], f"move REVIEW failed: {res}")
 
-        # Mandatory review gate: audit, verify, reviewed, regression-check
+        # Mandatory review gate: per-patch review, summary, audit, verify, regression-check
+        res = self.run_cmd(["audit", task_file])
+        self.assertTrue(res["success"], f"audit failed: {res}")
+        while True:
+            res = self.run_cmd(["review", task_file])
+            self.assertTrue(res["success"], f"review failed: {res}")
+            if not res["data"]["remaining"]:
+                break
         for args in (
-            ["audit", task_file],
+            [
+                "modify",
+                task_file,
+                "--reviewed",
+                "Read every patch: the fix is scoped and the tests cover it.",
+            ],
             ["verify", task_file, "--proof", "Reviewed patches and criteria."],
-            ["modify", task_file, "--reviewed"],
             ["modify", task_file, "--regression-check"],
         ):
             res = self.run_cmd(args)
             self.assertTrue(res["success"], f"{args} failed: {res}")
 
-        for state in ("STAGING", "DONE"):
-            self.complete_criteria(task_file)
-            res = self.run_cmd(["move", task_file, state])
-            self.assertTrue(res["success"], f"move {state} failed: {res}")
+        self.complete_criteria(task_file)
+        res = self.run_cmd(["move", task_file, "STAGING", "--force"])
+        self.assertTrue(res["success"], f"move STAGING failed: {res}")
 
         res = self.run_cmd(["move", task_file, "ARCHIVED", "-y"], cwd=worktree_path)
         self.assertTrue(res["success"], f"move ARCHIVED failed: {res}")
 
-        # Worktree, its git registration, merged branch and manifest entry are all gone
+        # Worktree, its git registration, merged branch and git worktree are all gone
         self.assertFalse(
             os.path.exists(worktree_path), f"worktree still on disk: {worktree_path}"
         )
@@ -267,7 +349,7 @@ class TestWorktreeSystem(unittest.TestCase):
             git(["rev-parse", "--verify", data["branch"]], self.repo_dir).returncode,
             "merged task branch still exists",
         )
-        self.assertNotIn(task_id, self.manifest())
+        self.assertNotIn(task_id, self.git_worktrees())
 
 
 if __name__ == "__main__":

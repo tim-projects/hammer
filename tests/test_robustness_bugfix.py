@@ -1,18 +1,31 @@
 import json
 import os
-import shutil
 import subprocess
 import tempfile
 import unittest
+
+from tests.hammer_test_base import cleanup_dev_store, cleanup_path
 
 
 class TestRobustnessBugfix(unittest.TestCase):
     def setUp(self):
         self.test_dir = tempfile.mkdtemp()
+        self.addCleanup(cleanup_path, self.test_dir)
         # Isolated dev store: the default /tmp/.tasks is shared by every dev
         # test in the suite, and one file's corrupted/created state can block
         # another file's create.
         self.dev_tasks_dir = tempfile.mkdtemp(prefix="hammer_tasks_")
+        self.addCleanup(cleanup_dev_store, self.dev_tasks_dir)
+        # Save and restore HAMMER_DEV_TASKS_DIR so it doesn't leak into
+        # subsequent test files when run as a full suite (cross-file isolation).
+        prev_env = os.environ.get("HAMMER_DEV_TASKS_DIR")
+        self.addCleanup(
+            lambda: (
+                os.environ.__setitem__("HAMMER_DEV_TASKS_DIR", prev_env)
+                if prev_env is not None
+                else os.environ.pop("HAMMER_DEV_TASKS_DIR", None)
+            )
+        )
         os.environ["HAMMER_DEV_TASKS_DIR"] = self.dev_tasks_dir
         self.repo_dir = os.path.join(self.test_dir, "repo")
         os.makedirs(self.repo_dir)
@@ -31,12 +44,10 @@ class TestRobustnessBugfix(unittest.TestCase):
             cwd=self.repo_dir,
             capture_output=True,
         )
-
-    def tearDown(self):
-        shutil.rmtree(self.test_dir)
-        shutil.rmtree(self.dev_tasks_dir, ignore_errors=True)
-        shutil.rmtree(self.dev_tasks_dir + "-repo", ignore_errors=True)
-        os.environ.pop("HAMMER_DEV_TASKS_DIR", None)
+        # The fixture's store predates the version contract, so seed the current
+        # version by hand: the CLI must never stamp an old store on its own.
+        with open(os.path.join(self.dev_tasks_dir, "config.yaml"), "w") as handle:
+            json.dump({"store_version": 1}, handle)
 
     def test_corrupted_meta_json_does_not_crash_cli(self):
         # Create a task

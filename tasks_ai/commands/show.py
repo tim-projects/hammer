@@ -1,44 +1,64 @@
+import json
 import os
 
 from ..constants import CURRENT_TASK_FILENAME, KEY_MAP, STATE_FOLDERS
 from ..file_manager import FM
 from ..utils import parse_filename
+from ..workflows import WorkflowError, workflow_for_metadata
 
 
 def _task_record(cli, path, state):
     """Metadata plus every .md file of one task directory."""
     task = FM.load(path)
     tn = os.path.basename(path)
-    tt, br = parse_filename(tn)
+    tt, _ = parse_filename(tn)
+    tt = task.metadata.get("Ty") or tt
+    br = task.metadata["Br"]
     files = {
         name: content
         for name, content in task.parts.items()
         if os.path.exists(os.path.join(path, f"{name}.md"))
     }
+    raw_metadata = {str(k): v for k, v in task.metadata.items()}
+    try:
+        workflow = workflow_for_metadata(task.metadata)
+    except WorkflowError:
+        workflow = None
+    metadata = {str(KEY_MAP.get(str(k), k)): v for k, v in task.metadata.items()}
+    for key, value in raw_metadata.items():
+        metadata.setdefault(key, value)
     return {
         "state": state,
         "file": os.path.relpath(path, cli.root),
         "name": tn,
         "type": tt,
+        "workflow": workflow.identity if workflow else None,
+        "workflow_version": workflow.version if workflow else None,
         "branch": br,
-        "metadata": {str(KEY_MAP.get(str(k), k)): v for k, v in task.metadata.items()},
+        "metadata": metadata,
+        "raw_metadata": raw_metadata,
         "files": files,
     }
 
 
-def _print_record(record):
+def _print_record(record, show_filenames=False):
     meta = record["metadata"]
+    raw_meta = record.get("raw_metadata", meta)
     print(
-        f"# TASK: {meta.get('Title', record['name'])}\n- **Id**: {meta.get('Id', '')} | **State**: {meta.get('State', record['state'])} | **Priority**: {meta.get('Priority', '')}\n- **File**: `{record['file']}`\n- **Type**: {record['type']} | **Branch**: `{record['branch']}`"
+        f"# TASK: {meta.get('Title', record['name'])}\n- **Id**: {meta.get('Id', '')} | **State**: {meta.get('State', record['state'])} | **Priority**: {meta.get('Priority', '')}\n- **File**: `{record['file']}`\n- **Type**: {record['type']} | **Workflow**: {record.get('workflow') or 'invalid'}@{record.get('workflow_version') or '?'} | **Branch**: `{record['branch']}`"
     )
+    print("\n## Metadata")
+    for key, value in raw_meta.items():
+        print(f"- **{key}**: {json.dumps(value, ensure_ascii=False)}")
     for name in sorted(record["files"]):
-        print(f"\n## {name}\n{record['files'][name].strip()}")
+        label = f"{name}.md" if show_filenames else name
+        print(f"\n## {label}\n{record['files'][name].strip()}")
 
 
 def run_all(cli):
     """Execution logic for 'tasks show --all': every task's .md files and metadata."""
     if not os.path.exists(cli.tasks_path):
-        cli.error("INIT_REQUIRED")
+        cli.next_step("INIT_REQUIRED")
 
     records = []
     for state, folder in STATE_FOLDERS.items():
@@ -66,8 +86,8 @@ def run_task_all(cli, filename):
     filepath, _ = cli.find_task(filename)
     if not filepath:
         cli.error(
-            f"Task '{filename}' not found.",
-            hint="Use 'hammer tasks list' to see available task Ids.",
+            "TASK_NOT_FOUND",
+            filename=filename,
         )
     filepath_str = str(filepath)
     state = next(
@@ -91,23 +111,24 @@ def run(cli, filename, section=None, show_all=False):
     filepath, _ = cli.find_task(filename)
     if not filepath:
         cli.error(
-            f"Task '{filename}' not found.",
-            hint="Use 'hammer tasks list' to see available task Ids.",
+            "TASK_NOT_FOUND",
+            filename=filename,
         )
     filepath_str = str(filepath)
     task = FM.load(filepath_str)
-    tn = os.path.basename(filepath_str)
-    tt, br = parse_filename(tn)
-    data = {
-        "file": os.path.relpath(filepath_str, cli.root),
-        "name": tn,
-        "type": tt,
-        "branch": br,
-        "metadata": {str(KEY_MAP.get(str(k), k)): v for k, v in task.metadata.items()},
-        "log_file": os.path.relpath(
-            os.path.join(filepath_str, "activity.log"), cli.root
+    state = next(
+        (
+            s
+            for s, folder in STATE_FOLDERS.items()
+            if os.path.basename(os.path.dirname(filepath_str)) == folder
         ),
-    }
+        "",
+    )
+    data = _task_record(cli, filepath_str, state)
+    data["state"] = task.metadata.get("St") or state
+    data["log_file"] = os.path.relpath(
+        os.path.join(filepath_str, "activity.log"), cli.root
+    )
     dp = os.path.join(filepath_str, CURRENT_TASK_FILENAME)
     if os.path.exists(dp):
         d = FM.load(dp)
@@ -135,16 +156,5 @@ def run(cli, filename, section=None, show_all=False):
             else:
                 cli.error("UNKNOWN_SECTION", section=section)
         else:
-            meta = data["metadata"]
-            print(
-                f"# TASK: {meta.get('Title', data['name'])}\n- **Id**: {meta.get('Id', '')} | **State**: {meta.get('State', '')} | **Priority**: {meta.get('Priority', '')}\n- **File**: `{data['file']}`\n- **Type**: {data['type']} | **Branch**: `{data['branch']}`"
-            )
-            print(f"\n## Story\n{task.parts.get('story', 'No story')}")
-            print(f"\n## Technical\n{task.parts.get('tech', 'No technical details')}")
-            print(f"\n## Criteria\n{task.parts.get('criteria', 'No criteria')}")
-            print(f"\n## Plan\n{task.parts.get('plan', 'No plan')}")
-            if task.parts.get("repro"):
-                print(f"\n## Reproduction\n{task.parts.get('repro')}")
-            if data.get("dump"):
-                print(f"\n## Active Progress\n{data['dump']['content']}")
+            _print_record(data, show_filenames=True)
     cli.finish(data)

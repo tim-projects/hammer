@@ -7,7 +7,6 @@ a worktree registered at a drifted path never blocks a correctly named one, and
 `tasks current` answers where the worktree is.
 """
 
-import hashlib
 import json
 import os
 import subprocess
@@ -44,18 +43,9 @@ class OwnershipTestBase(HammerTestBase):
             check=False,
         )
 
-    def seed_counter(self, value):
-        with open(os.path.join(self.dev_tasks_dir, ".task_counter"), "w") as handle:
-            handle.write(str(value))
-        digest = hashlib.md5(str(value).encode()).hexdigest()
-        with open(
-            os.path.join(self.dev_tasks_dir, ".task_counter.hash"), "w"
-        ) as handle:
-            handle.write(digest)
-
     def create_task(self, counter=BASE_ID, seed=True):
         if seed:
-            self.seed_counter(counter - 1)
+            self.seed_task_id_floor(counter - 1)
         result = self.run_tasks(
             [
                 "create",
@@ -72,6 +62,11 @@ class OwnershipTestBase(HammerTestBase):
         )
         assert result.returncode == 0, result.stdout
         return json.loads(result.stdout)["data"]
+
+    def mount_task(self, payload):
+        result = self.run_tasks(["mount", str(payload["id"])])
+        assert result.returncode == 0, result.stdout
+        return json.loads(result.stdout)["data"]["worktree_path"]
 
     def guard_scan(self):
         return subprocess.run(
@@ -92,20 +87,6 @@ class OwnershipTestBase(HammerTestBase):
             args, cwd=self.repo_path, capture_output=True, text=True, check=False
         )
 
-    def manifest(self):
-        with open(os.path.join(self.dev_tasks_dir, "worktrees.json")) as handle:
-            return json.load(handle)["worktrees"]
-
-    def remove_worktree(self, path):
-        subprocess.run(
-            ["git", "worktree", "remove", "--force", path],
-            cwd=self.dev_repo_dir,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertFalse(os.path.exists(path))
-
 
 class TestGuardSeesUnownedDirectories(OwnershipTestBase):
     def test_stray_directory_under_the_base_is_reported(self):
@@ -116,14 +97,15 @@ class TestGuardSeesUnownedDirectories(OwnershipTestBase):
         self.assertIn("GUARD_WORKTREE_UNREGISTERED", text)
         self.assertIn(stray, text)
 
-    def test_doctor_fix_removes_only_the_stray(self):
+    def test_doctor_fix_reports_but_does_not_remove_the_stray(self):
         payload = self.create_task()
-        real = payload["worktree"]
+        real = self.mount_task(payload)
         stray = os.path.join(self.dev_repo_dir, ".task-worktrees", "999-task-none")
         os.makedirs(stray)
 
-        self.doctor(fix=True)
-        self.assertFalse(os.path.exists(stray), "stray directory survived --fix")
+        report = self.doctor(fix=True)
+        self.assertIn("GUARD_WORKTREE_UNREGISTERED", report.stdout + report.stderr)
+        self.assertTrue(os.path.exists(stray), "doctor must not delete ambiguous work")
         self.assertTrue(os.path.exists(real), "the registered worktree was damaged")
         self.assertNotIn("GUARD_WORKTREE_UNREGISTERED", self.guard_scan().stdout)
 
@@ -187,23 +169,25 @@ class TestDriftedPathDoesNotBlockTheHealthyTask(OwnershipTestBase):
 class TestCurrentAnswersWhereTheWorktreeIs(OwnershipTestBase):
     def test_current_reports_the_worktree_hammer_created(self):
         payload = self.create_task()
+        worktree = self.mount_task(payload)
         out = self.run_tasks(["current", str(payload["id"])])
         assert out.returncode == 0, out.stdout
         data = json.loads(out.stdout)["data"]
-        self.assertEqual(data["worktree_path"], payload["worktree"])
+        self.assertEqual(data["worktree_path"], worktree)
         self.assertTrue(os.path.isdir(data["worktree_path"]))
 
     def test_mount_creates_the_worktree_when_it_is_missing(self):
         payload = self.create_task()
+        worktree = self.mount_task(payload)
         # Drop the registered worktree the way a pruned checkout does.
         subprocess.run(
-            ["git", "worktree", "remove", "--force", payload["worktree"]],
+            ["git", "worktree", "remove", "--force", worktree],
             cwd=self.dev_repo_dir,
             capture_output=True,
             text=True,
             check=False,
         )
-        self.assertFalse(os.path.exists(payload["worktree"]))
+        self.assertFalse(os.path.exists(worktree))
 
         out = self.run_tasks(["mount", str(payload["id"])])
         assert out.returncode == 0, out.stdout

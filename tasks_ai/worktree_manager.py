@@ -1,8 +1,10 @@
-import json
 import os
+import re
 import shutil
 
-from tasks_ai.utils import audit_worktree_manifest, store_lock
+from tasks_ai.utils import audit_worktrees, store_lock
+
+_TASK_ID = re.compile(r"^(\d+)-")
 
 
 class WorktreeManager:
@@ -11,8 +13,6 @@ class WorktreeManager:
     branch-based workflow. Each task may have a dedicated worktree
     so development happens in an independent working directory.
     """
-
-    MANIFEST_NAME = "worktrees.json"
 
     def __init__(self, context, git_service, logger=None):
         self.context = context
@@ -27,108 +27,315 @@ class WorktreeManager:
     def worktrees_base(self) -> str:
         return os.path.join(self.context.main_repo_root, ".task-worktrees")
 
-    @property
-    def manifest_path(self) -> str:
-        return os.path.join(self.context.tasks_path, self.MANIFEST_NAME)
+    def _worktree_entries(self) -> list[dict]:
+        result = self.git.run(
+            ["worktree", "list", "--porcelain"], cwd=self.context.main_repo_root
+        )
+        if result.returncode != 0:
+            return []
+        entries = []
+        current = {}
+        for line in result.stdout.splitlines():
+            if not line.strip():
+                if current:
+                    entries.append(current)
+                    current = {}
+                continue
+            key, _, value = line.partition(" ")
+            if key == "worktree":
+                current = {"path": value}
+            elif key == "branch":
+                current["branch"] = value.removeprefix("refs/heads/")
+        if current:
+            entries.append(current)
+        return entries
 
-    def _load_manifest(self) -> dict:
-        if not os.path.exists(self.manifest_path):
-            return {"worktrees": {}}
-        try:
-            with open(self.manifest_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            if not isinstance(data, dict):
-                return {"worktrees": {}}
-            data.setdefault("worktrees", {})
-            return data
-        except (json.JSONDecodeError, OSError):
-            return {"worktrees": {}}
+    @staticmethod
+    def _task_id(entry: dict) -> str | None:
+        match = _TASK_ID.match(entry.get("branch", ""))
+        return match.group(1) if match else None
 
-    def _save_manifest(self, manifest: dict):
-        os.makedirs(os.path.dirname(self.manifest_path), exist_ok=True)
-        tmp_path = self.manifest_path + ".tmp"
-        with open(tmp_path, "w", encoding="utf-8") as f:
-            json.dump(manifest, f, indent=2)
-        os.replace(tmp_path, self.manifest_path)
+    def _task_worktrees(self) -> list[dict]:
+        entries = []
+        for entry in self._worktree_entries():
+            task_id = self._task_id(entry)
+            if task_id is None:
+                continue
+            path = entry.get("path")
+            base = os.path.abspath(self.worktrees_base)
+            managed_path = bool(
+                path and os.path.abspath(path).startswith(base + os.sep)
+            )
+            entries.append(
+                {
+                    "task_id": task_id,
+                    # Stage transitions switch the checked-out branch in place;
+                    # a managed worktree directory keeps the original task branch.
+                    "branch": (
+                        os.path.basename(path) if managed_path else entry.get("branch")
+                    ),
+                    "path": path,
+                    "exists": os.path.exists(path or ""),
+                }
+            )
+        return entries
+
+    def managed_worktrees(self) -> list[dict]:
+        """Every worktree Git manages under .task-worktrees/, shared targets
+        and task worktrees alike."""
+        base = os.path.abspath(self.worktrees_base)
+        entries = []
+        for entry in self._worktree_entries():
+            path = entry.get("path")
+            if path and os.path.abspath(path).startswith(base + os.sep):
+                entries.append(entry)
+        return entries
+
+    def shared_worktree_dir(self, branch: str) -> str:
+        """Canonical path of the dedicated worktree for a shared branch."""
+        return os.path.join(self.worktrees_base, branch)
+
+    def get_shared_worktree(self, branch: str) -> str | None:
+        """Path of the dedicated worktree now checking out ``branch``.
+
+        Only worktrees under .task-worktrees/ count: the main checkout is
+        never returned for the default branch, so a missing shared target is
+        never silently resolved to an arbitrary shared checkout.
+        """
+        base = os.path.abspath(self.worktrees_base)
+        for entry in self._worktree_entries():
+            if entry.get("branch") != branch:
+                continue
+            path = entry.get("path")
+            if (
+                path
+                and os.path.isdir(path)
+                and os.path.abspath(path).startswith(base + os.sep)
+            ):
+                return path
+        return None
+
+    def create_shared_worktree(
+        self, branch: str, base_ref: str | None = None
+    ) -> str | None:
+        """Idempotently create the dedicated worktree for a shared branch.
+
+        Creation is one transaction under store_lock: two concurrent
+        transitions cannot create or claim the same target at once. A failed
+        creation removes any partial directory and releases the lock, leaving
+        no stale lock or partial checkout behind.
+        """
+        with store_lock(self.context):
+            existing = self.get_shared_worktree(branch)
+            if existing:
+                return existing
+            if not self.git.branch_exists(branch):
+                base_ref = base_ref or self.git.get_default_branch()
+                if not base_ref:
+                    if self.logger:
+                        self.logger.error(
+                            "SHARED_BRANCH_MISSING_BASE",
+                            branch=branch,
+                        )
+                    return None
+                base = self.git.tasks_free_commit(base_ref)
+                if not base:
+                    if self.logger:
+                        self.logger.error(
+                            "STORE_BRANCH_SANITIZE_FAILED",
+                            branch=branch,
+                            base=base_ref,
+                        )
+                    return None
+                result = self.git.run(
+                    ["branch", branch, base], cwd=self.context.main_repo_root
+                )
+                if result.returncode != 0:
+                    self.log(
+                        f"Shared branch {branch} could not be created: "
+                        f"{result.stderr.strip() or result.stdout.strip()}"
+                    )
+                    return None
+            os.makedirs(self.worktrees_base, exist_ok=True)
+            worktree_path = self.shared_worktree_dir(branch)
+            if os.path.exists(worktree_path) and not self.get_shared_worktree(branch):
+                # Leftover directory from an interrupted creation: Git never
+                # registered it, so it is safe to remove.
+                shutil.rmtree(worktree_path, ignore_errors=True)
+            result = self.git.run(
+                ["worktree", "add", worktree_path, branch],
+                cwd=self.context.main_repo_root,
+            )
+            if result.returncode != 0:
+                self.log(
+                    f"Shared worktree for {branch} could not be created: "
+                    f"{result.stderr.strip() or result.stdout.strip()}"
+                )
+                shutil.rmtree(worktree_path, ignore_errors=True)
+                return None
+        self.log(
+            f"Git: Created shared worktree for branch '{branch}' at '{worktree_path}'"
+        )
+        return worktree_path
+
+    def ensure_shared_worktree(
+        self, branch: str, base_ref: str | None = None
+    ) -> str | None:
+        """Return the dedicated worktree for ``branch``, creating it if needed.
+
+        An explicitly owned worktree under .task-worktrees/ wins. Otherwise a
+        worktree Git already registers for the branch is reused rather than
+        duplicating it. When the branch is only on the main checkout, Git
+        refuses a second worktree on it: that checkout is the branch's own
+        canonical working tree, so it is returned explicitly instead of
+        silently falling back to whatever checkout happens to be current.
+        """
+        worktree = self.get_shared_worktree(branch)
+        if worktree:
+            return worktree
+        existing = self.git.worktree_path_for_branch(branch)
+        if existing:
+            return existing
+        created = self.create_shared_worktree(branch, base_ref=base_ref)
+        if created:
+            return created
+        current = self.git.run(
+            ["rev-parse", "--abbrev-ref", "HEAD"],
+            cwd=self.context.main_repo_root,
+        ).stdout.strip()
+        if current == branch:
+            return self.context.main_repo_root
+        return None
+
+    def shared_worktree_dirty_paths(self, branch: str) -> list[str]:
+        """Tracked paths with staged or unstaged changes in the shared worktree.
+
+        Untracked files are intentionally not reported: they are preserved,
+        never treated as dirt.
+        """
+        worktree = self.get_shared_worktree(branch)
+        if not worktree:
+            return []
+        return self.git._dirty_tracked_paths(worktree)
 
     def get_worktree_path(self, task_id) -> str | None:
-        manifest = self._load_manifest()
-        entry = manifest.get("worktrees", {}).get(str(task_id))
-        if entry:
-            return entry.get("path")
+        task_id = str(task_id)
+        for entry in self._task_worktrees():
+            if entry["task_id"] == task_id:
+                return entry["path"]
         return None
 
     def get_worktree_branch(self, task_id) -> str | None:
-        manifest = self._load_manifest()
-        entry = manifest.get("worktrees", {}).get(str(task_id))
-        if entry:
-            return entry.get("branch")
+        task_id = str(task_id)
+        for entry in self._task_worktrees():
+            if entry["task_id"] == task_id:
+                return entry["branch"]
         return None
 
     def has_worktree(self, task_id) -> bool:
         path = self.get_worktree_path(task_id)
-        if not path:
-            return False
-        return os.path.exists(path)
+        return bool(path and os.path.exists(path))
 
     def detect_task_in_cwd(self, cwd=None) -> str | None:
         abs_cwd = os.path.abspath(cwd or os.getcwd())
-        manifest = self._load_manifest()
         best_match = None
         best_len = 0
-        for task_id, entry in manifest.get("worktrees", {}).items():
-            wt_path = entry.get("path")
-            if not wt_path:
+        for entry in self._task_worktrees():
+            path = entry.get("path")
+            if not path:
                 continue
-            norm = os.path.normpath(wt_path)
+            norm = os.path.normpath(path)
             if (abs_cwd == norm or abs_cwd.startswith(norm + os.sep)) and len(
                 norm
             ) > best_len:
-                best_match = task_id
+                best_match = entry["task_id"]
                 best_len = len(norm)
         return best_match
 
     def is_in_task_worktree(self, cwd=None) -> bool:
         return self.detect_task_in_cwd(cwd) is not None
 
-    def create_task_worktree(self, task_id, branch=None) -> str | None:
-        if branch is None:
-            branch = str(task_id)
-        # A task branch must never materialize the central store in its
-        # worktree. Check the branch tree before git checks it out.
-        ref = branch
-        verify = self.git.run(
-            ["rev-parse", "--verify", ref], cwd=self.context.main_repo_root
-        )
-        if verify.returncode != 0:
-            ref = "HEAD"
-        tracked = self.git.run(
-            ["ls-tree", "-r", "--name-only", ref, "--", ".tasks"],
+    def _conflicting_task_refs(self, task_id, branch):
+        """Return refs that already claim this task ID."""
+        result = self.git.run(
+            ["for-each-ref", "refs/heads", "refs/remotes", "--format=%(refname)"],
             cwd=self.context.main_repo_root,
         )
-        if tracked.returncode == 0 and tracked.stdout.strip():
-            if self.logger:
-                self.logger.error(
-                    "STORE_BRANCH_TRACKS_TASKS",
-                    branch=branch,
-                    store_path=os.path.join(self.worktrees_base, branch, ".tasks"),
-                )
-            return None
-        # Check-and-register must be one transaction: two agents mounting at
-        # once both pass has_worktree and then rewrite the manifest from a
-        # stale copy, dropping each other's entry.
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr.strip() or "could not scan task refs")
+
+        prefix = f"{task_id}-"
+        stage_names = {"PROGRESSING", "TESTING", "STAGING", "PR"}
+        conflicts = []
+        for refname in result.stdout.splitlines():
+            short = refname.rsplit("/", 1)[-1]
+            if not short.startswith(prefix) or short == branch:
+                continue
+            if short[len(prefix) :] in stage_names:
+                continue
+            conflicts.append(short)
+        return sorted(set(conflicts))
+
+    def create_task_worktree(
+        self, task_id, branch=None, base_ref: str | None = None
+    ) -> str | None:
+        if branch is None:
+            branch = str(task_id)
+        # Check-and-create must be one transaction: two agents mounting at once
+        # must not create the same branch concurrently.
         with store_lock(self.context):
             if self.has_worktree(task_id):
                 return self.get_worktree_path(task_id)
+            try:
+                conflicts = self._conflicting_task_refs(task_id, branch)
+            except RuntimeError as exc:
+                if self.logger:
+                    self.logger.error("TASK_ID_REF_CHECK_FAILED", detail=str(exc))
+                return None
+            if conflicts:
+                if self.logger:
+                    self.logger.error(
+                        "TASK_ID_REF_EXISTS",
+                        task_id=task_id,
+                        ref=", ".join(conflicts),
+                    )
+                return None
             os.makedirs(self.worktrees_base, exist_ok=True)
             worktree_path = os.path.join(self.worktrees_base, branch)
-            result = self.git.run(
-                ["worktree", "add", worktree_path, branch],
+            verify = self.git.run(
+                ["rev-parse", "--verify", f"refs/heads/{branch}"],
                 cwd=self.context.main_repo_root,
+                check=False,
             )
-            if result.returncode != 0:
+            if verify.returncode == 0:
+                # A hand-made branch that tracks the store is unsafe to check out.
+                if self.git.ref_tracks_tasks(f"refs/heads/{branch}"):
+                    if self.logger:
+                        self.logger.error(
+                            "STORE_BRANCH_TRACKS_TASKS",
+                            branch=branch,
+                            store_path=os.path.join(
+                                self.worktrees_base, branch, ".tasks"
+                            ),
+                        )
+                    return None
                 result = self.git.run(
-                    ["worktree", "add", "-b", branch, worktree_path],
+                    ["worktree", "add", worktree_path, branch],
+                    cwd=self.context.main_repo_root,
+                )
+            else:
+                base = base_ref or "HEAD"
+                clean_base = self.git.tasks_free_commit(base)
+                if not clean_base:
+                    if self.logger:
+                        self.logger.error(
+                            "STORE_BRANCH_SANITIZE_FAILED",
+                            branch=branch,
+                            base=base,
+                        )
+                    return None
+                result = self.git.run(
+                    ["worktree", "add", "-b", branch, worktree_path, clean_base],
                     cwd=self.context.main_repo_root,
                 )
             if result.returncode != 0:
@@ -137,39 +344,19 @@ class WorktreeManager:
                         f"Failed to create worktree for task {task_id}: {result.stderr}"
                     )
                 return None
-            manifest = self._load_manifest()
-            manifest["worktrees"][str(task_id)] = {
-                "branch": branch,
-                "path": worktree_path,
-                "task_file": branch,
-            }
-            self._save_manifest(manifest)
         self.log(f"Git: Created worktree for task {task_id} at '{worktree_path}'")
         return worktree_path
 
     def live_worktree_paths(self) -> list[str]:
         """Paths git reports as worktrees (the main checkout included)."""
-        result = self.git.run(
-            ["worktree", "list", "--porcelain"], cwd=self.context.main_repo_root
-        )
-        if result.returncode != 0:
-            return []
-        paths = []
-        for line in result.stdout.splitlines():
-            if line.startswith("worktree "):
-                paths.append(line[len("worktree ") :].strip())
-        return paths
+        return [entry["path"] for entry in self._worktree_entries()]
 
     def audit_worktrees(self) -> list[tuple[str, str | None, str]]:
-        """Findings for every worktree path the manifest does not own."""
-        return audit_worktree_manifest(
-            self._load_manifest().get("worktrees", {}),
-            self.worktrees_base,
-            self.live_worktree_paths(),
-        )
+        """Findings for every worktree path that disagrees with Git."""
+        return audit_worktrees(self._worktree_entries(), self.worktrees_base)
 
     def remove_unregistered_dir(self, path: str) -> bool:
-        """Delete a directory under .task-worktrees/ no manifest entry owns.
+        """Delete a directory under .task-worktrees/ Git does not own.
 
         Refuses anything that is a real git worktree or outside the base: this is
         a repair, not a cleanup of other agents' working directories.
@@ -178,33 +365,20 @@ class WorktreeManager:
         target = os.path.abspath(path)
         if not target.startswith(base + os.sep) or not os.path.isdir(target):
             return False
-        manifest = self._load_manifest().get("worktrees", {})
-        registered = {os.path.abspath(e.get("path", "")) for e in manifest.values()}
-        if target in registered or target in {
-            os.path.abspath(p) for p in self.live_worktree_paths()
-        }:
+        if target in {os.path.abspath(p) for p in self.live_worktree_paths()}:
             return False
         shutil.rmtree(target)
         return True
 
     def list_worktrees(self) -> list[dict]:
-        manifest = self._load_manifest()
-        worktrees = []
-        for task_id, entry in manifest.get("worktrees", {}).items():
-            path = entry.get("path")
-            exists = bool(path and os.path.exists(path))
-            worktrees.append(
-                {
-                    "task_id": task_id,
-                    "branch": entry.get("branch"),
-                    "path": path,
-                    "exists": exists,
-                }
-            )
-        return worktrees
+        return self._task_worktrees()
 
     def remove_task_worktree(
-        self, task_id, force: bool = False, delete_branch: bool = True
+        self,
+        task_id,
+        force: bool = False,
+        delete_branch: bool = True,
+        worktree: dict | None = None,
     ) -> bool:
         # Same transaction shape as create: prune can rewrite the manifest while
         # another agent is mid-mount, losing a freshly written entry.
@@ -213,8 +387,14 @@ class WorktreeManager:
         # completed task can still be archived; the archive hook deletes the
         # preserved branch once `is_merged` passes and no worktree remains.
         with store_lock(self.context):
-            manifest = self._load_manifest()
-            entry = manifest.get("worktrees", {}).get(str(task_id))
+            entry = worktree or next(
+                (
+                    item
+                    for item in self._task_worktrees()
+                    if item["task_id"] == str(task_id)
+                ),
+                None,
+            )
             if not entry:
                 return False
             path = entry.get("path")
@@ -226,7 +406,7 @@ class WorktreeManager:
                     ["rev-parse", "--verify", branch], cwd=self.context.main_repo_root
                 )
                 branch_exists = verify.returncode == 0
-                if branch_exists:
+                if branch_exists and delete_branch:
                     merged = self.git.is_merged(branch, cwd=self.context.main_repo_root)
             if path and os.path.exists(path):
                 cmd = ["worktree", "remove"]
@@ -238,6 +418,7 @@ class WorktreeManager:
                     self.log(
                         f"Warning: Failed to remove worktree at '{path}': {result.stderr}"
                     )
+                    return False
             if branch_exists and delete_branch:
                 if merged:
                     self.git.run(
@@ -247,23 +428,16 @@ class WorktreeManager:
                     self.git.run(
                         ["branch", "-D", branch], cwd=self.context.main_repo_root
                     )
-            del manifest["worktrees"][str(task_id)]
-            self._save_manifest(manifest)
         self.log(f"Git: Removed worktree for task {task_id}")
         return True
 
     def prune_worktrees(self) -> list[str]:
         with store_lock(self.context):
+            stale = [
+                entry["task_id"]
+                for entry in self._task_worktrees()
+                if not entry["exists"]
+            ]
             self.git.run(["worktree", "prune"], cwd=self.context.main_repo_root)
-            manifest = self._load_manifest()
-            stale = []
-            for task_id, entry in list(manifest.get("worktrees", {}).items()):
-                path = entry.get("path")
-                if path and not os.path.exists(path):
-                    stale.append(task_id)
-            for task_id in stale:
-                del manifest["worktrees"][str(task_id)]
-            if stale:
-                self._save_manifest(manifest)
         self.log(f"Pruned {len(stale)} stale worktree entries")
         return stale

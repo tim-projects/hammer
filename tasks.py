@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-__version__ = "0.1.0"
 import argparse
 import sys
 
 from tasks_ai.cli import TasksCLI
+from tasks_ai.cli_io import NextStepArgumentParser, configure_sigpipe
+from tasks_ai.constants import CLI_TASK_TYPES
 from tasks_ai.help_text import get_help_text
+from tasks_ai.version import APP_VERSION as __version__
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
+    configure_sigpipe()
+    parser = NextStepArgumentParser(
         prog="tasks",
         description="Tasks AI: Agent-optimized, Git-backed task lifecycle manager.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -67,6 +70,12 @@ if __name__ == "__main__":
     )
     list_p = subparsers.add_parser("list", help="List tasks.")
     list_p.add_argument("--all", action="store_true")
+    status_p = subparsers.add_parser(
+        "status", help="Report fast normalized board status for agents."
+    )
+    status_p.add_argument(
+        "--all", action="store_true", help="Include every canonical task."
+    )
     cur_p = subparsers.add_parser("current", help="Show active task.")
     cur_p.add_argument("filename", help="Task Id (or filename).")
     show_p = subparsers.add_parser(
@@ -88,7 +97,17 @@ if __name__ == "__main__":
         action="store_true",
         help="All .md files and metadata of the given task (every task if no Id given; with -j, as JSON).",
     )
+    rev_p = subparsers.add_parser(
+        "review", help="Read one review patch in full and mark it reviewed."
+    )
+    rev_p.add_argument("filename", help="Task Id (or filename) in REVIEW.")
+    rev_p.add_argument(
+        "file",
+        nargs="?",
+        help="Patch file to read (default: the next patch not yet reviewed).",
+    )
     cp_p = subparsers.add_parser("checkpoint", help="Sync commits/notes.")
+    cp_p.hammer_voice = True
     cp_p.add_argument("filename", help="Task Id (or filename).")
     lk_p = subparsers.add_parser("link", help="Link tasks (blocker relationship).")
     lk_p.add_argument("filename", help="Task Id (or filename) to block.")
@@ -106,8 +125,8 @@ if __name__ == "__main__":
         "--type",
         "-t",
         default="task",
-        choices=["task", "issue", "docs"],
-        help="Task type: task or issue or docs.",
+        choices=CLI_TASK_TYPES,
+        help="Task type: task, code, issue, docs, epic, test, cyber, or goal.",
     )
     cr_p.add_argument("--priority", "-p", type=int, help="Priority (1=highest).")
     cr_p.add_argument(
@@ -144,8 +163,8 @@ if __name__ == "__main__":
     mod_p.add_argument(
         "--type",
         "-t",
-        choices=["task", "issue", "docs"],
-        help="Task type: task or issue or docs.",
+        choices=CLI_TASK_TYPES,
+        help="Task type: task, code, issue, docs, epic, test, cyber, or goal.",
     )
     mod_p.add_argument("--title", help="New title.")
     mod_p.add_argument("--story", help="User story, or path to a file.")
@@ -167,19 +186,29 @@ if __name__ == "__main__":
     mod_p.add_argument("--findings", help="Findings.")
     mod_p.add_argument("--mitigations", help="Mitigations.")
     mod_p.add_argument(
-        "--tests-passed", action="store_true", help="Mark tests as passed."
+        "--tests-passed",
+        action="store_true",
+        default=None,
+        help="Mark tests as passed.",
     )
     mod_p.add_argument(
         "--reviewed",
-        action="store_true",
+        nargs="?",
+        const=True,
         default=None,
-        help="Mark patch review as complete.",
+        help='Finalize the review with a short summary of what you read; requires every patch reviewed via "tasks review".',
     )
     mod_p.add_argument(
         "--regression-check",
         action="store_true",
         default=None,
         help="Mark regression check as passed (enables STAGING from REVIEW).",
+    )
+    mod_p.add_argument(
+        "--approve",
+        action="store_true",
+        default=None,
+        help="Approve the current PR patch set for promotion to PROVISIONING.",
     )
     mod_p.add_argument("-p", "--priority", type=int, help="Update priority.")
     mv_p = subparsers.add_parser("move", help="Move task.")
@@ -190,7 +219,7 @@ if __name__ == "__main__":
     group.add_argument(
         "status",
         nargs="?",
-        help="Target state. Pipeline: BACKLOG → READY → PROGRESSING → TESTING → REVIEW → STAGING → DONE → ARCHIVED. Use comma-separated for multi-step.",
+        help="Target state. Pipeline: BACKLOG → READY → PROGRESSING → TESTING → REVIEW → STAGING → PR → PROVISIONING → DONE → ARCHIVED. Use comma-separated for multi-step.",
     )
     group.add_argument("--to", dest="status", help="Alias for target state.")
     mv_p.add_argument(
@@ -205,11 +234,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Bypass exit gates (validation, guard). The bypass is recorded by the post-move hook and surfaces in `guard scan`.",
     )
-    del_p = subparsers.add_parser(
-        "delete", help="Permanently remove a task and its logs."
-    )
+    del_p = subparsers.add_parser("delete", help="Reject a task for automatic cleanup.")
     del_p.add_argument("filename")
-    del_p.add_argument("--confirm", help="Confirmation code.")
+    del_p.add_argument(
+        "--confirm", help="Refused: permanent deletion is automation-only."
+    )
     mnt_p = subparsers.add_parser("mount", help="Mount (create/open) a task worktree.")
     mnt_p.add_argument("id", help="Task Id.")
     rec_p = subparsers.add_parser(
@@ -251,7 +280,7 @@ if __name__ == "__main__":
     )
     check_p = subparsers.add_parser("check", help="Run validation checks.")
     check_p.add_argument(
-        "command",
+        "check_command",
         nargs="?",
         choices=["lint", "test", "typecheck", "format", "debug", "all"],
         help="Specific check to run.",
@@ -269,6 +298,7 @@ if __name__ == "__main__":
     ver_p = subparsers.add_parser(
         "verify", help="Verify task criteria and generate cryptographic audit."
     )
+    ver_p.hammer_voice = True
     ver_p.add_argument("id", help="Task Id to verify.")
     ver_p.add_argument(
         "--proof", required=True, help="Evidence for criteria completion."
@@ -281,12 +311,12 @@ if __name__ == "__main__":
         help="Attempt to fix issues automatically (optionally specify task ID).",
     )
     args = parser.parse_args()
-    if not args.command:
-        parser.print_help()
-        sys.exit(1)
     if args.version:
         print(f"tasks version {__version__}")
         sys.exit(0)
+    if not args.command:
+        parser.print_help()
+        sys.exit(1)
     cli = TasksCLI(
         as_json=args.json,
         command=args.command,
@@ -336,6 +366,7 @@ if __name__ == "__main__":
             priority=args.priority,
             regression_check=args.regression_check,
             reviewed=args.reviewed,
+            approve=args.approve,
         )
     elif args.command == "move":
         cli.move(
@@ -350,6 +381,8 @@ if __name__ == "__main__":
         cli.mount(args.id)
     elif args.command == "list":
         cli.list(show_all=args.all)
+    elif args.command == "status":
+        cli.status(show_all=args.all)
     elif args.command == "current":
         cli.current(args.filename)
     elif args.command == "show":
@@ -359,6 +392,8 @@ if __name__ == "__main__":
             cli.show(args.filename, args.section)
         else:
             cli.list(show_all=False)
+    elif args.command == "review":
+        cli.review(args.filename, args.file)
     elif args.command == "checkpoint":
         cli.checkpoint(args.filename)
     elif args.command == "undo":
@@ -399,10 +434,10 @@ if __name__ == "__main__":
             checks_to_run.append("format")
         if args.debug:
             checks_to_run.append("debug")
-        if args.all or (not checks_to_run and args.command == "all"):
+        if args.all or (not checks_to_run and args.check_command == "all"):
             checks_to_run = ["all"]
-        elif args.command:
-            checks_to_run = [args.command]
+        elif args.check_command:
+            checks_to_run = [args.check_command]
         exit_code = 0
         for c in checks_to_run:
             if c == "all":

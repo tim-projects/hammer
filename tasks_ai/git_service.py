@@ -1,7 +1,16 @@
 import os
+import shutil
 import subprocess
+import tempfile
 
-from .constants import STATE_FOLDERS
+from .cli_errors import (
+    PipelineBranchMissing,
+    PipelineDirtyTarget,
+    PipelineDirtyWorktree,
+    PipelineMergeConflict,
+)
+from .constants import DEFAULT_BRANCH
+from .utils import merge_lock, require_task_metadata
 
 
 class GitService:
@@ -35,15 +44,23 @@ class GitService:
         cwd: str | None = None,
         capture: bool = True,
         check: bool = False,
+        log_success: bool = True,
+        env: dict[str, str] | None = None,
     ) -> subprocess.CompletedProcess:
         """Run a git command."""
         cwd = cwd or self.context.repo_root
-        env = os.environ.copy()
-        env["HAMMER_INTERNAL_CALL"] = (
+        command_env = os.environ.copy()
+        command_env["HAMMER_INTERNAL_CALL"] = (
             "1"  # exemption for hammer's own merge promotions (pre-merge-commit hook)
         )
+        if env:
+            command_env.update(env)
         result = subprocess.run(  # noqa: PLW1510
-            ["git"] + args, cwd=cwd, capture_output=capture, text=True, env=env
+            ["git"] + args,
+            cwd=cwd,
+            capture_output=capture,
+            text=True,
+            env=command_env,
         )
 
         if check and result.returncode != 0:
@@ -54,7 +71,7 @@ class GitService:
                 stderr=result.stderr,
             )
 
-        if result.returncode == 0:
+        if result.returncode == 0 and log_success:
             self._handle_command_logging(args)
 
         return result
@@ -98,19 +115,17 @@ class GitService:
         return result.stdout.strip()
 
     def get_default_branch(self) -> str | None:
-        """The repo's default branch: origin/HEAD, else the first existing of
-        main/master. None when neither exists - callers must handle that
-        rather than assume a branch git does not have."""
-        # Try origin/HEAD first
-        result = self.run(["symbolic-ref", "refs/remotes/origin/HEAD"])
-        if result.returncode == 0:
-            return result.stdout.strip().replace("refs/remotes/origin/", "")
-        # Try common local branches
-        for branch in ["main", "master"]:
-            res = self.run(["rev-parse", "--verify", branch])
-            if res.returncode == 0:
-                return branch
-        return None
+        """Return the canonical local ``main`` branch when it exists."""
+        result = self.run(["rev-parse", "--verify", DEFAULT_BRANCH])
+        return DEFAULT_BRANCH if result.returncode == 0 else None
+
+    def is_ancestor(self, source: str, target: str, cwd: str | None = None) -> bool:
+        """True when source is reachable from target."""
+        result = self.run(
+            ["merge-base", "--is-ancestor", source, target],
+            cwd=cwd or self.context.main_repo_root,
+        )
+        return result.returncode == 0
 
     def is_merged(
         self, branch: str, target: str | None = None, cwd: str | None = None
@@ -119,7 +134,7 @@ class GitService:
         if target is None:
             target = self.get_default_branch()
             if not target:
-                # Without main/master there is nothing a branch could be
+                # Without canonical 'main' there is nothing a branch could be
                 # merged into, so "merged" cannot be proven.
                 return False
         if self.context.dev:
@@ -130,21 +145,17 @@ class GitService:
             # 1. Proactively refresh all remote references to avoid stale state
             self.run(["fetch", "--all"], cwd=cwd)
 
-        # 2. Check if the branch exists locally (or as a remote tracking branch)
+        # 2. Task and stage refs must exist locally.
         res = self.run(["rev-parse", "--verify", branch], cwd=cwd)
         if res.returncode != 0:
-            # Maybe it's a remote branch name, try searching for origin/branch
-            res = self.run(["rev-parse", "--verify", f"origin/{branch}"], cwd=cwd)
-            if res.returncode != 0:
-                return False
+            return False
 
-        # 3. Check ancestry against target's remote tracking branch
+        # 3. Check ancestry against the remote target, falling back to the
+        # canonical local target when the remote ref is unavailable.
         if not self.context.dev:
             target_ref = f"origin/{target}"
-
-            # Verify target ref exists
             if self.run(["rev-parse", "--verify", target_ref], cwd=cwd).returncode != 0:
-                target_ref = target  # fallback to local if remote missing
+                target_ref = target
 
         res = self.run(
             ["merge-base", "--is-ancestor", branch, target_ref],
@@ -152,29 +163,59 @@ class GitService:
         )
         return res.returncode == 0
 
+    def is_already_merged_completion(self, branch: str, target: str, task) -> bool:
+        """True when a DONE task's work and resolved source are already on target."""
+        parts = getattr(task, "parts", {})
+        if not (parts.get("commits") or "").strip():
+            return False
+        if not self.is_merged(branch, target):
+            return False
+        source = "staging" if self.branch_exists("staging") else branch
+        return self.is_merged(source, target)
+
     def check_main_divergence(self):
-        """Check if the default branch is out of sync with its remote."""
+        """Check if the default branch has diverged from its remote.
+
+        Returns (synced, local_sha, remote_sha). True if local is ancestor of remote
+        (fast-forward possible) or equal. False only if they have diverged (neither
+        is ancestor of the other).
+        """
         default = self.get_default_branch()
         if not default:
             return True, None, None
         self.run(["fetch", "origin"])
         local_res = self.run(["rev-parse", default])
         remote_res = self.run(["rev-parse", f"origin/{default}"])
-        if local_res.returncode == 0 and remote_res.returncode == 0:
-            local = local_res.stdout.strip()
-            remote = remote_res.stdout.strip()
-            if local != remote:
-                return False, local, remote
-        return True, None, None
+        if local_res.returncode != 0 or remote_res.returncode != 0:
+            return True, None, None
+        local = local_res.stdout.strip()
+        remote = remote_res.stdout.strip()
+        if local == remote:
+            return True, local, remote
+        # Check if local is ancestor of remote (local behind, needs fast-forward)
+        local_ancestor = self.run(
+            ["merge-base", "--is-ancestor", local, remote],
+            check=False,
+        )
+        if local_ancestor.returncode == 0:
+            return True, local, remote  # local behind remote, OK
+        # Check if remote is ancestor of local (local ahead, OK - we have commits to push)
+        remote_ancestor = self.run(
+            ["merge-base", "--is-ancestor", remote, local],
+            check=False,
+        )
+        if remote_ancestor.returncode == 0:
+            return True, local, remote  # local ahead of remote, OK
+        # Neither is ancestor of the other = true divergence
+        return False, local, remote
 
     def generate_review_diff(self, task_path: str, branch: str) -> str:
         """Generate a unified diff patch for the task branch against main including unstaged changes."""
-        tasks_path = self.context.tasks_path
-        review_dir = os.path.join(tasks_path, STATE_FOLDERS["REVIEW"])
-        task_id = os.path.basename(task_path)
-        diff_path = os.path.join(review_dir, f"{task_id}.patch")
+        from .review_paths import review_diff_path
 
-        os.makedirs(review_dir, exist_ok=True)
+        diff_path = review_diff_path(self.context, task_path)
+        os.makedirs(os.path.dirname(diff_path), exist_ok=True)
+        task_id = os.path.basename(task_path)
 
         self.log(
             f"[DEBUG] Generating review diff: task_id={task_id}, branch='{branch}'"
@@ -316,53 +357,417 @@ class GitService:
         self.log("Syncing pipeline branches...")
         target = self.get_default_branch()
         if not target:
-            self.log("Skipping pipeline sync: no default branch (main/master) exists.")
+            self.log("Skipping pipeline sync: no canonical 'main' branch exists.")
             return
         # logic from repo sync
         self.merge_branches("testing", "staging", yes=yes)
         self.merge_branches("staging", target, yes=yes)
 
+    def ensure_pipeline_branch(self, name: str, cwd: str | None = None) -> bool:
+        """Create a missing local pipeline branch from its canonical base."""
+        cwd = cwd or self.context.main_repo_root
+        if self.branch_exists(name, cwd):
+            return True
+
+        default_branch = self.get_default_branch()
+        bases = {
+            "testing": default_branch,
+            "staging": "testing",
+            "provisioning": default_branch,
+        }
+        base = bases.get(name)
+        if not base or not self.branch_exists(base, cwd):
+            return False
+
+        result = self.run(["branch", name, base], cwd=cwd)
+        if result.returncode == 0:
+            self.log(f"Recreated missing pipeline branch '{name}' from '{base}'.")
+            return True
+        return False
+
+    def guard_branch(self, branch: str, cwd: str | None = None) -> list[dict]:
+        """Fail closed when guard finds an integrity violation for a branch."""
+        from .guard_engine import GuardEngine, GuardUnavailable, task_id_of
+
+        task_id = task_id_of(branch)
+        if task_id is None:
+            return []
+        repo_root = cwd or self.context.main_repo_root
+        engine = GuardEngine(
+            repo_root=repo_root,
+            tasks_path=self.context.tasks_path,
+            dev=self.context.dev,
+            cwd=repo_root,
+        )
+        try:
+            findings = engine.verdict(task_id, branch=branch)
+        except GuardUnavailable as exc:
+            from .cli_errors import PipelineGuardRejected
+
+            raise PipelineGuardRejected(
+                branch, "GUARD_UNAVAILABLE", task_id, str(exc)
+            ) from exc
+        if findings:
+            from .cli_errors import PipelineGuardRejected
+
+            finding = findings[0]
+            raise PipelineGuardRejected(
+                branch, finding["code"], task_id, finding["detail"]
+            )
+        return findings
+
+    def _dirty_tracked_paths(self, repo_root: str) -> list[str]:
+        """Return tracked paths with staged or unstaged local changes."""
+        paths: set[str] = set()
+        for args in (
+            ["diff", "--name-only", "-z", "--no-renames"],
+            ["diff", "--cached", "--name-only", "-z", "--no-renames"],
+        ):
+            result = self.run([*args, "--"], cwd=repo_root, check=False)
+            if result.returncode == 0:
+                paths.update(path for path in result.stdout.split("\0") if path)
+        return sorted(paths)
+
+    def _default_branch_commit_paths(
+        self, repo_root: str, config_ref: str | None = None
+    ) -> list[str]:
+        """Load configured paths that may be explicitly committed before merge."""
+        from .commit_whitelist import (
+            WhitelistConfigError,
+            load_default_branch_commit_paths,
+        )
+
+        try:
+            return load_default_branch_commit_paths(repo_root, config_ref)
+        except WhitelistConfigError as exc:
+            from .cli_errors import PipelineMergeConflict
+
+            raise PipelineMergeConflict("default-branch", "main", [str(exc)]) from exc
+
+    def _incoming_merge_paths(
+        self, src: str, target: str, repo_root: str
+    ) -> list[str] | None:
+        """Return source-side paths that the merge into target would introduce."""
+        result = self.run(
+            ["diff", "--name-only", "-z", "--no-renames", f"{target}...{src}"],
+            cwd=repo_root,
+            check=False,
+        )
+        if result.returncode != 0:
+            return None
+        return [path for path in result.stdout.split("\0") if path]
+
+    def resolve_tasks_gitlink_conflict(
+        self, worktree_path: str, env: dict[str, str] | None = None
+    ) -> bool:
+        """Resolve a sole .tasks gitlink conflict in favor of the target side."""
+        conflicts = self.run(
+            ["diff", "--name-only", "--diff-filter=U", "-z"],
+            cwd=worktree_path,
+            env=env,
+            check=False,
+        )
+        if conflicts.returncode != 0:
+            return False
+        paths = [path for path in conflicts.stdout.split("\0") if path]
+        if paths != [".tasks"]:
+            return False
+
+        unmerged = self.run(
+            ["ls-files", "-u", "-z", "--", ".tasks"],
+            cwd=worktree_path,
+            env=env,
+            check=False,
+        )
+        if unmerged.returncode != 0:
+            return False
+        ours = None
+        for entry in unmerged.stdout.split("\0"):
+            if not entry:
+                continue
+            metadata, path = entry.split("\t", 1)
+            mode, _sha, stage = metadata.split()
+            if path != ".tasks":
+                return False
+            if stage == "2":
+                if mode != "160000":
+                    return False
+                ours = _sha
+        if ours is None:
+            return False
+
+        resolved = self.run(
+            ["update-index", "--cacheinfo", f"160000,{ours},.tasks"],
+            cwd=worktree_path,
+            env=env,
+            check=False,
+        )
+        if resolved.returncode != 0:
+            return False
+        self.log("Resolved .tasks gitlink conflict from the target side")
+        return True
+
     def merge_branches(
-        self, src: str, target: str, message: str | None = None, yes=False
+        self,
+        src: str,
+        target: str,
+        message: str | None = None,
+        yes=False,
+        cwd: str | None = None,
+        pull: bool = True,
+        expected_source: str | None = None,
+        expected_target: str | None = None,
+        tolerate_tasks_gitlink_conflict: bool = False,
     ):
         """Robustly merge one branch into another with pull/push orchestration.
 
-        All operations run from the main repo root since pipeline branches
-        (main, staging, testing) live there. Task worktree branches are
-        backed by branches in the same object database.
+        Shared pipeline merges run from the main repo root. Task-local stage
+        merges pass their task worktree as ``cwd`` so another agent's checkout
+        is never changed.
         """
-        self.log(f"Merging {src} -> {target}...")
+        with merge_lock(self.context.main_repo_root):
+            return self._merge_branches_locked(
+                src,
+                target,
+                message,
+                yes,
+                cwd,
+                pull,
+                expected_source,
+                expected_target,
+                tolerate_tasks_gitlink_conflict,
+            )
 
-        repo_root = self.context.main_repo_root
+    def _merge_branches_locked(
+        self,
+        src: str,
+        target: str,
+        message: str | None = None,
+        yes=False,
+        cwd: str | None = None,
+        pull: bool = True,
+        expected_source: str | None = None,
+        expected_target: str | None = None,
+        tolerate_tasks_gitlink_conflict: bool = False,
+    ):
+        repo_root = cwd or self.context.main_repo_root
 
         # 1. Ensure src and target exist
-        if not self.branch_exists(src, repo_root) or not self.branch_exists(
-            target, repo_root
-        ):
-            self.log(f"Skipping merge: {src} or {target} does not exist.")
-            return
+        if not self.branch_exists(src, repo_root):
+            raise PipelineBranchMissing(src)
+        if not self.branch_exists(target, repo_root):
+            raise PipelineBranchMissing(target)
 
-        # 2. Checkout target
-        self.run(["checkout", target], cwd=repo_root)
+        # 2. A shared checkout may contain tracked edits. Only configured
+        # default-branch paths may remain dirty; all other paths fail closed.
+        preserve_dirty_target = False
+        preserve_tasks_gitlink = False
+        dirty_paths: list[str] = []
+        incoming_paths: list[str] = []
+        if os.path.realpath(repo_root) == os.path.realpath(self.context.main_repo_root):
+            dirty_paths = self._dirty_tracked_paths(repo_root)
+            if dirty_paths:
+                if tolerate_tasks_gitlink_conflict and dirty_paths == [".tasks"]:
+                    index_entry = self.run(
+                        ["ls-files", "-s", "--", ".tasks"],
+                        cwd=repo_root,
+                        check=False,
+                    )
+                    preserve_tasks_gitlink = index_entry.returncode == 0 and any(
+                        line.startswith("160000 ")
+                        for line in index_entry.stdout.splitlines()
+                    )
+                whitelist = set(self._default_branch_commit_paths(repo_root))
+                whitelist.update(
+                    self._default_branch_commit_paths(repo_root, config_ref=src)
+                )
+                non_whitelisted = sorted(set(dirty_paths) - whitelist)
+                if non_whitelisted and not preserve_tasks_gitlink:
+                    from .cli_errors import PipelineDirtyTarget
 
-        # 3. Pull latest
-        self.run(["pull", "origin", target], cwd=repo_root, check=False)
+                    raise PipelineDirtyTarget(target, non_whitelisted)
+                current = self.run(
+                    ["rev-parse", "--abbrev-ref", "HEAD"], cwd=repo_root
+                ).stdout.strip()
+                preserve_dirty_target = (
+                    src == "provisioning"
+                    and target == self.get_default_branch()
+                    and current == target
+                    and not pull
+                )
+                if not preserve_dirty_target:
+                    from .cli_errors import PipelineDirtyTarget
 
-        # 4. Merge
+                    raise PipelineDirtyTarget(target, dirty_paths)
+                incoming = self._incoming_merge_paths(src, target, repo_root)
+                if incoming is None:
+                    from .cli_errors import PipelineMergeConflict
+
+                    raise PipelineMergeConflict(src, target)
+                incoming_paths = incoming
+                overlap = sorted(set(dirty_paths).intersection(incoming_paths))
+                if overlap and not preserve_tasks_gitlink:
+                    from .cli_errors import PipelineDirtyTarget
+
+                    raise PipelineDirtyTarget(target, overlap)
+
+        # 3. Checkout target
+        checkout = self.run(["checkout", target], cwd=repo_root)
+        if checkout.returncode != 0:
+            raise PipelineBranchMissing(target)
+
+        # 4. Pull latest unless the caller validated an exact target commit.
+        if pull:
+            self.run(["pull", "origin", target], cwd=repo_root, check=False)
+
+        if expected_target:
+            actual_target = self.run(
+                ["rev-parse", target], cwd=repo_root, check=False
+            ).stdout.strip()
+            if actual_target != expected_target:
+                from .cli_errors import PipelineMergeConflict
+
+                raise PipelineMergeConflict(src, target)
+
+        if expected_source:
+            actual_source = self.run(
+                ["rev-parse", src], cwd=repo_root, check=False
+            ).stdout.strip()
+            if actual_source != expected_source:
+                from .cli_errors import PipelineMergeConflict
+
+                raise PipelineMergeConflict(src, target)
+
+        # 5. Refuse a source whose task identity fails the integrity guard.
+        self.guard_branch(src, cwd=repo_root)
+
+        before = self.run(["rev-parse", target], cwd=repo_root).stdout.strip()
+
+        # 6. Merge
         msg = message or f"merge: {src} into {target}"
-        merge_res = self.run(["merge", "--no-ff", src, "-m", msg], cwd=repo_root)
+        self.log(f"Merging {src} -> {target}...")
+        merge_env = None
+        temporary_index_dir = None
+        try:
+            if preserve_dirty_target:
+                temporary_index_dir = tempfile.mkdtemp(prefix="hammer-merge-index-")
+                temporary_index = os.path.join(temporary_index_dir, "index")
+                read_tree = self.run(
+                    ["read-tree", target],
+                    cwd=repo_root,
+                    env={"GIT_INDEX_FILE": temporary_index},
+                    check=False,
+                )
+                if read_tree.returncode != 0:
+                    from .cli_errors import PipelineMergeConflict
 
-        if merge_res.returncode != 0:
-            # Abort leaves no conflict markers and no in-progress merge for the
-            # next command to trip over, then the caller reports MERGE_CONFLICT.
-            self.run(["merge", "--abort"], cwd=repo_root, check=False)
-            from .cli_errors import PipelineMergeConflict
+                    raise PipelineMergeConflict(src, target)
+                merge_env = {"GIT_INDEX_FILE": temporary_index}
+            merge_res = self.run(
+                ["merge", "--no-ff", src, "-m", msg],
+                cwd=repo_root,
+                env=merge_env,
+                log_success=False,
+            )
 
-            raise PipelineMergeConflict(src, target)
+            if merge_res.returncode != 0:
+                if (
+                    tolerate_tasks_gitlink_conflict
+                    and self.resolve_tasks_gitlink_conflict(repo_root, env=merge_env)
+                ):
+                    commit = self.run(
+                        ["commit", "--no-edit"],
+                        cwd=repo_root,
+                        env=merge_env,
+                        log_success=False,
+                    )
+                    if commit.returncode == 0:
+                        merge_res = commit
+                if merge_res.returncode != 0:
+                    # Abort leaves no conflict markers and no in-progress merge for the
+                    # next command to trip over, then the caller reports MERGE_CONFLICT.
+                    self.run(
+                        ["merge", "--abort"],
+                        cwd=repo_root,
+                        env=merge_env,
+                        check=False,
+                    )
+                    from .cli_errors import PipelineMergeConflict
 
-        # 5. Push if confirmed (never in dev: the dev repo's origin is the real repo)
+                    raise PipelineMergeConflict(src, target)
+
+            after = self.run(["rev-parse", target], cwd=repo_root).stdout.strip()
+            if preserve_dirty_target and after != before:
+                # The temporary-index merge updated the branch but not the user's
+                # real index. Synchronize only incoming paths; dirty paths remain
+                # staged or unstaged exactly as the user left them.
+                sync_paths = [
+                    path for path in incoming_paths if path not in dirty_paths
+                ]
+                if preserve_tasks_gitlink:
+                    sync_paths.append(".tasks")
+                if sync_paths:
+                    reset = self.run(
+                        ["reset", "--quiet", target, "--", *sync_paths],
+                        cwd=repo_root,
+                        check=False,
+                    )
+                    if reset.returncode != 0:
+                        from .cli_errors import PipelineMergeConflict
+
+                        raise PipelineMergeConflict(src, target)
+        finally:
+            if temporary_index_dir:
+                shutil.rmtree(temporary_index_dir, ignore_errors=True)
+        created_commit = before != after
+        if created_commit:
+            self.log(f"Git: Merged '{src}' into '{target}'")
+        else:
+            self.log(f"Git: Already up to date: '{src}' is in '{target}'")
+
+        # 7. Push if confirmed (never in dev: the dev repo's origin is the real repo)
         if yes and not self.context.dev:
-            self.run(["push", "origin", target], cwd=repo_root)
+            from .cli_errors import PipelinePushError
+
+            remote = self.run(["remote"], cwd=repo_root)
+            if "origin" not in remote.stdout.split():
+                if target == self.get_default_branch():
+                    raise PipelinePushError(
+                        target,
+                        "No 'origin' remote is configured; the merge was not published.",
+                    )
+            else:
+                push = self.run(["push", "origin", target], cwd=repo_root)
+                if push.returncode != 0:
+                    remote_head = ""
+                    fetch = self.run(
+                        ["fetch", "origin", target], cwd=repo_root, check=False
+                    )
+                    if fetch.returncode == 0:
+                        fetched = self.run(
+                            ["rev-parse", "FETCH_HEAD"], cwd=repo_root, check=False
+                        )
+                        if fetched.returncode == 0:
+                            remote_head = fetched.stdout.strip()
+                    reset_to = before
+                    if remote_head:
+                        ancestor = self.run(
+                            ["merge-base", "--is-ancestor", before, remote_head],
+                            cwd=repo_root,
+                            check=False,
+                        )
+                        if ancestor.returncode == 0:
+                            reset_to = remote_head
+                    reset = self.run(
+                        ["reset", "--keep", reset_to],
+                        cwd=repo_root,
+                        check=False,
+                    )
+                    if reset.returncode != 0:
+                        raise PipelinePushError(target, reset.stderr)
+                    raise PipelinePushError(target, push.stderr)
+
+        return {"created_commit": created_commit, "skipped": False}
 
     def branch_exists(self, name: str, cwd: str | None = None) -> bool:
         return (
@@ -370,39 +775,167 @@ class GitService:
             == 0
         )
 
-    def resolve_merge_source(self, default_branch: str) -> str | None:
-        """Ref to merge from: origin/<default> when reachable, else local <default>.
-
-        Returns None when neither exists (scratch repo with no main/master).
-        """
-        repo_root = self.context.main_repo_root
-        fetch = self.run(
-            ["fetch", "origin", default_branch], cwd=repo_root, check=False
+    def ref_tracks_tasks(self, ref: str) -> bool:
+        """True when a ref's tree contains the central task store."""
+        result = self.run(
+            ["ls-tree", "-r", "--name-only", ref, "--", ".tasks"],
+            cwd=self.context.main_repo_root,
+            check=False,
         )
-        if fetch.returncode == 0 and self.branch_exists(
-            f"origin/{default_branch}", repo_root
-        ):
-            return f"origin/{default_branch}"
+        return result.returncode == 0 and bool(result.stdout.strip())
+
+    def tasks_free_commit(
+        self, base_ref: str, message: str = "hammer: exclude task store"
+    ) -> str | None:
+        """Return a commit with .tasks removed, or the base when it is clean."""
+        base = self.run(
+            ["rev-parse", f"{base_ref}^{{commit}}"],
+            cwd=self.context.main_repo_root,
+            check=False,
+        )
+        if base.returncode != 0:
+            return None
+        base_commit = base.stdout.strip()
+        if not self.ref_tracks_tasks(base_commit):
+            return base_commit
+
+        with tempfile.TemporaryDirectory(prefix="hammer-tasks-index-") as temp_dir:
+            index_path = os.path.join(temp_dir, "index")
+            env = {"GIT_INDEX_FILE": index_path}
+            read = self.run(
+                ["read-tree", base_commit],
+                cwd=self.context.main_repo_root,
+                env=env,
+                check=False,
+            )
+            if read.returncode != 0:
+                return None
+            paths = self.run(
+                ["ls-files", "-z", "--", ".tasks"],
+                cwd=self.context.main_repo_root,
+                env=env,
+                check=False,
+            )
+            if paths.returncode != 0:
+                return None
+            tracked_paths = [path for path in paths.stdout.split("\0") if path]
+            if tracked_paths:
+                remove = self.run(
+                    ["update-index", "--force-remove", "--", *tracked_paths],
+                    cwd=self.context.main_repo_root,
+                    env=env,
+                    check=False,
+                )
+                if remove.returncode != 0:
+                    return None
+            tree = self.run(
+                ["write-tree"],
+                cwd=self.context.main_repo_root,
+                env=env,
+                check=False,
+            )
+            if tree.returncode != 0:
+                return None
+            commit = self.run(
+                [
+                    "commit-tree",
+                    tree.stdout.strip(),
+                    "-p",
+                    base_commit,
+                    "-m",
+                    message,
+                ],
+                cwd=self.context.main_repo_root,
+                env=env,
+                check=False,
+            )
+            if commit.returncode != 0:
+                return None
+            return commit.stdout.strip()
+
+    def trees_equal(self, source: str, target: str) -> bool:
+        """True when two refs resolve to the same tree object."""
+        source_tree = self.run(["rev-parse", f"{source}^{{tree}}"], check=False)
+        target_tree = self.run(["rev-parse", f"{target}^{{tree}}"], check=False)
+        return (
+            source_tree.returncode == 0
+            and target_tree.returncode == 0
+            and source_tree.stdout.strip() == target_tree.stdout.strip()
+        )
+
+    def differing_paths(self, source: str, target: str, paths: list[str]) -> list[str]:
+        """Return task-owned paths whose content differs between two refs."""
+        if not paths:
+            return []
+        result = self.run(
+            ["diff", "--name-only", source, target, "--", *paths],
+            check=False,
+        )
+        if result.returncode != 0:
+            return list(paths)
+        return [path for path in result.stdout.splitlines() if path]
+
+    def resolve_merge_source(self, default_branch: str) -> str | None:
+        """Return the canonical local default branch when it exists."""
+        repo_root = self.context.main_repo_root
         if self.branch_exists(default_branch, repo_root):
             return default_branch
         return None
 
-    def has_local_work(self, worktree_path: str, merge_source: str) -> bool:
-        """True when the worktree has work that is not on <merge_source>.
-
-        Untracked files count as work: a merge that would overwrite them fails
-        with "untracked working tree file would be overwritten", so they block
-        the auto-sync just like committed work does.
-        """
-        status = self.run(["status", "--porcelain"], cwd=worktree_path, check=False)
-        if status.returncode == 0 and status.stdout.strip():
-            return True
-        ahead = self.run(
-            ["rev-list", "--count", f"{merge_source}..HEAD"],
-            cwd=worktree_path,
+    def fetch_default_branch(self, default_branch: str) -> str | None:
+        """Fetch only origin/<default> and return its commit when available."""
+        repo_root = self.context.main_repo_root
+        fetch = self.run(
+            ["fetch", "origin", default_branch], cwd=repo_root, check=False
+        )
+        if fetch.returncode != 0:
+            return None
+        result = self.run(
+            ["rev-parse", f"origin/{default_branch}"],
+            cwd=repo_root,
             check=False,
         )
-        return ahead.returncode != 0 or ahead.stdout.strip() != "0"
+        if result.returncode != 0:
+            return None
+        return result.stdout.strip()
+
+    def main_branch_divergence(
+        self, default_branch: str
+    ) -> tuple[str | None, str | None, bool]:
+        """Return local/remote main commits and whether they differ."""
+        repo_root = self.context.main_repo_root
+        local_result = self.run(
+            ["rev-parse", default_branch], cwd=repo_root, check=False
+        )
+        if local_result.returncode != 0:
+            return None, None, False
+        local = local_result.stdout.strip()
+        remote = self.fetch_default_branch(default_branch)
+        if not remote:
+            return local, None, False
+        return local, remote, local != remote
+
+    def uncommitted_files(self, worktree_path: str) -> list[str]:
+        """Paths with staged, unstaged, or untracked local changes."""
+        status = self.run(["status", "--porcelain"], cwd=worktree_path, check=False)
+        if status.returncode != 0:
+            return []
+        paths: list[str] = []
+        for line in status.stdout.splitlines():
+            path = line[3:].strip()
+            if " -> " in path:
+                path = path.split(" -> ", 1)[1]
+            if path and path not in paths:
+                paths.append(path)
+        return paths
+
+    def refuse_dirty_worktree(self, task_id, worktree_path: str | None) -> None:
+        """Refuse promotion when the task worktree contains local changes."""
+        if not worktree_path or not os.path.exists(worktree_path):
+            return
+        paths = self.uncommitted_files(worktree_path)
+        if paths:
+            raise PipelineDirtyWorktree(task_id, paths)
 
     def conflicting_files(
         self, worktree_path: str, merge_source: str
@@ -429,8 +962,116 @@ class GitService:
                     paths.append(path)
         return paths
 
+    def prepare_pr_freshness(
+        self, worktree_path: str, pr_ref: str, staging_ref: str
+    ) -> str:
+        """Merge the current default branch into a task's PR stage ref."""
+        default_branch = self.get_default_branch()
+        if not default_branch:
+            raise PipelineBranchMissing(default_branch)
+        source = default_branch
+        conflicts = self.merge_tree_conflicts(pr_ref, source)
+        if conflicts:
+            checkout = self.run(["checkout", staging_ref], cwd=worktree_path)
+            if checkout.returncode != 0:
+                raise PipelineBranchMissing(staging_ref)
+            raise PipelineMergeConflict(pr_ref, source, conflicts)
+        merge = self.run(
+            ["merge", source, "-m", f"merge: {source} into {pr_ref}"],
+            cwd=worktree_path,
+            log_success=False,
+        )
+        if merge.returncode != 0:
+            self.run(["merge", "--abort"], cwd=worktree_path, check=False)
+            raise PipelineMergeConflict(pr_ref, source, conflicts or [])
+        return source
+
+    def merge_tree_conflicts(
+        self, branch1: str, branch2: str, cwd: str | None = None
+    ) -> list[str] | None:
+        """Return conflict paths for an in-core merge, or None if unsupported."""
+        res = self.run(
+            ["merge-tree", "--write-tree", "--name-only", branch1, branch2],
+            cwd=cwd or self.context.main_repo_root,
+            check=False,
+        )
+        if res.returncode == 0:
+            return []
+        if res.returncode < 0:
+            return None
+        paths = []
+        for line in res.stdout.splitlines()[1:]:
+            if not line.strip():
+                break
+            if line not in paths:
+                paths.append(line)
+        return paths
+
+    def worktree_path_for_branch(self, branch: str) -> str | None:
+        """Return the worktree that currently checks out ``branch``."""
+        result = self.run(
+            ["worktree", "list", "--porcelain"],
+            cwd=self.context.main_repo_root,
+            check=False,
+        )
+        if result.returncode != 0:
+            return None
+        path = None
+        expected = f"branch refs/heads/{branch}"
+        for line in result.stdout.splitlines():
+            if line.startswith("worktree "):
+                path = line.removeprefix("worktree ")
+            elif line == expected and path and os.path.isdir(path):
+                return path
+        return None
+
+    def merge_pr_into_provisioning(self, pr_ref: str):
+        """Merge a validated PR stage ref into the shared provisioning funnel."""
+        task_id = pr_ref.split("-", 1)[0]
+        worktree_path = self.worktrees.get_worktree_path(task_id)
+        self.refuse_dirty_worktree(task_id, worktree_path)
+        if not self.ensure_pipeline_branch("provisioning"):
+            raise PipelineBranchMissing("provisioning")
+        conflicts = self.merge_tree_conflicts(pr_ref, "provisioning")
+        if conflicts:
+            raise PipelineMergeConflict(pr_ref, "provisioning", conflicts)
+        default_branch = self.get_default_branch()
+        # The provisioning funnel is a shared target: it is always merged
+        # through its explicitly owned dedicated worktree, never through the
+        # main checkout. Create it idempotently when missing.
+        target_cwd = self.worktrees.ensure_shared_worktree(
+            "provisioning", base_ref=default_branch
+        )
+        if not target_cwd:
+            raise PipelineBranchMissing("provisioning")
+        dirty = self._dirty_tracked_paths(target_cwd)
+        if dirty:
+            raise PipelineDirtyTarget("provisioning", dirty)
+        return self.merge_branches(
+            pr_ref,
+            "provisioning",
+            message=f"merge: {pr_ref} into provisioning",
+            yes=not self.context.dev,
+            cwd=target_cwd,
+        )
+
+    def provision_merge_is_current(self, pr_ref: str) -> bool:
+        """True when provisioning already contains the PR stage ref."""
+        if not self.branch_exists(pr_ref, self.context.main_repo_root):
+            return False
+        result = self.run(
+            ["merge-base", "--is-ancestor", pr_ref, "provisioning"],
+            cwd=self.context.main_repo_root,
+            check=False,
+        )
+        return result.returncode == 0
+
     def sync_worktree(
-        self, worktree_path: str, default_branch: str, branch: str = "worktree"
+        self,
+        worktree_path: str,
+        default_branch: str,
+        branch: str = "worktree",
+        merge_source: str | None = None,
     ) -> str | None:
         """Merge the default branch into the worktree, aborting on conflict.
 
@@ -438,16 +1079,60 @@ class GitService:
         merge from. Aborting keeps the worktree clean: no conflict markers and
         no in-progress merge left for the next command to trip over.
         """
-        source = self.resolve_merge_source(default_branch)
+        source = merge_source or self.resolve_merge_source(default_branch)
         if not source:
             return None
-        merge = self.run(["merge", source], cwd=worktree_path)
+        clean_source = self.tasks_free_commit(source)
+        if not clean_source:
+            return None
+        merge = self.run(["merge", clean_source], cwd=worktree_path)
         if merge.returncode != 0:
             self.run(["merge", "--abort"], cwd=worktree_path)
             from .cli_errors import PipelineMergeConflict
 
             raise PipelineMergeConflict(branch, default_branch)
         return source
+
+    def _create_stage_refs(
+        self,
+        task_id: str,
+        branch: str,
+        wt_path: str,
+        stage_order: list[str],
+        target_state: str,
+    ):
+        """Create task-local stage refs (<id>-TESTING, <id>-STAGING, <id>-PR).
+
+        This must always run, even with --force, to ensure subsequent
+        non-forced promotions pass STAGE_REF_NOT_MERGED validation.
+        """
+        from .cli_errors import PipelineBranchMissing
+
+        if not wt_path or not os.path.exists(wt_path):
+            raise PipelineBranchMissing(branch)
+        if not self.branch_exists(branch, wt_path):
+            raise PipelineBranchMissing(branch)
+
+        previous_ref = branch
+        for stage in stage_order:
+            stage_ref = f"{task_id}-{stage}"
+            if not self.branch_exists(stage_ref, wt_path):
+                created = self.run(["branch", stage_ref, previous_ref], cwd=wt_path)
+                if created.returncode != 0:
+                    raise PipelineBranchMissing(stage_ref)
+            self.log(f"Performing task-local promotion: {previous_ref} -> {stage_ref}")
+            self.merge_branches(
+                previous_ref,
+                stage_ref,
+                message=f"[{task_id}] merge: {previous_ref} into {stage_ref}",
+                yes=True,
+                cwd=wt_path,
+            )
+            if stage == target_state:
+                if target_state == "PR":
+                    self.prepare_pr_freshness(wt_path, stage_ref, f"{task_id}-STAGING")
+                return
+            previous_ref = stage_ref
 
     def promote_task(
         self,
@@ -458,77 +1143,101 @@ class GitService:
     ):
         """Perform the git merges associated with a pipeline promotion.
 
-        Works with task worktrees: the task's branch (backing its worktree)
-        is merged through the pipeline branches in the main repo.
+        Task-local stages are merged in the task worktree. Terminal promotions
+        retain the shared pipeline merge behavior.
         """
-        branch = task.metadata.get("Br", "")
-        if not branch:
+        task_id = require_task_metadata(task, "Id")
+        branch = require_task_metadata(task, "Br")
+        repo_root = self.context.main_repo_root
+        from .cli_errors import PipelineBranchMissing
+
+        # Refuse dirty task worktrees before creating refs or merging anything.
+        wt_path = self.worktrees.get_worktree_path(str(task_id))
+        self.refuse_dirty_worktree(task_id, wt_path)
+
+        # PROMOTION: task-local stages stay inside the task worktree. Each
+        # existing stage ref incorporates the current previous-stage tip before
+        # the next stage is created or merged.
+        stage_order = {
+            "TESTING": ["TESTING"],
+            "STAGING": ["TESTING", "STAGING"],
+            "PR": ["TESTING", "STAGING", "PR"],
+        }.get(target_state)
+        if stage_order:
+            self._create_stage_refs(task_id, branch, wt_path, stage_order, target_state)
             return
 
-        task_id = task.metadata.get("Id", "unknown")
-        repo_root = self.context.main_repo_root
+        # PROVISIONING is already the accumulated merge funnel. Its DONE
+        # transition is owned by ProdReadyCheckHook, which validates that
+        # merge before main is allowed to advance.
+        if target_state == "DONE" and current_state == "PROVISIONING":
+            return
 
-        # 0. Auto-commit any uncommitted changes in the worktree before transition
-        wt_path = self.worktrees.get_worktree_path(str(task_id))
-        commit_cwd = wt_path if wt_path and os.path.exists(wt_path) else repo_root
-        status_res = self.run(["status", "--porcelain"], cwd=commit_cwd)
-        if status_res.stdout.strip():
-            self.log(
-                f"Git: Detected uncommitted changes. Auto-committing before {target_state}..."
-            )
-            self.run(["add", "."], cwd=commit_cwd)
-            self.run(
-                [
-                    "commit",
-                    "-m",
-                    f"[{task_id}] Auto-commit before {target_state} transition",
-                ],
-                cwd=commit_cwd,
-            )
-
-        # PROMOTION: Merge worktree branch through pipeline branches
-        pipeline_map = {
-            "TESTING": "testing",
-            "STAGING": "staging",
-            "DONE": self.get_default_branch(),
-        }
-        target_git_branch = pipeline_map.get(target_state)
+        # Terminal promotions still use the shared pipeline branches. Their
+        # serialization and funnel plumbing are separate tasks.
+        default_branch = self.get_default_branch()
+        target_git_branch = {"DONE": default_branch}.get(target_state)
         if not target_git_branch:
             if target_state == "DONE":
-                self.log("Skipping merge: no default branch (main/master) exists.")
+                self.log("Skipping merge: no canonical 'main' branch exists.")
             return
 
-        # Special case source branches
-        src_branch = branch
-        if target_state == "STAGING":
-            src_branch = "testing"
-        elif target_state == "DONE":
-            src_branch = "staging"
+        if not self.ensure_pipeline_branch("testing", repo_root):
+            from .cli_errors import PipelineBranchMissing
 
-        # Check if src_branch exists locally
-        if not self.branch_exists(src_branch, repo_root):
-            if src_branch in ["testing", "staging"]:
-                self.log(
-                    f"Pipeline branch {src_branch} does not exist locally. Merging {branch} directly into {target_git_branch}."
-                )
-                src_branch = branch
-            else:
-                self.log(f"Branch {src_branch} does not exist locally. Skipping merge.")
-                return
+            raise PipelineBranchMissing("testing")
+        if not self.ensure_pipeline_branch("staging", repo_root):
+            from .cli_errors import PipelineBranchMissing
 
-        self.log(f"Performing pipeline promotion: {src_branch} -> {target_git_branch}")
+            raise PipelineBranchMissing("staging")
 
-        # Use unified merge logic
-        self.merge_branches(
-            src_branch,
-            target_git_branch,
-            message=f"[{task_id}] merge: {src_branch} into {target_git_branch}",
-            yes=yes or target_state == "DONE",
+        already_merged = self.is_already_merged_completion(
+            branch, target_git_branch, task
         )
+        if already_merged:
+            self.log(
+                "WORK ALREADY ON MAIN. NO MERGE NEEDED. CHECKS SKIPPED. "
+                "TASK COMPLETE. HAMMER POUND ON."
+            )
+        else:
+            merge_steps = [
+                (branch, "testing"),
+                ("testing", "staging"),
+                ("staging", default_branch),
+            ]
 
-        # Auto-save .tasks after successful merge to main
+            for src_branch, target_branch in merge_steps:
+                if not self.branch_exists(src_branch, repo_root):
+                    self.log(
+                        f"Branch {src_branch} does not exist locally. Skipping merge."
+                    )
+                    return
+                cwd = repo_root
+                if target_branch == default_branch:
+                    # The default branch is a shared target: promote through its
+                    # explicitly owned dedicated worktree so the main checkout
+                    # (and any unrelated work left in it) is never touched.
+                    target_wt = self.worktrees.ensure_shared_worktree(default_branch)
+                    if not target_wt:
+                        raise PipelineBranchMissing(default_branch)
+                    dirty = self._dirty_tracked_paths(target_wt)
+                    if dirty:
+                        raise PipelineDirtyTarget(default_branch, dirty)
+                    cwd = target_wt
+                self.log(
+                    f"Performing pipeline promotion: {src_branch} -> {target_branch}"
+                )
+                self.merge_branches(
+                    src_branch,
+                    target_branch,
+                    message=f"[{task_id}] merge: {src_branch} into {target_branch}",
+                    yes=True,
+                    cwd=cwd,
+                )
+
+        # Auto-save .tasks after successful DONE promotion
         if target_state == "DONE":
-            self.log("Auto-saving .tasks to remote tasks branch after main merge...")
+            self.log("Auto-saving .tasks to remote tasks branch...")
             save_result = self.push_tasks_branch(branch="tasks", fatal=False)
             if save_result and save_result.get("remote"):
                 self.log("✅ .tasks auto-saved to origin/tasks")
@@ -545,25 +1254,14 @@ class GitService:
         current_state: str | None = None,
         force: bool = False,
     ):
-        """Sync higher branches back into task worktree branch during demotion."""
-        branch = task.metadata.get("Br", "")
-        if not branch:
-            return
-
-        task_id = task.metadata.get("Id", "unknown")
+        """Sync task-local stage refs down into the task branch during demotion."""
+        branch = require_task_metadata(task, "Br")
+        task_id = require_task_metadata(task, "Id")
         repo_root = self.context.main_repo_root
 
         self.log(
-            f"Demoting task {task_id}. Syncing higher branches back to worktree branch {branch}..."
+            f"Demoting task {task_id}. Syncing task-local stage refs down to {branch}..."
         )
-
-        default_branch = self.get_default_branch()
-        higher = [default_branch] if default_branch else []
-        branches_to_sync = []
-        if target_state == "PROGRESSING":
-            branches_to_sync = higher + ["staging", "testing"]
-        elif target_state in ["TESTING", "REVIEW"]:
-            branches_to_sync = higher + ["staging"]
 
         if not self.branch_exists(branch, repo_root):
             if target_state == "REJECTED" or force:
@@ -571,26 +1269,55 @@ class GitService:
                     f"Branch {branch} does not exist locally. Skipping demotion sync for {target_state} transition."
                 )
                 return
-            else:
-                raise RuntimeError(f"Branch {branch} does not exist locally.")
+            raise RuntimeError(f"Branch {branch} does not exist locally.")
 
-        # Sync into the worktree (if it exists) or the branch directly
-        wt_path = self.worktrees.get_worktree_path(str(task_id))
-        if wt_path and os.path.exists(wt_path):
-            self.run(["checkout", branch], cwd=wt_path)
-            for b in branches_to_sync:
-                if self.branch_exists(b, repo_root):
-                    self.log(f"Git: Syncing {b} -> {branch} (demotion)")
-                    self.run(
-                        ["merge", b, "-m", f"Sync: {b} -> {branch} (demotion)"],
-                        cwd=wt_path,
-                    )
+        testing_ref = f"{task_id}-TESTING"
+        staging_ref = f"{task_id}-STAGING"
+        pr_ref = f"{task_id}-PR"
+        if target_state in ("PROGRESSING", "PR"):
+            sync_chain = [
+                ("origin/main", pr_ref),
+                (pr_ref, staging_ref),
+                (staging_ref, testing_ref),
+                (testing_ref, branch),
+            ]
+        elif target_state in ("STAGING", "REVIEW"):
+            sync_chain = [
+                (staging_ref, testing_ref),
+                (testing_ref, branch),
+            ]
+        elif target_state == "TESTING":
+            sync_chain = [(testing_ref, branch)]
         else:
-            self.run(["checkout", branch], cwd=repo_root)
-            for b in branches_to_sync:
-                if self.branch_exists(b, repo_root):
-                    self.log(f"Git: Syncing {b} -> {branch} (demotion)")
-                    self.run(
-                        ["merge", b, "-m", f"Sync: {b} -> {branch} (demotion)"],
-                        cwd=repo_root,
-                    )
+            sync_chain = []
+
+        wt_path = self.worktrees.get_worktree_path(str(task_id))
+        cwd = wt_path if wt_path and os.path.exists(wt_path) else repo_root
+        for source, target in sync_chain:
+            if not self.branch_exists(source, cwd) or not self.branch_exists(
+                target, cwd
+            ):
+                continue
+            checkout = self.run(["checkout", target], cwd=cwd)
+            if checkout.returncode != 0:
+                from .cli_errors import PipelineBranchMissing
+
+                raise PipelineBranchMissing(target)
+            conflicts = self.conflicting_files(cwd, source)
+            self.log(f"Git: Syncing {source} -> {target} (demotion)")
+            merge = self.run(
+                ["merge", source, "-m", f"Sync: {source} -> {target} (demotion)"],
+                cwd=cwd,
+                log_success=False,
+            )
+            if merge.returncode != 0:
+                self.run(["merge", "--abort"], cwd=cwd, check=False)
+                from .cli_errors import PipelineMergeConflict
+
+                raise PipelineMergeConflict(source, target, conflicts)
+
+        checkout = self.run(["checkout", branch], cwd=cwd)
+        if checkout.returncode != 0:
+            from .cli_errors import PipelineBranchMissing
+
+            raise PipelineBranchMissing(branch)

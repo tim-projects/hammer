@@ -5,14 +5,14 @@ Usage: repo <command> [args]
 
 Commands:
   merge <src> <dest>        Merge <src> into <dest> (exit 0 = merged)
-  promote <branch>          DEPRECATED: promote a branch (use 'tasks move')
   demote <task-id> <state>  Demote a task to an earlier state (exit 0 = demoted)
-  sync                      Sync testing -> staging -> default branch (exit 0 = synced)
+  sync                      Sync provisioning -> default branch (exit 0 = synced)
   commit <message>          Validate, commit, and optionally push (exit 0 = committed)
+  commit-whitelisted <msg>  Commit only configured default-branch paths
   git <args>                Forward <args> to git
   status                    Show git status (read-only)
-  check-merged <branch>     Exit 0 if <branch> reached the default branch (read-only)
-  check-merged-testing <b>  Exit 0 if <branch> reached testing (read-only)
+  check-merged <branch>     Exit 0 if <branch> reached provisioning (read-only)
+  check-merged-testing <b>  Exit 0 if <branch> reached provisioning (read-only)
   branch list               List local branches (read-only)
   branch create <name>      Create and switch to <name>
   branch delete <name>      Delete <name>
@@ -36,9 +36,19 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.append(os.getcwd())
+from tasks_ai.cli_errors import PipelineGuardRejected
+from tasks_ai.cli_io import NextStepArgumentParser, configure_sigpipe
+from tasks_ai.commit_whitelist import (
+    WhitelistConfigError,
+    load_default_branch_commit_paths,
+)
+from tasks_ai.constants import DEFAULT_BRANCH
+from tasks_ai.utils import merge_lock
+
 try:
     from tasks_ai.cli import TasksCLI
     from tasks_ai.constants import STATE_FOLDERS
@@ -57,24 +67,19 @@ FLAGS = {"yes": False, "quiet": False, "json": False, "dev": False}
 
 
 def get_default_branch():
-    """The repo's actual default branch: origin/HEAD, then the first existing
-    of main/master - never assume 'main' exists."""
-    result = run(
-        ["git", "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"],
-        check=False,
-        capture=True,
+    """Return the canonical local ``main`` branch or fail explicitly."""
+    if branch_exists(DEFAULT_BRANCH):
+        return DEFAULT_BRANCH
+    error(
+        f"Canonical default branch '{DEFAULT_BRANCH}' is missing.",
+        hint=f"Create it with 'git checkout -b {DEFAULT_BRANCH}', then retry.",
+        error_code="NO_DEFAULT_BRANCH",
     )
-    if result.returncode == 0 and result.stdout.strip():
-        return result.stdout.strip()
-    for branch in ("main", "master"):
-        if branch_exists(branch):
-            return branch
-    return "main"
 
 
 def pipeline():
-    """Pipeline stages in promotion order, ending at the default branch."""
-    return ["testing", "staging", get_default_branch()]
+    """Shared funnel stages in promotion order, ending at the default branch."""
+    return ["provisioning", get_default_branch()]
 
 
 def get_primary_remote():
@@ -103,13 +108,13 @@ def warn(msg):
         print(f"{YELLOW}[repo] WARN:{NC} {msg}")
 
 
-def error(msg, hint=None):
+def error(msg, hint=None, error_code="REPO_ERROR"):
     if hint:
         msg = f"{msg} | HINT: {hint}"
     if FLAGS["json"]:
-        print(json.dumps({"success": False, "error": msg}))
+        print(json.dumps({"success": False, "error_code": error_code, "error": msg}))
     else:
-        print(f"{RED}[repo] ERROR:{NC} {msg}")
+        print(f"{RED}[repo] ERROR [{error_code}]:{NC} {msg}")
     sys.exit(1)
 
 
@@ -121,9 +126,21 @@ def info(msg):
 def find_project_root(start_path=None):
     if start_path is None:
         start_path = os.getcwd()
+    try:
+        result = subprocess.run(
+            ["git", "-C", start_path, "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    except OSError:
+        pass
+
     current = os.path.abspath(start_path)
     while True:
-        if os.path.isdir(os.path.join(current, ".git")):
+        if os.path.exists(os.path.join(current, ".git")):
             return current
         if os.path.isdir(os.path.join(current, ".tasks")):
             return current
@@ -242,31 +259,100 @@ def check_remote_exists():
     return True
 
 
-def check_merged_to_main(branch):
-    if not branch_exists(branch):
-        error(f"Branch {branch} does not exist.")
+def check_merged_to_provisioning(branch):
+    branch = resolve_branch(branch)
     result = run(
-        ["git", "merge-base", "--is-ancestor", branch, get_default_branch()],
+        ["git", "merge-base", "--is-ancestor", branch, "provisioning"],
         check=False,
         capture=True,
     )
     return result.returncode == 0
 
 
-def check_merged_to_testing(branch):
-    if not branch_exists(branch):
-        error(f"Branch {branch} does not exist.")
-    result = run(
-        ["git", "merge-base", "--is-ancestor", branch, "testing"],
+def registered_task_worktree(cli, branch):
+    """Registered worktree for a task branch, when one is available."""
+    if not cli:
+        return None
+    for entry in cli.git.worktrees.list_worktrees():
+        path = entry.get("path")
+        if entry.get("branch") == branch and path and os.path.isdir(path):
+            return path
+    return None
+
+
+def cmd_merge_task_worktree(src, target, worktree):
+    """Merge into a task branch without checking it out in the main worktree."""
+    info(f"Merging {src.upper()} → {target.upper()} in task worktree")
+    current = run(
+        ["git", "rev-parse", "--abbrev-ref", "HEAD"],
         check=False,
         capture=True,
+        cwd=worktree,
+    ).stdout.strip()
+    if current != target:
+        error(
+            f"Registered worktree for {target} is on {current or 'no branch'}.",
+            hint="Run 'tasks mount <task-id>' to repair the worktree before merging.",
+        )
+
+    status = run(
+        ["git", "status", "--porcelain"], capture=True, cwd=worktree
+    ).stdout.strip()
+    if status:
+        error(
+            f"Task worktree for {target} has uncommitted changes.",
+            hint="Commit or stash the changes before merging.",
+        )
+
+    if check_remote_exists():
+        run(
+            ["git", "pull", "--ff-only", PRIMARY_REMOTE, target],
+            check=False,
+            cwd=worktree,
+        )
+    else:
+        warn("No remote - skipping pull")
+
+    result = run(
+        ["git", "merge", src, "-m", f"merge: {src} into {target}"],
+        check=False,
+        cwd=worktree,
     )
-    return result.returncode == 0
+    if result.returncode != 0:
+        run(["git", "merge", "--abort"], check=False, cwd=worktree)
+        error(f"Merge failed: {src} into {target}")
+
+    if check_remote_exists():
+        if FLAGS["yes"] or prompt_yes_no(f"Push {target}?"):
+            run(["git", "push", PRIMARY_REMOTE, target], cwd=worktree)
+    else:
+        warn("No remote - skipping push")
+    log(f"✅ Successfully merged {src.upper()} → {target.upper()}")
 
 
 def cmd_merge(src_input, target_input):
+    """Merge branches while holding the shared repository merge lock."""
+    with merge_lock(repo_root()):
+        _cmd_merge_locked(src_input, target_input)
+
+
+def _guard_merge_source(cli, src, cwd=None):
+    if not cli:
+        return
+    try:
+        cli.git.guard_branch(src, cwd=cwd)
+    except PipelineGuardRejected as exc:
+        error(
+            f"Guard rejected merge source '{exc.branch}': {exc.detail}",
+            error_code=exc.code,
+        )
+
+
+def _cmd_merge_locked(src_input, target_input):
     src = resolve_branch(src_input)
-    target = resolve_branch(target_input)
+    target = (
+        target_input if target_input in pipeline() else resolve_branch(target_input)
+    )
 
     # Identify if src is a task branch
     task_id = src.split("-")[0] if src.split("-")[0].isdigit() else None
@@ -275,23 +361,68 @@ def cmd_merge(src_input, target_input):
         if TasksCLI
         else None
     )
+    pending_status = None
 
     if task_id and cli:
         path, _ = cli.find_task(task_id)
         if path:
+            from tasks_ai.file_manager import FM
+
+            task = FM.load(path)
+            task_id = str(task.metadata["Id"])
             # Map git branch target to pipeline status
             pipeline_to_status = {
-                "testing": "TESTING",
-                "staging": "STAGING",
+                "provisioning": "PROVISIONING",
                 get_default_branch(): "DONE",
             }
             new_status = pipeline_to_status.get(target)
             if new_status:
+                if target != "provisioning":
+                    info(
+                        f"Task branch detected: {src}. Routing merge through 'tasks move {task_id} {new_status}'..."
+                    )
+                    cli.move(task_id, new_status, yes=FLAGS["yes"])
+                    return
+                stage_ref = f"{task_id}-PR"
+                if branch_exists(stage_ref):
+                    src = stage_ref
+                pending_status = new_status
                 info(
-                    f"Task branch detected: {src}. Routing merge through 'tasks move {task_id} {new_status}'..."
+                    f"Task branch detected: {src}. Merging into the provisioning funnel before moving to {new_status}..."
                 )
-                cli.move(task_id, new_status, yes=FLAGS["yes"])
+                if task.metadata.get("Ap") != "APPROVED":
+                    error(
+                        f"PR {task_id} requires explicit approval.",
+                        hint=f"Run './hammer tasks modify {task_id} --approve'.",
+                        error_code="PR_APPROVAL_REQUIRED",
+                    )
+                # Route through the task pipeline so validation happens once,
+                # immediately before the provisioning merge.
+                cli.move(task_id, pending_status, yes=FLAGS["yes"])
                 return
+
+    if target in pipeline():
+        ensure_pipeline_branch(target)
+        task_worktree = registered_task_worktree(cli, target)
+        if not task_worktree:
+            task_worktree = cli.git.worktrees.ensure_shared_worktree(target)
+        if not task_worktree:
+            error(
+                f"Shared target {target} has no dedicated worktree and it could not be created.",
+                error_code="SHARED_TARGET_WORKTREE_MISSING",
+            )
+        _guard_merge_source(cli, src, cwd=task_worktree)
+        dirty = cli.git._dirty_tracked_paths(task_worktree)
+        if dirty:
+            error(
+                f"Shared target {target} has tracked local changes: {', '.join(dirty)}",
+                hint="Commit or stash the tracked changes, then retry.",
+                error_code="LOCAL_CHANGES_PRESENT",
+            )
+        cmd_merge_into_shared_target(cli, src, target, task_worktree)
+        if pending_status and cli:
+            cli.move(task_id, pending_status, yes=FLAGS["yes"])
+        return
 
     if target not in pipeline():  # noqa: SIM102
         if not FLAGS["yes"]:
@@ -300,14 +431,23 @@ def cmd_merge(src_input, target_input):
                 log("Merge cancelled.")
                 return
     ensure_pipeline_branch(target)
+    task_worktree = registered_task_worktree(cli, target)
+    if task_worktree:
+        _guard_merge_source(cli, src, cwd=task_worktree)
+        cmd_merge_task_worktree(src, target, task_worktree)
+        return
+
+    _guard_merge_source(cli, src)
     info(f"Merging {src.upper()} → {target.upper()}")
     current = get_current_branch()
     if current != src:
         st = run(["git", "status", "--porcelain"], capture=True).stdout.strip()
         if st:
-            warn(f"Uncommitted changes on {current.upper()}. Auto-committing...")
-            run(["git", "add", "."])
-            run(["git", "commit", "-m", f"WIP: Auto-commit {current}"])
+            error(
+                f"Uncommitted changes on {current.upper()}: refusing to merge {src} into {target}.",
+                hint="Commit or stash the tracked changes, then retry.",
+                error_code="LOCAL_CHANGES_PRESENT",
+            )
         run(["git", "checkout", src])
     log(f"Merging {src} into {target}...")
     run(["git", "checkout", target])
@@ -319,6 +459,55 @@ def cmd_merge(src_input, target_input):
     if check_remote_exists():
         if FLAGS["yes"] or prompt_yes_no(f"Push {target}?"):
             run(["git", "push", PRIMARY_REMOTE, target])
+    else:
+        warn("No remote - skipping push")
+    log(f"✅ Successfully merged {src.upper()} → {target.upper()}")
+    if pending_status and cli:
+        cli.move(task_id, pending_status, yes=FLAGS["yes"])
+
+
+def cmd_merge_into_shared_target(cli, src, target, worktree):
+    """Merge <src> into a shared pipeline target's dedicated worktree.
+
+    Tracked local changes on the target fail fast before any merge starts;
+    unrelated tracked and untracked work in every checkout is preserved and
+    never auto-stashed, auto-committed, overwritten, or deleted.
+    """
+    info(f"Merging {src.upper()} → {target.upper()} in dedicated worktree")
+    current = run(
+        ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+        check=False,
+        capture=True,
+        cwd=worktree,
+    ).stdout.strip()
+    if current != target:
+        error(
+            f"Dedicated worktree for {target} is on {current or 'no branch'}.",
+            hint=f"Run 'git -C {worktree} checkout {target}' to repair, then retry.",
+            error_code="SHARED_WORKTREE_WRONG_BRANCH",
+        )
+
+    if check_remote_exists():
+        run(
+            ["git", "pull", "--ff-only", PRIMARY_REMOTE, target],
+            check=False,
+            cwd=worktree,
+        )
+    else:
+        warn("No remote - skipping pull")
+
+    result = run(
+        ["git", "merge", src, "-m", f"merge: {src} into {target}"],
+        check=False,
+        cwd=worktree,
+    )
+    if result.returncode != 0:
+        run(["git", "merge", "--abort"], check=False, cwd=worktree)
+        error(f"Merge failed: {src} into {target}")
+
+    if check_remote_exists():
+        if FLAGS["yes"] or prompt_yes_no(f"Push {target}?"):
+            run(["git", "push", PRIMARY_REMOTE, target], cwd=worktree)
     else:
         warn("No remote - skipping push")
     log(f"✅ Successfully merged {src.upper()} → {target.upper()}")
@@ -345,32 +534,103 @@ def cmd_commit(message):
         warn("No changes to commit")
 
 
-def cmd_promote(src_input, original_task_id=None):
-    """
-    DEPRECATED: Promote a branch through the pipeline.
-    This command is legacy. Use 'hammer tasks move' instead.
-    """
-    warn(
-        "'repo promote' is DEPRECATED. Please use 'hammer tasks move' for unified task promotion."
-    )
+def _changed_whitelisted_paths(root, paths):
+    """Return configured paths with tracked or untracked changes."""
+    changed = []
+    for path in paths:
+        tracked = run(
+            [
+                "git",
+                "--literal-pathspecs",
+                "diff",
+                "--name-only",
+                "-z",
+                "HEAD",
+                "--",
+                path,
+            ],
+            capture=True,
+            cwd=root,
+        ).stdout.split("\0")
+        untracked = run(
+            [
+                "git",
+                "--literal-pathspecs",
+                "ls-files",
+                "--others",
+                "--exclude-standard",
+                "-z",
+                "--",
+                path,
+            ],
+            capture=True,
+            cwd=root,
+        ).stdout.split("\0")
+        if path in tracked or path in untracked:
+            changed.append(path)
+    return changed
 
-    src = resolve_branch(src_input)
-    task_id = original_task_id or (
-        src.split("-")[0] if src.split("-")[0].isdigit() else None
-    )
 
-    if task_id and TasksCLI:
-        # Redirect to hammer tasks move
-        log(f"Redirecting promotion of task {task_id} to 'tasks move'...")
-        cmd = ["./hammer", "tasks", "move", task_id]
-        if FLAGS["yes"]:
-            cmd.append("-y")
-        subprocess.run(cmd)  # noqa: PLW1510
-        return
+def cmd_commit_whitelisted(message):
+    """Commit only configured paths without changing unrelated index state."""
+    if not message:
+        error("commit-whitelisted: message required")
+    root = repo_root()
+    default_branch = get_default_branch()
+    current = get_current_branch()
+    if current != default_branch:
+        error(
+            f"commit-whitelisted must run on the default branch '{default_branch}'.",
+            hint=f"Run it from a checkout of '{default_branch}'.",
+            error_code="NOT_DEFAULT_BRANCH",
+        )
 
-    error(
-        "Promotion of non-task branches is not supported via this legacy command. Use 'git merge' manually."
+    try:
+        paths = load_default_branch_commit_paths(root)
+    except WhitelistConfigError as exc:
+        error(str(exc), error_code="INVALID_WHITELIST_PATH")
+    changed = _changed_whitelisted_paths(root, paths)
+    if not changed:
+        error(
+            "No configured whitelist paths have changes.",
+            error_code="NO_WHITELISTED_CHANGES",
+        )
+
+    with tempfile.TemporaryDirectory(prefix="hammer-whitelist-index-") as temp_dir:
+        index_path = os.path.join(temp_dir, "index")
+        env = {"GIT_INDEX_FILE": index_path}
+        run(["git", "read-tree", "HEAD"], cwd=root, env=env)
+        run(
+            ["git", "--literal-pathspecs", "add", "-A", "--", *changed],
+            cwd=root,
+            env=env,
+        )
+        committed_paths = run(
+            ["git", "diff", "--cached", "--name-only", "-z"],
+            cwd=root,
+            env=env,
+            capture=True,
+        ).stdout.split("\0")
+        if any(path not in changed for path in committed_paths if path):
+            error(
+                "Refusing commit because the temporary index contains non-whitelisted paths.",
+                error_code="INVALID_WHITELIST_PATH",
+            )
+        run(["git", "commit", "-m", message], cwd=root, env=env)
+
+    # The real index was never staged. Reconcile only the committed paths so
+    # they do not appear as reverse changes against the new HEAD.
+    run(
+        ["git", "--literal-pathspecs", "reset", "--quiet", "HEAD", "--", *changed],
+        cwd=root,
     )
+    payload = {"committed_paths": changed, "branch": current}
+    if FLAGS["json"]:
+        print(json.dumps({"success": True, "data": payload}))
+    else:
+        log(
+            f"✅ Committed whitelisted paths on {current.upper()}: {', '.join(changed)}"
+        )
 
 
 def cmd_demote(task_id_input, target_state):
@@ -383,11 +643,16 @@ def cmd_demote(task_id_input, target_state):
         else None
     )
     if cli:
-        path, _ = cli.find_task(task_id)
+        path, current_state = cli.find_task(task_id)
     else:
         error("TasksCLI not initialized")
+    if current_state == target_state.upper():
+        cli.log(f"You are already on {target_state.upper()}")
+        return
     task = FM.load(path)
     branch = task.metadata.get("Br")
+    if not branch:
+        error(f"Task {task_id} is missing required canonical metadata 'Br'.")
     info(f"Demoting {task_id} to {target_state}...")
     branches_to_sync = (
         ["staging", "testing"] if target_state == "PROGRESSING" else ["staging"]
@@ -412,19 +677,41 @@ def cmd_demote(task_id_input, target_state):
 def resolve_branch(name):
     if name == "current":
         return get_current_branch()
+    if name and branch_exists(name):
+        return name
     numeric_id = name.split("-")[0] if name else None
-    if numeric_id and numeric_id.isdigit() and TasksCLI:
-        cli = (
-            TasksCLI(quiet=True, dev=FLAGS["dev"], yes=FLAGS["yes"])
-            if TasksCLI
-            else None
-        )
+    if numeric_id and numeric_id.isdigit():
+        if not TasksCLI:
+            error(f"COULD NOT RESOLVE BRANCH: {name}!")
+            raise RuntimeError("TasksCLI is unavailable")
+        cli = TasksCLI(quiet=True, dev=FLAGS["dev"], yes=FLAGS["yes"])
         path, _ = cli.find_task(numeric_id)
-        if path:
-            return os.path.basename(path).rsplit(".", 1)[0]
+        if not path:
+            error(f"COULD NOT RESOLVE BRANCH: {name}!")
+        from tasks_ai.file_manager import FM
+
+        branch = FM.load(path).metadata.get("Br")
+        if not branch:
+            error(f"Task {numeric_id} is missing required canonical metadata 'Br'.")
+        return branch
     if branch_exists(name):
         return name
     error(f"COULD NOT RESOLVE BRANCH: {name}!")
+
+
+def critical_branches():
+    """Names that automation must never delete."""
+    return {get_default_branch(), "provisioning", "testing", "staging"}
+
+
+def delete_branch(name):
+    """Delete a non-critical branch."""
+    if name in critical_branches():
+        error(
+            f"Cannot delete critical pipeline branch: {name}",
+            hint="Use the pipeline instead of deleting pipeline or default branches.",
+        )
+    run(["git", "branch", "-d", name])
 
 
 def ensure_pipeline_branch(name):
@@ -436,7 +723,11 @@ def ensure_pipeline_branch(name):
     idx = stages.index(name)
     base = stages[idx + 1] if idx + 1 < len(stages) else get_default_branch()
     if not branch_exists(base):
-        base = get_current_branch()
+        error(
+            f"Canonical base branch '{base}' is missing.",
+            hint=f"Create '{base}' before recreating '{name}'.",
+            error_code="PIPELINE_BRANCH_MISSING",
+        )
     run(["git", "checkout", "-b", name, base], quiet=True)
     run(["git", "checkout", "-"], quiet=True)
 
@@ -477,7 +768,7 @@ def global_flags():
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(
+    parser = NextStepArgumentParser(
         prog="repo",
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -491,15 +782,8 @@ def build_parser():
     )
     merge.add_argument("src", help="Source branch, task id, or 'current'.")
     merge.add_argument(
-        "dest", help="Target branch or pipeline stage (testing, staging, default)."
+        "dest", help="Target branch or pipeline stage (provisioning, default)."
     )
-
-    promote = sub.add_parser(
-        "promote",
-        parents=[global_flags()],
-        help="DEPRECATED: promote a branch. Use 'hammer tasks move' instead.",
-    )
-    promote.add_argument("branch", help="Branch name or task id.")
 
     demote = sub.add_parser(
         "demote", parents=[global_flags()], help="Demote a task to an earlier state."
@@ -510,7 +794,7 @@ def build_parser():
     sub.add_parser(
         "sync",
         parents=[global_flags()],
-        help="Sync testing -> staging -> default branch (exit 0 = synced).",
+        help="Sync provisioning -> default branch (exit 0 = synced).",
     )
 
     commit = sub.add_parser(
@@ -519,6 +803,13 @@ def build_parser():
         help="Validate, commit, and optionally push (exit 0 = committed).",
     )
     commit.add_argument("message", nargs="+", help="Commit message.")
+
+    commit_whitelisted = sub.add_parser(
+        "commit-whitelisted",
+        parents=[global_flags()],
+        help="Commit only configured default-branch paths.",
+    )
+    commit_whitelisted.add_argument("message", nargs="+", help="Commit message.")
 
     git = sub.add_parser(
         "git", parents=[global_flags()], help="Forward remaining args to git."
@@ -532,14 +823,14 @@ def build_parser():
     check_merged = sub.add_parser(
         "check-merged",
         parents=[global_flags()],
-        help="Exit 0 if <branch> is merged to the default branch (read-only).",
+        help="Exit 0 if <branch> is merged to provisioning (read-only).",
     )
     check_merged.add_argument("branch", help="Branch name, task id, or 'current'.")
 
     check_merged_testing = sub.add_parser(
         "check-merged-testing",
         parents=[global_flags()],
-        help="Exit 0 if <branch> is merged to testing (read-only).",
+        help="Exit 0 if <branch> is merged to provisioning (read-only).",
     )
     check_merged_testing.add_argument(
         "branch", help="Branch name, task id, or 'current'."
@@ -568,6 +859,7 @@ def build_parser():
 
 
 def main():
+    configure_sigpipe()
     global FLAGS  # noqa: PLW0602
     parser = build_parser()
     args = parser.parse_args()
@@ -584,30 +876,27 @@ def main():
 
     if args.command == "merge":
         cmd_merge(args.src, args.dest)
-    elif args.command == "promote":
-        cmd_promote(args.branch)
     elif args.command == "demote":
         cmd_demote(args.task_id, args.state)
     elif args.command == "sync":
-        cmd_merge("testing", "staging")
-        cmd_merge("staging", get_default_branch())
+        cmd_merge("provisioning", get_default_branch())
     elif args.command == "commit":
         cmd_commit(" ".join(args.message))
+    elif args.command == "commit-whitelisted":
+        cmd_commit_whitelisted(" ".join(args.message))
     elif args.command == "git":
         run(["git"] + args.git_args)
     elif args.command == "status":
         run(["git", "status"])
-    elif args.command == "check-merged":
-        sys.exit(0 if check_merged_to_main(args.branch) else 1)
-    elif args.command == "check-merged-testing":
-        sys.exit(0 if check_merged_to_testing(args.branch) else 1)
+    elif args.command in ("check-merged", "check-merged-testing"):
+        sys.exit(0 if check_merged_to_provisioning(args.branch) else 1)
     elif args.command == "branch":
         if args.action == "list":
             run(["git", "branch"])
         elif args.action == "create":
             run(["git", "checkout", "-b", args.name])
         elif args.action == "delete":
-            run(["git", "branch", "-d", args.name])
+            delete_branch(args.name)
         else:
             sys.exit(0 if branch_exists(args.name) else 1)
 

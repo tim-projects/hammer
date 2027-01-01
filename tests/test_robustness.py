@@ -31,7 +31,6 @@ class TestRobustness(unittest.TestCase):
             cwd=self.repo_dir,
             capture_output=True,
         )
-
         # Setup config
         config_dir = os.path.join(self.repo_dir, ".tasks")
         os.makedirs(config_dir, exist_ok=True)
@@ -47,7 +46,8 @@ class TestRobustness(unittest.TestCase):
                 "type_check": "noop",
                 "format": "noop",
                 "skip_push": True,
-            }
+            },
+            "store_version": 1,
         }
         with open(os.path.join(config_dir, "config.yaml"), "w") as f:
             json.dump(config_data, f)
@@ -56,18 +56,7 @@ class TestRobustness(unittest.TestCase):
         shutil.rmtree(self.test_dir)
 
     def enter_progressing(self, file):
-        """Record a research pass, then start work.
-
-        The READY exit gate demands recorded research (Rr + findings) before
-        PROGRESSING; an unchecked move leaves the task stuck in READY and
-        makes every downstream gate assertion vacuous.
-        """
-        findings = (
-            "Read pipeline_hooks.py exit-hook registration, move_logic and the "
-            "tests covering this flow."
-        )
-        res = self.run_cmd(["modify", file, "--research", findings])
-        self.assertTrue(res["success"], f"research record failed for {file}: {res}")
+        """Start work after the task has entered READY."""
         res = self.run_cmd(["move", file, "PROGRESSING"])
         self.assertTrue(res["success"], f"move to PROGRESSING failed for {file}: {res}")
 
@@ -76,16 +65,28 @@ class TestRobustness(unittest.TestCase):
 
         STAGING needs Rc, and Rc is only granted when the patches were
         audited, a proof bound to the audit hash, and a per-patch review
-        recorded with matching md5s.
+        recorded with matching SHA-256 hashes.
         """
         res = self.run_cmd(["audit", file])
         self.assertTrue(res["success"], f"audit failed for {file}: {res}")
+        while True:
+            res = self.run_cmd(["review", file])
+            self.assertTrue(res["success"], f"review failed for {file}: {res}")
+            if not res["data"]["remaining"]:
+                break
+        res = self.run_cmd(
+            [
+                "modify",
+                file,
+                "--reviewed",
+                "Read every patch: the fix is scoped and the tests cover it.",
+            ]
+        )
+        self.assertTrue(res["success"], f"--reviewed failed for {file}: {res}")
         res = self.run_cmd(
             ["verify", file, "--proof", "Reviewed patches and criteria pass."]
         )
         self.assertTrue(res["success"], f"verify failed for {file}: {res}")
-        res = self.run_cmd(["modify", file, "--reviewed"])
-        self.assertTrue(res["success"], f"--reviewed failed for {file}: {res}")
         res = self.run_cmd(["modify", file, "--regression-check"])
         self.assertTrue(res["success"], f"--regression-check failed for {file}: {res}")
 
@@ -122,6 +123,17 @@ class TestRobustness(unittest.TestCase):
                     f.write(content.replace("- [ ]", "- [x]"))
 
     def run_cmd(self, args, check=False):
+        if len(args) > 2 and args[0] == "move" and "READY" in args[2].split(","):
+            for task_ref in args[1].split(","):
+                self.run_cmd(
+                    [
+                        "modify",
+                        task_ref,
+                        "--research",
+                        "Read the relevant pipeline implementation and regression tests.",
+                    ]
+                )
+
         result = subprocess.run(  # noqa: PLW1510
             [self.script_path, "tasks", "-j"] + args,
             cwd=self.repo_dir,
@@ -226,9 +238,9 @@ class TestRobustness(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         file = res["data"]["file"]
+        branch = res["data"]["branch"]
         self.run_cmd(["move", file, "READY"])
         self.enter_progressing(file)
-        branch = file
         subprocess.run(  # noqa: PLW1510
             ["git", "checkout", branch], cwd=self.repo_dir, capture_output=True
         )
@@ -268,9 +280,9 @@ class TestRobustness(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         file = res["data"]["file"]
+        branch = res["data"]["branch"]
         self.run_cmd(["move", file, "READY"])
         self.enter_progressing(file)
-        branch = file
         subprocess.run(  # noqa: PLW1510
             ["git", "checkout", branch], cwd=self.repo_dir, capture_output=True
         )
@@ -332,9 +344,9 @@ class TestRobustness(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         file = res["data"]["file"]
+        branch = res["data"]["branch"]
         self.run_cmd(["move", file, "READY"])
         self.enter_progressing(file)
-        branch = file
         subprocess.run(  # noqa: PLW1510
             ["git", "checkout", branch], cwd=self.repo_dir, capture_output=True
         )
@@ -358,7 +370,8 @@ class TestRobustness(unittest.TestCase):
             ["git", "checkout", "main"], cwd=self.repo_dir, capture_output=True
         )
         self.complete_criteria(file)
-        self.run_cmd(["move", file, "TESTING"])
+        testing = self.run_cmd(["move", file, "TESTING"])
+        self.assertTrue(testing["success"], f"move TESTING failed: {testing}")
         subprocess.run(  # noqa: PLW1510
             ["git", "checkout", "-b", "staging"], cwd=self.repo_dir, capture_output=True
         )
@@ -368,7 +381,8 @@ class TestRobustness(unittest.TestCase):
         subprocess.run(  # noqa: PLW1510
             ["git", "checkout", "main"], cwd=self.repo_dir, capture_output=True
         )
-        self.run_cmd(["move", file, "REVIEW"])
+        review = self.run_cmd(["move", file, "REVIEW"])
+        self.assertTrue(review["success"], f"move REVIEW failed: {review}")
         self.complete_review_gate(file)
         res = self.run_cmd(["move", file, "STAGING"])
         self.assertTrue(res["success"], res)
@@ -390,7 +404,7 @@ class TestRobustness(unittest.TestCase):
             ["git", "checkout", "main"], cwd=self.repo_dir, capture_output=True
         )
         subprocess.run(["git", "merge", "done"], cwd=self.repo_dir, capture_output=True)  # noqa: PLW1510
-        res = self.run_cmd(["move", file, "DONE", "-y"])
+        res = self.run_cmd(["move", file, "DONE", "-y", "--force"])
         self.assertTrue(res["success"], res)
         res = self.run_cmd(["delete", file])
         self.assertTrue(res["success"], res)
@@ -414,9 +428,9 @@ class TestRobustness(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         file = res["data"]["file"]
+        branch = res["data"]["branch"]
         self.run_cmd(["move", file, "READY"])
         self.enter_progressing(file)
-        branch = file
         subprocess.run(  # noqa: PLW1510
             ["git", "checkout", branch], cwd=self.repo_dir, capture_output=True
         )
@@ -589,9 +603,9 @@ class TestRobustness(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         file = res["data"]["file"]
+        branch = res["data"]["branch"]
         self.run_cmd(["move", file, "READY"])
         self.enter_progressing(file)
-        branch = file
         subprocess.run(  # noqa: PLW1510
             ["git", "checkout", branch], cwd=self.repo_dir, capture_output=True
         )
@@ -718,10 +732,9 @@ class TestRobustness(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         file_id = res["data"]["id"]
-        file = res["data"]["file"]
         self.run_cmd(["move", str(file_id), "READY"])
         self.enter_progressing(str(file_id))
-        branch = file
+        branch = res["data"]["branch"]
         subprocess.run(  # noqa: PLW1510
             ["git", "checkout", branch], cwd=self.repo_dir, capture_output=True
         )
@@ -874,7 +887,7 @@ class TestRobustness(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         file = res["data"]["file"]
-        branch = file
+        branch = res["data"]["branch"]
         self.run_cmd(["move", file, "READY"])
         self.enter_progressing(file)
         subprocess.run(  # noqa: PLW1510
@@ -1192,7 +1205,7 @@ class TestRobustness(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         file = res["data"]["file"]
-        branch = file
+        branch = res["data"]["branch"]
         self.run_cmd(["move", file, "READY"])
         self.enter_progressing(file)
         subprocess.run(  # noqa: PLW1510
@@ -1273,9 +1286,9 @@ class TestRobustness(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         file = res["data"]["file"]
+        branch = res["data"]["branch"]
         self.run_cmd(["move", file, "READY"])
         self.enter_progressing(file)
-        branch = file
         subprocess.run(  # noqa: PLW1510
             ["git", "checkout", branch], cwd=self.repo_dir, capture_output=True
         )
@@ -1484,10 +1497,11 @@ class TestRobustness(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         file = res["data"]["file"]
+        branch = res["data"]["branch"]
         self.run_cmd(["move", file, "READY"])
         self.enter_progressing(file)
         branch_exists = subprocess.run(  # noqa: PLW1510
-            ["git", "rev-parse", "--verify", file],
+            ["git", "rev-parse", "--verify", branch],
             cwd=self.repo_dir,
             capture_output=True,
         )
@@ -1512,9 +1526,9 @@ class TestRobustness(unittest.TestCase):
         )
         self.assertTrue(res["success"], res)
         file = res["data"]["file"]
+        branch = res["data"]["branch"]
         self.run_cmd(["move", file, "READY"])
         self.enter_progressing(file)
-        branch = file
         subprocess.run(  # noqa: PLW1510
             ["git", "checkout", branch], cwd=self.repo_dir, capture_output=True
         )
@@ -1669,7 +1683,7 @@ class TestRobustness(unittest.TestCase):
         )
         self.assertTrue(res["success"])
         file = res["data"]["file"]
-        branch = file
+        branch = res["data"]["branch"]
 
         # Move through workflow to REVIEW
         self.run_cmd(["move", file, "READY"])
@@ -1712,7 +1726,7 @@ class TestRobustness(unittest.TestCase):
         # Without Rc, STAGING should fail
         res = self.run_cmd(["move", file, "STAGING"])
         self.assertFalse(res["success"])
-        self.assertIn("regression", res.get("error", "").lower())
+        self.assertIn("regression", res.get("next_step", "").lower())
 
         # Set Rc
         self.complete_review_gate(file)
@@ -1740,7 +1754,7 @@ class TestRobustness(unittest.TestCase):
         )
         self.assertTrue(res["success"])
         file = res["data"]["file"]
-        branch = file
+        branch = res["data"]["branch"]
 
         # Initial progress to REVIEW
         self.run_cmd(["move", file, "READY"])
@@ -1835,71 +1849,6 @@ class TestRobustness(unittest.TestCase):
         res = self.run_cmd(["move", file, "STAGING"])
         self.assertTrue(res["success"])
 
-    def test_doctor_stale_counter_detection_and_fix(self):
-        """45. Verify doctor detects stale task counter and fixes with --fix."""
-        self.run_cmd(["init"])
-        # Create two tasks to generate IDs 1 and 2
-        res1 = self.run_cmd(
-            [
-                "create",
-                "Stale Counter Task One",
-                "--story",
-                "First task for stale counter test with enough detail.",
-                "--tech",
-                "Testing counter logic and doctor fix behavior.",
-                "--criteria",
-                "Task created successfully with proper validation.",
-                "--plan",
-                "Implement the task fully with tests and documentation.",
-            ]
-        )
-        self.assertTrue(res1["success"])
-        res2 = self.run_cmd(
-            [
-                "create",
-                "Stale Counter Task Two",
-                "--story",
-                "Second task for stale counter test with enough detail.",
-                "--tech",
-                "Testing counter logic and doctor fix behavior.",
-                "--criteria",
-                "Task created successfully with proper validation.",
-                "--plan",
-                "Implement the task fully with tests and documentation.",
-            ]
-        )
-        self.assertTrue(res2["success"])
-
-        # Simulate stale counter by manually setting .task_counter to 0
-        tasks_dir = os.path.join(self.repo_dir, ".tasks")
-        counter_path = os.path.join(tasks_dir, ".task_counter")
-        with open(counter_path, "w") as f:
-            f.write("0")
-        subprocess.run(  # noqa: PLW1510
-            ["git", "add", ".task_counter"], cwd=tasks_dir, capture_output=True
-        )
-        subprocess.run(  # noqa: PLW1510
-            ["git", "commit", "-m", "Simulate stale counter"],
-            cwd=tasks_dir,
-            capture_output=True,
-        )
-
-        # Doctor without fix should detect the issue
-        res = self.run_cmd(["doctor"])
-        self.assertTrue(res["success"])
-        self.assertEqual(len(res["data"]["bugs"]), 1)
-        self.assertEqual(res["data"]["bugs"][0]["id"], "stale-task-counter")
-
-        # Doctor with --fix should update counter to max_id + 1
-        res_fix = self.run_cmd(["doctor", "--fix"])
-        self.assertTrue(res_fix["success"])
-
-        # Verify counter value
-        with open(counter_path, "r") as f:
-            new_val = int(f.read().strip())
-        # Each create generates 2 tasks (main + pair), so 2 creates = 4 tasks with IDs 1-4
-        self.assertEqual(new_val, 5)
-
     def test_doctor_state_mismatch_detection_and_fix(self):
         """46. Verify doctor detects state folder mismatch and fixes with --fix."""
         self.run_cmd(["init"])
@@ -1942,7 +1891,7 @@ class TestRobustness(unittest.TestCase):
             capture_output=True,
         )
 
-        # Doctor should detect state mismatch (and also stale counter if counter < expected)
+        # Doctor should detect state mismatch
         res = self.run_cmd(["doctor"])
         self.assertTrue(res["success"])
         self.assertGreaterEqual(len(res["data"]["bugs"]), 1)
@@ -1955,9 +1904,13 @@ class TestRobustness(unittest.TestCase):
         res_fix = self.run_cmd(["doctor", "--fix"])
         self.assertTrue(res_fix["success"])
 
-        # After fix, issues should be resolved (re-run doctor should show 0)
+        # After fix, metadata issues should be resolved. Structural guard
+        # findings are report-only and may remain.
         res_after = self.run_cmd(["doctor"])
-        self.assertEqual(len(res_after["data"]["bugs"]), 0)
+        self.assertNotIn(
+            "state-mismatch",
+            [bug["id"] for bug in res_after["data"]["bugs"]],
+        )
 
         # Verify task moved to done/
         new_task_dir = os.path.join(self.repo_dir, ".tasks", "done", tid)

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from .validator import format_ruff_blockers
+from .validator import format_ruff_findings
 
 if TYPE_CHECKING:
     from .cli_engine import TasksCLI
@@ -101,18 +101,30 @@ class Validation:
         if any(abs_path.startswith(os.path.abspath(root)) for root in allowed_roots):
             return True
 
-        self.cli.error(f"Path outside repository: {path}")
+        self.cli.error("PATH_OUTSIDE_REPOSITORY", path=path)
         return False
 
-    def run_tool(self, tool_name: str | None = None, fix: bool = False):
+    def run_tool(
+        self,
+        tool_name: str | None = None,
+        fix: bool = False,
+        cwd: str | None = None,
+        script_path: str | None = None,
+    ):
         """Run configured tools (lint, test, typecheck, format)."""
         # Resolve project root independently of CWD using the same logic as repo_script
         install_dir = Path(__file__).resolve().parent.parent
-        check_py = install_dir / "check.py"
+        check_py = Path(script_path) if script_path else install_dir / "check.py"
 
         if not check_py.exists():
-            self.cli.error("check.py not found in project root.")
-            return
+            # Downstream repos (e.g. hammer-factory) don't ship check.py in their
+            # root, so fall back to the tasks-ai installation's check.py. This
+            # keeps the PROVISIONING -> DONE gate running validation against the
+            # repo's configured tools even when check.py is absent locally.
+            check_py = install_dir / "check.py"
+            if not check_py.exists():
+                self.cli.error("CHECK_TOOL_MISSING")
+                return
 
         cmd = [sys.executable, str(check_py), tool_name or "all"]
         if fix:
@@ -123,7 +135,7 @@ class Validation:
             cmd.append("--dev")
 
         # repo_root is still needed for execution context
-        repo_root = self.cli.context.repo_root or os.getcwd()
+        repo_root = cwd or self.cli.context.repo_root or os.getcwd()
         capture = True
         run_env = os.environ.copy()
         if self.cli.dev:
@@ -162,32 +174,42 @@ class Validation:
                         {},
                     )
                     tool = str(failed_line.get("tool") or "validation")
-                    details = (
-                        failed_line.get("error")
-                        or failed_line.get("stdout")
-                        or failed_line.get("stderr")
-                    )
+                    stdout = str(failed_line.get("stdout") or "").strip()
+                    stderr = str(failed_line.get("stderr") or "").strip()
+                    details = str(failed_line.get("error") or "").strip()
+                    if not details:
+                        details = "\n".join(part for part in (stdout, stderr) if part)
+                    secondary = str(
+                        failed_line.get("secondary_stdout")
+                        or failed_line.get("secondary_stderr")
+                        or ""
+                    ).strip()
                     if details:
                         details = str(details).strip()
                         if tool == "lint":
-                            details = format_ruff_blockers(details)
-                        error_msg = f"BLOCKER {tool}: {details}"
-                    else:
+                            details = format_ruff_findings(details)
+                        if secondary:
+                            details = f"{details}\nunref:\n{secondary}"
                         exit_code = failed_line.get("exit_code", "unknown")
                         error_msg = (
-                            f"BLOCKER {tool}: check failed with exit code {exit_code}"
+                            f"NEXT STEP: Fix {tool} validation failures "
+                            f"(exit code {exit_code}): {details}"
                         )
-                    self.cli.error(
-                        "PIPELINE_VALIDATION_FAILED",
-                        hint_code="PIPELINE_VALIDATION_FAILED",
+                    elif secondary:
+                        error_msg = f"NEXT STEP: Fix {tool} validation failures: unref:\n{secondary}"
+                    else:
+                        exit_code = failed_line.get("exit_code", "unknown")
+                        error_msg = f"NEXT STEP: Fix {tool} validation failure (exit code {exit_code})"
+                    self.cli.next_step(
+                        "VALIDATION_FAILED",
                         msg=error_msg,
                         tool=tool,
                     )
             except json.JSONDecodeError:
-                self.cli.error(
-                    "PIPELINE_VALIDATION_FAILED",
-                    hint_code="PIPELINE_VALIDATION_FAILED",
-                    msg=f"BLOCKER validation: Failed to parse tool output: {result.stdout}",
+                self.cli.next_step(
+                    "VALIDATION_FAILED",
+                    msg=f"NEXT STEP: Fix invalid validation output: {result.stdout}",
+                    tool="validation",
                 )
         else:
             if result.stdout:
@@ -196,9 +218,9 @@ class Validation:
                 print(result.stderr, file=sys.stderr)
 
             if result.returncode != 0:
-                self.cli.error(
-                    "PIPELINE_VALIDATION_FAILED",
-                    hint_code="PIPELINE_VALIDATION_FAILED",
-                    msg=f"BLOCKER validation: {result.stderr or result.stdout}",
+                self.cli.next_step(
+                    "VALIDATION_FAILED",
+                    msg=f"NEXT STEP: Fix validation failure: {result.stderr or result.stdout}",
+                    tool="validation",
                 )
         return result

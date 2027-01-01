@@ -1,31 +1,15 @@
-#!/usr/bin/env python3
-"""
-check - Run validation and quality checks
-Usage: check <command> [args]
-
-Commands:
-  lint         Run linter (exit 0 = pass, 1 = fail)
-  test         Run test suite (exit 0 = pass, 1 = fail)
-  typecheck    Run type checker (exit 0 = pass, 1 = fail)
-  format       Run formatter check (exit 0 = pass, 1 = fail)
-  debug        Check for debug messages (exit 0 = pass, 1 = fail)
-  all          Run every check (exit 0 = pass, 1 = fail)
-
-Examples:
-  hammer check all
-  hammer check lint
-  hammer check lint --fix
-  hammer check lint -h
-"""
+"""Adapt the standalone check CLI to Hammer's JSON output contract."""
 
 import argparse
+import json
 import os
 import subprocess
 import sys
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from tasks_ai.cli_io import NextStepArgumentParser, configure_sigpipe
 from tasks_ai.help_text import agent_epilog
-from tasks_ai.validator import ValidationError, Validator, format_check_results
+from tasks_ai.validator import format_check_results
 
 COMMAND_HELP = {
     "lint": "Run linter (exit 0 = pass, 1 = fail)",
@@ -35,20 +19,13 @@ COMMAND_HELP = {
     "debug": "Check for debug messages (exit 0 = pass, 1 = fail)",
     "all": "Run every check (exit 0 = pass, 1 = fail)",
 }
-
-
-def project_root():
-    """Resolve the project root (a worktree counts) so checks run in the right tree."""
-    try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "--show-toplevel"], text=True
-        ).strip()
-    except Exception:  # noqa: BLE001
-        return "."
+CHECK_SCRIPT = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "check.py"
+)
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(
+    parser = NextStepArgumentParser(
         prog="check",
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -61,6 +38,20 @@ def build_parser():
     common.add_argument(
         "--dev", action="store_true", help="Use /tmp/.tasks for config."
     )
+    common.add_argument(
+        "-j",
+        "--json",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="JSON output.",
+    )
+    parser.add_argument(
+        "-j",
+        "--json",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="JSON output.",
+    )
     sub = parser.add_subparsers(dest="command", metavar="command")
     for name, help_text in COMMAND_HELP.items():
         sub.add_parser(
@@ -72,45 +63,56 @@ def build_parser():
     return parser
 
 
+def error_result(message):
+    return {
+        "success": False,
+        "status": "next_step",
+        "tool": "validation",
+        "stdout": message,
+        "stderr": "",
+        "exit_code": 1,
+    }
+
+
 def main():
+    configure_sigpipe()
     parser = build_parser()
     args = parser.parse_args()
+    args.json = getattr(args, "json", False)
 
     if not args.command:
         parser.print_help()
-        sys.exit(1)
+        return 1
 
-    validator = Validator(project_root(), dev=args.dev)
-    try:
-        if args.command == "all":
-            results = validator.run_all(args.fix)
-        elif args.command == "debug":
-            results = [validator.run_debug()]
-        else:
-            results = [validator.run_check(args.command, args.fix)]
-    except ValidationError as e:
-        print(
-            format_check_results(
-                [
-                    {
-                        "success": False,
-                        "status": "blocker",
-                        "tool": "validation",
-                        "stdout": str(e),
-                        "stderr": "",
-                        "exit_code": 1,
-                    }
-                ]
-            )
-        )
-        sys.exit(1)
-    except Exception as e:  # noqa: BLE001
-        print(f"Error: {e}")
-        sys.exit(1)
+    command = [sys.executable, CHECK_SCRIPT, args.command]
+    if args.fix:
+        command.append("--fix")
+    if args.dev:
+        command.append("--dev")
+    command.append("--json")
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
 
-    print(format_check_results(results))
-    sys.exit(0 if all(r["success"] for r in results) else 1)
+    results = []
+    for line in result.stdout.splitlines():
+        if not line.strip():
+            continue
+        try:
+            payload = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(payload, dict):
+            results.append(payload)
+    if not results:
+        message = result.stderr.strip() or result.stdout.strip() or "Check failed"
+        results = [error_result(message)]
+
+    success = result.returncode == 0 and all(item["success"] for item in results)
+    if args.json:
+        print(json.dumps({"success": success, "results": results}))
+    else:
+        print(format_check_results(results))
+    return 0 if success else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

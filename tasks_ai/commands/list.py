@@ -3,19 +3,20 @@ import os
 from ..constants import STATE_FOLDERS
 from ..file_manager import FM
 from ..libs.list_layout import render_table
-from ..utils import parse_filename
+from ..utils import parse_filename, select_task_candidate
+from ..workflows import WorkflowError, workflow_for_metadata
 
 
 def run(cli, show_all=False):
     """Execution logic for 'tasks list'."""
     if not os.path.exists(cli.tasks_path):
-        cli.error("INIT_REQUIRED")
+        cli.next_step("INIT_REQUIRED")
 
     # Check if we should output JSON
     output_json = cli.as_json
 
     all_data = {}
-    seen = set()
+    candidates_by_id = {}
     for state, folder in STATE_FOLDERS.items():
         if state == "ARCHIVED" and not show_all:
             continue
@@ -23,12 +24,13 @@ def run(cli, show_all=False):
         if not os.path.exists(fp):
             continue
         items = os.listdir(fp)
-        tasks = []
         for item in sorted(items):
-            if item == ".gitkeep" or item in seen:
+            if item == ".gitkeep":
                 continue
             path = os.path.join(fp, item)
             if not os.path.isdir(path):
+                continue
+            if state == "REVIEW" and item.isdigit():
                 continue
 
             try:
@@ -36,32 +38,56 @@ def run(cli, show_all=False):
             except Exception:  # noqa: BLE001, S112
                 continue
 
-            summary = (task.metadata.get("Ti") or "No Title")[:60]
-            if task.corrupted:
-                summary = "CORRUPTED TASK"
-
-            tt, tb = parse_filename(item)
             task_id = task.metadata.get("Id")
+            group_key = str(task_id) if task_id else f"path:{path}"
+            candidates_by_id.setdefault(group_key, []).append((path, state, item, task))
 
-            # Fallback for ID
-            if not task_id:
-                task_id = item.split("-")[0] if "-" in item else "???"
+    for candidates in candidates_by_id.values():
+        selected = select_task_candidate(
+            [(path, state) for path, state, _, _ in candidates]
+        )
+        if selected is None:
+            continue
+        path, folder_state = selected
+        item = os.path.basename(path)
+        task = next(
+            task for candidate_path, _, _, task in candidates if candidate_path == path
+        )
+        state = task.metadata.get("St") or folder_state
 
-            seen.add(item)
-            tasks.append(
-                {
-                    "id": task_id,
-                    "p": task.metadata.get("Pr") or 9,
-                    "file": item,
-                    "type": tt,
-                    "branch": tb,
-                    "summary": summary,
-                    "state": state,
-                }
-            )
-        if tasks:
-            tasks.sort(key=lambda x: (x["p"], x["file"]))
-            all_data[state] = tasks
+        summary = (task.metadata.get("Ti") or "No Title")[:60]
+        if task.corrupted:
+            summary = "CORRUPTED TASK"
+
+        tt, _ = parse_filename(item)
+        tt = task.metadata.get("Ty") or tt
+        tb = task.metadata.get("Br")
+        task_id = task.metadata.get("Id")
+
+        try:
+            workflow = workflow_for_metadata(task.metadata)
+            workflow_name = workflow.identity
+            workflow_version = workflow.version
+        except WorkflowError:
+            workflow_name = None
+            workflow_version = None
+
+        all_data.setdefault(state, []).append(
+            {
+                "id": task_id,
+                "p": task.metadata.get("Pr") or 9,
+                "file": item,
+                "type": tt,
+                "branch": tb,
+                "workflow": workflow_name,
+                "workflow_version": workflow_version,
+                "summary": summary,
+                "state": state,
+            }
+        )
+
+    for tasks in all_data.values():
+        tasks.sort(key=lambda x: (x["p"], x["file"]))
 
     if output_json:
         cli.finish(all_data)
@@ -81,6 +107,8 @@ def run(cli, show_all=False):
                 continue
             path = os.path.join(fp, item)
             if not os.path.isdir(path):
+                continue
+            if state == "REVIEW" and item.isdigit():
                 continue
             try:
                 task = FM.load(path)

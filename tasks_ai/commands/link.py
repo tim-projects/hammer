@@ -19,6 +19,7 @@ def run(cli, filename, blocked_by_filename):
     task_title = str(task.metadata.get("Ti", ""))
     task_id_num = str(task.metadata.get("Id", ""))
     tt, _ = parse_filename(f1_fname)
+    tt = task.metadata.get("Ty") or tt
     bl = task.metadata.get("Bl", [])
     if not isinstance(bl, list):
         bl = []
@@ -27,6 +28,7 @@ def run(cli, filename, blocked_by_filename):
     b_title = str(b_task.metadata.get("Ti", ""))
     b_id = str(b_task.metadata.get("Id", ""))
     b_tt, _ = parse_filename(f2_fname)
+    b_tt = b_task.metadata.get("Ty") or b_tt
     if has_path(b_id, task_id_num, cli.tasks_path, FM):
         cli.error(
             "CIRCULAR_DEPENDENCY", filename=filename, blocked_by=blocked_by_filename

@@ -18,10 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-# The package lives next to this script; cwd may be a task worktree without it.
-sys.path.insert(0, str(SCRIPT_DIR))
-
+from tasks_ai.cli_io import NextStepArgumentParser, configure_sigpipe
 from tasks_ai.constants import STATE_FOLDERS, load_config
 from tasks_ai.guard_engine import (
     GuardEngine,
@@ -29,6 +26,10 @@ from tasks_ai.guard_engine import (
     task_id_of,
 )
 from tasks_ai.help_text import agent_epilog
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+# The package lives next to this script; cwd may be a task worktree without it.
+sys.path.insert(0, str(SCRIPT_DIR))
 
 RED = "\033[0;31m"
 GREEN = "\033[0;32m"
@@ -53,20 +54,20 @@ done
 """
 
 FIX_PLAN = {
-    "GUARD_DUPLICATE_ID": "hammer tasks doctor --fix to reconcile; the guard "
-    "never deletes branches itself.",
-    "GUARD_STATE_DUPLICATE": "hammer tasks doctor --fix to move the duplicate "
-    "folder back to its metadata state.",
-    "GUARD_BRANCH_NONCONFORMANT": "hammer tasks doctor --fix to correct "
-    "metadata.Br to the folder name.",
+    "GUARD_DUPLICATE_ID": "recreate the task with a fresh ID, then hammer tasks "
+    "mount <id>; doctor will not choose between conflicting branches.",
+    "GUARD_STATE_DUPLICATE": "recreate the task with a fresh ID, then hammer tasks "
+    "mount <id>; doctor will not choose between conflicting folders.",
+    "GUARD_BRANCH_NONCONFORMANT": "recreate the task with a fresh ID, then hammer tasks "
+    "mount <id>; doctor will not rename a live branch.",
     "GUARD_BRANCH_MISSING": "hammer tasks mount <id> to restore the branch, "
     "or move the task back to PROGRESSING.",
-    "GUARD_DUPLICATE_REMOTE_ID": "hammer guard refresh --fetch, then "
-    "hammer tasks doctor --fix to reconcile.",
+    "GUARD_DUPLICATE_REMOTE_ID": "hammer guard refresh --fetch, then recreate "
+    "the task with a fresh ID and hammer tasks mount <id>.",
     "GUARD_REMOTE_DIVERGENCE": "hammer tasks mount <id> to restore the branch "
-    "from origin, then hammer tasks doctor --fix.",
-    "GUARD_WORKTREE_ORPHAN": "hammer tasks mount <id> or "
-    "hammer tasks doctor --fix to reconcile worktrees.",
+    "from origin; recreate with a fresh ID if the remote identity is ambiguous.",
+    "GUARD_WORKTREE_ORPHAN": "recreate the task with a fresh ID and hammer tasks "
+    "mount <id>; preserve the old worktree until it is reviewed.",
     "GUARD_WORKTREE_MISSING": "hammer tasks mount <id>.",
     "GUARD_UNAVAILABLE": "hammer guard rebuild; --force overrides and logs.",
 }
@@ -80,8 +81,11 @@ def warn(msg):
     print(f"{YELLOW}[guard] WARN:{NC} {msg}")
 
 
-def fail(msg):
-    print(f"{RED}[guard] REJECT:{NC} {msg}", file=sys.stderr)
+def fail(msg, error_code="GUARD_UNAVAILABLE"):
+    if "--json" in sys.argv:
+        print(json.dumps({"success": False, "error_code": error_code, "error": msg}))
+    else:
+        print(f"{RED}[guard] REJECT [{error_code}]:{NC} {msg}", file=sys.stderr)
     sys.exit(1)
 
 
@@ -121,18 +125,26 @@ def get_engine(dev=False, cwd=None):
 
 
 def branch_for_task(engine, task_id):
-    """Derive the task's branch from its folder name (single source on disk)."""
+    """Read the task's branch from its metadata (single source on disk)."""
     if not engine.tasks_path:
         return None
+    from tasks_ai.file_manager import FM
+
     for folder in STATE_FOLDERS.values():
         state_dir = os.path.join(engine.tasks_path, folder)
         if not os.path.isdir(state_dir):
             continue
         for name in sorted(os.listdir(state_dir)):
-            if task_id_of(name) == task_id and os.path.isdir(
-                os.path.join(state_dir, name)
-            ):
-                return name
+            if task_id_of(name) != task_id:
+                continue
+            path = os.path.join(state_dir, name)
+            if not os.path.isdir(path):
+                continue
+            task = FM.load(path)
+            branch = task.metadata.get("Br")
+            if branch:
+                return branch
+            return name
     return None
 
 
@@ -143,6 +155,7 @@ def emit_findings(findings, as_json):
             json.dumps(
                 {
                     "success": not findings,
+                    "error_code": findings[0]["code"] if findings else "",
                     "verdict": "REJECT" if findings else "PASS",
                     "findings": findings,
                 },
@@ -157,12 +170,14 @@ def emit_findings(findings, as_json):
 
 def cmd_check(args):
     engine = get_engine(dev=args.dev, cwd=os.getcwd())
+    branch = args.branch or branch_for_task(engine, args.task_id)
+    task_id = args.task_id if args.task_id is not None else task_id_of(branch)
     try:
         findings = engine.verdict(
-            args.task_id,
+            task_id,
             from_state=args.from_state,
             to_state=args.to_state,
-            branch=args.branch or branch_for_task(engine, args.task_id),
+            branch=branch,
         )
     except GuardUnavailable as exc:
         # Cannot verify -> cannot approve. Fail closed, no escape hatch.
@@ -279,10 +294,16 @@ def cmd_hooks(args):
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(
+    parser = NextStepArgumentParser(
         prog="guard",
         description=__doc__,
         epilog=agent_epilog("guard"),
+    )
+    parser.add_argument(
+        "-j",
+        "--json",
+        action="store_true",
+        help="JSON output.",
     )
     sub = parser.add_subparsers(dest="command")
 
@@ -291,37 +312,38 @@ def build_parser():
     check.add_argument("--from", dest="from_state")
     check.add_argument("--to", dest="to_state")
     check.add_argument("--branch")
-    check.add_argument("--json", action="store_true")
+    check.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     check.add_argument("--dev", action="store_true")
     check.set_defaults(func=cmd_check)
 
     scan = sub.add_parser("scan", help="full anomaly report")
     scan.add_argument("--all", action="store_true", help="include archived/divergence")
-    scan.add_argument("--json", action="store_true")
+    scan.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     scan.add_argument("--fix-plan", action="store_true")
     scan.add_argument("--dev", action="store_true")
     scan.set_defaults(func=cmd_scan)
 
     refresh = sub.add_parser("refresh", help="rebuild the cache from git now")
     refresh.add_argument("--fetch", action="store_true")
-    refresh.add_argument("--json", action="store_true")
+    refresh.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     refresh.add_argument("--dev", action="store_true")
     refresh.set_defaults(func=cmd_refresh)
 
     rebuild = sub.add_parser("rebuild", help="delete and rebuild the cache")
-    rebuild.add_argument("--json", action="store_true")
+    rebuild.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     rebuild.add_argument("--dev", action="store_true")
     rebuild.set_defaults(func=cmd_rebuild)
 
     hooks = sub.add_parser("hooks", help="install/emit git-hook wrappers")
     hooks.add_argument("--install", action="store_true")
     hooks.add_argument("--emit", action="store_true")
-    hooks.add_argument("--json", action="store_true")
+    hooks.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     hooks.set_defaults(func=cmd_hooks)
     return parser
 
 
 def main():
+    configure_sigpipe()
     parser = build_parser()
     args = parser.parse_args()
     if not getattr(args, "command", None):
@@ -329,6 +351,8 @@ def main():
         sys.exit(1)
     if args.command == "check" and args.task_id is None and not args.branch:
         parser.error("check requires a task id or --branch")
+    if not hasattr(args, "json"):
+        args.json = False
     sys.exit(args.func(args) or 0)
 
 

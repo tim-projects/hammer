@@ -1,0 +1,825 @@
+{
+  "exclusions": [
+    {
+      "disposition": "archive",
+      "id": 163,
+      "rationale": "Already implemented by the normal paired-create flow in tasks_ai/commands/create.py; retain as completed evidence.",
+      "replacement_or_survivor": null
+    },
+    {
+      "disposition": "supersede",
+      "id": 165,
+      "rationale": "Direct-commit protection is implemented by task 352/449-era hook commits and current hook installation.",
+      "replacement_or_survivor": "tasks 352/449 hook implementation"
+    },
+    {
+      "disposition": "supersede",
+      "id": 233,
+      "rationale": "Its stated parent implementation is task 232, which is DONE; this orphan duplicate should not remain active.",
+      "replacement_or_survivor": "task 232"
+    },
+    {
+      "disposition": "archive",
+      "id": 240,
+      "rationale": "Paired user-test obligation duplicates completed parent task 239; all 1 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 239"
+    },
+    {
+      "disposition": "supersede",
+      "id": 241,
+      "rationale": "The zero-commit fast-track hole is closed in tasks_ai/pipeline.py by ecab1ac9; remaining criteria are regression-only.",
+      "replacement_or_survivor": "commit ecab1ac9"
+    },
+    {
+      "disposition": "archive",
+      "id": 242,
+      "rationale": "Test obligation for task 241 was delivered in ecab1ac9 tests/test_store_concurrency.py.",
+      "replacement_or_survivor": "task 241 implementation commit ecab1ac9"
+    },
+    {
+      "disposition": "archive",
+      "id": 244,
+      "rationale": "Paired user-test obligation duplicates completed parent task 243; all 4 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 243"
+    },
+    {
+      "disposition": "supersede",
+      "id": 245,
+      "rationale": "The four robustness failures are already fixed by completed task 326.",
+      "replacement_or_survivor": "task 326"
+    },
+    {
+      "disposition": "archive",
+      "id": 246,
+      "rationale": "Test obligation for task 245 was delivered by completed task 326/327 lineage.",
+      "replacement_or_survivor": "task 327"
+    },
+    {
+      "disposition": "archive",
+      "id": 321,
+      "rationale": "Paired user-test obligation duplicates completed parent task 320; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 320"
+    },
+    {
+      "disposition": "supersede",
+      "id": 323,
+      "rationale": "Paired user-test obligation was delivered by parent task 322 implementation commit 151d1889.",
+      "replacement_or_survivor": "task 322 commit 151d1889"
+    },
+    {
+      "disposition": "archive",
+      "id": 327,
+      "rationale": "Paired user-test obligation duplicates completed parent task 326; all 3 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 326"
+    },
+    {
+      "disposition": "archive",
+      "id": 329,
+      "rationale": "Paired user-test obligation duplicates completed parent task 328; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 328"
+    },
+    {
+      "disposition": "supersede",
+      "id": 331,
+      "rationale": "Paired user-test obligation was delivered by parent task 330 implementation commit 83df4ae2.",
+      "replacement_or_survivor": "task 330 commit 83df4ae2"
+    },
+    {
+      "disposition": "supersede",
+      "id": 333,
+      "rationale": "Paired user-test obligation was delivered by parent task 332 implementation commit 62dfe572.",
+      "replacement_or_survivor": "task 332 commit 62dfe572"
+    },
+    {
+      "disposition": "supersede",
+      "id": 335,
+      "rationale": "Paired user-test obligation was delivered by parent task 334 implementation commit 84d112eb.",
+      "replacement_or_survivor": "task 334 commit 84d112eb"
+    },
+    {
+      "disposition": "supersede",
+      "id": 337,
+      "rationale": "Paired user-test obligation was delivered by parent task 336 implementation commit ecab1ac9.",
+      "replacement_or_survivor": "task 336 commit ecab1ac9"
+    },
+    {
+      "disposition": "supersede",
+      "id": 339,
+      "rationale": "Paired user-test obligation was delivered by parent task 338 implementation commit 69dcc094.",
+      "replacement_or_survivor": "task 338 commit 69dcc094"
+    },
+    {
+      "disposition": "supersede",
+      "id": 341,
+      "rationale": "Paired user-test obligation was delivered by parent task 340 implementation commit a2258186.",
+      "replacement_or_survivor": "task 340 commit a2258186"
+    },
+    {
+      "disposition": "supersede",
+      "id": 343,
+      "rationale": "Paired user-test obligation was delivered by parent task 342 implementation commit 98e4a1a4.",
+      "replacement_or_survivor": "task 342 commit 98e4a1a4"
+    },
+    {
+      "disposition": "supersede",
+      "id": 345,
+      "rationale": "Paired user-test obligation was delivered by parent task 344 implementation commit 597d384c.",
+      "replacement_or_survivor": "task 344 commit 597d384c"
+    },
+    {
+      "disposition": "supersede",
+      "id": 346,
+      "rationale": "Worktree path drift is already guarded by task 348/403/410 implementation and current guard_engine.py.",
+      "replacement_or_survivor": "tasks 348/410"
+    },
+    {
+      "disposition": "supersede",
+      "id": 359,
+      "rationale": "Paired user-test obligation was delivered by parent task 358 implementation commit 34a55cf0.",
+      "replacement_or_survivor": "task 358 commit 34a55cf0"
+    },
+    {
+      "disposition": "archive",
+      "id": 361,
+      "rationale": "Paired user-test obligation duplicates completed parent task 360; all 5 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 360"
+    },
+    {
+      "disposition": "supersede",
+      "id": 365,
+      "rationale": "Paired user-test obligation was delivered by parent task 364 implementation commit 38d50374.",
+      "replacement_or_survivor": "task 364 commit 38d50374"
+    },
+    {
+      "disposition": "supersede",
+      "id": 367,
+      "rationale": "Paired user-test obligation was delivered by parent task 366 implementation commit cc8f04ce.",
+      "replacement_or_survivor": "task 366 commit cc8f04ce"
+    },
+    {
+      "disposition": "archive",
+      "id": 371,
+      "rationale": "Paired user-test obligation duplicates completed parent task 370; all 7 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 370"
+    },
+    {
+      "disposition": "supersede",
+      "id": 373,
+      "rationale": "Paired user-test obligation was delivered by parent task 372 implementation commit 0900a8d1.",
+      "replacement_or_survivor": "task 372 commit 0900a8d1"
+    },
+    {
+      "disposition": "supersede",
+      "id": 375,
+      "rationale": "Paired user-test obligation was delivered by parent task 374 implementation commit c3cd1b59.",
+      "replacement_or_survivor": "task 374 commit c3cd1b59"
+    },
+    {
+      "disposition": "supersede",
+      "id": 377,
+      "rationale": "Rejected parent 376 was replaced by completed task 441 implementing the same review-receipt outcome.",
+      "replacement_or_survivor": "task 441"
+    },
+    {
+      "disposition": "supersede",
+      "id": 380,
+      "rationale": "The BLOCKED KeyError was fixed by completed task 573; the current title only proposes a separate relation-model change.",
+      "replacement_or_survivor": "task 573"
+    },
+    {
+      "disposition": "archive",
+      "id": 381,
+      "rationale": "Test obligation for the BLOCKED crash was delivered by task 573/574.",
+      "replacement_or_survivor": "task 574"
+    },
+    {
+      "disposition": "supersede",
+      "id": 389,
+      "rationale": "Paired user-test obligation was delivered by parent task 388 implementation commit fee4c753.",
+      "replacement_or_survivor": "task 388 commit fee4c753"
+    },
+    {
+      "disposition": "archive",
+      "id": 391,
+      "rationale": "Paired user-test obligation duplicates completed parent task 390; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 390"
+    },
+    {
+      "disposition": "archive",
+      "id": 397,
+      "rationale": "Paired user-test obligation duplicates completed parent task 396; all 8 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 396"
+    },
+    {
+      "disposition": "supersede",
+      "id": 399,
+      "rationale": "Paired user-test obligation was delivered by parent task 398 implementation commit c98f2480.",
+      "replacement_or_survivor": "task 398 commit c98f2480"
+    },
+    {
+      "disposition": "supersede",
+      "id": 400,
+      "rationale": "JSON error_code output is already implemented in tasks_ai/cli_io.py:64-69.",
+      "replacement_or_survivor": "current tasks_ai/cli_io.py implementation"
+    },
+    {
+      "disposition": "archive",
+      "id": 401,
+      "rationale": "Test obligation for task 400 is already covered by current error-code tests.",
+      "replacement_or_survivor": "task 400 implementation"
+    },
+    {
+      "disposition": "supersede",
+      "id": 403,
+      "rationale": "Rejected parent 402 was replaced by completed task 410; task 411 is the surviving user-test obligation.",
+      "replacement_or_survivor": "task 410"
+    },
+    {
+      "disposition": "supersede",
+      "id": 411,
+      "rationale": "Paired user-test obligation was delivered by parent task 410 implementation commit 6697c2bf.",
+      "replacement_or_survivor": "task 410 commit 6697c2bf"
+    },
+    {
+      "disposition": "archive",
+      "id": 414,
+      "rationale": "Paired user-test obligation duplicates completed parent task 413; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 413"
+    },
+    {
+      "disposition": "archive",
+      "id": 416,
+      "rationale": "Paired user-test obligation duplicates completed parent task 415; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 415"
+    },
+    {
+      "disposition": "archive",
+      "id": 418,
+      "rationale": "Paired user-test obligation duplicates completed parent task 417; all 11 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 417"
+    },
+    {
+      "disposition": "archive",
+      "id": 420,
+      "rationale": "Paired user-test obligation duplicates completed parent task 419; all 13 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 419"
+    },
+    {
+      "disposition": "archive",
+      "id": 422,
+      "rationale": "Paired user-test obligation duplicates completed parent task 421; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 421"
+    },
+    {
+      "disposition": "archive",
+      "id": 424,
+      "rationale": "Paired user-test obligation duplicates completed parent task 423; all 8 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 423"
+    },
+    {
+      "disposition": "archive",
+      "id": 425,
+      "rationale": "Task notes explicitly state task 423 fixed the no-default-branch PatchSnapshot crash.",
+      "replacement_or_survivor": "task 423"
+    },
+    {
+      "disposition": "archive",
+      "id": 426,
+      "rationale": "Test obligation was delivered by task 423 and task 425 notes.",
+      "replacement_or_survivor": "task 423"
+    },
+    {
+      "disposition": "archive",
+      "id": 428,
+      "rationale": "Paired user-test obligation duplicates completed parent task 427; all 4 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 427"
+    },
+    {
+      "disposition": "archive",
+      "id": 430,
+      "rationale": "Paired user-test obligation duplicates completed parent task 429; all 4 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 429"
+    },
+    {
+      "disposition": "archive",
+      "id": 434,
+      "rationale": "Paired user-test obligation duplicates completed parent task 433; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 433"
+    },
+    {
+      "disposition": "archive",
+      "id": 436,
+      "rationale": "Paired user-test obligation duplicates completed parent task 435; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 435"
+    },
+    {
+      "disposition": "archive",
+      "id": 438,
+      "rationale": "Paired user-test obligation duplicates completed parent task 437; all 9 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 437"
+    },
+    {
+      "disposition": "archive",
+      "id": 440,
+      "rationale": "Paired user-test obligation duplicates completed parent task 439; all 7 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 439"
+    },
+    {
+      "disposition": "archive",
+      "id": 442,
+      "rationale": "Paired user-test obligation duplicates completed parent task 441; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 441"
+    },
+    {
+      "disposition": "archive",
+      "id": 446,
+      "rationale": "Paired user-test obligation duplicates completed parent task 445; all 8 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 445"
+    },
+    {
+      "disposition": "archive",
+      "id": 452,
+      "rationale": "Paired user-test obligation duplicates completed parent task 451; all 8 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 451"
+    },
+    {
+      "disposition": "archive",
+      "id": 464,
+      "rationale": "Paired user-test obligation duplicates completed parent task 463; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 463"
+    },
+    {
+      "disposition": "archive",
+      "id": 466,
+      "rationale": "Paired user-test obligation duplicates completed parent task 465; all 10 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 465"
+    },
+    {
+      "disposition": "archive",
+      "id": 470,
+      "rationale": "Paired user-test obligation duplicates completed parent task 469; all 3 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 469"
+    },
+    {
+      "disposition": "archive",
+      "id": 472,
+      "rationale": "Paired user-test obligation duplicates completed parent task 471; all 7 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 471"
+    },
+    {
+      "disposition": "archive",
+      "id": 474,
+      "rationale": "Paired user-test obligation duplicates completed parent task 473; all 3 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 473"
+    },
+    {
+      "disposition": "archive",
+      "id": 476,
+      "rationale": "Paired user-test obligation duplicates completed parent task 475; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 475"
+    },
+    {
+      "disposition": "archive",
+      "id": 478,
+      "rationale": "Paired user-test obligation duplicates completed parent task 477; all 4 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 477"
+    },
+    {
+      "disposition": "archive",
+      "id": 480,
+      "rationale": "Paired user-test obligation duplicates completed parent task 479; all 3 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 479"
+    },
+    {
+      "disposition": "archive",
+      "id": 482,
+      "rationale": "Paired user-test obligation duplicates completed parent task 481; all 4 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 481"
+    },
+    {
+      "disposition": "archive",
+      "id": 484,
+      "rationale": "Paired user-test obligation duplicates completed parent task 483; all 3 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 483"
+    },
+    {
+      "disposition": "archive",
+      "id": 486,
+      "rationale": "Paired user-test obligation duplicates completed parent task 485; all 3 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 485"
+    },
+    {
+      "disposition": "archive",
+      "id": 488,
+      "rationale": "Paired user-test obligation duplicates completed parent task 487; all 3 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 487"
+    },
+    {
+      "disposition": "archive",
+      "id": 490,
+      "rationale": "Paired user-test obligation duplicates completed parent task 489; all 3 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 489"
+    },
+    {
+      "disposition": "archive",
+      "id": 492,
+      "rationale": "Paired user-test obligation duplicates completed parent task 491; all 4 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 491"
+    },
+    {
+      "disposition": "archive",
+      "id": 496,
+      "rationale": "Paired user-test obligation duplicates completed parent task 495; all 3 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 495"
+    },
+    {
+      "disposition": "archive",
+      "id": 498,
+      "rationale": "Paired user-test obligation duplicates completed parent task 497; all 7 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 497"
+    },
+    {
+      "disposition": "archive",
+      "id": 500,
+      "rationale": "Paired user-test obligation duplicates completed parent task 499; all 3 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 499"
+    },
+    {
+      "disposition": "archive",
+      "id": 502,
+      "rationale": "Paired user-test obligation duplicates completed parent task 501; all 3 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 501"
+    },
+    {
+      "disposition": "archive",
+      "id": 504,
+      "rationale": "Paired user-test obligation duplicates completed parent task 503; all 5 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 503"
+    },
+    {
+      "disposition": "archive",
+      "id": 506,
+      "rationale": "Paired user-test obligation duplicates completed parent task 505; all 4 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 505"
+    },
+    {
+      "disposition": "archive",
+      "id": 508,
+      "rationale": "Paired user-test obligation duplicates completed parent task 507; all 7 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 507"
+    },
+    {
+      "disposition": "archive",
+      "id": 510,
+      "rationale": "Paired user-test obligation duplicates completed parent task 509; all 8 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 509"
+    },
+    {
+      "disposition": "archive",
+      "id": 512,
+      "rationale": "Paired user-test obligation duplicates completed parent task 511; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 511"
+    },
+    {
+      "disposition": "archive",
+      "id": 514,
+      "rationale": "Paired user-test obligation duplicates completed parent task 513; all 5 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 513"
+    },
+    {
+      "disposition": "archive",
+      "id": 516,
+      "rationale": "Paired user-test obligation duplicates completed parent task 515; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 515"
+    },
+    {
+      "disposition": "archive",
+      "id": 518,
+      "rationale": "Paired user-test obligation duplicates completed parent task 517; all 11 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 517"
+    },
+    {
+      "disposition": "archive",
+      "id": 520,
+      "rationale": "Paired user-test obligation duplicates completed parent task 519; all 10 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 519"
+    },
+    {
+      "disposition": "archive",
+      "id": 540,
+      "rationale": "Paired user-test obligation duplicates completed parent task 539; all 5 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 539"
+    },
+    {
+      "disposition": "supersede",
+      "id": 541,
+      "rationale": "The vNext store migration epic was completed piecemeal by tasks 523/527/549; all valid records now carry Rv and task 589 owns cleanup planning.",
+      "replacement_or_survivor": "tasks 523/527/549 and task 589"
+    },
+    {
+      "disposition": "archive",
+      "id": 542,
+      "rationale": "The paired migration test obligation is covered by completed migration tasks 523/524/527/528/549/550.",
+      "replacement_or_survivor": "task 541 migration lineage"
+    },
+    {
+      "disposition": "supersede",
+      "id": 543,
+      "rationale": "Keep-or-reject decisions for backlog shells are now supplied by this audit and task 589 cleanup plan.",
+      "replacement_or_survivor": "tasks 587/589"
+    },
+    {
+      "disposition": "archive",
+      "id": 544,
+      "rationale": "Test companion of superseded task 543.",
+      "replacement_or_survivor": "task 543"
+    },
+    {
+      "disposition": "supersede",
+      "id": 545,
+      "rationale": "Correct-status decisions are now supplied by this audit and task 589 cleanup plan.",
+      "replacement_or_survivor": "tasks 583/587/589"
+    },
+    {
+      "disposition": "archive",
+      "id": 546,
+      "rationale": "Test companion of superseded task 545.",
+      "replacement_or_survivor": "task 545"
+    },
+    {
+      "disposition": "supersede",
+      "id": 547,
+      "rationale": "All valid records now carry Rv, verified by task 549 migration and the task-582 inventory.",
+      "replacement_or_survivor": "task 549"
+    },
+    {
+      "disposition": "archive",
+      "id": 548,
+      "rationale": "Test companion of superseded task 547.",
+      "replacement_or_survivor": "task 547"
+    },
+    {
+      "disposition": "archive",
+      "id": 550,
+      "rationale": "Paired user-test obligation duplicates completed parent task 549; all 34 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 549"
+    },
+    {
+      "disposition": "archive",
+      "id": 552,
+      "rationale": "Paired user-test obligation duplicates completed parent task 551; all 5 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 551"
+    },
+    {
+      "disposition": "supersede",
+      "id": 553,
+      "rationale": "Task 559 already fixed the ignored .ops staging fixture and production staging split.",
+      "replacement_or_survivor": "task 559"
+    },
+    {
+      "disposition": "archive",
+      "id": 554,
+      "rationale": "Test obligation for task 553 was delivered by task 559/560.",
+      "replacement_or_survivor": "task 560"
+    },
+    {
+      "disposition": "archive",
+      "id": 556,
+      "rationale": "Paired user-test obligation duplicates completed parent task 555; all 3 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 555"
+    },
+    {
+      "disposition": "archive",
+      "id": 558,
+      "rationale": "Paired user-test obligation duplicates completed parent task 557; all 4 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 557"
+    },
+    {
+      "disposition": "archive",
+      "id": 560,
+      "rationale": "Paired user-test obligation duplicates completed parent task 559; all 3 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 559"
+    },
+    {
+      "disposition": "archive",
+      "id": 562,
+      "rationale": "Paired user-test obligation duplicates completed parent task 561; all 7 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 561"
+    },
+    {
+      "disposition": "archive",
+      "id": 564,
+      "rationale": "Paired user-test obligation duplicates completed parent task 563; all 5 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 563"
+    },
+    {
+      "disposition": "needs_decision",
+      "id": 567,
+      "rationale": "Public API keep/retire decisions require explicit compatibility judgment before the obligation can be retained.",
+      "replacement_or_survivor": null
+    },
+    {
+      "disposition": "needs_decision",
+      "id": 568,
+      "rationale": "User-test companion follows the unresolved compatibility decision for task 567.",
+      "replacement_or_survivor": "task 567"
+    },
+    {
+      "disposition": "supersede",
+      "id": 572,
+      "rationale": "Rejected parent 571 was replaced by completed task 561 and task 562 user-test lineage.",
+      "replacement_or_survivor": "tasks 561/562"
+    },
+    {
+      "disposition": "archive",
+      "id": 574,
+      "rationale": "Paired user-test obligation duplicates completed parent task 573; all 5 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 573"
+    },
+    {
+      "disposition": "archive",
+      "id": 578,
+      "rationale": "Paired user-test obligation duplicates completed parent task 577; all 6 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 577"
+    },
+    {
+      "disposition": "archive",
+      "id": 580,
+      "rationale": "Paired user-test obligation duplicates completed parent task 579; all 5 recorded parent criteria are checked.",
+      "replacement_or_survivor": "task 579"
+    },
+    {
+      "disposition": "archive",
+      "id": 582,
+      "rationale": "Task 582 is complete and is retained as verified evidence, not as future work.",
+      "replacement_or_survivor": "audit/task-582 artifacts"
+    },
+    {
+      "disposition": "archive",
+      "id": 587,
+      "rationale": "This audit becomes completed evidence when task 587 reaches DONE.",
+      "replacement_or_survivor": "audit/task-587 artifacts"
+    },
+    {
+      "disposition": "supersede",
+      "id": 610,
+      "rationale": "Duplicate of the broader task 612 full-suite validation obligation created from the verified task-582 baseline.",
+      "replacement_or_survivor": "task 612"
+    },
+    {
+      "disposition": "supersede",
+      "id": 611,
+      "rationale": "Duplicate of the broader task 612/613 full-suite validation obligation.",
+      "replacement_or_survivor": "task 613"
+    }
+  ],
+  "groups": [
+    {
+      "id": "hammer-wrapper-lint",
+      "outcome": "Restore lint-clean hammer wrapper",
+      "record_ids": [
+        318,
+        319
+      ]
+    },
+    {
+      "id": "store-read-consistency",
+      "outcome": "Make shared-store reads observe committed state",
+      "record_ids": [
+        362,
+        363
+      ]
+    },
+    {
+      "id": "scratch-cleanup",
+      "outcome": "Remove approved scratch and stale test artifacts",
+      "record_ids": [
+        368,
+        369
+      ]
+    },
+    {
+      "id": "automation-only-cleanup",
+      "outcome": "Make archive and permanent deletion automation-only",
+      "record_ids": [
+        378,
+        379
+      ]
+    },
+    {
+      "id": "doctor-worktree-repair",
+      "outcome": "Complete targeted doctor worktree repair",
+      "record_ids": [
+        431,
+        432
+      ]
+    },
+    {
+      "id": "dirty-worktree-refusal",
+      "outcome": "Refuse promotion of dirty worktrees",
+      "record_ids": [
+        493,
+        494
+      ]
+    },
+    {
+      "id": "vnext-release",
+      "outcome": "Close the vNext legacy-removal release contract",
+      "record_ids": [
+        521,
+        522,
+        537
+      ]
+    },
+    {
+      "id": "dead-internal-code",
+      "outcome": "Remove unreferenced internal production code",
+      "record_ids": [
+        565,
+        566
+      ]
+    },
+    {
+      "id": "dead-test-code",
+      "outcome": "Remove unreferenced test helpers",
+      "record_ids": [
+        569,
+        570
+      ]
+    },
+    {
+      "id": "weekly-session-review",
+      "outcome": "Build privacy-conscious weekly session review",
+      "record_ids": [
+        575,
+        576
+      ]
+    },
+    {
+      "id": "board-audit",
+      "outcome": "Audit and refine the legacy task board",
+      "record_ids": [
+        581,
+        583,
+        584,
+        585,
+        586,
+        588,
+        589,
+        590
+      ]
+    },
+    {
+      "id": "epic-task-type",
+      "outcome": "Support epics without redundant partner tests",
+      "record_ids": [
+        591,
+        592
+      ]
+    },
+    {
+      "id": "code-type-contract",
+      "outcome": "Rename the implementation type to code and migrate safely",
+      "record_ids": [
+        593,
+        594,
+        595,
+        596,
+        597,
+        598
+      ]
+    },
+    {
+      "id": "native-validation",
+      "outcome": "Support native C/Meson validation",
+      "record_ids": [
+        604,
+        605
+      ]
+    },
+    {
+      "id": "pinned-test-filtering",
+      "outcome": "Skip absent pinned pytest files",
+      "record_ids": [
+        606,
+        607
+      ]
+    },
+    {
+      "id": "pytest-timeout-contract",
+      "outcome": "Align the pinned pytest timeout contract",
+      "record_ids": [
+        608,
+        609
+      ]
+    },
+    {
+      "id": "full-suite-green",
+      "outcome": "Restore the full validation suite",
+      "record_ids": [
+        612,
+        613
+      ]
+    }
+  ]
+}
