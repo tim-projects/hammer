@@ -18,8 +18,7 @@ class Task692UserTests(unittest.TestCase):
 
     def load_jsonl(self, path: Path):
         return [
-            json.loads(line)
-            for line in path.read_text(encoding="utf-8").splitlines()
+            json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
         ]
 
     def test_refreshed_inventory_rebuilds_exact_counts_and_predicates(self):
@@ -47,7 +46,10 @@ class Task692UserTests(unittest.TestCase):
             sum(row["state"] != "archived" for row in rows),
         )
         self.assertEqual(
-            {"task_with_both_workflow_fields_absent": 317, "task_with_generic_task_workflow_at_version_1": 16},
+            {
+                "task_with_both_workflow_fields_absent": 317,
+                "task_with_generic_task_workflow_at_version_1": 16,
+            },
             {
                 "task_with_both_workflow_fields_absent": sum(
                     row["type"] == "task"
@@ -69,9 +71,7 @@ class Task692UserTests(unittest.TestCase):
 
     def test_refreshed_task_and_code_shapes_are_fail_closed(self):
         rows = self.load_jsonl(self.audit_dir / "board-inventory.jsonl")
-        task_code_rows = [
-            row for row in rows if row["type"] in ("task", "code")
-        ]
+        task_code_rows = [row for row in rows if row["type"] in ("task", "code")]
         for row in task_code_rows:
             with self.subTest(id=row["id"]):
                 self.assertEqual(
@@ -88,9 +88,7 @@ class Task692UserTests(unittest.TestCase):
 
     def test_verification_records_every_discrepancy_as_resolved(self):
         verification = self.load_json(self.verification_dir / "verification.json")
-        report = (self.verification_dir / "verification.md").read_text(
-            encoding="utf-8"
-        )
+        report = (self.verification_dir / "verification.md").read_text(encoding="utf-8")
 
         self.assertEqual("RESOLVED_BY_TASK_701", verification["verdict"])
         discrepancies = {
@@ -119,11 +117,7 @@ class Task692UserTests(unittest.TestCase):
             r"`([^`\n]+?):(\d+)(?:-(\d+))?(?:,(\d+)(?:-(\d+))?)?`",
             matrix,
         ):
-            numbers = [
-                int(value)
-                for value in match.groups()[1:]
-                if value is not None
-            ]
+            numbers = [int(value) for value in match.groups()[1:] if value is not None]
             references.append((match.group(1), numbers))
 
         invalid = []
