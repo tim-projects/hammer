@@ -1,0 +1,182 @@
+{
+  "task_id": 692,
+  "verdict": "RESOLVED_BY_TASK_701",
+  "validated_revision": "3fd2972c40a1bd88eb28aae3168d8c39fff22640",
+  "audit_source_revision": "b5e742f73605192e37d6645384351dab0c618c68",
+  "summary": "Task 701 independently refreshed task 691 using all six task-692 discrepancies as acceptance input. The refreshed audit resolves D01-D06: all matrix references are in range, every referenced artifact exists, source and documentation scopes are identified, the board ledger is timestamped evidence and exactly matches the supplied current ledger, all previously omitted production consumers have exact dispositions, and tracked-main versus protected-root hashes are separated.",
+  "checks": {
+    "snapshot_inventory": {
+      "status": "PASS",
+      "records": 581,
+      "unique_ids": 581,
+      "unique_paths": 581,
+      "classifications": {
+        "legacy_task_candidate": 319,
+        "code_workflow_candidate": 2,
+        "missing_type": 188,
+        "other_type_missing_workflow": 72
+      },
+      "legacy_task_candidate_breakdown": {
+        "task_with_both_workflow_fields_absent": 317,
+        "task_with_generic_task_workflow_at_version_1": 2
+      },
+      "non_archived_records": 429,
+      "missing_type_non_archived": 65,
+      "partial_or_invalid_task_code_records": 0,
+      "branch_pattern_violations": 0,
+      "classification_changes_against_current_ledger": 0
+    },
+    "current_supplied_board_ledger": {
+      "status": "VERIFIED_TIMESTAMPED_SNAPSHOT",
+      "physical_records": 599,
+      "cli_visible_non_archived_records": 447,
+      "classifications": {
+        "legacy_task_candidate": 333,
+        "code_workflow_candidate": 4,
+        "missing_type": 188,
+        "other_type_missing_workflow": 72,
+        "other_type_with_workflow": 2
+      },
+      "partial_or_invalid_task_code_records": 0,
+      "branch_pattern_violations": 0,
+      "snapshot_generated_at": "2026-12-16T01:05:47Z",
+      "snapshot_source_revision": "b8912d541ae1facc4253959eb79c7c00d764fd07",
+      "all_published_paths_match_current_ledger": true,
+      "all_published_metadata_hashes_match_current_ledger": true,
+      "all_published_classifications_match_current_ledger": true
+    },
+    "matrix_reference_ranges": {
+      "status": "PASS",
+      "authoritative_table_references_checked": 125,
+      "missing_or_out_of_range": 0,
+      "invalid_references": [],
+      "evaluation_scope": "Refreshed artifact tree; production paths resolve against declared source revision b8912d54."
+    },
+    "referenced_artifacts": {
+      "status": "PASS",
+      "missing": [],
+      "published": [
+        "audit/task-691/create-call-sites.txt",
+        "audit/task-691/board-snapshot.json"
+      ]
+    },
+    "focused_registry_tests": {
+      "status": "PASS",
+      "command": "python3 -m unittest tests.test_task_701_audit_artifacts tests.test_task_692_user_tests",
+      "tests_run": 15,
+      "duration_seconds": 156.618
+    },
+    "protected_files": {
+      "status": "SCOPE_MISMATCH",
+      "current_main_agents_sha256": "694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85",
+      "task_691_published_agents_sha256": "694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85",
+      "protected_root_agents_sha256": "e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e",
+      "protected_root_unchanged": true
+    },
+    "task_701_refresh": {
+      "status": "PASS",
+      "branch": "701-PROGRESSING",
+      "revision": "3fd2972c40a1bd88eb28aae3168d8c39fff22640",
+      "focused_tests": "python3 -m unittest tests.test_task_701_audit_artifacts",
+      "tests_run": 8,
+      "independent_artifact_tree_reference_failures": 0,
+      "independent_ledger_hash_matches": 599,
+      "independent_ledger_classification_matches": 599,
+      "independent_create_site_rebuild": {
+        "python_calls": 123,
+        "cli_argument_sites": 121,
+        "total": 244
+      }
+    }
+  },
+  "actionable_discrepancies": [
+    {
+      "id": "D01",
+      "severity": "medium",
+      "location": "audit/task-691/impact-matrix.md:122; audit/task-691/verification.json:7-10",
+      "claim": "All 96 authoritative matrix reference ranges exist and are in range.",
+      "observed": "tasks_ai/hooks.py has 33 lines, so tasks_ai/hooks.py:10-34 is out of range.",
+      "action": "Correct the range to 10-33 and recompute the verification result.",
+      "status": "RESOLVED",
+      "resolution": "Resolved: tasks_ai/hooks.py:10-33 is in range; 125 refreshed matrix references have zero missing or out-of-range results."
+    },
+    {
+      "id": "D02",
+      "severity": "medium",
+      "location": "audit/task-691/impact-matrix.md:374,387",
+      "claim": "The full create-call-site list is preserved in audit/task-691/create-call-sites.txt.",
+      "observed": "The file is absent from the task-691 audit directory and from main.",
+      "action": "Publish the artifact or remove both claims.",
+      "status": "RESOLVED",
+      "resolution": "Resolved: audit/task-691/create-call-sites.txt is published and independently rebuilds to 123 Python plus 121 CLI sites."
+    },
+    {
+      "id": "D03",
+      "severity": "medium",
+      "location": "audit/task-691/impact-matrix.md:4,135",
+      "claim": "The inventory is based on source revision b5e742f7 and cites current troubleshooting lines 159-186 and 295-317.",
+      "observed": "Current main is ff1538fe. Later documentation changes shifted the cited troubleshooting content; the equivalent current ranges are 171-198 and 307-329.",
+      "action": "Refresh source revision and affected line references, or label the artifact explicitly as a frozen b5e742f7 snapshot.",
+      "status": "RESOLVED",
+      "resolution": "Resolved: matrix identifies source revision b8912d54 and current troubleshooting ranges 171-198 and 307-329."
+    },
+    {
+      "id": "D04",
+      "severity": "high",
+      "location": "audit/task-691/impact-matrix.md:165-170; audit/task-691/verification.json:12-22",
+      "claim": "The canonical board has 581 physical records, 429 non-archived records, 319 legacy-task candidates, and 2 obsolete-code candidates.",
+      "observed": "The supplied current ledger has 587 physical records, 435 non-archived records, 322 legacy-task candidates, and 3 obsolete-code candidates. IDs 696, 698, and 700 are newly exact legacy-task candidates; ID 699 is a newly exact obsolete-code candidate.",
+      "action": "Regenerate the current candidate ledger before migration and do not use the 581/429/319/2 counts as current totals.",
+      "status": "RESOLVED",
+      "resolution": "Resolved: the 599-record ledger is published as timestamped evidence, matches all current supplied-ledger paths, hashes, and classifications, and migration recomputes candidates at execution time."
+    },
+    {
+      "id": "D05",
+      "severity": "high",
+      "location": "audit/task-691/impact-matrix.md:37-159",
+      "claim": "Every relevant production-code path is inventoried with file and line references.",
+      "observed": "Material production consumers are omitted, including tasks_ai/git_service.py:343-352, tasks_ai/utils.py:600-688, tasks_ai/task_id_allocator.py:11-29, tasks_ai/guard_engine.py:266-310, tasks_ai/audit.py:8-175, tasks_ai/review_paths.py:7-31, tasks_ai/cli_engine.py:91-99, tasks_ai/__init__.py:1, and additional state-folder consumers in tasks_ai/cli.py.",
+      "action": "Add exact dispositions for the omitted production paths before treating the matrix as repository-complete.",
+      "status": "RESOLVED",
+      "resolution": "Resolved: K01-K16 provide exact dispositions for every task-692 omission and the newly discovered watch consumer."
+    },
+    {
+      "id": "D06",
+      "severity": "medium",
+      "location": "audit/task-691/impact-matrix.md:137; audit/task-691/verification.json:44-49",
+      "claim": "AGENTS.md is protected and its expected SHA-256 is 694199e8799982368964380749114f7ddb85f06e15b0d83c7f999387956d2f85.",
+      "observed": "That hash matches current main, but the protected root file now has SHA-256 e41bc0b924dad5066f14acb5a641ffc284e1c5d4656830046b86f68a1e80d34e. The protected root is unchanged by this task.",
+      "action": "Publish separate main-content and protected-root hashes so downstream work does not treat the root user edit as a main-branch mismatch.",
+      "status": "RESOLVED",
+      "resolution": "Resolved: tracked-main and protected-root AGENTS.md hashes are published separately; the protected root remains unchanged."
+    }
+  ],
+  "confirmed_correct": [
+    "Task 701 resolves all six task-692 discrepancies with exact artifact and record-level evidence.",
+    "The refreshed 599-row board ledger has 599 unique IDs and paths and matches the current supplied ledger exactly by path, metadata hash, and classification.",
+    "The refreshed snapshot contains 333 legacy-task predicate matches, 4 obsolete-code predicate matches, 188 missing-type records, 72 other-type records without workflow metadata, and 2 other-type records with unrelated workflow metadata.",
+    "The refreshed matrix has 125 in-range references and publishes every referenced artifact.",
+    "The exact metadata-only candidate predicates and fail-closed table remain unchanged.",
+    "The migration contract continues to require execution-time candidate recomputation and treats snapshot counts as evidence rather than migration caps.",
+    "The protected root AGENTS.md remains byte-for-byte unchanged at the required SHA-256."
+  ],
+  "omitted_production_references": [
+    "tasks_ai/git_service.py:343-352",
+    "tasks_ai/utils.py:600-688",
+    "tasks_ai/task_id_allocator.py:11-29",
+    "tasks_ai/guard_engine.py:266-310",
+    "tasks_ai/audit.py:8-175",
+    "tasks_ai/review_paths.py:7-31",
+    "tasks_ai/cli_engine.py:91-99",
+    "tasks_ai/__init__.py:1",
+    "tasks_ai/cli.py:516-546",
+    "tasks_ai/cli.py:563-613",
+    "tasks_ai/cli.py:806-949",
+    "tasks_ai/cli.py:1132-1170",
+    "tasks_ai/cli.py:1222-1229",
+    "tasks_ai/cli.py:1410-1417",
+    "tasks_ai/cli.py:1459-1475"
+  ],
+  "audit_refresh_revision": "3fd2972c40a1bd88eb28aae3168d8c39fff22640",
+  "audit_refresh_source_revision": "b8912d541ae1facc4253959eb79c7c00d764fd07"
+}

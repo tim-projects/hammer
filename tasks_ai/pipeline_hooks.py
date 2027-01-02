@@ -824,18 +824,15 @@ class ArchivedCommitHook(PipelineHook):
             if branch and not cli.git.is_merged(branch, default_branch):
                 cli.error("BRANCH_NOT_MERGED", branch=branch)
 
-            if cli.git.worktrees.has_worktree(task_id):
-                removed = cli.git.worktrees.remove_task_worktree(task_id, force=True)
-                if not removed:
-                    cli.error(
-                        "WORKTREE_REMOVE_FAILED",
-                        task_id=task_id,
-                        branch=branch,
-                        detail="Git refused to remove the task worktree",
-                    )
-                cli.console("worktree", "remove", f"task {task_id}")
-            else:
-                cli.console("worktree", "skip", f"no worktree for task {task_id}")
+            # Archive cleanup: remove the preserved worktree branch once the
+            # merge gate has passed and no worktree remains. `doctor --fix`
+            # may already have dropped the stale manifest entry (so
+            # `has_worktree` is false and `remove_task_worktree` would find no
+            # entry), so delete the branch directly rather than relying on the
+            # manifest.
+            if branch:
+                cli.git.run(["branch", "-d", branch], cwd=cli.context.main_repo_root)
+                cli.console("worktree", "remove", f"branch {branch} for task {task_id}")
 
 
 class PostMoveCommitHook(PipelineHook):
