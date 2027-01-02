@@ -20,11 +20,11 @@ from types import SimpleNamespace
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from tasks_ai.cli_errors import PipelineDirtyTarget  # noqa: E402
-from tasks_ai.context import ProjectContext  # noqa: E402
-from tasks_ai.git_service import GitService  # noqa: E402
-from tasks_ai.pipeline import PipelineError, PipelineService  # noqa: E402
-from tasks_ai.utils import store_lock  # noqa: E402
+from tasks_ai.cli_errors import PipelineDirtyTarget
+from tasks_ai.context import ProjectContext
+from tasks_ai.git_service import GitService
+from tasks_ai.pipeline import PipelineError, PipelineService
+from tasks_ai.utils import store_lock
 
 REPO_SCRIPT = PROJECT_ROOT / "repo.py"
 
